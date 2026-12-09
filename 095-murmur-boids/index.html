@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Murmur · a flocking study</title>
+<meta name="description" content="A boids flocking simulation at dusk: tune separation, alignment and cohesion, release a hawk, scatter seed and watch a murmuration emerge from three simple rules.">
+<meta name="theme-color" content="#2a1c38">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23322246'/%3E%3Cstop offset='1' stop-color='%23e39a6c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cpath d='M14 30l8-3-2 3 2 3zM30 22l8-3-2 3 2 3zM34 38l8-3-2 3 2 3zM44 28l8-3-2 3 2 3z' fill='%23140f1a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,400;1,6..96,600&family=Host+Grotesk:wght@400;500;600&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky0:#211731;--sky1:#3d2a4f;--sky2:#8a4f62;--sky3:#d98663;--sky4:#f3c590;
+  --ink:#f8ecdf;--ink2:#e3cdbb;--mute:#b79e93;--bird:#140f1a;
+  --card:rgba(28,19,36,.72);--line:rgba(248,236,223,.14);--amber:#f6b26b;--rose:#ef7f73;
+  --serif:'Bodoni Moda',Didot,Georgia,serif;--sans:'Host Grotesk',system-ui,sans-serif;--mono:'Courier Prime',ui-monospace,monospace;
+  --ease:cubic-bezier(.22,.8,.2,1)
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font:14px/1.45 var(--sans);color:var(--ink);background:var(--sky0);overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px;border-radius:6px}
+#sky{position:fixed;inset:0;background:linear-gradient(180deg,var(--sky0) 0%,var(--sky1) 30%,var(--sky2) 62%,var(--sky3) 84%,var(--sky4) 100%);transition:filter 1.2s var(--ease)}
+#sky::after{content:"";position:absolute;left:50%;bottom:-18vmin;width:60vmin;height:60vmin;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,214,160,.55),rgba(255,180,120,.12) 45%,transparent 70%)}
+.horizon{position:fixed;left:0;right:0;bottom:0;height:13vh;pointer-events:none}
+.horizon svg{width:100%;height:100%;display:block}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+body.tool-hawk canvas#c{cursor:crosshair}
+body.tool-seed canvas#c,body.tool-stone canvas#c{cursor:copy}
+
+/* masthead */
+.mast{position:fixed;top:0;left:0;padding:calc(18px + env(safe-area-inset-top)) 22px 0;pointer-events:none;max-width:520px}
+.mast .kick{font:700 11px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--amber);opacity:.9}
+.mast h1{font:italic 400 clamp(40px,7vw,76px)/.92 var(--serif);letter-spacing:-.01em;margin-top:8px;text-shadow:0 2px 30px rgba(20,10,30,.5)}
+.mast h1 b{font-weight:600}
+.mast p{margin-top:10px;color:var(--ink2);max-width:34ch;font-size:13.5px;text-shadow:0 1px 10px rgba(20,10,30,.6)}
+
+/* hud */
+.hud{position:fixed;left:22px;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;gap:18px;font:400 11.5px/1.2 var(--mono);color:var(--ink);pointer-events:none}
+.hud div span{display:block;color:var(--mute);font-size:10px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:3px}
+.hud div b{font:700 17px/1 var(--mono);color:var(--ink)}
+.sig{position:fixed;right:18px;bottom:calc(10px + env(safe-area-inset-bottom));font:400 10.5px/1.4 var(--mono);color:rgba(248,236,223,.6);text-align:right;pointer-events:none}
+
+/* panel */
+.panel{position:fixed;top:16px;right:16px;bottom:56px;width:340px;display:flex;flex-direction:column;background:var(--card);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border:1px solid var(--line);border-radius:20px;box-shadow:0 30px 80px -30px rgba(10,5,20,.8);overflow:hidden;transition:transform .5s var(--ease)}
+.ph{display:flex;align-items:center;gap:8px;padding:14px 14px 10px}
+.ph .grab{display:none}
+.play{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px 0 12px;border-radius:999px;background:var(--ink);color:#21162c;font-weight:600;transition:transform .2s var(--ease),background .2s}
+.play:hover{background:#fff}
+.play:active{transform:scale(.96)}
+.play svg{width:16px;height:16px}
+.ibtn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);transition:background .2s,border-color .2s}
+.ibtn:hover{background:rgba(248,236,223,.08);border-color:rgba(248,236,223,.3)}
+.ibtn svg{width:17px;height:17px}
+.ph .sp{flex:1}
+.tabs{display:flex;gap:4px;margin:0 14px;padding:4px;border-radius:12px;background:rgba(0,0,0,.22)}
+.tabs button{flex:1;height:30px;border-radius:9px;font-size:12.5px;font-weight:500;color:var(--mute);transition:background .25s,color .25s}
+.tabs button[aria-selected=true]{background:rgba(248,236,223,.12);color:var(--ink)}
+.body{flex:1;overflow:auto;padding:14px 16px 18px;scrollbar-width:thin}
+.pane{display:none}.pane.on{display:block;animation:fade .35s var(--ease)}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.lbl{font:700 10.5px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--mute);margin:4px 0 10px}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.presets button{text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);transition:border-color .2s,background .2s}
+.presets button b{display:block;font:italic 600 16px/1.1 var(--serif)}
+.presets button small{display:block;color:var(--mute);font-size:11.5px;margin-top:3px}
+.presets button:hover{border-color:rgba(246,178,107,.5)}
+.presets button.on{background:rgba(246,178,107,.14);border-color:var(--amber)}
+.sl{margin-bottom:14px}
+.sl .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.sl .top label{font-size:13px;font-weight:500}
+.sl .top output{font:700 12px var(--mono);color:var(--amber)}
+.sl .hint{font-size:11.5px;color:var(--mute);margin-top:4px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--amber) var(--p,50%),rgba(248,236,223,.16) var(--p,50%))}
+input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--amber) var(--p,50%),rgba(248,236,223,.16) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:var(--ink);border:3px solid #2a1c38;box-shadow:0 0 0 1px var(--amber)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--ink);border:3px solid #2a1c38}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:16px}
+.tools button{padding:10px 4px 8px;border-radius:12px;border:1px solid var(--line);font-size:11.5px;color:var(--ink2);display:flex;flex-direction:column;align-items:center;gap:5px;transition:border-color .2s,background .2s,color .2s}
+.tools button svg{width:20px;height:20px}
+.tools button.on{background:rgba(246,178,107,.14);border-color:var(--amber);color:var(--ink)}
+.toggles{display:grid;gap:8px;margin-bottom:16px}
+.tg{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;border:1px solid var(--line);font-size:13px}
+.tg small{display:block;color:var(--mute);font-size:11.5px}
+.sw{width:40px;height:23px;border-radius:999px;background:rgba(248,236,223,.18);position:relative;flex:none;transition:background .25s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:var(--ink);transition:transform .25s var(--ease)}
+.sw[aria-checked=true]{background:var(--amber)}
+.sw[aria-checked=true]::after{transform:translateX(17px);background:#2a1c38}
+.row2{display:flex;gap:8px}
+.ghost{flex:1;height:36px;border-radius:10px;border:1px solid var(--line);font-size:12.5px;transition:background .2s}
+.ghost:hover{background:rgba(248,236,223,.08)}
+.rule{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.rule:last-of-type{border-bottom:0}
+.rule svg{width:64px;height:64px;border-radius:12px;background:rgba(0,0,0,.2)}
+.rule h3{font:italic 600 18px/1.1 var(--serif)}
+.rule p{color:var(--ink2);font-size:12.5px;margin-top:3px}
+.note{margin-top:14px;font:400 12px/1.5 var(--mono);color:var(--mute);border-left:2px solid var(--amber);padding-left:10px}
+.toast{position:fixed;left:50%;top:22px;transform:translate(-50%,-160%);opacity:0;padding:9px 16px;border-radius:999px;background:var(--ink);color:#21162c;font-weight:600;font-size:13px;transition:transform .45s var(--ease),opacity .3s;z-index:20;pointer-events:none}
+.toast.show{transform:translate(-50%,0);opacity:1}
+
+@media (max-width:760px){
+  .mast{padding:calc(14px + env(safe-area-inset-top)) 18px 0}
+  .mast h1{font-size:44px}
+  .mast p{font-size:12.5px;max-width:30ch}
+  .panel{top:auto;left:8px;right:8px;bottom:8px;width:auto;height:min(64vh,520px);border-radius:22px;transform:translateY(calc(100% - 112px))}
+  .panel.open{transform:none}
+  .ph{flex-wrap:wrap;padding:8px 12px 10px}
+  .ph .grab{display:block;width:100%;height:16px;position:relative}
+  .ph .grab::after{content:"";position:absolute;left:50%;top:6px;width:40px;height:4px;margin-left:-20px;border-radius:4px;background:rgba(248,236,223,.35)}
+  .hud{bottom:calc(128px + env(safe-area-inset-bottom));left:18px}
+  .sig{bottom:calc(178px + env(safe-area-inset-bottom));right:auto;left:18px;text-align:left;color:rgba(20,15,26,.75)}
+  .hud div span{color:rgba(20,15,26,.7)}.hud div b{color:var(--bird)}
+  .tabs{margin-top:0}
+  .sig,.hud{transition:opacity .3s}
+  body.popen .sig,body.popen .hud{opacity:0}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="tool-hawk">
+<div id="sky" aria-hidden="true"></div>
+<div class="horizon" aria-hidden="true"><svg viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0 70 C120 52 210 64 320 58 S520 40 640 56 S860 66 980 50 S1130 46 1200 54 V120 H0Z" fill="#2b1b2d" opacity=".55"/><path d="M0 92 C160 80 260 88 420 84 S700 74 860 86 S1080 90 1200 82 V120 H0Z" fill="#160f1c"/><g fill="#160f1c"><rect x="182" y="62" width="3" height="28"/><path d="M176 70h15l-7.5-14z"/><rect x="930" y="58" width="3" height="32"/><path d="M924 66h15l-7.5-16z"/></g></svg></div>
+<canvas id="c" aria-label="Flock simulation. Use the panel to change rules; tap the sky to use the selected tool."></canvas>
+
+<header class="mast">
+  <div class="kick">Field study · No. 095</div>
+  <h1>Murmur<b>.</b></h1>
+  <p>Three local rules, no leader. Each bird only watches its neighbours, yet the sky fills with one shape.</p>
+</header>
+
+<div class="hud" aria-live="off">
+  <div><span>Birds</span><b id="hN">0</b></div>
+  <div><span>Order</span><b id="hO">0.00</b></div>
+  <div><span>Nbrs</span><b id="hK">0</b></div>
+  <div><span>FPS</span><b id="hF">–</b></div>
+</div>
+
+<aside class="panel" id="panel" aria-label="Flock controls">
+  <div class="ph">
+    <button class="grab" id="grab" aria-label="Expand or collapse controls" aria-expanded="false"></button>
+    <button class="play" id="play" aria-pressed="true"><svg viewBox="0 0 24 24" fill="currentColor" id="playIco"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span id="playTxt">Pause</span></button>
+    <button class="ibtn" id="step" title="Step one frame" aria-label="Step one frame"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5l9 7-9 7z"/><rect x="16" y="5" width="3" height="14" rx="1"/></svg></button>
+    <button class="ibtn" id="scatter" title="Scatter the flock" aria-label="Scatter the flock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 12l-6-6M12 12l6-6M12 12l-6 6M12 12l6 6M12 12V3M12 12h9"/></svg></button>
+    <span class="sp"></span>
+    <button class="ibtn" id="snap" title="Save a PNG of the sky" aria-label="Save a PNG of the sky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+  </div>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="flock">Flock</button>
+    <button role="tab" aria-selected="false" data-tab="sky">Sky</button>
+    <button role="tab" aria-selected="false" data-tab="rules">Rules</button>
+  </div>
+  <div class="body">
+    <section class="pane on" data-pane="flock">
+      <div class="lbl">Presets</div>
+      <div class="presets" id="presets">
+        <button data-preset="starlings"><b>Starlings</b><small>dense, rolling murmuration</small></button>
+        <button data-preset="fish"><b>Shoal</b><small>tight, polarised, fast</small></button>
+        <button data-preset="gnats"><b>Gnats</b><small>a buzzing local cloud</small></button>
+        <button data-preset="loners"><b>Loners</b><small>everyone keeps distance</small></button>
+      </div>
+      <div class="lbl">The three rules</div>
+      <div class="sl"><div class="top"><label for="sep">Separation</label><output id="o-sep"></output></div><input type="range" id="sep" min="0" max="3" step="0.05"><div class="hint">steer away from crowding</div></div>
+      <div class="sl"><div class="top"><label for="ali">Alignment</label><output id="o-ali"></output></div><input type="range" id="ali" min="0" max="3" step="0.05"><div class="hint">match neighbours' heading</div></div>
+      <div class="sl"><div class="top"><label for="coh">Cohesion</label><output id="o-coh"></output></div><input type="range" id="coh" min="0" max="3" step="0.05"><div class="hint">drift toward the local centre</div></div>
+      <div class="lbl" style="margin-top:20px">Bodies</div>
+      <div class="sl"><div class="top"><label for="cnt">Flock size</label><output id="o-cnt"></output></div><input type="range" id="cnt" min="20" max="700" step="10"></div>
+      <div class="sl"><div class="top"><label for="vis">Vision radius</label><output id="o-vis"></output></div><input type="range" id="vis" min="12" max="110" step="1"></div>
+      <div class="sl"><div class="top"><label for="spd">Top speed</label><output id="o-spd"></output></div><input type="range" id="spd" min="1" max="7" step="0.1"></div>
+      <div class="sl"><div class="top"><label for="wnd">Wind</label><output id="o-wnd"></output></div><input type="range" id="wnd" min="-1" max="1" step="0.05"></div>
+    </section>
+    <section class="pane" data-pane="sky">
+      <div class="lbl">Tap the sky to…</div>
+      <div class="tools" id="tools">
+        <button data-tool="hawk" class="on"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 11c4-1 7 0 10 2 3-2 6-3 10-2-4 1-6 3-8 6l-2-2-2 2c-2-3-4-5-8-6z"/></svg>Hawk</button>
+        <button data-tool="seed"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="8" cy="9" r="2"/><circle cx="15" cy="7" r="1.6"/><circle cx="12" cy="14" r="2.2"/><circle cx="17" cy="15" r="1.5"/><circle cx="7" cy="17" r="1.4"/></svg>Seed</button>
+        <button data-tool="stone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>Pillar</button>
+        <button data-tool="erase"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12"/></svg>Clear</button>
+      </div>
+      <div class="toggles">
+        <div class="tg"><div>Trails<small>long-exposure wing paths</small></div><button class="sw" role="switch" id="tTrails" aria-checked="false" aria-label="Trails"></button></div>
+        <div class="tg"><div>Wrap edges<small>off = birds turn at the border</small></div><button class="sw" role="switch" id="tWrap" aria-checked="false" aria-label="Wrap edges"></button></div>
+        <div class="tg"><div>Show vision<small>ring around one tracked bird</small></div><button class="sw" role="switch" id="tVis" aria-checked="false" aria-label="Show vision"></button></div>
+        <div class="tg"><div>Night sky<small>shift dusk to blue hour</small></div><button class="sw" role="switch" id="tNight" aria-checked="false" aria-label="Night sky"></button></div>
+      </div>
+      <div class="row2"><button class="ghost" id="reset">Reset to defaults</button><button class="ghost" id="rand">Surprise me</button></div>
+      <p class="note">Hawks hunt for 12 seconds; seed pulls the flock for 8. Pillars stay until cleared. Settings save on this device.</p>
+    </section>
+    <section class="pane" data-pane="rules">
+      <div class="rule"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="none" stroke="#f6b26b" stroke-dasharray="3 3" opacity=".6"/><path d="M28 32l8-3-2 3 2 3z" fill="#f8ecdf"/><path d="M40 22l5-2-1 2 1 2z" fill="#b79e93"/><path d="M20 40l5-2-1 2 1 2z" fill="#b79e93"/><path d="M33 30l7-6M30 34l-7 5" stroke="#ef7f73" stroke-width="1.6"/></svg><div><h3>Separation</h3><p>Too close? Push away, weighted by how close. Keeps the flock from collapsing to a point.</p></div></div>
+      <div class="rule"><svg viewBox="0 0 64 64"><g fill="#b79e93"><path d="M14 20l8-3-2 3 2 3z"/><path d="M42 18l8-3-2 3 2 3z"/><path d="M40 44l8-3-2 3 2 3z"/></g><path d="M24 34l9-6-2 4 3 2z" fill="#f8ecdf"/><path d="M30 32h14" stroke="#ef7f73" stroke-width="1.6"/></svg><div><h3>Alignment</h3><p>Average the headings you can see and turn toward them. This is what makes the sky "flow".</p></div></div>
+      <div class="rule"><svg viewBox="0 0 64 64"><g fill="#b79e93"><path d="M12 16l7-2-2 2 2 2z"/><path d="M46 14l7-2-2 2 2 2z"/><path d="M44 48l7-2-2 2 2 2z"/><path d="M14 46l7-2-2 2 2 2z"/></g><circle cx="32" cy="32" r="3" fill="#f6b26b"/><path d="M50 30l7-2-2 2 2 2z" fill="#f8ecdf"/><path d="M48 30L36 32" stroke="#ef7f73" stroke-width="1.6"/></svg><div><h3>Cohesion</h3><p>Steer toward the centre of your neighbours. Too much and it clumps; too little and it frays.</p></div></div>
+      <p class="note">Order (bottom-left readout) is polarisation: 1.00 means every bird points the same way, 0 means pure chaos. Watch it jump when you raise alignment. Based on Craig Reynolds' 1987 "Boids" model.</p>
+    </section>
+  </div>
+</aside>
+<div class="sig">Concept build · 100 Builds Dare<br>Build 095 / 100</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const cv=$('#c'),ctx=cv.getContext('2d');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const KEY='murmur095';
+const DEF={sep:1.5,ali:1.0,coh:0.9,cnt:320,vis:46,spd:3.6,wnd:0,trails:false,wrap:false,showVis:false,night:false,preset:'starlings'};
+const PRESETS={
+  starlings:{sep:1.5,ali:1.0,coh:0.9,cnt:360,vis:46,spd:3.6},
+  fish:{sep:1.2,ali:2.4,coh:1.4,cnt:260,vis:38,spd:4.6},
+  gnats:{sep:0.6,ali:0.08,coh:2.6,cnt:220,vis:70,spd:2.6},
+  loners:{sep:3,ali:0.3,coh:0.1,cnt:160,vis:60,spd:2.2}
+};
+let S=Object.assign({},DEF);
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+let W=0,H=0,DPR=1;
+function resize(){DPR=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0)}
+addEventListener('resize',resize);resize();
+
+// birds in typed arrays
+const MAX=700;
+const px=new Float32Array(MAX),py=new Float32Array(MAX),vx=new Float32Array(MAX),vy=new Float32Array(MAX),ph=new Float32Array(MAX);
+let N=0;
+function spawn(i,x,y){px[i]=x??Math.random()*W;py[i]=y??Math.random()*H*.7;const a=Math.random()*6.283;vx[i]=Math.cos(a)*S.spd*.6;vy[i]=Math.sin(a)*S.spd*.6;ph[i]=Math.random()*6.283}
+function setCount(n){n=Math.max(0,Math.min(MAX,n|0));for(let i=N;i<n;i++)spawn(i,W*.5+(Math.random()-.5)*W*.4,H*.38+(Math.random()-.5)*H*.3);N=n}
+setCount(S.cnt);
+
+// world objects
+let hawks=[],seeds=[],stones=[];
+let tool='hawk',running=!RM,stepOnce=false;
+
+// spatial grid
+let cell=46,gw=1,gh=1,head=new Int32Array(1),next=new Int32Array(MAX);
+function buildGrid(){cell=Math.max(12,S.vis);gw=Math.ceil(W/cell)+1;gh=Math.ceil(H/cell)+1;const n=gw*gh;if(head.length<n)head=new Int32Array(n);head.fill(-1,0,n);
+  for(let i=0;i<N;i++){let cx=(px[i]/cell)|0,cy=(py[i]/cell)|0;cx=cx<0?0:cx>=gw?gw-1:cx;cy=cy<0?0:cy>=gh?gh-1:cy;const k=cy*gw+cx;next[i]=head[k];head[k]=i}}
+
+let orderSm=0,nbrSm=0;
+function step(dt){
+  buildGrid();
+  const vis=S.vis,vis2=vis*vis,sepR=vis*.42,sepR2=sepR*sepR,max=S.spd,min=max*.45,maxF=0.07*max;
+  let sumx=0,sumy=0,nb=0;const now=performance.now();
+  hawks=hawks.filter(h=>h.until>now);seeds=seeds.filter(s=>s.until>now);
+  for(let i=0;i<N;i++){
+    const x=px[i],y=py[i];let ax=0,ay=0,cx=0,cy=0,sx=0,sy=0,c=0;
+    const gx=(x/cell)|0,gy=(y/cell)|0;
+    for(let oy=-1;oy<=1;oy++){const yy=gy+oy;if(yy<0||yy>=gh)continue;
+      for(let ox=-1;ox<=1;ox++){const xx=gx+ox;if(xx<0||xx>=gw)continue;
+        for(let j=head[yy*gw+xx];j!==-1;j=next[j]){if(j===i)continue;
+          const dx=px[j]-x,dy=py[j]-y,d2=dx*dx+dy*dy;if(d2>vis2)continue;
+          c++;ax+=vx[j];ay+=vy[j];cx+=px[j];cy+=py[j];
+          if(d2<sepR2&&d2>0.0001){const inv=1/d2;sx-=dx*inv;sy-=dy*inv}
+        }}}
+    let fx=0,fy=0;
+    if(c){ax/=c;ay/=c;let l=Math.hypot(ax,ay)||1;fx+=(ax/l*max-vx[i])*S.ali*.05;fy+=(ay/l*max-vy[i])*S.ali*.05;
+      cx=cx/c-x;cy=cy/c-y;l=Math.hypot(cx,cy)||1;fx+=(cx/l*max-vx[i])*S.coh*.03;fy+=(cy/l*max-vy[i])*S.coh*.03;
+      fx+=sx*S.sep*sepR*.06;fy+=sy*S.sep*sepR*.06;nb+=c}
+    // hawks
+    for(const h of hawks){const dx=x-h.x,dy=y-h.y,d=Math.hypot(dx,dy);if(d<150&&d>0){const k=(1-d/150)*0.9;fx+=dx/d*k*max;fy+=dy/d*k*max}}
+    for(const s of seeds){const dx=s.x-x,dy=s.y-y,d=Math.hypot(dx,dy);if(d>8&&d<520){fx+=dx/d*.05*max*.6;fy+=dy/d*.05*max*.6}}
+    for(const s of stones){const dx=x-s.x,dy=y-s.y,d=Math.hypot(dx,dy),r=s.r+26;if(d<r&&d>0){const k=(1-d/r)*1.4;fx+=dx/d*k*max;fy+=dy/d*k*max}}
+    // limit steering
+    let fl=Math.hypot(fx,fy),lim=maxF*(hawks.length?4:1.6);if(fl>lim){fx=fx/fl*lim;fy=fy/fl*lim}
+    let nvx=vx[i]+fx+S.wnd*.04,nvy=vy[i]+fy;
+    // edges
+    if(!S.wrap){const m=Math.min(80,W*.08),t=.18;if(x<m)nvx+=t*(1-x/m);else if(x>W-m)nvx-=t*(1-(W-x)/m);if(y<m)nvy+=t*(1-y/m);else if(y>H*.86-m)nvy-=t*(1-(H*.86-y)/m)*1.2}
+    let sp=Math.hypot(nvx,nvy);const mx=hawks.length?max*1.5:max;if(sp>mx){nvx=nvx/sp*mx;nvy=nvy/sp*mx}else if(sp<min){sp=sp||1;nvx=nvx/sp*min;nvy=nvy/sp*min}
+    vx[i]=nvx;vy[i]=nvy;sp=Math.hypot(nvx,nvy)||1;sumx+=nvx/sp;sumy+=nvy/sp;
+  }
+  for(let i=0;i<N;i++){px[i]+=vx[i]*dt;py[i]+=vy[i]*dt;ph[i]+=.35*dt;
+    if(S.wrap){if(px[i]<0)px[i]+=W;else if(px[i]>W)px[i]-=W;if(py[i]<0)py[i]+=H;else if(py[i]>H)py[i]-=H}
+    else{px[i]=Math.max(-20,Math.min(W+20,px[i]));py[i]=Math.max(-20,Math.min(H+20,py[i]))}}
+  const ord=N?Math.hypot(sumx,sumy)/N:0;orderSm+=(ord-orderSm)*.08;nbrSm+=((N?nb/N:0)-nbrSm)*.08;
+}
+
+function draw(){
+  if(S.trails){ctx.globalCompositeOperation='destination-out';ctx.fillStyle='rgba(0,0,0,.16)';ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over'}
+  else ctx.clearRect(0,0,W,H);
+  const now=performance.now();
+  // stones
+  for(const s of stones){const g=ctx.createRadialGradient(s.x,s.y-s.r*.3,2,s.x,s.y,s.r);g.addColorStop(0,'rgba(60,40,60,.95)');g.addColorStop(1,'rgba(20,15,26,.95)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.283);ctx.fill();ctx.strokeStyle='rgba(246,178,107,.35)';ctx.lineWidth=1;ctx.stroke()}
+  // seeds
+  for(const s of seeds){const k=Math.max(0,(s.until-now)/8000);ctx.fillStyle=`rgba(255,226,170,${.25+.6*k})`;for(let a=0;a<9;a++){const r=6+((a*37)%14),an=a*.7+s.x;ctx.beginPath();ctx.arc(s.x+Math.cos(an)*r,s.y+Math.sin(an)*r,1.8,0,6.283);ctx.fill()}
+    ctx.strokeStyle=`rgba(255,226,170,${.35*k})`;ctx.beginPath();ctx.arc(s.x,s.y,24+(1-k)*30,0,6.283);ctx.stroke()}
+  // birds
+  ctx.fillStyle=S.night?'#0a0d18':'#140f1a';ctx.beginPath();
+  const sz=N>450?3.4:4.2;
+  for(let i=0;i<N;i++){const x=px[i],y=py[i],s=Math.hypot(vx[i],vy[i])||1,c=vx[i]/s,n=vy[i]/s,f=Math.sin(ph[i])*.55;
+    const L=sz*1.7,B=sz*(.75+f*.35);
+    ctx.moveTo(x+c*L,y+n*L);ctx.lineTo(x-c*sz-n*B*1.4,y-n*sz+c*B*1.4);ctx.lineTo(x-c*sz*.35,y-n*sz*.35);ctx.lineTo(x-c*sz+n*B*1.4,y-n*sz-c*B*1.4);ctx.closePath()}
+  ctx.fill();
+  if(S.showVis&&N){const x=px[0],y=py[0];ctx.strokeStyle='rgba(246,178,107,.8)';ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(x,y,S.vis,0,6.283);ctx.stroke();ctx.setLineDash([]);ctx.strokeStyle='rgba(239,127,115,.75)';ctx.beginPath();ctx.arc(x,y,S.vis*.42,0,6.283);ctx.stroke();ctx.fillStyle='#f6b26b';ctx.beginPath();ctx.arc(x,y,3,0,6.283);ctx.fill()}
+  // hawks
+  for(const h of hawks){const k=Math.max(0,(h.until-now)/12000);ctx.save();ctx.translate(h.x,h.y);ctx.rotate(h.a);ctx.fillStyle=`rgba(80,20,24,${.6+.4*k})`;ctx.beginPath();const f=Math.sin(now/90)*3;ctx.moveTo(14,0);ctx.lineTo(-6,-16-f);ctx.lineTo(-2,0);ctx.lineTo(-6,16+f);ctx.closePath();ctx.fill();ctx.restore();
+    ctx.strokeStyle=`rgba(239,127,115,${.35*k})`;ctx.beginPath();ctx.arc(h.x,h.y,150,0,6.283);ctx.stroke()}
+}
+function moveHawks(dt){for(const h of hawks){if(h.follow&&pointer.down){const dx=pointer.x-h.x,dy=pointer.y-h.y;h.x+=dx*.25;h.y+=dy*.25;if(Math.abs(dx)+Math.abs(dy)>1)h.a=Math.atan2(dy,dx)}
+  else{ // chase flock centre-ish: nearest bird
+    let best=-1,bd=1e9;for(let i=0;i<N;i+=3){const d=(px[i]-h.x)**2+(py[i]-h.y)**2;if(d<bd){bd=d;best=i}}
+    if(best>=0){const ta=Math.atan2(py[best]-h.y,px[best]-h.x);let da=ta-h.a;da=Math.atan2(Math.sin(da),Math.cos(da));h.a+=da*.06*dt}
+    const sp=S.spd*1.25;h.x+=Math.cos(h.a)*sp*dt;h.y+=Math.sin(h.a)*sp*dt;h.x=Math.max(0,Math.min(W,h.x));h.y=Math.max(0,Math.min(H,h.y))}}}
+
+// loop
+let last=performance.now(),fpsT=0,fpsN=0,raf=0;
+function loop(t){raf=requestAnimationFrame(loop);let dt=Math.min(2.5,(t-last)/16.67);last=t;
+  if(running||stepOnce){step(stepOnce?1:dt);moveHawks(stepOnce?1:dt);stepOnce=false}
+  draw();fpsN++;fpsT+=t-(loop.p||t);loop.p=t;
+  if(fpsT>500){hF.textContent=Math.round(fpsN*1000/fpsT);fpsT=0;fpsN=0;hN.textContent=N;hO.textContent=orderSm.toFixed(2);hK.textContent=nbrSm.toFixed(1)}}
+const hN=$('#hN'),hO=$('#hO'),hK=$('#hK'),hF=$('#hF');
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnimationFrame(raf);else{last=performance.now();loop.p=0;raf=requestAnimationFrame(loop)}});
+// warm-up so the first frame shows a flock, not noise
+for(let k=0;k<60;k++)step(1);
+raf=requestAnimationFrame(loop);
+
+// pointer
+const pointer={x:0,y:0,down:false};
+cv.addEventListener('pointerdown',e=>{pointer.x=e.clientX;pointer.y=e.clientY;pointer.down=true;cv.setPointerCapture(e.pointerId);
+  const now=performance.now(),x=e.clientX,y=e.clientY;
+  if(tool==='hawk'){if(hawks.length>=3)hawks.shift();hawks.push({x,y,a:0,until:now+12000,follow:true});}
+  else if(tool==='seed'){if(seeds.length>=4)seeds.shift();seeds.push({x,y,until:now+8000})}
+  else if(tool==='stone'){if(stones.length>=10)stones.shift();stones.push({x,y,r:14+Math.random()*12})}
+  else if(tool==='erase'){const i=stones.findIndex(s=>Math.hypot(s.x-x,s.y-y)<s.r+16);if(i>=0)stones.splice(i,1);else{stones=[];hawks=[];seeds=[];toast('Sky cleared')}}
+  if(!running&&tool!=='erase'){draw()}});
+cv.addEventListener('pointermove',e=>{pointer.x=e.clientX;pointer.y=e.clientY});
+const up=()=>{pointer.down=false;hawks.forEach(h=>h.follow=false)};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+
+// ui
+const toastEl=$('#toast');let tt;
+function toast(m){toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('show'),1700)}
+const SL={sep:v=>v.toFixed(2),ali:v=>v.toFixed(2),coh:v=>v.toFixed(2),cnt:v=>v,vis:v=>v+' px',spd:v=>v.toFixed(1),wnd:v=>(v>0?'→ ':v<0?'← ':'')+Math.abs(v).toFixed(2)};
+function paintRange(el){const p=(el.value-el.min)/(el.max-el.min)*100;el.style.setProperty('--p',p+'%')}
+function syncUI(){for(const k in SL){const el=$('#'+k);el.value=S[k];$('#o-'+k).textContent=SL[k](+S[k]);paintRange(el)}
+  $$('#presets button').forEach(b=>b.classList.toggle('on',b.dataset.preset===S.preset));
+  $('#tTrails').setAttribute('aria-checked',S.trails);$('#tWrap').setAttribute('aria-checked',S.wrap);$('#tVis').setAttribute('aria-checked',S.showVis);$('#tNight').setAttribute('aria-checked',S.night);
+  document.body.classList.toggle('night',S.night);setNight()}
+function setNight(){const r=document.documentElement.style;if(S.night){r.setProperty('--sky0','#060a17');r.setProperty('--sky1','#10203d');r.setProperty('--sky2','#2c4a74');r.setProperty('--sky3','#6c86ad');r.setProperty('--sky4','#b9c7d9')}else['--sky0','--sky1','--sky2','--sky3','--sky4'].forEach(p=>r.removeProperty(p))}
+for(const k in SL){const el=$('#'+k);el.addEventListener('input',()=>{S[k]=+el.value;$('#o-'+k).textContent=SL[k](S[k]);paintRange(el);if(k==='cnt')setCount(S[k]);if(['sep','ali','coh','vis','spd','cnt'].includes(k)){S.preset='';$$('#presets button').forEach(b=>b.classList.remove('on'))}save()})}
+$('#presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;Object.assign(S,PRESETS[b.dataset.preset]);S.preset=b.dataset.preset;setCount(S.cnt);syncUI();save();toast(b.querySelector('b').textContent+' loaded')});
+function setRun(r){running=r;$('#play').setAttribute('aria-pressed',r);$('#playTxt').textContent=r?'Pause':'Play';$('#playIco').innerHTML=r?'<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>':'<path d="M7 5l12 7-12 7z"/>'}
+setRun(running);
+$('#play').addEventListener('click',()=>setRun(!running));
+$('#step').addEventListener('click',()=>{if(running)setRun(false);stepOnce=true});
+$('#scatter').addEventListener('click',()=>{for(let i=0;i<N;i++){const a=Math.random()*6.283;vx[i]=Math.cos(a)*S.spd*1.4;vy[i]=Math.sin(a)*S.spd*1.4}toast('Scattered');if(!running)stepOnce=true});
+$('#snap').addEventListener('click',()=>{const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;const g=o.getContext('2d'),cs=getComputedStyle(document.documentElement);
+  const gr=g.createLinearGradient(0,0,0,o.height);['--sky0','--sky1','--sky2','--sky3','--sky4'].forEach((p,i)=>gr.addColorStop([0,.3,.62,.84,1][i],cs.getPropertyValue(p).trim()||'#000'));g.fillStyle=gr;g.fillRect(0,0,o.width,o.height);g.drawImage(cv,0,0);
+  g.fillStyle='rgba(248,236,223,.8)';g.font=`italic ${Math.round(22*DPR)}px "Bodoni Moda",serif`;g.fillText('Murmur · '+N+' birds',18*DPR,o.height-20*DPR);
+  const a=document.createElement('a');a.download='murmur-'+Date.now()+'.png';a.href=o.toDataURL('image/png');a.click();toast('PNG saved')});
+$$('.tabs button').forEach(b=>b.addEventListener('click',()=>{$$('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));$$('.pane').forEach(p=>p.classList.toggle('on',p.dataset.pane===b.dataset.tab));openPanel(true)}));
+$('#tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tool=b.dataset.tool;$$('#tools button').forEach(x=>x.classList.toggle('on',x===b));document.body.className=document.body.className.replace(/tool-\w+/,'')+' tool-'+tool;
+  toast({hawk:'Tap or drag the sky to release a hawk',seed:'Tap to scatter seed',stone:'Tap to raise a pillar',erase:'Tap a pillar to remove it, or empty sky to clear all'}[tool]);if(matchMedia('(max-width:760px)').matches)openPanel(false)});
+function sw(id,key,after){$(id).addEventListener('click',()=>{S[key]=!S[key];$(id).setAttribute('aria-checked',S[key]);if(after)after();save()})}
+sw('#tTrails','trails');sw('#tWrap','wrap');sw('#tVis','showVis');sw('#tNight','night',setNight);
+$('#reset').addEventListener('click',()=>{S=Object.assign({},DEF);setCount(S.cnt);syncUI();save();toast('Defaults restored')});
+$('#rand').addEventListener('click',()=>{const r=(a,b,s)=>Math.round((a+Math.random()*(b-a))/s)*s;S.sep=r(.4,2.6,.05);S.ali=r(.1,2.6,.05);S.coh=r(.1,2.4,.05);S.vis=r(24,90,1);S.spd=r(2,5.5,.1);S.preset='';syncUI();save();toast('New rules, same birds')});
+const panel=$('#panel');
+function openPanel(o){panel.classList.toggle('open',o);document.body.classList.toggle('popen',o);$('#grab').setAttribute('aria-expanded',o)}
+$('#grab').addEventListener('click',()=>openPanel(!panel.classList.contains('open')));
+addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.code==='Space'){e.preventDefault();setRun(!running)}else if(e.key==='s')$('#scatter').click()});
+syncUI();
+if(RM)toast('Reduced motion: press Play to start');
+})();
+</script>
+</body>
+</html>

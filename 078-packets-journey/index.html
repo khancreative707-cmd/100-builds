@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Packet's Journey · What happens when you type a URL</title>
+<meta name="description" content="An animated, step-by-step explainer of DNS resolution, TCP and TLS handshakes, routing hops, HTTP and packet reassembly, with a live latency waterfall.">
+<meta name="theme-color" content="#0c0d10">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c0d10'/%3E%3Cpath d='M7 22 L14 12 L19 18 L25 9' fill='none' stroke='%23c5f06a' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='9' r='3' fill='%23ffb547'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;900&family=Red+Hat+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0d10;--bg2:#101217;--panel:#14161c;--panel2:#1a1d24;--line:#252932;--line2:#323743;
+  --ink:#ece9e1;--ink2:#b9b6ae;--mute:#7f838d;
+  --dns:#c5f06a;--tcp:#ffb547;--tls:#b69cff;--http:#ff7a6b;--dl:#5fe0b7;--nav:#e9e6df;
+  --r:14px;--mono:'Red Hat Mono',ui-monospace,monospace;--sans:'Red Hat Display',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5;
+  background-image:radial-gradient(1200px 600px at 85% -10%,rgba(197,240,106,.06),transparent 60%),radial-gradient(900px 500px at -10% 30%,rgba(182,156,255,.05),transparent 60%);min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding:18px clamp(14px,3vw,32px) 28px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.mark{width:42px;height:42px;flex:none;border-radius:12px;background:var(--panel);border:1px solid var(--line2);display:grid;place-items:center}
+h1{margin:0;font-size:clamp(22px,3.2vw,32px);font-weight:900;letter-spacing:-.02em;line-height:1.05}
+.brand p{margin:3px 0 0;color:var(--mute);font-size:14px}
+.sig{font-family:var(--mono);font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:5px 10px;white-space:nowrap}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-bottom:16px}
+.addr{flex:1 1 420px;display:flex;align-items:center;background:var(--panel);border:1px solid var(--line2);border-radius:12px;padding:4px 4px 4px 12px;transition:border-color .2s,box-shadow .2s;min-width:0}
+.addr:focus-within{border-color:var(--dns);box-shadow:0 0 0 3px rgba(197,240,106,.14)}
+.addr.bad{border-color:var(--http);box-shadow:0 0 0 3px rgba(255,122,107,.15)}
+.lock{width:16px;height:16px;flex:none;margin-right:8px;color:var(--dl)}
+.lock.open{color:var(--http)}
+.addr input{flex:1;min-width:0;background:none;border:0;outline:0;font-family:var(--mono);font-size:15px;padding:8px 4px}
+.go{border:0;border-radius:9px;background:var(--dns);color:#141a06;font-weight:700;padding:8px 14px;cursor:pointer;transition:transform .15s,filter .15s}
+.go:hover{filter:brightness(1.08)}.go:active{transform:scale(.97)}
+.err{flex-basis:100%;margin:-6px 0 0;color:var(--http);font-family:var(--mono);font-size:12px;min-height:0}
+.err:empty{display:none}
+.toggles{display:flex;gap:16px;flex-wrap:wrap}
+.sw{display:flex;align-items:center;gap:9px;cursor:pointer;font-weight:500;font-size:14px;user-select:none}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.track{width:38px;height:22px;border-radius:99px;background:var(--line2);position:relative;transition:background .2s}
+.track::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--ink);transition:transform .22s cubic-bezier(.3,.7,.2,1)}
+.sw input:checked+.track{background:var(--dl)}
+.sw input:checked+.track::after{transform:translateX(16px);background:#0c0d10}
+.sw input:focus-visible+.track{outline:2px solid var(--dns);outline-offset:2px}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) 360px;grid-template-areas:"stage side" "ctrl ctrl" "wf log"}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.stage{grid-area:stage;padding:10px 10px 6px;position:relative;overflow:hidden;min-width:0}
+.stagehead{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;color:var(--mute);padding:2px 6px 6px;flex-wrap:wrap}
+.live{width:7px;height:7px;border-radius:50%;background:var(--dl);box-shadow:0 0 0 0 rgba(95,224,183,.6);animation:ping 2s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 8px rgba(95,224,183,0)}100%{box-shadow:0 0 0 0 rgba(95,224,183,0)}}
+.legend{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:0}
+#svg{width:100%;height:auto;display:block}
+.side{grid-area:side;display:flex;flex-direction:column;gap:14px;min-width:0}
+.stepcard{padding:16px 18px;min-height:220px}
+.phase{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.05);color:var(--c,var(--ink))}
+.phase::before{content:"";width:7px;height:7px;border-radius:2px;background:var(--c,var(--ink))}
+.stepcard h2{font-size:22px;line-height:1.15;margin:12px 0 8px;letter-spacing:-.01em}
+.stepcard p{margin:0;color:var(--ink2);font-size:15px}
+.stepcard code{font-family:var(--mono);font-size:.9em;color:var(--ink);background:var(--panel2);padding:1px 5px;border-radius:5px}
+.cost{margin-top:12px;font-family:var(--mono);font-size:12px;color:var(--mute)}
+.reasm{display:none;margin-top:14px;gap:6px}
+.reasm.on{display:flex}
+.slot{flex:1;height:38px;border:1px dashed var(--line2);border-radius:8px;display:grid;place-items:center;font-family:var(--mono);font-size:11px;color:var(--mute);transition:all .25s}
+.slot.in{border-style:solid;border-color:var(--dl);background:rgba(95,224,183,.12);color:var(--ink)}
+.insp{padding:14px 18px}
+h3{margin:0 0 10px;font-size:13px;font-family:var(--mono);font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);display:flex;align-items:baseline;gap:8px}
+h3 small{font-weight:400;letter-spacing:0;text-transform:none;font-size:11px;color:var(--mute);opacity:.8}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 14px;font-family:var(--mono);font-size:12.5px}
+dt{color:var(--mute)}dd{margin:0;color:var(--ink);word-break:break-all}
+.empty{color:var(--mute);font-family:var(--mono);font-size:12.5px;grid-column:1/-1}
+.ctrl{grid-area:ctrl;padding:12px 14px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;min-width:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);cursor:pointer;font-weight:700;font-size:14px;transition:background .15s,border-color .15s,transform .12s}
+.btn:hover{border-color:var(--mute);background:#20242c}
+.btn:active{transform:scale(.96)}
+.btn:focus-visible,.chip:focus-visible,select:focus-visible{outline:2px solid var(--dns);outline-offset:2px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.primary{background:var(--dns);color:#141a06;border-color:var(--dns);min-width:104px}
+.btn.primary:hover{filter:brightness(1.06);background:var(--dns)}
+.btn svg{width:16px;height:16px}
+.speed{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;color:var(--mute);margin-left:auto}
+select{background:var(--panel2);border:1px solid var(--line2);border-radius:9px;height:36px;padding:0 8px;cursor:pointer}
+.prog{flex:1 1 100%;height:4px;background:var(--line);border-radius:4px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--dns),var(--tcp),var(--tls),var(--http),var(--dl));transition:width .2s}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.chip{flex:none;border:1px solid var(--line2);background:transparent;border-radius:8px;padding:5px 9px;font-family:var(--mono);font-size:11.5px;cursor:pointer;color:var(--ink2);display:flex;align-items:center;gap:6px;transition:all .15s}
+.chip b{width:6px;height:6px;border-radius:2px;background:var(--c)}
+.chip:hover{border-color:var(--c);color:var(--ink)}
+.chip.done{color:var(--mute)}
+.chip.cur{background:var(--c);color:#0c0d10;border-color:var(--c)}
+.chip.cur b{background:#0c0d10}
+.wf{grid-area:wf;padding:14px 18px 16px;min-width:0}
+.wrow{display:grid;grid-template-columns:118px 1fr 60px;align-items:center;gap:10px;padding:5px 0;font-size:13px;transition:opacity .2s}
+.wrow .nm{color:var(--ink2);font-weight:500;white-space:nowrap}
+.wrow.act .nm{color:var(--ink)}
+.wrow .ms{font-family:var(--mono);font-size:12px;color:var(--mute);text-align:right}
+.wrow.off{opacity:.38}
+.lane{position:relative;height:14px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 10%);border-radius:3px}
+.lane i{position:absolute;top:2px;bottom:2px;border-radius:3px;background:var(--c);opacity:.35;transition:left .45s cubic-bezier(.3,.7,.2,1),width .45s cubic-bezier(.3,.7,.2,1),opacity .2s}
+.lane i.fill{opacity:1;width:0;transition:none}
+.wrow.act .lane i:first-child{opacity:.55}
+.head{position:relative;height:0}
+.wbox{position:relative}
+.playhead{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);border-radius:2px;box-shadow:0 0 10px rgba(255,255,255,.5);pointer-events:none}
+.wtot{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);margin-top:8px;padding-top:10px;gap:10px;flex-wrap:wrap}
+.wtot strong{font-size:22px;font-weight:900;letter-spacing:-.02em}
+.wtot span{font-family:var(--mono);font-size:12px;color:var(--mute)}
+.deltas{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.delta{font-family:var(--mono);font-size:11.5px;padding:4px 8px;border-radius:7px;background:var(--panel2);color:var(--ink2);border:1px solid var(--line)}
+.log{grid-area:log;padding:14px 18px;min-width:0;display:flex;flex-direction:column}
+pre{margin:0;flex:1;min-height:180px;max-height:260px;overflow:auto;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px;font-family:var(--mono);font-size:12px;line-height:1.65;color:var(--ink2);white-space:pre-wrap;word-break:break-word}
+pre .p{color:var(--mute)}
+pre .t{color:var(--c)}
+pre .cur{color:var(--ink)}
+.caret{display:inline-block;width:7px;height:13px;background:var(--dns);vertical-align:-2px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+footer{margin-top:22px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:var(--mute);font-size:12.5px;font-family:var(--mono)}
+footer a{color:var(--ink2)}
+/* svg */
+.zone{fill:none;stroke:var(--line);stroke-dasharray:3 5}
+.zlabel{font-family:var(--mono);font-size:11px;fill:var(--mute);letter-spacing:.08em;text-transform:uppercase}
+.edge{fill:none;stroke:var(--line2);stroke-width:1.6;transition:stroke .3s}
+.edge.hot{stroke:var(--c);stroke-width:2.2;stroke-dasharray:6 6;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-24}}
+.node rect{fill:var(--panel2);stroke:var(--line2);stroke-width:1.2;transition:stroke .3s,fill .3s}
+.node.act rect,.node.act circle.rt{stroke:var(--c);fill:#1e222b}
+.node circle.rt{fill:var(--panel2);stroke:var(--line2);stroke-width:1.2}
+.node .nl{font-family:var(--sans);font-weight:700;fill:var(--ink);font-size:13px}
+.node .ns{font-family:var(--mono);fill:var(--mute);font-size:10px}
+.node .ic{stroke:var(--ink2);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node.act .ic{stroke:var(--c)}
+.badge rect{fill:rgba(197,240,106,.14);stroke:var(--dns);stroke-width:1}
+.badge text{font-family:var(--mono);font-size:9.5px;fill:var(--dns)}
+.pk rect{stroke:none}
+.pk text{font-family:var(--mono);font-size:11px;font-weight:600;fill:#0c0d10}
+.pulse{fill:none;stroke-width:2}
+.tick{font-family:var(--mono);font-size:11px;font-weight:600}
+@media (max-width:980px){
+  .grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "ctrl" "side" "wf" "log"}
+  .stepcard{min-height:0}
+}
+@media (max-width:560px){
+  .brand p{font-size:13px}.mark{width:36px;height:36px}
+  .sig{display:none}
+  .legend{display:none}
+  .wrow{grid-template-columns:92px 1fr 48px;gap:8px;font-size:12px}
+  .speed{margin-left:0}
+  .btn{padding:0 11px}
+  .stepcard h2{font-size:20px}
+}
+@media (prefers-reduced-motion:reduce){
+  .edge.hot,.live,.caret{animation:none}
+  *{transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 32 32"><path d="M5 23 L13 12 L19 18 L27 8" fill="none" stroke="#c5f06a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="27" cy="8" r="3.2" fill="#ffb547"/><circle cx="5" cy="23" r="2.4" fill="#b69cff"/></svg></div>
+      <div><h1>Packet's Journey</h1><p>Everything that happens between pressing Enter and seeing a page.</p></div>
+    </div>
+    <span class="sig">Build 078 / 100</span>
+  </header>
+
+  <section class="bar" aria-label="Settings">
+    <form class="addr" id="urlform" novalidate>
+      <svg class="lock" id="lock" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="2" fill="currentColor"/><path id="shackle" d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+      <input id="url" value="https://example.com/" spellcheck="false" autocomplete="off" autocapitalize="off" inputmode="url" aria-label="Address to visit">
+      <button type="submit" class="go">Go ↵</button>
+    </form>
+    <p class="err" id="err" role="alert"></p>
+    <div class="toggles">
+      <label class="sw"><input type="checkbox" id="cached"><span class="track"></span><span>Cached DNS</span></label>
+      <label class="sw"><input type="checkbox" id="https" checked><span class="track"></span><span>HTTPS</span></label>
+    </div>
+  </section>
+
+  <main class="grid">
+    <section class="card stage" aria-label="Network diagram">
+      <div class="stagehead"><span class="live"></span><span id="stepcount">step 1 / 1</span>
+        <span class="legend"><span><i style="background:var(--dns)"></i>DNS</span><span><i style="background:var(--tcp)"></i>TCP</span><span><i style="background:var(--tls)"></i>TLS</span><span><i style="background:var(--http)"></i>HTTP</span><span><i style="background:var(--dl)"></i>Data</span></span>
+      </div>
+      <svg id="svg" role="img" aria-label="Animated diagram of a packet travelling between browser, DNS servers, routers and web server"></svg>
+    </section>
+
+    <aside class="side">
+      <article class="card stepcard" aria-live="polite">
+        <span class="phase" id="phase">DNS</span>
+        <h2 id="title">—</h2>
+        <p id="desc"></p>
+        <div class="reasm" id="reasm"></div>
+        <div class="cost" id="cost"></div>
+      </article>
+      <article class="card insp">
+        <h3>Packet inspector</h3>
+        <dl id="hdr"></dl>
+      </article>
+    </aside>
+
+    <section class="card ctrl" aria-label="Playback">
+      <div class="row">
+        <button class="btn" id="reset" title="Restart (R)" aria-label="Restart"><svg viewBox="0 0 16 16"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v3h3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="btn" id="back" title="Previous step (←)" aria-label="Previous step"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="btn primary" id="play" aria-label="Play">▶ Play</button>
+        <button class="btn" id="step" title="Next step (→)" aria-label="Next step"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <label class="speed">speed
+          <select id="speed" aria-label="Playback speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+        </label>
+        <div class="prog"><i id="prog"></i></div>
+      </div>
+      <div class="chips" id="chips" role="list"></div>
+    </section>
+
+    <section class="card wf" aria-label="Latency waterfall">
+      <h3>Latency waterfall <small>illustrative ms</small></h3>
+      <div class="wbox" id="wf"></div>
+      <div class="wtot"><strong id="total">0 ms</strong><span>until the HTML is in the browser</span></div>
+      <div class="deltas" id="deltas"></div>
+    </section>
+
+    <section class="card log" aria-label="Wire log">
+      <h3>Wire log</h3>
+      <pre id="log"></pre>
+    </section>
+  </main>
+
+  <footer>
+    <span>Timings, IPs and hostnames are illustrative (documentation ranges); real numbers depend on distance, caches and protocol versions. TLS 1.3 shown simplified.</span>
+    <span>Explainer · Build 078 / 100 · Concept build · 100 Builds Dare</span>
+  </footer>
+</div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const NS='http://www.w3.org/2000/svg';
+const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COL={nav:'#e9e6df',dns:'#c5f06a',tcp:'#ffb547',tls:'#b69cff',http:'#ff7a6b',dl:'#5fe0b7'};
+const PHN={nav:'Navigate',dns:'DNS',tcp:'TCP',tls:'TLS',http:'HTTP',dl:'Data'};
+
+/* ---------- layouts ---------- */
+const LAY={
+ wide:{vb:[1000,520],w:136,h:50,rr:22,pos:{browser:[96,340],stub:[96,180],rec:[330,180],root:[560,72],tld:[740,72],auth:[910,72],r1:[280,440],r2:[450,355],r3:[620,445],r4:[775,360],server:[910,450]},
+   zones:[[20,20,960,232,'DNS · the internet\'s phone book',34,42],[200,300,780,200,'The network path · routers',214,322]],bend:{'rec-tld':45,'rec-auth':80}},
+ tall:{vb:[400,760],w:116,h:46,rr:20,pos:{browser:[72,430],stub:[72,300],rec:[250,210],root:[66,66],tld:[200,66],auth:[334,66],r1:[190,505],r2:[320,560],r3:[200,630],r4:[90,690],server:[300,700]},
+   zones:[[4,14,392,240,'DNS',16,32],[4,470,392,282,'Routers',16,488]],bend:{'rec-root':30,'rec-tld':0,'rec-auth':-20}}
+};
+const EDGES=[['browser','stub'],['stub','rec'],['rec','root'],['rec','tld'],['rec','auth'],['browser','r1'],['r1','r2'],['r2','r3'],['r3','r4'],['r4','server']];
+const ROUTE=['browser','r1','r2','r3','r4','server'];
+const ROUTERS={r1:['Router 1','home gateway'],r2:['Router 2','ISP edge'],r3:['Router 3','backbone / IX'],r4:['Router 4','hosting edge']};
+
+/* ---------- config ---------- */
+let cfg={url:'https://example.com/',cached:false,https:true};
+try{const s=JSON.parse(localStorage.getItem('pj078')||'null');if(s&&typeof s.url==='string')cfg=Object.assign(cfg,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('pj078',JSON.stringify(cfg))}catch(e){}};
+
+function parseUrl(raw){
+  let s=(raw||'').trim();if(!s)return {err:'Type an address, e.g. example.com'};
+  if(!/^[a-z]+:\/\//i.test(s))s=(cfg.https?'https://':'http://')+s;
+  let u;try{u=new URL(s)}catch(e){return {err:'That does not look like a URL.'}}
+  if(!/^https?:$/.test(u.protocol))return {err:'Only http:// and https:// are shown here.'};
+  const h=u.hostname.toLowerCase();
+  if(!/^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,62}$/.test(h))return {err:'Use a domain name with a dot, like news.example.org'};
+  return {host:h,scheme:u.protocol.slice(0,-1),path:u.pathname||'/'};
+}
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+
+/* ---------- step builder ---------- */
+function build(c){
+  const P=parseUrl(c.url),host=P.host,path=P.path,hs=hash(host),labels=host.split('.'),tld=labels[labels.length-1];
+  const apex=labels.slice(-2).join('.');
+  const ip=`203.0.113.${(hs%250)+2}`;const https=c.https,port=https?443:80,scheme=https?'https':'http';
+  const tldNs=(tld==='com'||tld==='net')?'a.gtld-servers.net':`a.nic.${tld}`;
+  const RTT=36+(hs>>>3)%28, half=Math.round(RTT/2), tAuth=22+(hs>>>7)%30, think=18+(hs>>>11)%40;
+  const sport=49152+(hs%16000);
+  const S=[];
+  S.push({ph:'nav',kind:'local',at:'browser',ms:0,title:'You press Enter',
+    desc:`The browser splits <code>${scheme}://${host}${path}</code> into scheme, host and path. It needs an IP address for <code>${host}</code> before any packet can leave.`,
+    log:[`$ open ${scheme}://${host}${path}`],hdr:{Scheme:scheme,Host:host,Path:path,Port:port}});
+  if(c.cached){
+    S.push({ph:'dns',kind:'msg',path:['browser','stub'],rt:true,label:`A? ${host}`,ret:`${ip} ✓ cached`,ms:1,title:'DNS cache hit',
+      desc:`The operating system's stub resolver already has <code>${host} → ${ip}</code> from an earlier visit, still within its TTL. No DNS packets leave your machine.`,
+      log:[`dns  cache HIT ${host} A ${ip} (ttl 212s left)`],hdr:{Query:`${host} IN A`,Answer:ip,Source:'local cache','TTL left':'212 s'},cache:1});
+  }else{
+    S.push({ph:'dns',kind:'msg',path:['browser','stub'],label:`A? ${host}`,ms:1,title:'Ask the stub resolver',
+      desc:`The browser hands the name to the OS stub resolver. Its cache is empty for this name, so it forwards the question to a recursive resolver (your ISP's, or one like 1.1.1.1).`,
+      log:[`dns  stub cache MISS ${host}`],hdr:{Query:`${host} IN A`,Cache:'miss',Via:'getaddrinfo()'}});
+    S.push({ph:'dns',kind:'msg',path:['stub','rec'],label:`A? ${host}`,ms:9,title:'Query the recursive resolver',
+      desc:`One UDP packet to port 53. The recursive resolver does the legwork: if it hasn't seen this name recently it asks the hierarchy, top down.`,
+      log:[`dns  → 192.0.2.53:53 A? ${host} (udp)`],hdr:{Proto:'UDP',Src:`192.168.1.24:${sport}`,Dst:'192.0.2.53:53',Flags:'RD (recursion desired)'}});
+    S.push({ph:'dns',kind:'msg',path:['rec','root'],rt:true,label:`A? ${host}`,ret:`ask .${tld}`,ms:24,title:'Root server: “try .'+tld+'”',
+      desc:`A root server doesn't know the answer, but it knows who runs <code>.${tld}</code> and returns a referral to those TLD name servers.`,
+      log:[`dns  → a.root-servers.net (198.41.0.4)`,`dns  ← referral: .${tld} NS ${tldNs}`],hdr:{Server:'a.root-servers.net',Answer:'(none)',Authority:`.${tld} NS ${tldNs}`}});
+    S.push({ph:'dns',kind:'msg',path:['rec','tld'],rt:true,label:`A? ${host}`,ret:`ask ns1.${apex}`,ms:26,title:`TLD server: “ask ${apex}'s server”`,
+      desc:`The <code>.${tld}</code> registry servers know which name servers are authoritative for <code>${apex}</code> and refer the resolver there.`,
+      log:[`dns  → ${tldNs}`,`dns  ← referral: ${apex} NS ns1.${apex}`],hdr:{Server:tldNs,Answer:'(none)',Authority:`${apex} NS ns1.${apex}`}});
+    S.push({ph:'dns',kind:'msg',path:['rec','auth'],rt:true,label:`A? ${host}`,ret:`A ${ip}`,ms:tAuth,title:'Authoritative answer',
+      desc:`<code>ns1.${apex}</code> owns the zone, so it answers for real: <code>${host} A ${ip}</code>, valid for 300 seconds (its TTL).`,
+      log:[`dns  → ns1.${apex}`,`dns  ← ANSWER ${host} 300 IN A ${ip}`],hdr:{Server:`ns1.${apex}`,Answer:`${host} A ${ip}`,TTL:'300 s',Flags:'AA (authoritative)'}});
+    S.push({ph:'dns',kind:'msg',path:['rec','stub','browser'],label:ip,ms:9,title:'Answer returned and cached',
+      desc:`The answer travels back. The recursive resolver and your OS both cache it, so the next lookup within 300 s is a cache hit — try the <b>Cached DNS</b> toggle.`,
+      log:[`dns  cached ${host} → ${ip} (recursive + stub)`],hdr:{Answer:ip,'Cached at':'resolver, OS',TTL:'300 s'},cache:1});
+  }
+  S.push({ph:'tcp',kind:'hops',path:ROUTE,label:'SYN',ttl:64,ms:half,title:'TCP handshake · SYN',
+    desc:`To talk reliably the browser opens a TCP connection to <code>${ip}:${port}</code>. The SYN packet hops router to router; every router decrements its <b>TTL</b> so a looping packet eventually dies.`,
+    log:[`tcp  → ${ip}:${port} SYN seq=0 ttl=64`],hdr:{Src:`192.168.1.24:${sport}`,Dst:`${ip}:${port}`,Flags:'SYN',Seq:'0 (relative)',TTL:'64 → 60 on arrival'}});
+  S.push({ph:'tcp',kind:'hops',path:[...ROUTE].reverse(),label:'SYN-ACK',ttl:64,ms:half,title:'TCP handshake · SYN-ACK',
+    desc:`The server agrees and acknowledges your sequence number with its own. It travels the reverse path (in real life it may take a different one).`,
+    log:[`tcp  ← SYN-ACK seq=0 ack=1 ttl=60`],hdr:{Src:`${ip}:${port}`,Dst:`192.168.1.24:${sport}`,Flags:'SYN, ACK',Ack:'1'}});
+  S.push({ph:'tcp',kind:'hops',path:ROUTE,label:'ACK',ttl:64,ms:0,title:'TCP handshake · ACK',
+    desc:`The final ACK completes the three-way handshake. The browser doesn't wait for it to arrive, so it costs no extra time: one round trip (~${RTT} ms) for TCP in total.`,
+    log:[`tcp  → ACK — connection ESTABLISHED`],hdr:{Flags:'ACK',Seq:'1',Ack:'1',State:'ESTABLISHED'}});
+  if(https){
+    S.push({ph:'tls',kind:'hops',path:ROUTE,label:'ClientHello',ttl:64,ms:half,title:'TLS · ClientHello',
+      desc:`Now encryption. The browser offers TLS 1.3 cipher suites and a key share, and names the site it wants via <b>SNI</b> (<code>${host}</code>, still readable on the wire).`,
+      log:[`tls  → ClientHello (TLS 1.3, SNI=${host}, key_share x25519)`],hdr:{Record:'Handshake',Version:'TLS 1.3',SNI:host,KeyShare:'x25519'}});
+    S.push({ph:'tls',kind:'hops',path:[...ROUTE].reverse(),label:'ServerHello+Cert',ttl:64,ms:half,title:'TLS · ServerHello + certificate',
+      desc:`The server picks a cipher, sends its key share, then (already encrypted) its certificate for <code>${host}</code>, a signature proving it holds the private key, and Finished. Simplified: real flights hold several records.`,
+      log:[`tls  ← ServerHello, {Certificate CN=${host}}, {CertificateVerify}, {Finished}`],hdr:{Cipher:'TLS_AES_128_GCM_SHA256',Cert:`CN=${host}`,Issuer:'Example CA (illustrative)'}});
+    S.push({ph:'tls',kind:'hops',path:ROUTE,label:'Finished',ttl:64,ms:0,title:'TLS · client Finished',
+      desc:`The browser checks the certificate chain and hostname, derives the session keys and sends Finished. TLS 1.3 needs just one round trip; the request can ride right behind it.`,
+      log:[`tls  → {Finished} — keys derived, channel encrypted 🔒`],hdr:{Status:'cert valid ✓',Keys:'derived (HKDF)',Cost:`1 RTT ≈ ${RTT} ms`}});
+  }
+  S.push({ph:'http',kind:'hops',path:ROUTE,label:https?'GET 🔒':'GET /',ttl:64,ms:half,title:'HTTP request',
+    desc:https?`The browser sends <code>GET ${path}</code> with headers like <code>Host: ${host}</code>. Routers only see IPs, ports and encrypted bytes.`
+      :`The browser sends <code>GET ${path}</code> with <code>Host: ${host}</code> in <b>plain text</b> — every router on the path could read or alter it.`,
+    log:[`http → GET ${path} HTTP/1.1`,`http   Host: ${host}${https?'   [encrypted]':'   [PLAINTEXT]'}`],
+    hdr:https?{Payload:'TLS application data',Visible:`${ip}:443 only`,Inner:`GET ${path} · Host: ${host}`}:{Payload:`GET ${path} HTTP/1.1`,Host:host,Visible:'everything (plaintext)'}});
+  S.push({ph:'http',kind:'local',at:'server',ms:think,title:'Server thinks',
+    desc:`The server routes the request, maybe hits a cache or database, and renders the HTML. This wait is part of <b>Time To First Byte</b>.`,
+    log:[`srv  handling GET ${path} … ${think} ms`],hdr:{Status:'200 OK','Content-Type':'text/html','Content-Length':'5,600 bytes'}});
+  S.push({ph:'dl',kind:'split',path:[...ROUTE].reverse(),ms:half+14,title:'Response split into packets',
+    desc:`5.6 KB doesn't fit in one packet (max ~1,460 bytes of payload each), so TCP splits it into 4 numbered segments. They can arrive out of order; TCP reorders them by sequence number and ACKs.`,
+    log:[`tcp  ← seg 1 seq=1     len=1460`,`tcp  ← seg 3 seq=2921  len=1460 (early)`,`tcp  ← seg 2 seq=1461  len=1460`,`tcp  ← seg 4 seq=4381  len=1220`,`tcp  reassembled 5600 bytes in order ✓`],
+    hdr:{Segments:'4 × ≤1460 B',Order:'1, 3, 2, 4 → 1, 2, 3, 4',Status:'200 OK'}});
+  S.push({ph:'nav',kind:'local',at:'browser',ms:0,title:'Page assembled',
+    desc:`HTML in hand, the browser parses it, finds CSS, scripts and images, and fetches those too — reusing this warm connection, so they skip DNS, TCP${https?' and TLS':''}.`,
+    log:[`done ${host} HTML loaded — parsing, then rendering`],hdr:{Bytes:'5,600',Connection:'kept alive',Next:'subresources'}});
+  return {S,host,ip,RTT,https,cached:c.cached};
+}
+
+/* ---------- state ---------- */
+let model, st={i:0,t:0,playing:false,hold:0,speed:1};
+const svg=$('#svg');
+let lay,G={},nodeEls={},edgeEls={},pkLayer,fxLayer,badgeLayer;
+
+function draw(){
+  const L=LAY[lay];svg.setAttribute('viewBox',`0 0 ${L.vb[0]} ${L.vb[1]}`);svg.innerHTML='';nodeEls={};edgeEls={};
+  const defs=mk('defs',{},svg);const pat=mk('pattern',{id:'dots',width:20,height:20,patternUnits:'userSpaceOnUse'},defs);mk('circle',{cx:1,cy:1,r:1,fill:'#22252d'},pat);
+  const gl=mk('filter',{id:'glow',x:'-50%',y:'-50%',width:'200%',height:'200%'},defs);mk('feGaussianBlur',{stdDeviation:5},gl);
+  mk('rect',{width:L.vb[0],height:L.vb[1],fill:'url(#dots)'},svg);
+  for(const z of L.zones){mk('rect',{x:z[0],y:z[1],width:z[2],height:z[3],rx:14,class:'zone'},svg);const t=mk('text',{x:z[5],y:z[6],class:'zlabel'},svg);t.textContent=z[4]}
+  const eg=mk('g',{},svg);
+  for(const [a,b] of EDGES){const A=L.pos[a],B=L.pos[b];let d;const bend=L.bend[a+'-'+b];
+    if(bend){const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2,dx=B[0]-A[0],dy=B[1]-A[1],len=Math.hypot(dx,dy);d=`M${A[0]},${A[1]} Q${mx-dy/len*bend},${my+dx/len*bend} ${B[0]},${B[1]}`}
+    else d=`M${A[0]},${A[1]} L${B[0]},${B[1]}`;
+    const p=mk('path',{d,class:'edge'},eg);edgeEls[a+'-'+b]={el:p,len:p.getTotalLength()};}
+  badgeLayer=mk('g',{},svg);
+  const ng=mk('g',{},svg);
+  for(const id in L.pos){const [x,y]=L.pos[id];const g=mk('g',{class:'node',transform:`translate(${x},${y})`},ng);nodeEls[id]=g;
+    if(ROUTERS[id]){mk('circle',{r:L.rr,class:'rt'},g);
+      mk('path',{d:'M-9,-3 L9,-3 M5,-7 L9,-3 L5,1 M9,3 L-9,3 M-5,-1 L-9,3 L-5,7',class:'ic'},g);
+      const t=mk('text',{y:L.rr+15,'text-anchor':'middle',class:'nl','font-size':12},g);t.textContent=ROUTERS[id][0];
+      const s=mk('text',{y:L.rr+28,'text-anchor':'middle',class:'ns'},g);s.textContent=ROUTERS[id][1];
+      g._ttl=mk('text',{y:-L.rr-8,'text-anchor':'middle',class:'tick',fill:'#ffb547',opacity:0},g);g._ttl.textContent='TTL −1';
+    }else{const w=L.w,h=L.h;mk('rect',{x:-w/2,y:-h/2,width:w,height:h,rx:10},g);
+      const info=nodeInfo(id);if(lay==='tall'&&id==='auth')info[0]='Auth server';const ox=lay==='tall'?14:18,tx=lay==='tall'?28:34;
+      mk('path',{d:ICON[id],class:'ic',transform:`translate(${-w/2+ox},0)`},g);
+      const t=mk('text',{x:-w/2+tx,y:-3,class:'nl','font-size':lay==='tall'?12:13},g);t.textContent=info[0];
+      const s=mk('text',{x:-w/2+tx,y:12,class:'ns','font-size':lay==='tall'?9:10},g);s.textContent=fit(info[1],lay==='tall'?14:17);}
+  }
+  fxLayer=mk('g',{},svg);pkLayer=mk('g',{},svg);
+}
+const ICON={browser:'M-8,-6 h16 v10 h-16 z M-10,6 h20',stub:'M-7,-7 h14 v14 h-14 z M-4,-3 h8 M-4,1 h8',rec:'M0,-8 a8,8 0 1 0 0.1,0 M-8,0 h16 M0,-8 c-5,5 -5,11 0,16 M0,-8 c5,5 5,11 0,16',
+  root:'M0,-8 v16 M0,-2 l-6,-5 M0,-2 l6,-5 M0,3 l-5,5 M0,3 l5,5',tld:'M-7,-6 h14 v12 h-14 z M-7,-1 h14',auth:'M-6,-8 h9 l4,4 v12 h-13 z M-3,0 l2,2 l4,-4',server:'M-7,-8 h14 v6 h-14 z M-7,1 h14 v6 h-14 z M-4,-5 h1 M-4,4 h1'};
+function fit(s,n){return s.length>n?s.slice(0,n-1)+'…':s}
+function nodeInfo(id){const h=model.host,l=h.split('.'),apex=l.slice(-2).join('.'),tld=l[l.length-1];
+  return {browser:['Browser','your device'],stub:['Stub resolver','OS DNS cache'],rec:['Recursive','resolver · ISP'],root:['Root server','a.root-servers.net'],
+    tld:['TLD server','.'+tld+' registry'],auth:['Authoritative','ns1.'+apex],server:['Web server',model.ip]}[id];}
+
+function drawBadges(on){badgeLayer.innerHTML='';if(!on)return;const L=LAY[lay];
+  const ids=model.cached?['stub']:['stub','rec'];
+  for(const id of ids){const [x,y]=L.pos[id];const g=mk('g',{class:'badge',transform:`translate(${x-L.w/2},${y+L.h/2+6})`},badgeLayer);
+    const txt=`cache ${fit(model.host,lay==='tall'?11:16)} → ${model.ip.split('.').slice(-1)}`;const w=txt.length*5.9+12;
+    mk('rect',{width:w,height:17,rx:5},g);const t=mk('text',{x:6,y:12},g);t.textContent=txt;}
+}
+
+/* path helpers */
+function segs(nodes){const out=[];for(let k=0;k<nodes.length-1;k++){const a=nodes[k],b=nodes[k+1];const f=edgeEls[a+'-'+b];if(f)out.push({e:f,rev:false});else out.push({e:edgeEls[b+'-'+a],rev:true})}return out}
+function pointAt(sg,f){const tot=sg.reduce((s,x)=>s+x.e.len,0);let d=Math.max(0,Math.min(1,f))*tot;for(let k=0;k<sg.length;k++){const L=sg[k].e.len;if(d<=L||k===sg.length-1){const dd=Math.min(d,L);const p=sg[k].e.el.getPointAtLength(sg[k].rev?L-dd:dd);return {x:p.x,y:p.y,k}}d-=L}}
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+
+function packet(label,color){const g=mk('g',{class:'pk'},pkLayer);const w=label.length*6.9+16;
+  mk('rect',{x:-w/2-3,y:-14,width:w+6,height:28,rx:14,fill:color,opacity:.28,filter:'url(#glow)'},g);
+  mk('rect',{x:-w/2,y:-11,width:w,height:22,rx:11,fill:color},g);const t=mk('text',{y:4,'text-anchor':'middle'},g);t.textContent=label;g._t=t;g._w=w;return g}
+function setLabel(g,s){if(g._t.textContent===s)return;g._t.textContent=s;const w=s.length*6.9+16;const r=g.querySelectorAll('rect');r[0].setAttribute('x',-w/2-3);r[0].setAttribute('width',w+6);r[1].setAttribute('x',-w/2);r[1].setAttribute('width',w)}
+
+const DUR={local:1300,msg:1500,rt:2400,hops:2600,split:3400};
+let cur={};
+function enterStep(){
+  const s=model.S[st.i];pkLayer.innerHTML='';fxLayer.innerHTML='';cur={s,lastK:-1,arrived:[]};
+  Object.values(edgeEls).forEach(e=>{e.el.classList.remove('hot');e.el.style.removeProperty('--c')});
+  Object.values(nodeEls).forEach(n=>n.classList.remove('act'));
+  const c=COL[s.ph];
+  const nodes=s.path||[s.at];nodes.forEach(n=>{nodeEls[n].classList.add('act');nodeEls[n].style.setProperty('--c',c)});
+  if(s.path)segs(s.path).forEach(x=>{x.e.el.classList.add('hot');x.e.el.style.setProperty('--c',c)});
+  if(s.kind==='msg'||s.kind==='hops'){cur.sg=segs(s.path);cur.pk=packet(s.label,c)}
+  if(s.kind==='split'){cur.sg=segs(s.path);cur.pks=[0,1,2,3].map(n=>packet('seg '+(n+1),c));cur.win=[[0,.62],[.06,.86],[.1,.72],[.2,.96]]}
+  if(s.kind==='local'){const [x,y]=LAY[lay].pos[s.at];cur.ring=mk('circle',{cx:x,cy:y,r:30,class:'pulse',stroke:c},fxLayer)}
+  // badges: shown once the caching step has been reached
+  let cachedNow=model.cached;for(let k=0;k<=st.i;k++)if(model.S[k].cache&&(k<st.i||model.cached))cachedNow=true;drawBadges(cachedNow);
+  cur.dur=(s.kind==='msg'&&s.rt?DUR.rt:DUR[s.kind])*(RM?.4:1);
+  ui();
+}
+function render(){
+  const s=cur.s,t=st.t;if(!s)return;
+  if(s.kind==='msg'){let f,lbl=s.label;if(s.rt){if(t<.5)f=ease(t*2);else{f=1-ease((t-.5)*2);lbl=s.ret}}else f=ease(t);
+    const p=pointAt(cur.sg,f);cur.pk.setAttribute('transform',`translate(${p.x},${p.y})`);setLabel(cur.pk,lbl);
+    if(s.rt&&t>=1)cur.pk.setAttribute('opacity',.0);else cur.pk.removeAttribute('opacity')}
+  else if(s.kind==='hops'){const f=t<1?t:1;const p=pointAt(cur.sg,f);cur.pk.setAttribute('transform',`translate(${p.x},${p.y})`);
+    const hopsDone=Math.min(p.k,cur.sg.length-1);setLabel(cur.pk,`${s.label} · TTL ${s.ttl-hopsDone}`);
+    if(p.k!==cur.lastK){if(p.k>0&&p.k>cur.lastK){const rid=s.path[p.k];const n=nodeEls[rid];if(n&&n._ttl)flashTTL(n)}cur.lastK=p.k}}
+  else if(s.kind==='split'){cur.pks.forEach((g,n)=>{const [a,b]=cur.win[n];const lt=Math.max(0,Math.min(1,(t-a)/(b-a)));
+      const p=pointAt(cur.sg,ease(lt));g.setAttribute('transform',`translate(${p.x},${p.y+(n%2?6:-6)*(lt>0&&lt<1?1:0)})`);g.setAttribute('opacity',lt<=0?0:lt>=1?0:1);
+      if(lt>=1&&!cur.arrived.includes(n)){cur.arrived.push(n);reasm()}});}
+  else if(s.kind==='local'&&cur.ring){const k=(t*2)%1;cur.ring.setAttribute('r',28+k*26);cur.ring.setAttribute('opacity',(1-k)*.9)}
+  const tot=model.S.length;$('#prog').style.width=((st.i+Math.min(1,t))/tot*100)+'%';
+  playhead();
+}
+function flashTTL(n){if(RM)return;const t=n._ttl;t.setAttribute('opacity',1);t.animate?t.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-10px)'}],{duration:900,easing:'ease-out',fill:'forwards'}):0;
+  const c=n.querySelector('circle');if(c&&c.animate)c.animate([{fill:'#3a2c12'},{fill:'#1a1d24'}],{duration:600})}
+function reasm(){const box=$('#reasm');[...box.children].forEach((sl,n)=>sl.classList.toggle('in',cur.arrived.includes(n)));
+  if(cur.arrived.length===4)box.title='reassembled'}
+
+/* ---------- UI ---------- */
+function ui(){
+  const s=model.S[st.i],c=COL[s.ph];
+  $('#stepcount').textContent=`step ${st.i+1} / ${model.S.length}`;
+  const ph=$('#phase');ph.textContent=PHN[s.ph];ph.style.setProperty('--c',c);
+  $('#title').textContent=s.title;$('#desc').innerHTML=s.desc;
+  $('#cost').textContent=s.ms?`+${s.ms} ms (illustrative)`:(s.ph==='nav'?'':'+0 ms — sent without waiting');
+  const box=$('#reasm');box.classList.toggle('on',s.kind==='split');box.innerHTML=s.kind==='split'?[1,2,3,4].map(n=>`<div class="slot">seq #${n}</div>`).join(''):'';
+  const dl=$('#hdr');dl.innerHTML=Object.entries(s.hdr||{}).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')||'<span class="empty">no packet</span>';
+  [...$('#chips').children].forEach((ch,k)=>{ch.classList.toggle('cur',k===st.i);ch.classList.toggle('done',k<st.i);if(k===st.i){const cc=$('#chips');const tgt=ch.offsetLeft-cc.offsetLeft-(cc.clientWidth-ch.offsetWidth)/2;cc.scrollTo({left:tgt,behavior:RM?'auto':'smooth'})}});
+  $('#back').disabled=st.i===0;
+  // log
+  const lines=[];model.S.slice(0,st.i+1).forEach((x,k)=>x.log.forEach(l=>lines.push(`<span class="t" style="--c:${COL[x.ph]}">${String(k+1).padStart(2,'0')}</span> <span class="${k===st.i?'cur':''}">${esc(l)}</span>`)));
+  const lg=$('#log');lg.innerHTML=lines.join('\n')+' <span class="caret"></span>';lg.scrollTop=lg.scrollHeight;
+  wfActive();
+}
+const esc=s=>s.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+function setPlay(p){st.playing=p;const b=$('#play');b.textContent=p?'❚❚ Pause':(st.i===model.S.length-1&&st.t>=1?'↻ Replay':'▶ Play');b.setAttribute('aria-label',p?'Pause':'Play')}
+function go(i,user){st.i=Math.max(0,Math.min(model.S.length-1,i));st.t=0;st.hold=0;st.userNav=user;enterStep();render()}
+
+function chips(){$('#chips').innerHTML=model.S.map((s,k)=>`<button class="chip" role="listitem" style="--c:${COL[s.ph]}" data-k="${k}"><b></b>${String(k+1).padStart(2,'0')} ${esc(s.title.replace(/^(TCP handshake|TLS) · /,''))}</button>`).join('')}
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;setPlay(false);go(+b.dataset.k,true)});
+
+/* waterfall */
+let WF;
+function waterfall(){
+  const S=model.S;let acc=0;const rng={};S.forEach((s,k)=>{s.start=acc;acc+=s.ms;s.end=acc;const key=s.ph==='http'?'http':s.ph;if(key==='nav')return;
+    if(!rng[key])rng[key]=[s.start,s.end];else rng[key][1]=s.end});
+  const total=acc;WF={total};
+  const rows=[['dns','DNS lookup'],['tcp','TCP connect'],['tls','TLS handshake'],['http','Request + wait'],['dl','Download']];
+  $('#wf').innerHTML=rows.map(([k,n])=>{const r=rng[k];const off=!r;const a=r?r[0]:0,b=r?r[1]:0;
+    const L=(a/total*100),W=Math.max((b-a)/total*100,.8);
+    return `<div class="wrow ${off?'off':''}" data-k="${k}" style="--c:${COL[k]}"><span class="nm">${n}</span><span class="lane">${off?'':`<i style="left:${L}%;width:${W}%"></i><i class="fill" style="left:${L}%"></i>`}</span><span class="ms">${off?(k==='tls'?'skipped':'—'):(b-a)+' ms'}</span></div>`}).join('')
+    +'<div class="playhead" id="ph"></div>';
+  WF.rng=rng;
+  $('#total').textContent=total+' ms';
+  const alt=o=>build(Object.assign({},cfg,o)).S.reduce((s,x)=>s+x.ms,0);
+  const d1=model.cached?alt({cached:false})-total:total-alt({cached:true});
+  const d2=model.https?total-alt({https:false}):alt({https:true})-total;
+  $('#deltas').innerHTML=`<span class="delta">${model.cached?'cache saves':'a DNS cache hit would save'} ~${d1} ms</span><span class="delta">${model.https?'TLS adds':'TLS would add'} ~${d2} ms (1 RTT)</span><span class="delta">RTT to server ~${model.RTT} ms</span>`;
+}
+function playhead(){if(!WF)return;const s=model.S[st.i];const now=s.start+s.ms*Math.min(1,st.t);
+  const lane=$('#wf .lane');const ph=$('#ph');if(!lane||!ph)return;const box=$('#wf').getBoundingClientRect(),lr=lane.getBoundingClientRect();
+  ph.style.left=(lr.left-box.left+lr.width*now/WF.total)+'px';
+  document.querySelectorAll('#wf .wrow').forEach(r=>{const rg=WF.rng[r.dataset.k];const f=r.querySelector('.fill');if(!rg||!f)return;
+    const w=Math.max(0,Math.min(now,rg[1])-rg[0]);f.style.width=(w/WF.total*100)+'%'})}
+function wfActive(){const k=model.S[st.i].ph;document.querySelectorAll('#wf .wrow').forEach(r=>r.classList.toggle('act',r.dataset.k===k))}
+
+/* ---------- loop ---------- */
+let last=0,raf=0;
+function loop(ts){raf=requestAnimationFrame(loop);const dt=Math.min(50,ts-(last||ts));last=ts;if(document.hidden)return;
+  if(st.t<1){st.t=Math.min(1,st.t+dt*st.speed/cur.dur);render();if(st.t>=1&&cur.s.kind==='split'){cur.arrived=[0,1,2,3];reasm()}}
+  else if(st.playing){st.hold+=dt*st.speed;if(st.hold>(RM?250:520)){if(st.i<model.S.length-1)go(st.i+1);else setPlay(false)}}
+}
+
+/* ---------- wiring ---------- */
+function rebuild(keep){
+  const P=parseUrl(cfg.url);if(P.err){cfg.url='https://example.com/'}
+  model=build(cfg);chips();draw();waterfall();go(0);setPlay(keep?st.playing:false);
+  $('#lock').classList.toggle('open',!cfg.https);$('#shackle').setAttribute('d',cfg.https?'M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2':'M5.2 7V5a2.8 2.8 0 0 1 5.6 0');
+}
+function pickLayout(){const w=$('.stage').clientWidth;const n=w<620?'tall':'wide';if(n!==lay){lay=n;return true}return false}
+$('#urlform').addEventListener('submit',e=>{e.preventDefault();const raw=$('#url').value;const P=parseUrl(raw);
+  if(P.err){$('#err').textContent=P.err;$('#urlform').classList.add('bad');return}
+  $('#err').textContent='';$('#urlform').classList.remove('bad');
+  if(/^https?:\/\//i.test(raw.trim())){cfg.https=P.scheme==='https';$('#https').checked=cfg.https}
+  cfg.url=`${cfg.https?'https':'http'}://${P.host}${P.path}`;$('#url').value=cfg.url;save();rebuild(false);setPlay(true)});
+$('#url').addEventListener('input',()=>{$('#urlform').classList.remove('bad');$('#err').textContent=''});
+$('#cached').addEventListener('change',e=>{cfg.cached=e.target.checked;save();rebuild(false)});
+$('#https').addEventListener('change',e=>{cfg.https=e.target.checked;const P=parseUrl(cfg.url);cfg.url=`${cfg.https?'https':'http'}://${P.host||'example.com'}${P.path||'/'}`;$('#url').value=cfg.url;save();rebuild(false)});
+$('#play').addEventListener('click',()=>{if(st.playing){setPlay(false);return}if(st.i===model.S.length-1&&st.t>=1)go(0);setPlay(true)});
+$('#step').addEventListener('click',()=>{setPlay(false);if(st.t<1){st.t=1;render();if(cur.s.kind==='split'){cur.arrived=[0,1,2,3];reasm()}}else if(st.i<model.S.length-1)go(st.i+1,true);setPlay(false)});
+$('#back').addEventListener('click',()=>{setPlay(false);go(st.i-1,true)});
+$('#reset').addEventListener('click',()=>{setPlay(false);go(0,true)});
+$('#speed').addEventListener('change',e=>{st.speed=+e.target.value});
+addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;
+  if(e.key===' '){e.preventDefault();$('#play').click()}else if(e.key==='ArrowRight')$('#step').click();else if(e.key==='ArrowLeft')$('#back').click();else if(e.key==='r'||e.key==='R')$('#reset').click()});
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(pickLayout()){draw();enterStep()}render();playhead()},120)});
+
+$('#url').value=cfg.url;$('#cached').checked=cfg.cached;$('#https').checked=cfg.https;
+pickLayout();rebuild(false);
+raf=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

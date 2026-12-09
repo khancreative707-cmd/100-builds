@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Deep Blue Dive · Scuba Resort, Havelock, Andaman Islands</title>
+<meta name="description" content="Deep Blue Dive is a PADI-style scuba resort on Havelock Island in the Andamans. Reef dives, certification courses, gear rental and online booking.">
+<meta name="theme-color" content="#0f7f99">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23062a44'/%3E%3Ccircle cx='24' cy='40' r='8' fill='none' stroke='%235ef2d6' stroke-width='3'/%3E%3Ccircle cx='38' cy='24' r='5' fill='none' stroke='%235ef2d6' stroke-width='3'/%3E%3Ccircle cx='46' cy='44' r='3' fill='%23ff7a59'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;700&family=Manrope:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f7f99; --ink:#eafcff; --mute:rgba(234,252,255,.68); --line:rgba(234,252,255,.16);
+  --glass:rgba(4,30,48,.28); --glass2:rgba(255,255,255,.06);
+  --bio:#5ef2d6; --coral:#ff7a59; --sand:#f4d9a6;
+  --ray:1; --ease:cubic-bezier(.2,.8,.2,1);
+  --disp:'Unbounded',system-ui,sans-serif; --body:'Manrope',system-ui,sans-serif; --mono:'DM Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased;transition:background-color .2s linear}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--bio);outline-offset:3px;border-radius:6px}
+#bubbles{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.rays{position:fixed;inset:-10% -20% auto;height:90vh;pointer-events:none;z-index:0;opacity:calc(var(--ray)*.55);
+  background:repeating-linear-gradient(100deg,transparent 0 6%,rgba(255,255,255,.14) 7%,transparent 10% 15%,rgba(255,255,255,.08) 17%,transparent 20%);
+  -webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent);filter:blur(6px);animation:shimmer 9s ease-in-out infinite alternate;transform-origin:top center}
+.rays.b{animation-duration:13s;animation-direction:alternate-reverse;opacity:calc(var(--ray)*.35)}
+@keyframes shimmer{from{transform:skewX(-6deg) translateX(-3%)}to{transform:skewX(6deg) translateX(3%)}}
+main,header,footer{position:relative;z-index:2}
+.wrap{width:min(1160px,100% - 40px);margin-inline:auto}
+/* nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:14px 20px;transition:background .3s,backdrop-filter .3s}
+.nav.solid{background:rgba(2,16,30,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--disp);font-weight:500;font-size:15px;letter-spacing:.02em;text-decoration:none}
+.logo svg{width:30px;height:30px}
+.links{display:flex;gap:4px}
+.links a{font-size:14px;font-weight:600;text-decoration:none;padding:8px 12px;border-radius:99px;color:var(--mute);transition:color .2s,background .2s}
+.links a:hover{color:var(--ink);background:var(--glass2)}
+.links a.cta{background:var(--ink);color:#05334a}
+.links a.cta:hover{background:var(--bio)}
+.burger{display:none;background:none;border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer}
+@media (max-width:760px){
+  .links{position:fixed;top:62px;left:12px;right:12px;flex-direction:column;background:rgba(2,18,32,.92);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;padding:10px;transform:translateY(-12px);opacity:0;pointer-events:none;transition:.3s var(--ease)}
+  .links.open{transform:none;opacity:1;pointer-events:auto}
+  .links a{padding:12px 14px;font-size:16px}
+  .burger{display:block}
+}
+/* depth meter */
+.meter{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:15;height:min(56vh,440px);width:46px;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.meter .track{position:relative;flex:1;width:2px;background:linear-gradient(var(--line),rgba(234,252,255,.4),var(--line))}
+.meter .tick{position:absolute;left:-5px;width:12px;height:1px;background:rgba(234,252,255,.45)}
+.meter .tick span{position:absolute;right:16px;top:-7px;font:500 10px var(--mono);color:var(--mute);white-space:nowrap}
+.meter .bob{position:absolute;left:50%;top:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--bio);box-shadow:0 0 0 4px rgba(94,242,214,.2),0 0 18px var(--bio)}
+.meter .read{margin-top:12px;font:500 13px var(--mono);color:var(--bio);text-align:center;background:rgba(2,16,30,.5);border:1px solid var(--line);border-radius:8px;padding:4px 6px;min-width:58px;backdrop-filter:blur(6px)}
+.meter .lbl{font:500 9px var(--mono);letter-spacing:.2em;color:var(--mute);margin-bottom:10px}
+@media (max-width:760px){.meter{right:6px;width:34px;height:42vh}.meter .tick span{display:none}.meter .read{font-size:11px;min-width:44px;padding:3px 4px}.meter .lbl{display:none}}
+/* hero */
+.hero{min-height:100svh;display:grid;align-items:end;padding:120px 0 64px}
+.eyebrow{font:500 12px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--sand)}
+h1{font-family:var(--disp);font-weight:300;font-size:clamp(44px,10vw,124px);line-height:.95;letter-spacing:-.03em;margin:18px 0 22px}
+h1 b{font-weight:700;display:block;background:linear-gradient(180deg,#fff,#9ff5ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{max-width:520px;font-size:clamp(16px,2vw,19px);color:var(--mute)}
+.hero-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:99px;padding:14px 22px;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;transition:transform .25s var(--ease),background .2s,box-shadow .25s}
+.btn:hover{transform:translateY(-2px)}
+.btn.pri{background:var(--coral);color:#2a0d05;box-shadow:0 10px 30px -10px rgba(255,122,89,.8)}
+.btn.pri:hover{background:#ff906f}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.ghost:hover{background:var(--glass2)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:44px;padding-top:24px;border-top:1px solid var(--line);max-width:640px}
+.stats div{font:500 12px var(--mono);color:var(--mute);letter-spacing:.08em}
+.stats b{display:block;font:500 26px var(--disp);color:var(--ink);letter-spacing:0}
+.scrollcue{display:inline-flex;align-items:center;gap:8px;font:500 12px var(--mono);color:var(--mute);text-decoration:none;letter-spacing:.12em}
+.scrollcue i{width:18px;height:28px;border:1.5px solid var(--mute);border-radius:10px;position:relative}
+.scrollcue i::after{content:"";position:absolute;left:50%;top:6px;width:3px;height:6px;margin-left:-1.5px;border-radius:2px;background:var(--ink);animation:cue 1.8s infinite}
+@keyframes cue{to{transform:translateY(8px);opacity:0}}
+/* sections */
+section{padding:96px 0}
+.sec-h{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:36px}
+h2{font-family:var(--disp);font-weight:500;font-size:clamp(30px,5vw,54px);line-height:1.02;letter-spacing:-.02em;max-width:640px}
+h2 em{font-style:normal;color:var(--bio)}
+.sec-h p{max-width:380px;color:var(--mute)}
+.depthtag{font:500 12px var(--mono);color:var(--bio);letter-spacing:.14em;margin-bottom:12px;display:block}
+/* filters */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.chip{border:1px solid var(--line);background:var(--glass2);border-radius:99px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
+.chip:hover{border-color:rgba(234,252,255,.4)}
+.chip[aria-pressed=true]{background:var(--ink);color:#062a40;border-color:var(--ink)}
+.sites{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.site{position:relative;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:transform .35s var(--ease),border-color .3s}
+.site:hover{transform:translateY(-4px);border-color:rgba(94,242,214,.45)}
+.site .art{height:150px;position:relative;overflow:hidden}
+.site .art svg{position:absolute;inset:0;width:100%;height:100%}
+.site .depth{position:absolute;top:12px;right:12px;font:500 12px var(--mono);background:rgba(2,16,30,.6);border:1px solid var(--line);padding:4px 9px;border-radius:99px}
+.site .body{padding:18px 18px 20px}
+.site h3{font-family:var(--disp);font-weight:500;font-size:19px;margin-bottom:6px}
+.lvl{display:inline-block;font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:3px 9px;border-radius:99px;margin-bottom:10px}
+.lvl.b{background:rgba(94,242,214,.16);color:var(--bio)}.lvl.i{background:rgba(244,217,166,.16);color:var(--sand)}.lvl.a{background:rgba(255,122,89,.18);color:var(--coral)}
+.site p{color:var(--mute);font-size:14px}
+.life{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.life span{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:3px 9px;color:var(--ink)}
+.site .add{margin-top:16px;width:100%;justify-content:center;padding:11px}
+/* cert path */
+.path{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;position:relative}
+.path::before{content:"";position:absolute;left:8%;right:8%;top:34px;height:2px;background:repeating-linear-gradient(90deg,var(--bio) 0 8px,transparent 8px 16px);opacity:.5}
+.step{position:relative;border:1px solid var(--line);border-radius:22px;padding:24px;background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.step .num{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:500 14px var(--mono);background:#04263c;border:2px solid var(--bio);color:var(--bio);margin-bottom:18px;position:relative}
+.step h3{font-family:var(--disp);font-weight:500;font-size:22px}
+.step .meta{font:500 12px var(--mono);color:var(--sand);margin:6px 0 12px;letter-spacing:.06em}
+.step ul{list-style:none;color:var(--mute);font-size:14px}
+.step li{padding:6px 0;border-top:1px dashed var(--line)}
+.step .price{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px}
+.step .price b{font:500 22px var(--disp)}
+.step .btn{padding:10px 16px;font-size:14px}
+@media (max-width:860px){.path{grid-template-columns:1fr}.path::before{left:45px;right:auto;top:30px;bottom:30px;width:2px;height:auto;background:repeating-linear-gradient(180deg,var(--bio) 0 8px,transparent 8px 16px)}}
+/* gear */
+.gear-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;align-items:start}
+.gear{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.g{border:1px solid var(--line);border-radius:18px;padding:16px;background:var(--glass);display:flex;flex-direction:column;gap:6px}
+.g .ic{width:40px;height:40px;color:var(--bio)}
+.g h4{font-weight:700;font-size:15px}
+.g small{color:var(--mute);font-size:12.5px}
+.g .row{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px}
+.g .row b{font:500 15px var(--mono)}
+.qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.qty button{width:32px;height:32px;border:0;background:transparent;cursor:pointer;font-size:17px;font-weight:700}
+.qty button:hover{background:var(--glass2)}
+.qty output{min-width:22px;text-align:center;font:500 14px var(--mono)}
+.cart{position:sticky;top:90px;border:1px solid rgba(94,242,214,.35);border-radius:22px;padding:22px;background:rgba(2,20,36,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.cart h3{font-family:var(--disp);font-weight:500;font-size:18px;display:flex;justify-content:space-between;align-items:center}
+.cart h3 span{font:500 12px var(--mono);background:var(--bio);color:#032a2a;border-radius:99px;padding:2px 9px}
+.cart ul{list-style:none;margin:14px 0;min-height:60px}
+.cart li{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.cart li .x{background:none;border:0;color:var(--mute);cursor:pointer;font-size:13px;text-decoration:underline}
+.cart .empty{color:var(--mute);font-size:14px;padding:16px 0;text-align:center;border:1px dashed var(--line);border-radius:12px}
+.days{display:flex;align-items:center;justify-content:space-between;font-size:14px;margin:10px 0;color:var(--mute)}
+.tot{display:flex;justify-content:space-between;font:500 20px var(--disp);margin:14px 0}
+.cart .btn{width:100%;justify-content:center}
+@media (max-width:860px){.gear-grid{grid-template-columns:1fr}.cart{position:relative;top:0}}
+/* booking */
+.book{border:1px solid var(--line);border-radius:28px;background:rgba(1,10,22,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overflow:hidden}
+.prog{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
+.prog div{padding:16px 10px;text-align:center;font:500 12px var(--mono);color:var(--mute);letter-spacing:.06em;position:relative}
+.prog div b{display:block;font:500 11px var(--mono);margin-bottom:2px;opacity:.7}
+.prog div::after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:0;background:var(--bio);transition:width .5s var(--ease)}
+.prog div.on{color:var(--ink)}.prog div.on::after,.prog div.done::after{width:100%}
+.prog div.done{color:var(--bio)}
+.panes{padding:28px}
+.pane{display:none;animation:pin .5s var(--ease)}
+.pane.on{display:block}
+@keyframes pin{from{opacity:0;transform:translateY(10px)}}
+.pane h3{font-family:var(--disp);font-weight:500;font-size:24px;margin-bottom:6px}
+.pane .sub{color:var(--mute);margin-bottom:20px;font-size:15px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.opt{position:relative;display:block;border:1px solid var(--line);border-radius:18px;padding:18px;cursor:pointer;transition:.2s;background:var(--glass2)}
+.opt:hover{border-color:rgba(234,252,255,.4)}
+.opt input{position:absolute;opacity:0}
+.opt:has(input:checked){border-color:var(--bio);background:rgba(94,242,214,.1);box-shadow:inset 0 0 0 1px var(--bio)}
+.opt:has(input:focus-visible){outline:2px solid var(--bio);outline-offset:2px}
+.opt strong{display:block;font-family:var(--disp);font-weight:500;font-size:17px}
+.opt span{display:block;font-size:13px;color:var(--mute);margin:4px 0 10px}
+.opt em{font-style:normal;font:500 15px var(--mono);color:var(--sand)}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label{font-size:13px;font-weight:700;color:var(--mute)}
+.field input,.field select{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;color-scheme:dark}
+.field input:focus,.field select:focus{outline:none;border-color:var(--bio)}
+.field select option{background:#04182a}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:600px){.grid2{grid-template-columns:1fr}}
+.diver{border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.diver h4{font:500 12px var(--mono);letter-spacing:.14em;color:var(--bio);margin-bottom:10px}
+.med{display:grid;gap:8px;margin-top:4px}
+.med label{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--mute);cursor:pointer}
+.med input{margin-top:4px;accent-color:var(--coral);width:16px;height:16px;flex:none}
+.warn{font-size:13px;color:var(--coral);background:rgba(255,122,89,.1);border:1px solid rgba(255,122,89,.35);border-radius:10px;padding:10px 12px;margin-top:10px;display:none}
+.warn.show{display:block}
+.err{color:var(--coral);font-size:14px;min-height:22px;margin-top:12px;font-weight:600}
+.counter{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.counter .qty button{width:40px;height:40px}
+.review{display:grid;gap:0;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.review div{display:flex;justify-content:space-between;gap:16px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:14.5px}
+.review div span:first-child{color:var(--mute)}
+.review div:last-child{border:0;background:rgba(94,242,214,.08);font:500 18px var(--disp)}
+.check{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:14px;color:var(--mute)}
+.check input{accent-color:var(--bio);margin-top:4px;width:16px;height:16px}
+.navrow{display:flex;justify-content:space-between;gap:12px;padding:0 28px 28px;align-items:center}
+.done-box{text-align:center;padding:24px 0 10px}
+.done-box .ring{width:88px;height:88px;margin:0 auto 18px}
+.done-box .ref{display:inline-block;font:500 24px var(--mono);letter-spacing:.12em;color:var(--bio);border:1px dashed var(--bio);border-radius:12px;padding:10px 18px;margin:14px 0}
+.last{margin-top:16px;font-size:14px;color:var(--mute);text-align:center}
+.last b{color:var(--bio);font-family:var(--mono)}
+@media (max-width:600px){.panes{padding:20px}.navrow{padding:0 20px 20px}.prog div{font-size:10px;padding:12px 4px}}
+/* footer */
+footer{padding:80px 0 40px;border-top:1px solid var(--line)}
+.fgrid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:30px}
+footer h5{font:500 11px var(--mono);letter-spacing:.2em;color:var(--mute);margin-bottom:12px;text-transform:uppercase}
+footer p,footer a{font-size:14px;color:var(--mute);text-decoration:none;display:block;margin-bottom:6px}
+footer a:hover{color:var(--ink)}
+.big{font-family:var(--disp);font-weight:300;font-size:clamp(28px,4vw,44px);line-height:1.1;margin-bottom:14px;color:var(--ink)}
+.sign{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:50px;padding-top:20px;border-top:1px solid var(--line);font:500 11px var(--mono);color:rgba(234,252,255,.45);letter-spacing:.08em}
+@media (max-width:760px){.fgrid{grid-template-columns:1fr}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;z-index:40;background:#031a2c;border:1px solid var(--bio);color:var(--ink);padding:12px 18px;border-radius:99px;font-size:14px;font-weight:600;transition:.35s var(--ease);pointer-events:none;max-width:calc(100% - 40px);text-align:center}
+.toast.show{transform:translate(-50%,0);opacity:1}
+@media (max-width:760px){.wrap{width:calc(100% - 56px);margin-left:16px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rays{animation:none}*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="rays"></div><div class="rays b"></div>
+<canvas id="bubbles" aria-hidden="true"></canvas>
+
+<nav class="nav" id="nav">
+  <a href="#top" class="logo" aria-label="Deep Blue Dive home">
+    <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="15" stroke="#5ef2d6" stroke-width="1.5"/><path d="M5 17c3-3 5-3 8 0s5 3 8 0 5-3 6-1" stroke="#eafcff" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="10" r="2" stroke="#5ef2d6" stroke-width="1.3"/><circle cx="19" cy="23" r="1.5" fill="#ff7a59"/></svg>
+    Deep&nbsp;Blue&nbsp;Dive
+  </a>
+  <button class="burger" id="burger" aria-expanded="false" aria-controls="links">Menu</button>
+  <div class="links" id="links">
+    <a href="#sites">Dive sites</a><a href="#courses">Courses</a><a href="#gear">Gear</a><a href="#book" class="cta">Book a dive</a>
+  </div>
+</nav>
+
+<aside class="meter" aria-label="Current depth">
+  <div class="lbl">DEPTH</div>
+  <div class="track" id="track"><div class="bob" id="bob"></div></div>
+  <div class="read" id="depthRead">0 m</div>
+</aside>
+
+<header class="hero wrap" id="top">
+  <div>
+    <span class="eyebrow">Havelock Island · Andaman Sea · 11.97° N</span>
+    <h1>Go quiet.<b>Go deeper.</b></h1>
+    <p class="lede">A small, slow dive resort on Radhanagar's east shore. Twelve divers a day, warm 29° water, visibility past 25 metres, and instructors who would rather show you a nudibranch than rush you to the next site.</p>
+    <div class="hero-row">
+      <a href="#book" class="btn pri">Plan my dive <span aria-hidden="true">↓</span></a>
+      <a href="#sites" class="btn ghost">Explore the sites</a>
+    </div>
+    <div class="stats">
+      <div><b>14</b>DIVE SITES</div>
+      <div><b>40 m</b>MAX DEPTH</div>
+      <div><b>1:4</b>INSTRUCTOR RATIO</div>
+      <div><b>29°C</b>WATER, OCT–MAY</div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="sites">
+  <div class="wrap">
+    <span class="depthtag">— 08 M · THE REEF</span>
+    <div class="sec-h">
+      <h2>Six sites we'd <em>dive twice.</em></h2>
+      <p>From a shallow coral garden fit for a first breath underwater to a pinnacle where the current brings in the big pelagics.</p>
+    </div>
+    <div class="chips" role="group" aria-label="Filter by level">
+      <button class="chip" data-f="all" aria-pressed="true">All levels</button>
+      <button class="chip" data-f="b" aria-pressed="false">Beginner</button>
+      <button class="chip" data-f="i" aria-pressed="false">Intermediate</button>
+      <button class="chip" data-f="a" aria-pressed="false">Advanced</button>
+    </div>
+    <div class="sites" id="siteGrid"></div>
+  </div>
+</section>
+
+<section id="courses">
+  <div class="wrap">
+    <span class="depthtag">— 18 M · THE PATH</span>
+    <div class="sec-h">
+      <h2>From first breath to <em>30 metres.</em></h2>
+      <p>Three steps, each one built on the last. Pick where you start; we'll carry it into your booking.</p>
+    </div>
+    <div class="path" id="path"></div>
+  </div>
+</section>
+
+<section id="gear">
+  <div class="wrap">
+    <span class="depthtag">— 26 M · THE KIT</span>
+    <div class="sec-h">
+      <h2>Bring yourself. <em>We'll bring the rest.</em></h2>
+      <p>Serviced every evening, rinsed in fresh water, sized on the dock. Course fees include a basic set; rent extras by the day.</p>
+    </div>
+    <div class="gear-grid">
+      <div class="gear" id="gearList"></div>
+      <div class="cart" aria-live="polite">
+        <h3>Rental bag <span id="cartCount">0</span></h3>
+        <ul id="cartList"></ul>
+        <div class="days"><span>Rental days</span>
+          <div class="qty"><button type="button" id="dMinus" aria-label="Fewer days">−</button><output id="days">2</output><button type="button" id="dPlus" aria-label="More days">+</button></div>
+        </div>
+        <div class="tot"><span>Total</span><span id="cartTotal">₹0</span></div>
+        <button class="btn ghost" id="cartBook" type="button">Add to my booking →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="book">
+  <div class="wrap">
+    <span class="depthtag">— 36 M · THE PLAN</span>
+    <div class="sec-h">
+      <h2>Book in <em>four short breaths.</em></h2>
+      <p>No payment now. We hold your spot for 48 hours and an instructor calls to confirm.</p>
+    </div>
+    <div class="book">
+      <div class="prog" id="prog">
+        <div class="on"><b>01</b>Course</div><div><b>02</b>Dates</div><div><b>03</b>Divers</div><div><b>04</b>Review</div>
+      </div>
+      <form id="bookForm" novalidate>
+      <div class="panes">
+        <div class="pane on" data-step="0">
+          <h3>Choose your course</h3>
+          <p class="sub">Every course includes boat, tanks, weights and a basic gear set.</p>
+          <div class="opts" id="courseOpts"></div>
+        </div>
+        <div class="pane" data-step="1">
+          <h3>When are you coming?</h3>
+          <p class="sub">Season runs October to May. Boats leave at 7:00 from Jetty No. 3.</p>
+          <div class="grid2">
+            <div class="field"><label for="arr">Start date</label><input type="date" id="arr" required></div>
+            <div class="field"><label for="slot">Boat slot</label>
+              <select id="slot"><option value="">Select a slot</option><option>Morning · 7:00 two-tank</option><option>Midday · 11:30 one-tank</option><option>Dusk · 16:30 sunset dive</option></select></div>
+          </div>
+          <p class="sub" id="endNote" style="margin:0"></p>
+        </div>
+        <div class="pane" data-step="2">
+          <h3>Who's diving?</h3>
+          <p class="sub">Up to four divers per booking. Each diver answers a short medical check.</p>
+          <div class="counter"><span style="font-weight:700">Divers</span>
+            <div class="qty"><button type="button" id="pMinus" aria-label="Fewer divers">−</button><output id="pCount">1</output><button type="button" id="pPlus" aria-label="More divers">+</button></div>
+          </div>
+          <div id="divers"></div>
+        </div>
+        <div class="pane" data-step="3">
+          <h3>Review &amp; hold</h3>
+          <p class="sub">Check the details. You can still go back.</p>
+          <div class="review" id="review"></div>
+          <label class="check"><input type="checkbox" id="agree"> I understand diving carries risk and I'll follow my instructor's briefing.</label>
+        </div>
+        <div class="pane" data-step="4">
+          <div class="done-box">
+            <svg class="ring" viewBox="0 0 88 88" fill="none"><circle cx="44" cy="44" r="40" stroke="#5ef2d6" stroke-width="2" opacity=".35"/><path d="M28 45l11 11 22-24" stroke="#5ef2d6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <h3>You're on the boat.</h3>
+            <p class="sub" id="doneMsg">We'll call within a day to confirm.</p>
+            <div class="ref" id="refCode">DBD-000000</div>
+            <p class="sub">Saved on this device. Show this code at the dive shop.</p>
+            <button class="btn ghost" type="button" id="again">Make another booking</button>
+          </div>
+        </div>
+        <p class="err" id="err" role="alert"></p>
+      </div>
+      <div class="navrow" id="navrow">
+        <button class="btn ghost" type="button" id="back" disabled>← Back</button>
+        <button class="btn pri" type="button" id="next">Next →</button>
+      </div>
+      </form>
+    </div>
+    <p class="last" id="lastBooking"></p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div><p class="big">The ocean is patient. We try to be too.</p><p>Beach No. 3, Govind Nagar, Havelock (Swaraj Dweep), Andaman &amp; Nicobar Islands 744211</p></div>
+      <div><h5>Explore</h5><a href="#sites">Dive sites</a><a href="#courses">Courses</a><a href="#gear">Gear rental</a><a href="#book">Book</a></div>
+      <div><h5>Shop</h5><p>Daily 06:30–19:00</p><p>Season Oct–May</p><a href="#top" id="toTop">Back to surface ↑</a></div>
+    </div>
+    <div class="sign"><span>© Deep Blue Dive · Concept build · 100 Builds Dare</span><span>Build 011 / 100</span></div>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const inr=n=>'₹'+n.toLocaleString('en-IN');
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const toast=(m)=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2400)};
+
+/* ---------- depth + colour ---------- */
+const stops=[[0,[15,127,153]],[.25,[8,84,122]],[.5,[5,48,86]],[.75,[3,24,50]],[1,[1,7,18]]];
+function colAt(p){for(let i=1;i<stops.length;i++){if(p<=stops[i][0]){const a=stops[i-1],b=stops[i],t=(p-a[0])/(b[0]-a[0]);return a[1].map((v,j)=>Math.round(v+(b[1][j]-v)*t))}}return stops[stops.length-1][1]}
+const track=$('#track');
+for(let m=0;m<=40;m+=10){const t=document.createElement('div');t.className='tick';t.style.top=(m/40*100)+'%';t.innerHTML='<span>'+m+'</span>';track.appendChild(t)}
+let depthP=0;
+function onScroll(){
+  const max=document.documentElement.scrollHeight-innerHeight;
+  depthP=max>0?Math.min(1,Math.max(0,scrollY/max)):0;
+  const c=colAt(depthP);
+  document.body.style.backgroundColor=`rgb(${c})`;
+  document.documentElement.style.setProperty('--ray',(1-depthP*1.4).toFixed(3));
+  $('#bob').style.top=(depthP*100)+'%';
+  $('#depthRead').textContent=(depthP*40).toFixed(depthP*40<10?1:0)+' m';
+  $('#nav').classList.toggle('solid',scrollY>40);
+}
+addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);
+
+/* nav */
+const burger=$('#burger'),links=$('#links');
+burger.onclick=()=>{const o=links.classList.toggle('open');burger.setAttribute('aria-expanded',o);burger.textContent=o?'Close':'Menu'};
+links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{links.classList.remove('open');burger.setAttribute('aria-expanded',false);burger.textContent='Menu'}));
+
+/* ---------- bubbles ---------- */
+const cv=$('#bubbles'),cx=cv.getContext('2d');let W,H,bubs=[],run=true,raf;
+function size(){const d=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+function mk(y){return{x:Math.random()*W,y:y??H+Math.random()*H,r:1+Math.random()*Math.random()*6,s:.3+Math.random()*.9,w:Math.random()*6.28,a:.2+Math.random()*.5}}
+function initB(){size();const n=RM?0:(W<760?22:56);bubs=Array.from({length:n},()=>mk(Math.random()*H))}
+function tick(){
+  cx.clearRect(0,0,W,H);
+  const speed=1+depthP*.6;
+  for(const b of bubs){
+    b.y-=b.s*speed*(1+b.r*.12);b.w+=.03;const x=b.x+Math.sin(b.w)*b.r*1.5;
+    if(b.y<-10)Object.assign(b,mk());
+    cx.beginPath();cx.arc(x,b.y,b.r,0,6.283);
+    cx.strokeStyle=`rgba(220,252,255,${b.a})`;cx.lineWidth=1;cx.stroke();
+    if(b.r>2.5){cx.beginPath();cx.arc(x-b.r*.35,b.y-b.r*.35,b.r*.25,0,6.283);cx.fillStyle=`rgba(255,255,255,${b.a})`;cx.fill()}
+  }
+  if(run)raf=requestAnimationFrame(tick);
+}
+initB();addEventListener('resize',initB);
+if(!RM){raf=requestAnimationFrame(tick);document.addEventListener('visibilitychange',()=>{run=!document.hidden;if(run){cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}})}
+
+/* ---------- sites ---------- */
+const sites=[
+ {n:"Nemo Reef",d:8,l:'b',p:"A sunlit coral garden ten minutes off the beach. Calm, shallow and alive with anemone families.",life:["Clownfish","Parrotfish","Giant clams"],h:[180,70]},
+ {n:"Aquarium",d:12,l:'b',p:"Hard coral bommies and schools so dense they block the sun for a second. Our favourite first open-water dive.",life:["Fusiliers","Butterflyfish","Moray eel"],h:[190,62]},
+ {n:"The Wall",d:18,l:'i',p:"A sheer drop on the island's north tip, draped in sea fans and whip coral. Drift gently along it.",life:["Sea fans","Lionfish","Turtles"],h:[205,55]},
+ {n:"Dixon's Pinnacle",d:24,l:'i',p:"Three granite pinnacles rising from sand. Bumphead parrotfish patrol at dawn.",life:["Bumpheads","Batfish","Barracuda"],h:[212,50]},
+ {n:"Jackson's Bar",d:30,l:'a',p:"A submerged ridge swept by current. Hook in, breathe slow, and watch the big fish come to you.",life:["Grey reef sharks","Eagle rays","Trevally"],h:[220,46]},
+ {n:"Johnny's Gorge",d:32,l:'a',p:"A sandy channel between boulders where the pelagics funnel through. Often blue, occasionally unforgettable.",life:["Whitetip sharks","Napoleon wrasse","Tuna"],h:[226,42]},
+];
+const lvlName={b:'Beginner',i:'Intermediate',a:'Advanced'};
+function art(s,i){
+  const [hue,lit]=s.h,deep=Math.max(10,lit-s.d);
+  let corals='';for(let k=0;k<7;k++){const x=10+k*48+(i*13%20),h=20+((k*37+i*11)%40);corals+=`<path d="M${x} 150 q-6 -${h/2} 0 -${h} q6 ${h/2} 0 ${h}" fill="hsl(${(k*40+i*30)%60+340} 70% ${55-s.d/2}%)" opacity=".8"/>`}
+  let fish='';for(let k=0;k<5;k++){const x=40+((k*71+i*29)%240),y=40+((k*23+i*17)%60);fish+=`<path d="M${x} ${y} q8 -5 16 0 q-8 5 -16 0z M${x} ${y} l-5 -3 v6z" fill="hsl(${40+k*12} 90% 65%)" opacity=".9"/>`}
+  return `<svg viewBox="0 0 340 150" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(${hue} 70% ${lit}%)"/><stop offset="1" stop-color="hsl(${hue+10} 80% ${deep}%)"/></linearGradient></defs><rect width="340" height="150" fill="url(#g${i})"/><path d="M0 0 L60 150 H90 L30 0z M120 0 L170 150 H190 L140 0z M240 0 L270 150 H290 L260 0z" fill="#fff" opacity=".07"/>${fish}<path d="M0 140 q60 -14 120 -4 t120 -2 t100 4 V150 H0z" fill="hsl(40 40% ${30-s.d/3}%)"/>${corals}</svg>`;
+}
+function renderSites(f){
+  $('#siteGrid').innerHTML=sites.map((s,i)=>(f==='all'||s.l===f)?`<article class="site"><div class="art">${art(s,i)}<span class="depth">${s.d} m</span></div><div class="body"><span class="lvl ${s.l}">${lvlName[s.l]}</span><h3>${s.n}</h3><p>${s.p}</p><div class="life">${s.life.map(x=>`<span>${x}</span>`).join('')}</div><button class="btn ghost add" data-site="${i}" type="button">Request this site</button></div></article>`:'').join('');
+}
+renderSites('all');
+$$('.chip').forEach(c=>c.onclick=()=>{$$('.chip').forEach(x=>x.setAttribute('aria-pressed',x===c));renderSites(c.dataset.f)});
+$('#siteGrid').addEventListener('click',e=>{const b=e.target.closest('[data-site]');if(!b)return;const s=sites[b.dataset.site];state.site=s.n;store.set('dbd-state',state);toast(`${s.n} added as your site request`);if(s.l==='a'&&state.course!=='adv'){toast(`${s.n} needs Advanced. We've pre-selected that course.`);pickCourse('adv')}renderReview()});
+
+/* ---------- courses ---------- */
+const courses=[
+ {id:'dsd',n:'Discover Scuba',t:'Half day · max 12 m',p:6500,u:['Pool skills session','One guided reef dive','No certification needed'],desc:'Try it with an instructor at arm\'s length.'},
+ {id:'ow',n:'Open Water',t:'3.5 days · max 18 m',p:26500,u:['Theory + 5 confined sessions','4 open-water dives','Lifetime certification'],desc:'Your licence to dive anywhere in the world.'},
+ {id:'adv',n:'Advanced',t:'2 days · max 30 m',p:21000,u:['Deep + navigation dives','3 adventure dives','Needs Open Water'],desc:'Deeper, darker, more confident.'},
+];
+$('#path').innerHTML=courses.map((c,i)=>`<div class="step"><div class="num">0${i+1}</div><h3>${c.n}</h3><div class="meta">${c.t.toUpperCase()}</div><ul>${c.u.map(x=>`<li>${x}</li>`).join('')}</ul><div class="price"><b>${inr(c.p)}</b><button class="btn ghost" type="button" data-course="${c.id}">Start here</button></div></div>`).join('');
+$('#path').addEventListener('click',e=>{const b=e.target.closest('[data-course]');if(!b)return;pickCourse(b.dataset.course);go(0);$('#book').scrollIntoView({behavior:RM?'auto':'smooth'})});
+$('#courseOpts').innerHTML=courses.map(c=>`<label class="opt"><input type="radio" name="course" value="${c.id}"><strong>${c.n}</strong><span>${c.t} · ${c.desc}</span><em>${inr(c.p)} / diver</em></label>`).join('');
+function pickCourse(id){state.course=id;const r=document.querySelector(`input[name=course][value=${id}]`);if(r)r.checked=true;store.set('dbd-state',state)}
+$('#courseOpts').addEventListener('change',e=>{state.course=e.target.value;store.set('dbd-state',state);$('#err').textContent=''});
+
+/* ---------- gear ---------- */
+const ic={
+ mask:'<path d="M6 16c0-4 4-6 14-6s14 2 14 6v4c0 4-3 6-6 6-4 0-5-3-8-3s-4 3-8 3c-3 0-6-2-6-6z" stroke="currentColor" stroke-width="2"/>',
+ fin:'<path d="M14 6h12l2 10-4 18h-8l-4-18z M20 16v16" stroke="currentColor" stroke-width="2"/>',
+ suit:'<path d="M14 6h12l4 8-4 2v18H14V16l-4-2z M20 6v28" stroke="currentColor" stroke-width="2"/>',
+ comp:'<rect x="9" y="9" width="22" height="22" rx="6" stroke="currentColor" stroke-width="2"/><path d="M20 14v6l4 3" stroke="currentColor" stroke-width="2"/>',
+ cam:'<rect x="6" y="12" width="28" height="18" rx="4" stroke="currentColor" stroke-width="2"/><circle cx="20" cy="21" r="5" stroke="currentColor" stroke-width="2"/><path d="M14 12l2-4h8l2 4" stroke="currentColor" stroke-width="2"/>',
+ torch:'<path d="M12 8h16l-3 10v14h-10V18z M16 22h8" stroke="currentColor" stroke-width="2"/>'
+};
+const gear=[
+ {id:'mask',n:'Low-volume mask',s:'Prescription lenses on request',p:250,i:'mask'},
+ {id:'fins',n:'Open-heel fins + boots',s:'Sizes 35–47',p:300,i:'fin'},
+ {id:'suit',n:'3 mm wetsuit',s:'Full length, sun & sting cover',p:400,i:'suit'},
+ {id:'comp',n:'Dive computer',s:'Air & nitrox, depth logbook',p:900,i:'comp'},
+ {id:'cam',n:'4K action camera',s:'Housing rated to 45 m',p:1500,i:'cam'},
+ {id:'torch',n:'Dive torch',s:'For the dusk dive',p:350,i:'torch'},
+];
+let cart=store.get('dbd-cart',{}),days=store.get('dbd-days',2);
+$('#gearList').innerHTML=gear.map(g=>`<div class="g"><svg class="ic" viewBox="0 0 40 40" fill="none">${ic[g.i]}</svg><h4>${g.n}</h4><small>${g.s}</small><div class="row"><b>${inr(g.p)}/day</b><div class="qty"><button type="button" data-g="${g.id}" data-d="-1" aria-label="Remove one ${g.n}">−</button><output id="q-${g.id}">0</output><button type="button" data-g="${g.id}" data-d="1" aria-label="Add one ${g.n}">+</button></div></div></div>`).join('');
+$('#gearList').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const id=b.dataset.g;cart[id]=Math.max(0,Math.min(4,(cart[id]||0)+ +b.dataset.d));if(!cart[id])delete cart[id];saveCart()});
+$('#cartList').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){delete cart[b.dataset.rm];saveCart()}});
+$('#dMinus').onclick=()=>{days=Math.max(1,days-1);saveCart()};$('#dPlus').onclick=()=>{days=Math.min(14,days+1);saveCart()};
+function gearTotal(){return Object.entries(cart).reduce((t,[id,q])=>t+gear.find(g=>g.id===id).p*q*days,0)}
+function saveCart(){store.set('dbd-cart',cart);store.set('dbd-days',days);renderCart();renderReview()}
+function renderCart(){
+  gear.forEach(g=>$('#q-'+g.id).textContent=cart[g.id]||0);
+  const items=Object.entries(cart);
+  $('#cartCount').textContent=items.reduce((t,[,q])=>t+q,0);
+  $('#cartList').innerHTML=items.length?items.map(([id,q])=>{const g=gear.find(x=>x.id===id);return `<li><span>${q} × ${g.n}</span><span>${inr(g.p*q*days)} <button class="x" type="button" data-rm="${id}">remove</button></span></li>`}).join(''):'<div class="empty">Your bag is empty.<br>Add kit with the + buttons.</div>';
+  $('#days').textContent=days;$('#cartTotal').textContent=inr(gearTotal());
+}
+$('#cartBook').onclick=()=>{if(!Object.keys(cart).length){toast('Add some gear first');return}toast('Gear added to your booking');$('#book').scrollIntoView({behavior:RM?'auto':'smooth'})};
+
+/* ---------- booking stepper ---------- */
+let state=store.get('dbd-state',{course:null,site:null});
+let step=0,divers=[{name:'',age:'',med:[false,false,false],cleared:false}];
+const medQs=['Heart, lung or breathing condition (incl. asthma)','Ear, sinus or recent surgery problems','Pregnant, or on medication that affects alertness'];
+if(state.course)pickCourse(state.course);
+const arr=$('#arr');const today=new Date();today.setDate(today.getDate()+1);arr.min=today.toISOString().slice(0,10);
+arr.addEventListener('change',endNote);
+function endNote(){const c=courses.find(x=>x.id===state.course);if(!arr.value||!c){$('#endNote').textContent='';return}const len={dsd:1,ow:4,adv:2}[c.id];const e=new Date(arr.value);e.setDate(e.getDate()+len-1);$('#endNote').textContent=`${c.n} runs ${len} day${len>1?'s':''}: ${fmt(arr.value)} → ${fmt(e)}.`}
+const fmt=d=>new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+function renderDivers(){
+  $('#pCount').textContent=divers.length;
+  $('#divers').innerHTML=divers.map((d,i)=>`<div class="diver"><h4>DIVER ${i+1}</h4><div class="grid2"><div class="field"><label for="dn${i}">Full name</label><input id="dn${i}" data-i="${i}" data-k="name" value="${d.name.replace(/"/g,'&quot;')}" autocomplete="name" placeholder="As on your ID"></div><div class="field"><label for="da${i}">Age</label><input id="da${i}" data-i="${i}" data-k="age" type="number" min="10" max="75" inputmode="numeric" value="${d.age}" placeholder="10–75"></div></div><div class="med">${medQs.map((q,j)=>`<label><input type="checkbox" data-i="${i}" data-m="${j}" ${d.med[j]?'checked':''}> ${q}</label>`).join('')}</div><div class="warn ${d.med.some(Boolean)?'show':''}" id="w${i}">A "yes" means we need a doctor's fitness-to-dive note before entering the water.<label class="check" style="margin-top:8px;color:inherit"><input type="checkbox" data-i="${i}" data-c="1" ${d.cleared?'checked':''}> I'll bring a signed medical clearance.</label></div></div>`).join('');
+}
+$('#divers').addEventListener('input',e=>{const t=e.target,i=t.dataset.i;if(i==null)return;if(t.dataset.k)divers[i][t.dataset.k]=t.value;if(t.dataset.m!=null){divers[i].med[t.dataset.m]=t.checked;$('#w'+i).classList.toggle('show',divers[i].med.some(Boolean))}if(t.dataset.c)divers[i].cleared=t.checked;$('#err').textContent=''});
+$('#pMinus').onclick=()=>{if(divers.length>1){divers.pop();renderDivers();renderReview()}};
+$('#pPlus').onclick=()=>{if(divers.length<4){divers.push({name:'',age:'',med:[false,false,false],cleared:false});renderDivers();renderReview()}else toast('Four divers max per booking')};
+renderDivers();
+function total(){const c=courses.find(x=>x.id===state.course);return (c?c.p*divers.length:0)+gearTotal()}
+function renderReview(){
+  const c=courses.find(x=>x.id===state.course);
+  const rows=[['Course',c?c.n:'—'],['Start',arr.value?fmt(arr.value):'—'],['Slot',$('#slot').value||'—'],['Divers',divers.map(d=>d.name||'Unnamed').join(', ')],['Site request',state.site||'Instructor\'s choice'],['Course fees',c?`${inr(c.p)} × ${divers.length}`:'—'],['Gear rental',Object.keys(cart).length?inr(gearTotal()):'None'],['Total (pay at shop)',inr(total())]];
+  $('#review').innerHTML=rows.map(r=>`<div><span>${r[0]}</span><span>${r[1]}</span></div>`).join('');
+}
+function validate(s){
+  if(s===0&&!state.course)return 'Pick a course to continue.';
+  if(s===1){if(!arr.value)return 'Choose a start date.';if(arr.value<arr.min)return 'Start date must be tomorrow or later.';const m=new Date(arr.value).getMonth();if(m>4&&m<9)return 'We\'re closed June to September for the monsoon. Choose Oct–May.';if(!$('#slot').value)return 'Choose a boat slot.'}
+  if(s===2){for(let i=0;i<divers.length;i++){const d=divers[i];if(d.name.trim().length<2)return `Enter a full name for diver ${i+1}.`;const a=+d.age;if(!a||a<10||a>75)return `Diver ${i+1} must be between 10 and 75.`;if(a<12&&state.course!=='dsd')return `Diver ${i+1}: under 12s can only join Discover Scuba.`;if(d.med.some(Boolean)&&!d.cleared)return `Diver ${i+1} needs to confirm a medical clearance.`}}
+  if(s===3&&!$('#agree').checked)return 'Please tick the safety acknowledgement.';
+  return '';
+}
+function go(n){
+  step=n;
+  $$('.pane').forEach(p=>p.classList.toggle('on',+p.dataset.step===n));
+  $$('#prog div').forEach((d,i)=>{d.classList.toggle('on',i===n);d.classList.toggle('done',i<n)});
+  $('#back').disabled=n===0;$('#next').textContent=n===3?'Confirm booking ✓':'Next →';
+  $('#navrow').style.display=n===4?'none':'flex';
+  $('#err').textContent='';
+  if(n===1)endNote();if(n===3)renderReview();
+}
+$('#next').onclick=()=>{const e=validate(step);if(e){$('#err').textContent=e;return}if(step<3)go(step+1);else confirmB()};
+$('#back').onclick=()=>{if(step>0)go(step-1)};
+function confirmB(){
+  const ref='DBD-'+Date.now().toString(36).slice(-3).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase();
+  const c=courses.find(x=>x.id===state.course);
+  const b={ref,course:c.n,start:arr.value,slot:$('#slot').value,divers:divers.map(d=>d.name),gear:cart,days,total:total(),at:new Date().toISOString()};
+  const all=store.get('dbd-bookings',[]);all.unshift(b);store.set('dbd-bookings',all.slice(0,10));
+  $('#refCode').textContent=ref;$('#doneMsg').textContent=`${c.n} for ${divers.length} diver${divers.length>1?'s':''}, from ${fmt(arr.value)}. Total ${inr(b.total)}, paid at the shop.`;
+  go(4);showLast();
+}
+$('#again').onclick=()=>{divers=[{name:'',age:'',med:[false,false,false],cleared:false}];renderDivers();$('#agree').checked=false;$('#bookForm').reset();state.course=null;state.site=null;store.set('dbd-state',state);go(0)};
+function showLast(){const b=store.get('dbd-bookings',[])[0];$('#lastBooking').innerHTML=b?`Last booking on this device: <b>${b.ref}</b> · ${b.course} · ${fmt(b.start)}`:''}
+$('#slot').addEventListener('change',()=>$('#err').textContent='');
+$('#bookForm').addEventListener('submit',e=>e.preventDefault());
+renderCart();renderReview();showLast();onScroll();
+})();
+</script>
+</body>
+</html>

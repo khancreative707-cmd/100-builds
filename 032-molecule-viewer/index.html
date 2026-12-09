@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Specimen — 3D Molecule Viewer</title>
+<meta name="description" content="Rotate ten real molecules in 3D: ball-and-stick or space-filling, CPK colours, atom info on tap, formulas, molar masses and bond angles.">
+<meta name="theme-color" content="#efe9dc">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23182029'/%3E%3Cpath d='M32 30 16 44M32 30l16 14M32 30V12' stroke='%23efe9dc' stroke-width='4'/%3E%3Ccircle cx='32' cy='30' r='10' fill='%23e8432a'/%3E%3Ccircle cx='16' cy='44' r='7' fill='%23f4f1ea'/%3E%3Ccircle cx='48' cy='44' r='7' fill='%23f4f1ea'/%3E%3Ccircle cx='32' cy='12' r='6' fill='%233a64f0'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Schibsted+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#efe9dc;--paper2:#e6dfcf;--ink:#1d1b18;--mute:#6d665a;--rule:#cfc6b3;--plate:#182029;--plate2:#0f151c;--ox:#c8452c;--ox2:#a83620;--chalk:#e9e4d8}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--paper)}
+body{color:var(--ink);font-family:'Schibsted Grotesk',system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;
+  background-image:linear-gradient(var(--paper),var(--paper));}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--ox);outline-offset:2px}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+header.mast{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:18px 16px 12px;border-bottom:1.5px solid var(--ink)}
+.mast h1{font-family:'Instrument Serif',serif;font-weight:400;font-size:40px;line-height:.9;letter-spacing:-.01em}
+.mast h1 i{color:var(--ox)}
+.mast .sub{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);text-align:right;line-height:1.5}
+.app{display:grid;grid-template-columns:1fr;gap:0}
+/* index */
+.index{border-bottom:1px solid var(--rule);overflow-x:auto;scrollbar-width:none}
+.index::-webkit-scrollbar{display:none}
+.index ol{list-style:none;display:flex;gap:0;padding:0 8px}
+.mol{text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px 11px;border-bottom:3px solid transparent;white-space:nowrap;transition:border-color .2s,background .2s}
+.mol .n{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--mute)}
+.mol .nm{font-weight:600;font-size:14px}
+.mol .f{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mute)}
+.mol:hover{background:var(--paper2)}
+.mol[aria-pressed=true]{border-bottom-color:var(--ox)}
+.mol[aria-pressed=true] .n{color:var(--ox)}
+/* plate */
+.plate{position:relative;margin:14px 14px 0;height:56vh;min-height:330px;background:radial-gradient(90% 80% at 50% 45%,#202b37,var(--plate) 55%,var(--plate2));border-radius:4px;overflow:hidden;color:var(--chalk)}
+.plate::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(233,228,216,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(233,228,216,.05) 1px,transparent 1px);background-size:28px 28px;pointer-events:none}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.ptitle{position:absolute;left:14px;top:12px;pointer-events:none;z-index:2}
+.ptitle .k{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;color:rgba(233,228,216,.55);text-transform:uppercase}
+.ptitle h2{font-family:'Instrument Serif',serif;font-weight:400;font-size:32px;line-height:1.05}
+.ptitle .ff{font-family:'JetBrains Mono',monospace;font-size:13px;color:#f3a08e;margin-top:2px}
+.labels{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.lb{position:absolute;left:0;top:0;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;color:#fff;text-shadow:0 0 3px #0b0f14,0 0 6px #0b0f14;transform:translate(-50%,-50%);white-space:nowrap;will-change:transform}
+.lb.h{font-size:9px;color:#cfd6de}
+.ang{position:absolute;left:0;top:0;font-family:'JetBrains Mono',monospace;font-size:12px;color:#ffd27a;background:rgba(15,21,28,.85);border:1px solid rgba(255,210,122,.45);padding:2px 6px;border-radius:3px;transform:translate(-50%,-50%);white-space:nowrap;display:none;z-index:2;pointer-events:none}
+.tip{position:absolute;left:0;top:0;z-index:3;min-width:170px;max-width:240px;background:#f7f3ea;color:var(--ink);border-radius:4px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:12px;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s;pointer-events:none}
+.tip.on{opacity:1;transform:none}
+.tip .el{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.tip .dot{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.25)}
+.tip .row{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mute);margin-top:4px;line-height:1.5}
+.tools{position:absolute;right:10px;bottom:10px;left:10px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;z-index:2}
+.tb{display:flex;align-items:center;gap:6px;background:rgba(233,228,216,.1);border:1px solid rgba(233,228,216,.22);color:var(--chalk);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:500;transition:background .2s,border-color .2s}
+.tb:hover{background:rgba(233,228,216,.18)}
+.tb[aria-pressed=true]{background:var(--chalk);color:var(--plate);border-color:var(--chalk)}
+.tb svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8}
+.seg{display:flex;border:1px solid rgba(233,228,216,.22);border-radius:999px;overflow:hidden;margin-right:auto}
+.seg button{padding:7px 12px;font-size:12px;font-weight:500;color:var(--chalk);transition:background .2s}
+.seg button[aria-pressed=true]{background:var(--ox);color:#fff}
+.hint{position:absolute;right:14px;top:14px;font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(233,228,216,.45);letter-spacing:.08em;pointer-events:none;z-index:2;text-align:right}
+/* card */
+.card{padding:16px 16px 8px}
+.fact{font-family:'Instrument Serif',serif;font-size:21px;line-height:1.25;font-style:italic;border-left:3px solid var(--ox);padding-left:12px;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:1fr 1fr;border-top:1.5px solid var(--ink)}
+.stat{padding:10px 0 11px;border-bottom:1px solid var(--rule)}
+.stat:nth-child(odd){padding-right:10px;border-right:1px solid var(--rule)}
+.stat:nth-child(even){padding-left:12px}
+.stat .k{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.stat .v{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:500;margin-top:3px}
+.stat .v small{font-size:11px;color:var(--mute);font-weight:400}
+.stat .v.big{font-family:'Instrument Serif',serif;font-size:26px;font-weight:400}
+.stat.angle .v{color:var(--ox2)}
+.comp{margin-top:16px}
+.comp .k{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:8px;display:flex;justify-content:space-between}
+.bar{display:flex;height:12px;border-radius:2px;overflow:hidden;border:1px solid var(--ink)}
+.bar span{display:block;height:100%;transition:width .6s cubic-bezier(.2,.7,.2,1)}
+.legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px 12px;margin-top:10px;font-size:12px}
+.legend div{display:flex;align-items:center;gap:7px}
+.legend i{width:10px;height:10px;border-radius:50%;border:1px solid rgba(0,0,0,.3);flex:none}
+.legend b{font-family:'JetBrains Mono',monospace;font-weight:500}
+.legend em{font-style:normal;color:var(--mute);font-family:'JetBrains Mono',monospace;font-size:11px;margin-left:auto}
+footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:18px 16px 24px;font-size:11px;color:var(--mute);border-top:1px solid var(--rule);margin-top:16px}
+.nogl{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:30px;text-align:center;font-family:'Instrument Serif',serif;font-size:22px;z-index:4}
+@media (min-width:960px){
+  header.mast{padding:22px 28px 14px}
+  .mast h1{font-size:56px}
+  .app{grid-template-columns:220px 1fr 330px;height:calc(100vh - 96px);min-height:560px}
+  .index{border-bottom:0;border-right:1px solid var(--rule);overflow-y:auto}
+  .index ol{flex-direction:column;padding:10px 0}
+  .mol{flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:10px;padding:10px 20px;border-bottom:0;border-left:3px solid transparent}
+  .mol .n{width:22px}
+  .mol .f{width:100%;padding-left:32px}
+  .mol[aria-pressed=true]{border-left-color:var(--ox);background:var(--paper2)}
+  .plate{height:auto;margin:16px}
+  .card{border-left:1px solid var(--rule);overflow-y:auto;padding:20px 22px}
+  footer{grid-column:1/-1;margin:0;padding:10px 28px;position:fixed;bottom:0;left:0;right:0;background:var(--paper)}
+  .app{height:calc(100vh - 96px - 38px)}
+}
+@media (max-width:600px){.hint{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="mast">
+  <h1>Specimen<i>.</i></h1>
+  <div class="sub">Molecules in 3D<br><span class="mono">10 plates · CPK</span></div>
+</header>
+<main class="app">
+  <nav class="index" aria-label="Molecules"><ol id="list"></ol></nav>
+  <section class="plate" id="plate" aria-label="3D molecule">
+    <canvas id="gl" aria-label="Rotatable 3D molecule model"></canvas>
+    <div class="labels" id="labels"></div>
+    <div class="ang" id="ang"></div>
+    <div class="tip" id="tip" role="status"></div>
+    <div class="ptitle"><div class="k" id="pk">Plate 01</div><h2 id="pname">Water</h2><div class="ff" id="pform">H₂O</div></div>
+    <div class="hint" id="hint">drag · rotate<br>tap atom · info</div>
+    <div class="nogl" id="nogl">WebGL isn’t available here, but the data card still works.</div>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Model style">
+        <button type="button" id="m-bs" aria-pressed="true">Ball &amp; stick</button>
+        <button type="button" id="m-sf" aria-pressed="false">Space-fill</button>
+      </div>
+      <button class="tb" type="button" id="labelsBtn" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 7V5h16v2M9 19h6M12 5v14"/></svg><span id="labelsTxt">Labels: all</span></button>
+      <button class="tb" type="button" id="spin" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/></svg>Auto-spin</button>
+      <button class="tb" type="button" id="reset" aria-pressed="false" aria-label="Reset view"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Reset</button>
+    </div>
+  </section>
+  <aside class="card" aria-live="polite">
+    <p class="fact" id="fact"></p>
+    <div class="stats">
+      <div class="stat"><div class="k">Formula</div><div class="v big" id="sForm"></div></div>
+      <div class="stat"><div class="k">Molar mass</div><div class="v" id="sMass"></div></div>
+      <div class="stat"><div class="k">Atoms</div><div class="v" id="sAtoms"></div></div>
+      <div class="stat"><div class="k">Bonds</div><div class="v" id="sBonds"></div></div>
+      <div class="stat angle"><div class="k" id="sAngK">Bond angle</div><div class="v" id="sAng"></div></div>
+      <div class="stat"><div class="k">Shape</div><div class="v" id="sShape" style="font-size:14px;font-family:'Schibsted Grotesk'"></div></div>
+    </div>
+    <div class="comp">
+      <div class="k"><span>Composition by mass</span><span class="mono" id="sHeavy"></span></div>
+      <div class="bar" id="bar"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </aside>
+</main>
+<footer><span>Coordinates: RDKit ETKDG + MMFF94 (simple molecules: ideal geometry) · Concept build · 100 Builds Dare</span><span class="mono">Build 032 / 100</span></footer>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const GEOM = {"ethanol":{"atoms":[["C",-0.89,-0.159,-0.006],["C",0.468,0.511,0.006],["O",1.459,-0.393,-0.461],["H",-1.668,0.529,0.335],["H",-1.14,-0.504,-1.015],["H",-0.892,-1.042,0.641],["H",0.737,0.835,1.016],["H",0.469,1.387,-0.649],["H",1.457,-1.163,0.133]],"bonds":[[0,1,1],[1,2,1],[0,3,1],[0,4,1],[0,5,1],[1,6,1],[1,7,1],[2,8,1]],"arom":[]},"benzene":{"atoms":[["C",-1.286,0.54,-0.0],["C",-0.175,1.384,-0.0],["C",1.111,0.844,-0.0],["C",1.286,-0.54,-0.0],["C",0.175,-1.384,-0.0],["C",-1.111,-0.844,0.0],["H",-2.288,0.961,0.0],["H",-0.312,2.462,0.0],["H",1.976,1.501,0.0],["H",2.288,-0.961,0.0],["H",0.312,-2.462,-0.0],["H",-1.976,-1.501,0.0]],"bonds":[[0,1,1.5],[1,2,1.5],[2,3,1.5],[3,4,1.5],[4,5,1.5],[5,0,1.5],[0,6,1],[1,7,1],[2,8,1],[3,9,1],[4,10,1],[5,11,1]],"arom":[[0,1,2,3,4,5]]},"caffeine":{"atoms":[["C",-3.225,-0.842,0.0],["N",-2.156,0.125,-0.0],["C",-2.298,1.487,-0.0],["N",-1.129,2.098,-0.0],["C",-0.218,1.085,-0.0],["C",-0.816,-0.138,-0.0],["C",-0.091,-1.36,0.0],["O",-0.64,-2.458,0.0],["N",1.294,-1.168,-0.0],["C",2.147,-2.34,-0.0],["C",1.95,0.081,-0.0],["O",3.183,0.149,0.0],["N",1.149,1.223,-0.0],["C",1.746,2.546,0.0],["H",-3.138,-1.456,0.9],["H",-3.138,-1.456,-0.9],["H",-4.186,-0.322,0.0],["H",-3.262,1.979,-0.0],["H",2.786,-2.314,0.888],["H",1.579,-3.274,-0.0],["H",2.787,-2.314,-0.888],["H",1.419,3.086,-0.894],["H",2.838,2.5,-0.0],["H",1.42,3.085,0.895]],"bonds":[[0,1,1],[1,2,1],[2,3,2],[3,4,1],[4,5,2],[5,6,1],[6,7,2],[6,8,1],[8,9,1],[8,10,1],[10,11,2],[10,12,1],[12,13,1],[5,1,1],[12,4,1],[0,14,1],[0,15,1],[0,16,1],[2,17,1],[9,18,1],[9,19,1],[9,20,1],[13,21,1],[13,22,1],[13,23,1]],"arom":[[1,2,3,4,5]]},"glucose":{"atoms":[["O",-3.321,0.295,-0.828],["C",-2.367,-0.302,0.052],["C",-0.972,-0.308,-0.595],["O",-0.522,1.033,-0.89],["C",0.352,1.601,0.072],["O",-0.297,1.679,1.329],["C",1.666,0.793,0.175],["O",2.658,1.276,-0.752],["C",1.44,-0.695,-0.13],["O",2.392,-1.509,0.575],["C",0.026,-1.114,0.256],["O",-0.14,-2.519,0.036],["H",-4.188,0.224,-0.394],["H",-2.376,0.274,0.982],["H",-2.698,-1.323,0.265],["H",-1.08,-0.789,-1.576],["H",0.583,2.622,-0.251],["H",-0.917,2.426,1.246],["H",2.103,0.918,1.172],["H",2.23,1.339,-1.627],["H",1.609,-0.909,-1.193],["H",3.271,-1.136,0.366],["H",-0.131,-0.95,1.329],["H",0.68,-2.927,0.382]],"bonds":[[0,1,1],[1,2,1],[2,3,1],[3,4,1],[4,5,1],[4,6,1],[6,7,1],[6,8,1],[8,9,1],[8,10,1],[10,11,1],[10,2,1],[0,12,1],[1,13,1],[1,14,1],[2,15,1],[4,16,1],[5,17,1],[6,18,1],[7,19,1],[8,20,1],[9,21,1],[10,22,1],[11,23,1]],"arom":[]},"aspirin":{"atoms":[["C",-3.415,0.482,-0.041],["C",-1.977,0.508,-0.467],["O",-1.6,0.485,-1.632],["O",-1.174,0.587,0.665],["C",0.189,0.525,0.362],["C",0.882,1.739,0.324],["C",2.249,1.745,0.056],["C",2.921,0.543,-0.162],["C",2.229,-0.671,-0.106],["C",0.852,-0.696,0.165],["C",0.116,-1.984,0.255],["O",-1.052,-2.143,0.56],["O",0.892,-3.044,-0.042],["H",-3.672,1.423,0.452],["H",-4.051,0.36,-0.922],["H",-3.588,-0.364,0.629],["H",0.358,2.675,0.495],["H",2.791,2.687,0.014],["H",3.988,0.548,-0.375],["H",2.779,-1.595,-0.272],["H",0.283,-3.808,0.04]],"bonds":[[0,1,1],[1,2,2],[1,3,1],[3,4,1],[4,5,1.5],[5,6,1.5],[6,7,1.5],[7,8,1.5],[8,9,1.5],[9,10,1],[10,11,2],[10,12,1],[9,4,1.5],[0,13,1],[0,14,1],[0,15,1],[5,16,1],[6,17,1],[7,18,1],[8,19,1],[12,20,1]],"arom":[[4,5,6,7,8,9]]},"paracetamol":{"atoms":[["C",-3.711,0.014,0.0],["C",-2.317,0.592,-0.001],["O",-2.143,1.805,-0.03],["N",-1.344,-0.391,0.005],["C",0.055,-0.215,0.003],["C",0.686,1.031,0.006],["C",2.083,1.122,0.004],["C",2.848,-0.038,-0.0],["O",4.209,0.006,-0.002],["C",2.239,-1.285,-0.003],["C",0.845,-1.374,-0.001],["H",-3.998,-0.239,-1.024],["H",-4.41,0.753,0.402],["H",-3.764,-0.88,0.629],["H",-1.667,-1.35,0.003],["H",0.119,1.957,0.01],["H",2.546,2.104,0.006],["H",4.487,0.937,-0.001],["H",2.846,-2.186,-0.006],["H",0.39,-2.361,-0.003]],"bonds":[[0,1,1],[1,2,2],[1,3,1],[3,4,1],[4,5,1.5],[5,6,1.5],[6,7,1.5],[7,8,1],[7,9,1.5],[9,10,1.5],[10,4,1.5],[0,11,1],[0,12,1],[0,13,1],[3,14,1],[5,15,1],[6,16,1],[8,17,1],[9,18,1],[10,19,1]],"arom":[[4,5,6,7,9,10]]},"water":{"atoms":[["O",0,0.066,0],["H",0.7568480599876068,-0.520014380448975,0],["H",-0.7568480599876068,-0.520014380448975,0]],"bonds":[[0,1,1],[0,2,1]],"arom":[]},"co2":{"atoms":[["C",0,0,0],["O",1.16,0,0],["O",-1.16,0,0]],"bonds":[[0,1,2],[0,2,2]],"arom":[]},"methane":{"atoms":[["C",0,0,0],["H",0.6275797426091232,0.6275797426091232,0.6275797426091232],["H",0.6275797426091232,-0.6275797426091232,-0.6275797426091232],["H",-0.6275797426091232,0.6275797426091232,-0.6275797426091232],["H",-0.6275797426091232,-0.6275797426091232,0.6275797426091232]],"bonds":[[0,1,1],[0,2,1],[0,3,1],[0,4,1]],"arom":[]},"ammonia":{"atoms":[["N",0,0.12,0],["H",0.0,-0.2442,0.9442],["H",-0.8177,-0.2442,-0.4721],["H",0.8177,-0.2442,-0.4721]],"bonds":[[0,1,1],[0,2,1],[0,3,1]],"arom":[]}};
+const EL = {
+  H:{name:'Hydrogen', mass:1.008,  col:'#f4f1ea', r:.24, vdw:1.20, z:1},
+  C:{name:'Carbon',   mass:12.011, col:'#8f9399', r:.36, vdw:1.70, z:6},
+  N:{name:'Nitrogen', mass:14.007, col:'#3a64f0', r:.35, vdw:1.55, z:7},
+  O:{name:'Oxygen',   mass:15.999, col:'#e8432a', r:.34, vdw:1.52, z:8}
+};
+const MOLS = [
+  {k:'water',  name:'Water', f:'H₂O', shape:'Bent', ang:[1,0,2,'H–O–H'], fact:'Bent, not straight: two lone pairs on oxygen squeeze the H–O–H angle below the tetrahedral 109.5°.'},
+  {k:'co2',    name:'Carbon dioxide', f:'CO₂', shape:'Linear', ang:[1,0,2,'O=C=O'], fact:'Linear: two C=O double bonds point in opposite directions, so their dipoles cancel out.'},
+  {k:'ammonia',name:'Ammonia', f:'NH₃', shape:'Trigonal pyramidal', ang:[1,0,2,'H–N–H'], fact:'A squat pyramid: the lone pair on nitrogen pushes the three N–H bonds closer together.'},
+  {k:'methane',name:'Methane', f:'CH₄', shape:'Tetrahedral', ang:[1,0,2,'H–C–H'], fact:'A perfect tetrahedron: four equal C–H bonds spread as far apart as space allows.'},
+  {k:'ethanol',name:'Ethanol', f:'C₂H₅OH', shape:'Chain + hydroxyl', fact:'The –OH end lets it mix with water; the ethyl end lets it dissolve oils.'},
+  {k:'benzene',name:'Benzene', f:'C₆H₆', shape:'Planar ring', fact:'Six π electrons shared evenly around a flat ring, drawn here as the inner circle.'},
+  {k:'caffeine',name:'Caffeine', f:'C₈H₁₀N₄O₂', shape:'Fused bicyclic', fact:'A purine: a five-membered imidazole fused to a six-membered ring, wearing three methyl groups.'},
+  {k:'glucose',name:'Glucose', f:'C₆H₁₂O₆', shape:'Chair ring (β-D)', fact:'In water glucose curls into a six-membered ring; this is β-D-glucopyranose.'},
+  {k:'aspirin',name:'Aspirin', f:'C₉H₈O₄', shape:'Aromatic + side chains', fact:'Acetylsalicylic acid: an ester and a carboxylic acid side by side on a benzene ring.'},
+  {k:'paracetamol',name:'Paracetamol', f:'C₈H₉NO₂', shape:'Para-substituted ring', fact:'An amide and a phenol on opposite (para) corners of a benzene ring.'}
+];
+const $ = id => document.getElementById(id);
+const sub = s => s.replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let saved = {}; try { saved = JSON.parse(localStorage.getItem('specimen') || '{}'); } catch {}
+const S = Object.assign({mol:'water', mode:'bs', labels:0, spin:!reduce}, saved);
+if (!MOLS.find(m => m.k === S.mol)) S.mol = 'water';
+const save = () => { try { localStorage.setItem('specimen', JSON.stringify(S)); } catch {} };
+
+/* chemistry helpers */
+const counts = g => { const c = {}; g.atoms.forEach(a => c[a[0]] = (c[a[0]] || 0) + 1); return c; };
+const hill = c => { const ks = Object.keys(c).sort(); const o = c.C ? ['C', ...(c.H ? ['H'] : []), ...ks.filter(k => k !== 'C' && k !== 'H')] : ks; return o.map(k => k + (c[k] > 1 ? c[k] : '')).join(''); };
+const molarMass = c => Object.entries(c).reduce((s, [e, n]) => s + EL[e].mass * n, 0);
+const v3 = a => new THREE.Vector3(a[1], a[2], a[3]);
+const angleAt = (g, i, c, j) => { const A = v3(g.atoms[i]).sub(v3(g.atoms[c])), B = v3(g.atoms[j]).sub(v3(g.atoms[c])); return THREE.MathUtils.radToDeg(A.angleTo(B)); };
+const labelOf = (g, i) => { const e = g.atoms[i][0]; let n = 0; for (let k = 0; k <= i; k++) if (g.atoms[k][0] === e) n++; return e + n; };
+
+/* index list */
+$('list').innerHTML = MOLS.map((m, i) => `<li><button type="button" class="mol" id="mol-${m.k}" data-k="${m.k}" aria-pressed="false"><span class="n">${String(i+1).padStart(2,'0')}</span><span class="nm">${m.name}</span><span class="f">${m.f}</span></button></li>`).join('');
+
+/* ---------- card ---------- */
+function updateCard(m, g) {
+  const c = counts(g), mass = molarMass(c);
+  $('fact').textContent = m.fact;
+  $('sForm').textContent = m.f;
+  $('sMass').innerHTML = `${mass.toFixed(3)} <small>g/mol</small>`;
+  $('sAtoms').innerHTML = `${g.atoms.length} <small>${Object.keys(c).length} elements</small>`;
+  const dbl = g.bonds.filter(b => b[2] === 2).length, ar = g.bonds.filter(b => b[2] === 1.5).length;
+  $('sBonds').innerHTML = `${g.bonds.length} <small>${[dbl ? dbl + ' double' : '', ar ? ar + ' aromatic' : ''].filter(Boolean).join(' · ') || 'all single'}</small>`;
+  if (m.ang) { $('sAngK').textContent = m.ang[3] + ' angle'; $('sAng').textContent = angleAt(g, m.ang[0], m.ang[1], m.ang[2]).toFixed(1) + '°'; }
+  else { const rings = g.arom.length; $('sAngK').textContent = 'Aromatic rings'; $('sAng').textContent = rings ? rings + (rings > 1 ? ' rings' : ' ring') : 'none'; }
+  $('sShape').textContent = m.shape;
+  const heavy = g.atoms.filter(a => a[0] !== 'H').length;
+  $('sHeavy').textContent = `${heavy} heavy atoms`;
+  const order = ['C','H','N','O'].filter(e => c[e]);
+  $('bar').innerHTML = order.map(e => `<span style="width:${(EL[e].mass*c[e]/mass*100).toFixed(2)}%;background:${EL[e].col}" title="${EL[e].name}"></span>`).join('');
+  $('legend').innerHTML = order.map(e => `<div><i style="background:${EL[e].col}"></i>${EL[e].name} <b>×${c[e]}</b><em>${(EL[e].mass*c[e]/mass*100).toFixed(1)}%</em></div>`).join('');
+  const idx = MOLS.indexOf(m) + 1;
+  $('pk').textContent = `Plate ${String(idx).padStart(2,'0')} · ${m.shape}`;
+  $('pname').textContent = m.name; $('pform').textContent = `${m.f} · ${mass.toFixed(2)} g/mol`;
+  document.querySelectorAll('.mol').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === m.k));
+}
+
+/* ---------- 3D ---------- */
+const canvas = $('gl'), plate = $('plate');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true}); } catch (e) { $('nogl').style.display = 'flex'; }
+let requestRender = () => {}, loadMol3D = () => {}, applyMode = () => {}, applyLabels = () => {};
+
+if (renderer) {
+  const DPR = Math.min(devicePixelRatio || 1, 1.5);
+  renderer.setPixelRatio(DPR);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 200);
+  const controls = new OrbitControls(camera, canvas);
+  controls.enableDamping = true; controls.dampingFactor = .09; controls.enablePan = false;
+  scene.add(new THREE.HemisphereLight('#f2efe8', '#27303b', 1.1));
+  const key = new THREE.DirectionalLight('#ffffff', 2.2); key.position.set(3, 5, 6); camera.add(key);
+  const fill = new THREE.DirectionalLight('#ffd9c9', .6); fill.position.set(-5, -2, 2); camera.add(fill);
+  scene.add(camera);
+
+  const model = new THREE.Group(); scene.add(model);
+  const MAXA = 32, MAXB = 140;
+  const sphereGeo = new THREE.SphereGeometry(1, 22, 16);
+  const atomMat = new THREE.MeshStandardMaterial({roughness:.38, metalness:.0});
+  const atoms = new THREE.InstancedMesh(sphereGeo, atomMat, MAXA);
+  atoms.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  atoms.setColorAt(0, new THREE.Color()); atoms.count = 0;
+  const cylGeo = new THREE.CylinderGeometry(1, 1, 1, 12, 1, true); cylGeo.translate(0, .5, 0);
+  const bondMat = new THREE.MeshStandardMaterial({roughness:.5});
+  const bonds = new THREE.InstancedMesh(cylGeo, bondMat, MAXB);
+  bonds.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  bonds.setColorAt(0, new THREE.Color()); bonds.count = 0;
+  model.add(atoms, bonds);
+  const ringMat = new THREE.MeshStandardMaterial({color:'#ffd27a', roughness:.4, emissive:'#5a3a00', emissiveIntensity:.5});
+  let rings = [];
+  const arcMat = new THREE.LineBasicMaterial({color:'#ffd27a', transparent:true, opacity:.9});
+  let arc = null;
+
+  let G = null, M = null, bondSegs = [], fitR = 3;
+  let modeT = S.mode === 'sf' ? 1 : 0, appear = 1, hover = -1;
+  const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpS = new THREE.Vector3(), up = new THREE.Vector3(0,1,0), tmpC = new THREE.Color();
+
+  function buildBonds(g) {
+    bondSegs = [];
+    const P = g.atoms.map(v3);
+    const nb = g.atoms.map(() => []); g.bonds.forEach(([i,j]) => { nb[i].push(j); nb[j].push(i); });
+    for (const [i, j, o] of g.bonds) {
+      const a = P[i], b = P[j], d = b.clone().sub(a).normalize();
+      // offset direction perpendicular to bond, in plane of a neighbour
+      let ref = null; const n = nb[i].find(k => k !== j) ?? nb[j].find(k => k !== i);
+      if (n !== undefined) ref = P[n].clone().sub(a); else ref = new THREE.Vector3(0, 0, 1);
+      let off = ref.sub(d.clone().multiplyScalar(ref.dot(d)));
+      if (off.lengthSq() < 1e-6) off = new THREE.Vector3(0,0,1).cross(d); off.normalize();
+      const lines = o === 2 ? [[off.clone().multiplyScalar(.09), .062], [off.clone().multiplyScalar(-.09), .062]] : [[new THREE.Vector3(), o === 1.5 ? .085 : .095]];
+      const mid = a.clone().add(b).multiplyScalar(.5);
+      for (const [ov, r] of lines) {
+        bondSegs.push({from:a.clone().add(ov), to:mid.clone().add(ov), r, el:g.atoms[i][0]});
+        bondSegs.push({from:b.clone().add(ov), to:mid.clone().add(ov), r, el:g.atoms[j][0]});
+      }
+    }
+    bonds.count = Math.min(bondSegs.length, MAXB);
+    bondSegs.slice(0, MAXB).forEach((s, k) => bonds.setColorAt(k, tmpC.set(EL[s.el].col)));
+    bonds.instanceColor.needsUpdate = true;
+  }
+
+  function writeInstances() {
+    const e = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+    const k = e(modeT);
+    for (let i = 0; i < G.atoms.length; i++) {
+      const a = G.atoms[i], el = EL[a[0]];
+      const delay = i / G.atoms.length * .45, ap = Math.min(1, Math.max(0, (appear - delay) / .55));
+      const pop = ap === 1 ? 1 : 1 - Math.pow(1 - ap, 3) * (1 + 1.6 * (1 - ap));
+      let r = (el.r * (1 - k) + el.vdw * .92 * k) * Math.max(0, pop);
+      if (i === hover) r *= 1.18;
+      tmpM.compose(tmpS.set(a[1], a[2], a[3]), tmpQ.identity(), new THREE.Vector3(r, r, r));
+      atoms.setMatrixAt(i, tmpM);
+    }
+    atoms.instanceMatrix.needsUpdate = true; atoms.computeBoundingSphere();
+    const bs = Math.max(0, 1 - k * 1.6) * Math.min(1, Math.max(0, (appear - .35) / .5));
+    for (let n = 0; n < bonds.count; n++) {
+      const s = bondSegs[n], d = s.to.clone().sub(s.from), len = d.length();
+      tmpQ.setFromUnitVectors(up, d.normalize());
+      tmpM.compose(s.from, tmpQ, new THREE.Vector3(s.r * bs, len, s.r * bs));
+      bonds.setMatrixAt(n, tmpM);
+    }
+    bonds.instanceMatrix.needsUpdate = true;
+    bonds.visible = bs > 0.001;
+    rings.forEach(r => { r.visible = bs > .05; r.scale.setScalar(Math.max(.001, bs)); });
+    if (arc) arc.visible = k < .5 && appear >= 1;
+  }
+
+  function buildRings(g) {
+    rings.forEach(r => { r.geometry.dispose(); model.remove(r); }); rings = [];
+    for (const ring of g.arom) {
+      const P = ring.map(i => v3(g.atoms[i]));
+      const c = P.reduce((s, p) => s.add(p), new THREE.Vector3()).multiplyScalar(1 / P.length);
+      const nrm = P[1].clone().sub(P[0]).cross(P[2].clone().sub(P[0])).normalize();
+      const rad = P.reduce((s, p) => s + p.distanceTo(c), 0) / P.length * .6;
+      const m = new THREE.Mesh(new THREE.TorusGeometry(rad, .035, 8, 48), ringMat);
+      m.position.copy(c); m.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1), nrm);
+      model.add(m); rings.push(m);
+    }
+  }
+
+  function buildArc(g, m) {
+    if (arc) { arc.geometry.dispose(); model.remove(arc); arc = null; }
+    if (!m.ang) return;
+    const [i, c, j] = m.ang, C = v3(g.atoms[c]);
+    const A = v3(g.atoms[i]).sub(C).normalize(), B = v3(g.atoms[j]).sub(C).normalize();
+    const th = A.angleTo(B);
+    let n = A.clone().cross(B); if (n.lengthSq() < 1e-6) n = new THREE.Vector3(0, 0, 1); n.normalize();
+    const pts = []; const R = .55;
+    for (let t = 0; t <= 40; t++) pts.push(A.clone().applyAxisAngle(n, th * t / 40).multiplyScalar(R).add(C));
+    arc = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), arcMat);
+    arc.userData.mid = A.clone().applyAxisAngle(n, th / 2).multiplyScalar(R + .42).add(C);
+    arc.userData.text = th * 180 / Math.PI;
+    model.add(arc);
+  }
+
+  /* labels */
+  let labelEls = [];
+  function buildLabels(g) {
+    $('labels').innerHTML = g.atoms.map((a, i) => `<div class="lb${a[0] === 'H' ? ' h' : ''}">${a[0] === 'H' ? 'H' : labelOf(g, i)}</div>`).join('');
+    labelEls = [...$('labels').children];
+  }
+  const pv = new THREE.Vector3(), occ = new THREE.Raycaster();
+  function placeLabels() {
+    const w = plate.clientWidth, h = plate.clientHeight;
+    const show = S.labels, k = modeT;
+    labelEls.forEach((el, i) => {
+      const a = G.atoms[i];
+      const vis = show === 0 || (show === 1 && a[0] !== 'H');
+      if (!vis || appear < .9) { el.style.display = 'none'; return; }
+      pv.set(a[1], a[2], a[3]).applyMatrix4(model.matrixWorld);
+      // push label toward camera surface of atom
+      const toCam = camera.position.clone().sub(pv).normalize();
+      const rr = EL[a[0]].r * (1 - k) + EL[a[0]].vdw * .92 * k;
+      pv.add(toCam.multiplyScalar(rr * 1.02)).project(camera);
+      if (pv.z > 1) { el.style.display = 'none'; return; }
+      if (k > .5) { // space-fill: hide labels of atoms hidden behind others
+        const wp = new THREE.Vector3(a[1], a[2], a[3]).applyMatrix4(model.matrixWorld);
+        occ.set(camera.position, wp.sub(camera.position).normalize());
+        const hit = occ.intersectObject(atoms, false)[0];
+        if (hit && hit.instanceId !== i) { el.style.display = 'none'; return; }
+      }
+      el.style.display = 'block';
+      el.style.transform = `translate(${(pv.x * .5 + .5) * w}px,${(-pv.y * .5 + .5) * h}px) translate(-50%,-50%)`;
+    });
+    const ang = $('ang');
+    if (arc && arc.visible) {
+      pv.copy(arc.userData.mid).applyMatrix4(model.matrixWorld).project(camera);
+      ang.style.display = 'block'; ang.textContent = arc.userData.text.toFixed(1) + '°';
+      ang.style.transform = `translate(${(pv.x * .5 + .5) * w}px,${(-pv.y * .5 + .5) * h}px) translate(-50%,-50%)`;
+    } else ang.style.display = 'none';
+  }
+
+  function fit() {
+    const P = G.atoms.map(v3); let r = 0; P.forEach(p => r = Math.max(r, p.length() + 1.7));
+    fitR = r;
+    const asp = camera.aspect, fov = THREE.MathUtils.degToRad(camera.fov);
+    const dist = r / Math.sin(fov / 2) / Math.min(1, asp * 1.05) * .92;
+    camera.position.set(0, 0, 1).multiplyScalar(dist).applyAxisAngle(new THREE.Vector3(1,0,0), -.28);
+    controls.target.set(0, 0, 0); controls.minDistance = dist * .4; controls.maxDistance = dist * 2.4; controls.update();
+  }
+
+  loadMol3D = (m, g, animate) => {
+    G = g; M = m; hover = -1; hideTip();
+    atoms.count = g.atoms.length;
+    g.atoms.forEach((a, i) => atoms.setColorAt(i, tmpC.set(EL[a[0]].col)));
+    atoms.instanceColor.needsUpdate = true;
+    buildBonds(g); buildRings(g); buildArc(g, m); buildLabels(g);
+    model.rotation.set(0, 0, 0);
+    appear = animate && !reduce ? 0 : 1;
+    fit(); writeInstances(); requestRender();
+  };
+  applyMode = () => requestRender();
+  applyLabels = () => requestRender();
+
+  /* picking */
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  const tip = $('tip');
+  function hideTip() { tip.classList.remove('on'); }
+  function pick(cx, cy) {
+    const r = canvas.getBoundingClientRect();
+    ndc.set((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const hit = ray.intersectObject(atoms, false)[0];
+    return hit ? hit.instanceId : -1;
+  }
+  function showTip(i, cx, cy) {
+    const a = G.atoms[i], el = EL[a[0]];
+    const nb = []; let order = 0;
+    G.bonds.forEach(([p, q, o]) => { if (p === i) { nb.push([q, o]); order += o; } else if (q === i) { nb.push([p, o]); order += o; } });
+    const kind = o => o === 2 ? '=' : o === 1.5 ? ':' : '–';
+    tip.innerHTML = `<div class="el"><span class="dot" style="background:${el.col}"></span>${labelOf(G, i)} · ${el.name}</div>
+      <div class="row">Z ${el.z} · ${el.mass} u · vdW ${el.vdw} Å</div>
+      <div class="row">${nb.length} bond${nb.length === 1 ? '' : 's'} (bond order ${order % 1 ? order.toFixed(1) : order})</div>
+      <div class="row">${nb.map(([q, o]) => kind(o) + labelOf(G, q)).join('  ') || 'no bonds'}</div>`;
+    const pr = plate.getBoundingClientRect();
+    let x = cx - pr.left + 14, y = cy - pr.top + 14;
+    tip.classList.add('on');
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    if (x + tw > pr.width - 8) x = cx - pr.left - tw - 14;
+    if (y + th > pr.height - 52) y = cy - pr.top - th - 14;
+    tip.style.left = Math.max(8, x) + 'px'; tip.style.top = Math.max(8, y) + 'px';
+  }
+  let down = null;
+  canvas.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || e.buttons) return;
+    const i = pick(e.clientX, e.clientY);
+    canvas.style.cursor = i >= 0 ? 'pointer' : 'grab';
+    if (i !== hover) { hover = i; requestRender(); }
+    if (i >= 0) showTip(i, e.clientX, e.clientY); else hideTip();
+  });
+  canvas.addEventListener('pointerleave', () => { if (hover !== -1) { hover = -1; requestRender(); } hideTip(); });
+  canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+  canvas.addEventListener('pointerup', e => {
+    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+    const i = pick(e.clientX, e.clientY);
+    hover = i; requestRender();
+    if (i >= 0) showTip(i, e.clientX, e.clientY); else hideTip();
+  });
+
+  /* loop: render on demand */
+  let dirty = true, running = true, last = performance.now();
+  requestRender = () => { dirty = true; };
+  controls.addEventListener('change', () => { dirty = true; });
+  controls.addEventListener('start', () => { if (S.spin) { userSpinPause = true; } });
+  controls.addEventListener('end', () => { userSpinPause = false; });
+  let userSpinPause = false;
+  document.addEventListener('visibilitychange', () => { running = !document.hidden; last = performance.now(); if (running) requestAnimationFrame(loop); });
+  function resize() {
+    const w = plate.clientWidth, h = plate.clientHeight;
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    if (G) fit(); dirty = true;
+  }
+  new ResizeObserver(resize).observe(plate);
+  function loop(now) {
+    if (!running) return;
+    requestAnimationFrame(loop);
+    now = now || performance.now();
+    const dt = Math.min((now - last) / 1000, .1); last = now;
+    const target = S.mode === 'sf' ? 1 : 0;
+    let anim = false;
+    if (Math.abs(modeT - target) > .001) { modeT += Math.sign(target - modeT) * Math.min(Math.abs(target - modeT), dt * (reduce ? 10 : 2.2)); anim = true; }
+    if (appear < 1) { appear = Math.min(1, appear + dt * 1.4); anim = true; }
+    if (S.spin && !userSpinPause) { model.rotation.y += dt * .45; anim = true; }
+    controls.update();
+    if (anim) writeInstances();
+    if (anim || dirty) { if (!anim) writeInstances(); renderer.render(scene, camera); placeLabels(); dirty = false; }
+  }
+  resize();
+  requestAnimationFrame(loop);
+}
+
+/* ---------- wiring ---------- */
+function load(k, animate = true) {
+  const m = MOLS.find(x => x.k === k), g = GEOM[k];
+  S.mol = k; save();
+  updateCard(m, g);
+  loadMol3D(m, g, animate);
+}
+$('list').addEventListener('click', e => { const b = e.target.closest('.mol'); if (b) { load(b.dataset.k); b.scrollIntoView({block:'nearest', inline:'nearest', behavior: reduce ? 'auto' : 'smooth'}); } });
+function setMode(m) { S.mode = m; save(); $('m-bs').setAttribute('aria-pressed', m === 'bs'); $('m-sf').setAttribute('aria-pressed', m === 'sf'); applyMode(); }
+$('m-bs').addEventListener('click', () => setMode('bs'));
+$('m-sf').addEventListener('click', () => setMode('sf'));
+const LBL = ['Labels: all', 'Labels: heavy', 'Labels: off'];
+function setLabels(v) { S.labels = v; save(); $('labelsTxt').textContent = LBL[v]; $('labelsBtn').setAttribute('aria-pressed', v !== 2); applyLabels(); }
+$('labelsBtn').addEventListener('click', () => setLabels((S.labels + 1) % 3));
+function setSpin(v) { S.spin = v; save(); $('spin').setAttribute('aria-pressed', v); requestRender(); }
+$('spin').addEventListener('click', () => setSpin(!S.spin));
+$('reset').addEventListener('click', () => load(S.mol, false));
+addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea')) return;
+  const i = MOLS.findIndex(m => m.k === S.mol);
+  if (e.key === 'ArrowDown' || e.key === 'j') { e.preventDefault(); load(MOLS[(i + 1) % MOLS.length].k); }
+  if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); load(MOLS[(i + MOLS.length - 1) % MOLS.length].k); }
+  if (e.key === 's') setMode(S.mode === 'bs' ? 'sf' : 'bs');
+});
+if (matchMedia('(hover:none)').matches) $('hint').innerHTML = 'drag · rotate<br>tap atom · info';
+else $('hint').innerHTML = 'drag · rotate · scroll · zoom<br>hover atom · info · ↑↓ switch';
+setMode(S.mode); setLabels(S.labels); setSpin(S.spin);
+load(S.mol, true);
+</script>
+</body>
+</html>

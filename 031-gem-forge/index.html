@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gem Forge — Procedural Gem Generator</title>
+<meta name="description" content="Forge a procedural gemstone in 3D: six cuts, six stones, carat and facet controls, sparkle, turntable and PNG export.">
+<meta name="theme-color" content="#14060b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314060b'/%3E%3Cpath d='M20 18h24l10 12-22 22L10 30z' fill='none' stroke='%23d9b36c' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M10 30h44M26 18l-4 12 10 22 10-22-4-12' fill='none' stroke='%23d9b36c' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#14060b; --velvet:#3b0e1e; --velvet2:#260913; --panel:#1d0a11; --line:#4a2030;
+  --gold:#d9b36c; --gold2:#f3d79c; --ivory:#f2e9da; --mute:#b39a8f; --ink-dark:#1b0b05;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ivory);font-family:Jost,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.stage{position:relative;height:60vh;min-height:360px;background:
+  radial-gradient(120% 80% at 50% 30%,#4a1226 0%,#2a0a15 45%,#14060b 100%);overflow:hidden}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#gl:active{cursor:grabbing}
+.mast{position:absolute;left:18px;top:14px;right:18px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:2}
+.brand{pointer-events:auto}
+.brand h1{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:600;font-size:34px;line-height:1;letter-spacing:.01em;color:var(--ivory)}
+.brand h1 b{color:var(--gold);font-weight:600}
+.brand p{white-space:nowrap;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin-top:6px}
+.qual{pointer-events:auto;border:1px solid var(--line);background:rgba(29,10,17,.85);border-radius:999px;padding:7px 12px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;display:flex;gap:8px;align-items:center;transition:border-color .25s}
+.qual:hover{border-color:var(--gold)}
+.qual i{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.qual.lite i{background:#9a8b85;box-shadow:none}
+.hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:rgba(242,233,218,.45);pointer-events:none;white-space:nowrap}
+.cert{position:relative;z-index:2;margin:-46px 14px 0;background:linear-gradient(180deg,#24101a,#1a0910);border:1px solid var(--line);border-radius:16px;padding:16px 18px 14px;box-shadow:0 20px 40px rgba(0,0,0,.45)}
+.cert h2{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:24px;line-height:1.1}
+.cert h2 em{color:var(--gold)}
+.cert .no{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--mute)}
+.cert dl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px 12px;margin-top:12px}
+.cert dt{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.cert dd{font-size:15px;font-weight:500;font-variant-numeric:tabular-nums;margin-top:2px}
+.ctrl{padding:18px 14px 8px;display:grid;gap:18px}
+.grp label.t,.grp .t{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin-bottom:9px}
+.grp .t output{color:var(--gold2);letter-spacing:.04em;font-size:13px;text-transform:none}
+.cuts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cut{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 6px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;transition:border-color .2s,background .2s,transform .2s}
+.cut svg{width:30px;height:30px;stroke:var(--mute);fill:none;stroke-width:1.4;transition:stroke .2s}
+.cut:hover{border-color:#7a4050;transform:translateY(-1px)}
+.cut[aria-pressed=true]{border-color:var(--gold);background:#2c111c}
+.cut[aria-pressed=true] svg{stroke:var(--gold2)}
+.stones{display:flex;gap:10px;flex-wrap:wrap}
+.stone{width:40px;height:40px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:3px;background:none;transition:transform .2s,border-color .2s}
+.stone span{display:block;width:100%;height:100%;border-radius:50%;box-shadow:inset -4px -5px 8px rgba(0,0,0,.45),inset 3px 3px 6px rgba(255,255,255,.55)}
+.stone:hover{transform:scale(1.08)}
+.stone[aria-pressed=true]{border-color:var(--gold)}
+.stonename{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:18px;color:var(--ivory);margin-top:6px;min-height:22px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:linear-gradient(90deg,var(--gold) var(--p,40%),#4a2030 var(--p,40%))}
+input[type=range]::-moz-range-track{height:3px;border-radius:3px;background:#4a2030}
+input[type=range]::-moz-range-progress{height:3px;background:var(--gold)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--ivory);border:4px solid var(--gold);margin-top:-8.5px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--ivory);border:4px solid var(--gold)}
+.toggles{display:flex;gap:8px;flex-wrap:wrap}
+.tog{display:flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 14px 8px 10px;cursor:pointer;font-size:13px;transition:border-color .2s}
+.tog:hover{border-color:#7a4050}
+.tog .sw{width:28px;height:16px;border-radius:9px;background:#3a1a26;position:relative;transition:background .25s}
+.tog .sw::after{content:'';position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#a08a84;transition:transform .25s cubic-bezier(.3,.7,.2,1),background .25s}
+.tog[aria-pressed=true] .sw{background:#7b5a26}
+.tog[aria-pressed=true] .sw::after{transform:translateX(12px);background:var(--gold2)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{border-radius:12px;padding:13px 10px;cursor:pointer;font-weight:500;font-size:14px;letter-spacing:.04em;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s,filter .2s,border-color .2s}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:linear-gradient(180deg,#e9c987,#c39b55);color:var(--ink-dark);border:0}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.sec{background:transparent;border:1px solid var(--gold);color:var(--gold2)}
+.btn.sec:hover{background:#2a1019}
+.btn.ghost{grid-column:1/-1;background:transparent;border:1px solid var(--line);color:var(--mute);font-size:12px;padding:9px}
+.btn.ghost:hover{border-color:#7a4050;color:var(--ivory)}
+.btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+footer{padding:16px 14px 26px;font-size:11px;color:#8d766e;letter-spacing:.06em;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;background:var(--ivory);color:var(--ink-dark);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:500;transition:opacity .3s,transform .3s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.nogl{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;font-family:'Cormorant Garamond',serif;font-size:22px;font-style:italic;color:var(--mute)}
+@media (max-width:420px){.qual .rw{display:none}}
+@media (min-width:900px){
+  body{overflow:hidden;height:100vh}
+  .stage{position:fixed;inset:0;height:auto}
+  .ui{position:fixed;left:22px;top:96px;bottom:22px;width:330px;overflow-y:auto;background:rgba(26,9,15,.88);border:1px solid var(--line);border-radius:18px;z-index:3;scrollbar-width:thin;scrollbar-color:#4a2030 transparent}
+  .cert{position:fixed;right:22px;top:96px;width:300px;margin:0;z-index:3}
+  .cert dl{grid-template-columns:1fr 1fr}
+  .mast{left:26px;right:26px;top:22px}
+  .brand h1{font-size:42px}
+  footer{position:fixed;right:22px;bottom:14px;padding:0;z-index:3;gap:18px}
+  .hint{bottom:auto;top:58px}
+  .ctrl{padding:18px 18px 18px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<section class="stage" aria-label="3D gem viewer">
+  <canvas id="gl" aria-label="Rotatable 3D gemstone"></canvas>
+  <div class="nogl" id="nogl">WebGL isn’t available on this device, so the stone can’t be forged here.</div>
+  <div class="mast">
+    <div class="brand"><h1>Gem <b>Forge</b></h1><p>Procedural stones · cut in code</p></div>
+    <button class="qual" id="qual" type="button" title="Switch render quality"><i></i><span id="qualTxt">Studio</span><span class="rw" style="opacity:.6">render</span></button>
+  </div>
+  <div class="hint">Drag to turn · pinch to zoom</div>
+</section>
+
+<aside class="cert" aria-live="polite">
+  <div class="no" id="certNo">Certificate № 0001</div>
+  <h2 id="certTitle">Round brilliant <em>diamond</em></h2>
+  <dl>
+    <div><dt>Carat</dt><dd id="cCarat">1.00 ct</dd></div>
+    <div><dt>Size</dt><dd id="cSize">6.5 mm</dd></div>
+    <div><dt>Facets</dt><dd id="cFacets">—</dd></div>
+    <div><dt>Refr. index</dt><dd id="cIor">2.42</dd></div>
+    <div><dt>Hardness</dt><dd id="cHard">10 Mohs</dd></div>
+    <div><dt>Render</dt><dd id="cMode">Studio</dd></div>
+  </dl>
+</aside>
+
+<div class="ui">
+  <div class="ctrl">
+    <div class="grp">
+      <div class="t">Cut</div>
+      <div class="cuts" id="cuts" role="group" aria-label="Cut"></div>
+    </div>
+    <div class="grp">
+      <div class="t">Stone</div>
+      <div class="stones" id="stones" role="group" aria-label="Stone colour"></div>
+      <div class="stonename" id="stoneName">Diamond</div>
+    </div>
+    <div class="grp">
+      <label class="t" for="carat">Carat weight <output id="caratOut">1.00 ct</output></label>
+      <input type="range" id="carat" min="0.25" max="5" step="0.05" value="1">
+    </div>
+    <div class="grp">
+      <label class="t" for="facets">Facet detail <output id="facetOut">Level 2</output></label>
+      <input type="range" id="facets" min="1" max="6" step="1" value="2">
+    </div>
+    <div class="grp">
+      <div class="t">Display</div>
+      <div class="toggles">
+        <button class="tog" id="sparkle" type="button" aria-pressed="true"><span class="sw"></span>Sparkle</button>
+        <button class="tog" id="turn" type="button" aria-pressed="true"><span class="sw"></span>Turntable</button>
+      </div>
+    </div>
+    <div class="acts">
+      <button class="btn pri" id="random" type="button"><svg viewBox="0 0 24 24"><path d="M3 7h3l9 10h6M3 17h3l3-3.4M14 10l1-1h6M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>Random</button>
+      <button class="btn sec" id="export" type="button"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Export PNG</button>
+      <button class="btn ghost" id="reset" type="button">Reset view</button>
+    </div>
+  </div>
+  <footer><span>Concept build · 100 Builds Dare</span><span>Build 031 / 100</span></footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { ConvexGeometry } from 'three/addons/geometries/ConvexGeometry.js';
+import { ConvexHull } from 'three/addons/math/ConvexHull.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const $ = id => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- data ---------- */
+const CUTS = [
+  {id:'round',  name:'Round brilliant', icon:'<circle cx="15" cy="15" r="11"/><path d="M9 10h12l4 5-10 11L5 15z"/>'},
+  {id:'emerald',name:'Emerald step',    icon:'<path d="M9 5h12l4 4v12l-4 4H9l-4-4V9z"/><path d="M11 9h8l2 2v8l-2 2h-8l-2-2v-8z"/>'},
+  {id:'princess',name:'Princess',       icon:'<rect x="5" y="5" width="20" height="20"/><path d="M5 5l20 20M25 5L5 25"/>'},
+  {id:'pear',   name:'Pear',            icon:'<path d="M15 3c3 5 10 10 10 16a10 10 0 0 1-20 0C5 13 12 8 15 3z"/>'},
+  {id:'cushion',name:'Cushion',         icon:'<rect x="5" y="5" width="20" height="20" rx="7"/><path d="M10 10h10v10H10z"/>'},
+  {id:'raw',    name:'Raw cluster',     icon:'<path d="M8 26l-2-11 4-6 4 6-1 11M14 26l1-15 4-7 4 7-2 15M21 26l2-9 3-3 2 4-2 8"/>'}
+];
+const STONES = [
+  {id:'diamond', name:'Diamond',  col:'#ffffff', att:'#f4f8ff', dist:8,   ior:2.42, disp:1.6, hard:'10 Mohs', sw:'radial-gradient(circle at 35% 30%,#fff,#cfd8e6 45%,#7f8ea8)'},
+  {id:'ruby',    name:'Ruby',     col:'#ff3355', att:'#a3001f', dist:2.2, ior:1.77, disp:0.5, hard:'9 Mohs',  sw:'radial-gradient(circle at 35% 30%,#ff8a9c,#d3123a 50%,#5e0013)'},
+  {id:'sapphire',name:'Sapphire', col:'#3f6bff', att:'#0b2490', dist:2.2, ior:1.77, disp:0.5, hard:'9 Mohs',  sw:'radial-gradient(circle at 35% 30%,#9fb6ff,#2546d8 50%,#0b1a5e)'},
+  {id:'emerald', name:'Emerald',  col:'#2fe09a', att:'#046a3c', dist:2.4, ior:1.58, disp:0.3, hard:'7.5–8 Mohs', sw:'radial-gradient(circle at 35% 30%,#a6f5cf,#17a865 50%,#04452a)'},
+  {id:'amethyst',name:'Amethyst', col:'#c27bff', att:'#5a1798', dist:2.8, ior:1.54, disp:0.3, hard:'7 Mohs',  sw:'radial-gradient(circle at 35% 30%,#e4c2ff,#9446d6 50%,#3b0c63)'},
+  {id:'citrine', name:'Citrine',  col:'#ffc24a', att:'#b65d00', dist:3, ior:1.55, disp:0.3, hard:'7 Mohs',  sw:'radial-gradient(circle at 35% 30%,#ffe6a8,#f0a020 50%,#7a3a00)'}
+];
+const store = (() => { try { return JSON.parse(localStorage.getItem('gemforge') || '{}'); } catch { return {}; } })();
+const S = Object.assign({cut:'round', stone:'diamond', carat:1, level:2, sparkle:true, turn:!reduce, seed:7, quality:null, cert:1}, store);
+const save = () => { try { localStorage.setItem('gemforge', JSON.stringify(S)); } catch {} };
+
+/* ---------- UI build ---------- */
+$('cuts').innerHTML = CUTS.map(c => `<button class="cut" type="button" data-cut="${c.id}" aria-pressed="false"><svg viewBox="0 0 30 30">${c.icon}</svg>${c.name.split(' ')[0]}</button>`).join('');
+$('stones').innerHTML = STONES.map(s => `<button class="stone" type="button" data-stone="${s.id}" aria-pressed="false" aria-label="${s.name}" title="${s.name}"><span style="background:${s.sw}"></span></button>`).join('');
+const toast = (t) => { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('on'), 1800); };
+const setRangeFill = el => el.style.setProperty('--p', ((el.value - el.min) / (el.max - el.min) * 100) + '%');
+
+/* ---------- renderer ---------- */
+const canvas = $('gl');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:false, powerPreference:'high-performance'});
+} catch (e) { $('nogl').style.display = 'flex'; }
+
+/* detect software / low-end renderers */
+function detectLite(){
+  if (!renderer) return true;
+  const gl = renderer.getContext();
+  let r = '';
+  try { const ext = gl.getExtension('WEBGL_debug_renderer_info'); r = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); } catch {}
+  r = String(r).toLowerCase();
+  if (/swiftshader|llvmpipe|softpipe|software|microsoft basic|mesa offscreen/.test(r)) return true;
+  if (/mali-4|mali-t[67]|adreno \(tm\) [34]\d\d|powervr sgx/.test(r)) return true;
+  const mem = navigator.deviceMemory || 4, cores = navigator.hardwareConcurrency || 4;
+  return mem <= 2 && cores <= 4;
+}
+
+if (renderer) {
+  const DPR = Math.min(devicePixelRatio || 1, 1.5);
+  renderer.setPixelRatio(DPR);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  const autoLite = detectLite();
+  let lite = S.quality === 'studio' ? false : S.quality === 'lite' ? true : autoLite;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#1a0710');
+  scene.fog = new THREE.Fog('#1a0710', 9, 18);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  // procedural jeweller's light box: dark room, bright softbox strips -> crisp facet reflections
+  const envScene = new THREE.Scene(); envScene.background = new THREE.Color('#2a2024');
+  const strip = (w,h,x,y,z,c,i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w,h), new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(i), side:THREE.DoubleSide})); m.position.set(x,y,z); m.lookAt(0,0,0); envScene.add(m); };
+  strip(6,1.2, 0,9,0,'#ffffff',6); strip(1,7, 7,2,0,'#fff4e6',4); strip(1,7,-7,2,1,'#f0f4ff',3.5);
+  strip(5,1, 0,3,7,'#ffffff',3); strip(4,.6, 2,1,-7,'#ffd9e4',2.5); strip(2,2,-4,6,-4,'#ffffff',5);
+  strip(.5,5, 5,-2,5,'#ffe7c4',2); strip(.5,5,-5,-1,-5,'#dfe8ff',2); strip(12,12,0,-8,0,'#3a0c18',1);
+  const env = pmrem.fromScene(envScene, 0.02).texture;
+  scene.environment = env;
+
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
+  const HOME = innerWidth < 600 ? new THREE.Vector3(0, 1.9, 4.3) : new THREE.Vector3(0, 2.3, 5.6);
+  camera.position.copy(HOME);
+  const controls = new OrbitControls(camera, canvas);
+  controls.target.set(0, 0.55, 0);
+  controls.enableDamping = true; controls.dampingFactor = 0.08;
+  controls.enablePan = false; controls.minDistance = 2.6; controls.maxDistance = 9;
+  controls.maxPolarAngle = Math.PI * 0.53;
+
+  /* velvet display: cushion + backdrop sweep */
+  const velvet = new THREE.MeshPhysicalMaterial({color:'#3a0918', roughness:1, metalness:0, sheen:1, sheenRoughness:.7, sheenColor:new THREE.Color('#7a2a40'), envMapIntensity:.15});
+  const cushion = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 20), velvet);
+  cushion.scale.set(1.75, 0.32, 1.75); cushion.position.y = -0.12;
+  scene.add(cushion);
+  const plinthMat = new THREE.MeshPhysicalMaterial({color:'#24070f', roughness:.9, sheen:.8, sheenColor:new THREE.Color('#8a3550'), envMapIntensity:.2});
+  const velvetLite = new THREE.MeshLambertMaterial({color:'#7a1c36'}), plinthLite = new THREE.MeshLambertMaterial({color:'#3a0d19'});
+  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(2.05, 2.15, 0.5, 48), plinthMat);
+  plinth.position.y = -0.42; scene.add(plinth);
+  const trim = new THREE.Mesh(new THREE.TorusGeometry(2.08, 0.025, 8, 80), new THREE.MeshStandardMaterial({color:'#c9a25e', metalness:1, roughness:.28}));
+  trim.rotation.x = Math.PI/2; trim.position.y = -0.17; scene.add(trim);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(14, 48), new THREE.MeshStandardMaterial({color:'#1c0610', roughness:1, envMapIntensity:.1}));
+  floor.rotation.x = -Math.PI/2; floor.position.y = -0.67; scene.add(floor);
+
+  /* soft contact shadow under gem */
+  const sh = document.createElement('canvas'); sh.width = sh.height = 128;
+  const sx = sh.getContext('2d'); const g = sx.createRadialGradient(64,64,2,64,64,62);
+  g.addColorStop(0,'rgba(0,0,0,.65)'); g.addColorStop(1,'rgba(0,0,0,0)'); sx.fillStyle = g; sx.fillRect(0,0,128,128);
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2,2), new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sh), transparent:true, depthWrite:false}));
+  shadow.rotation.x = -Math.PI/2; shadow.position.y = 0.205; scene.add(shadow);
+
+  const key = new THREE.SpotLight('#fff3e2', 38, 14, 0.42, 0.6, 1.6); key.position.set(1.5, 6, 2.5); key.target.position.set(0,0.4,0); scene.add(key, key.target);
+  const rim = new THREE.DirectionalLight('#ff9fb6', 1.2); rim.position.set(-4, 2, -3); scene.add(rim);
+  scene.add(new THREE.HemisphereLight('#ffe9d6', '#2a0812', .35));
+
+  /* ---------- geometry ---------- */
+  let seed = S.seed;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+  // 2D outlines (convex): return radius of outline along angle a
+  const polyRadius = (poly, a) => {
+    const dx = Math.cos(a), dz = Math.sin(a);
+    let best = Infinity;
+    for (let i = 0; i < poly.length; i++) {
+      const [x1,z1] = poly[i], [x2,z2] = poly[(i+1)%poly.length];
+      const ex = x2-x1, ez = z2-z1;
+      const den = dx*ez - dz*ex; if (Math.abs(den) < 1e-9) continue;
+      const t = (x1*ez - z1*ex) / den, u = (x1*dz - z1*dx) / den;
+      if (t > 0 && u >= -1e-6 && u <= 1+1e-6) best = Math.min(best, t);
+    }
+    return best === Infinity ? 1 : best;
+  };
+  const circlePoly = (n=64) => Array.from({length:n}, (_,i) => [Math.cos(i/n*Math.PI*2), Math.sin(i/n*Math.PI*2)]);
+  const squarePoly = [[1,1],[-1,1],[-1,-1],[1,-1]].map(([x,z]) => [x*.92,z*.92]);
+  const emeraldPoly = (() => { const w=1, h=.72, c=.24; return [[w,h-c],[w-c,h],[-w+c,h],[-w,h-c],[-w,-h+c],[-w+c,-h],[w-c,-h],[w,-h+c]]; })();
+  const cushionPoly = Array.from({length:72}, (_,i) => { const a = i/72*Math.PI*2, c = Math.cos(a), s = Math.sin(a), p = 3.2;
+    return [Math.sign(c)*Math.pow(Math.abs(c), 2/p)*.95, Math.sign(s)*Math.pow(Math.abs(s), 2/p)*.88]; });
+  const pearPoly = (() => { // hull of circle + tip
+    const pts = []; for (let i = 0; i < 64; i++) { const a = i/64*Math.PI*2; pts.push([-.28 + Math.cos(a)*.74, Math.sin(a)*.74]); }
+    pts.push([1.12, 0]);
+    // monotone chain hull
+    pts.sort((a,b) => a[0]-b[0] || a[1]-b[1]);
+    const cr = (o,a,b) => (a[0]-o[0])*(b[1]-o[1]) - (a[1]-o[1])*(b[0]-o[0]);
+    const lo=[], up=[];
+    for (const p of pts){ while(lo.length>=2 && cr(lo[lo.length-2],lo[lo.length-1],p)<=0) lo.pop(); lo.push(p); }
+    for (const p of pts.slice().reverse()){ while(up.length>=2 && cr(up[up.length-2],up[up.length-1],p)<=0) up.pop(); up.push(p); }
+    return lo.slice(0,-1).concat(up.slice(0,-1)).map(([x,z]) => [x-.08, z]);
+  })();
+
+  const V = THREE.Vector3;
+  const ring = (poly, s, y, M, off) => { const out = []; for (let k = 0; k < M; k++) { const a = (k + off) / M * Math.PI * 2; const r = polyRadius(poly, a) * s; out.push(new V(Math.cos(a)*r, y, Math.sin(a)*r)); } return out; };
+  const vertsRing = (poly, s, y) => poly.map(([x,z]) => new V(x*s, y, z*s));
+
+  function brilliantPts(poly, n, depth=0.86, crown=0.32, table=0.56) {
+    const p = [];
+    p.push(...ring(poly, table, crown, n, .5));
+    p.push(...ring(poly, .86, crown*.52, n, 0));
+    p.push(...ring(poly, 1, .025, n*2, .25));
+    p.push(...ring(poly, 1, -.025, n*2, .25));
+    p.push(...ring(poly, .52, -depth*.55, n, .5));
+    p.push(new V(0, -depth, 0));
+    return p;
+  }
+  function stepPts(poly, steps) {
+    const p = [], s0 = .6, h = .26, d = .78;
+    p.push(...vertsRing(poly, s0, h));
+    for (let i = 1; i <= steps; i++) { const s = s0 + (1-s0) * i/(steps+1); const u = (s-s0)/(1-s0); p.push(...vertsRing(poly, s, h*(1-u*u))); }
+    p.push(...vertsRing(poly, 1, .02), ...vertsRing(poly, 1, -.02));
+    const ps = steps + 1;
+    for (let i = 1; i <= ps; i++) { const s = 1 - .82 * i/ps; p.push(...vertsRing(poly, s, -d*(1-s*s))); }
+    // keel line
+    p.push(new V(.32, -d*.985, 0), new V(-.32, -d*.985, 0));
+    return p;
+  }
+  function princessPts(L) {
+    const p = [], d = .92;
+    p.push(...vertsRing(squarePoly, .64, .22));
+    p.push(...ring(squarePoly, .88, .12, 8, 0));
+    p.push(...ring(squarePoly, 1, .02, 16, .5/1), ...ring(squarePoly, 1, -.02, 16, .5));
+    for (let i = 1; i <= L+1; i++) { const s = 1 - i/(L+2); p.push(...ring(squarePoly, s, -d*(1-s*s), 8, i%2 ? .5 : 0)); }
+    p.push(new V(0, -d, 0));
+    return p;
+  }
+  function crystalPrism(r, L) {
+    const p = [], tw = rnd()*Math.PI;
+    for (let k = 0; k < 6; k++) { const a = k/6*Math.PI*2 + tw, rr = r*(0.9 + rnd()*0.2); p.push(new V(Math.cos(a)*rr, 0, Math.sin(a)*rr), new V(Math.cos(a)*rr, L, Math.sin(a)*rr)); }
+    p.push(new V((rnd()-.5)*r*.3, L + r*(1.1 + rnd()*.6), (rnd()-.5)*r*.3));
+    return p;
+  }
+
+  let facetCount = 0;
+  function buildGeometry() {
+    seed = S.seed;
+    const L = S.level, n = [6,8,10,12,14,16][L-1];
+    let pts, geo;
+    if (S.cut === 'raw') {
+      const count = 3 + L * 2, geos = []; facetCount = 0;
+      for (let i = 0; i < count; i++) {
+        const r = .14 + rnd()*.16 * (i === 0 ? 1.6 : 1), len = .45 + rnd()*.85 * (i === 0 ? 1.4 : 1);
+        const prism = crystalPrism(r, len);
+        facetCount += new ConvexHull().setFromPoints(prism).faces.length;
+        const gg = new ConvexGeometry(prism);
+        const tilt = i === 0 ? 0.05 : .35 + rnd()*.6, az = rnd()*Math.PI*2;
+        const m = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(tilt*Math.cos(az), 0, tilt*Math.sin(az)));
+        m.setPosition(Math.cos(az)*(i? .18+rnd()*.32 : 0), -0.4, Math.sin(az)*(i? .18+rnd()*.32 : 0));
+        gg.applyMatrix4(m); geos.push(gg);
+      }
+      geo = mergeGeometries(geos);
+      geo.translate(0, -0.5, 0);
+      return geo;
+    }
+    if (S.cut === 'round') pts = brilliantPts(circlePoly(), n);
+    else if (S.cut === 'cushion') pts = brilliantPts(cushionPoly, n, .82, .3, .52);
+    else if (S.cut === 'pear') pts = brilliantPts(pearPoly, n+2, .82, .3, .5);
+    else if (S.cut === 'emerald') pts = stepPts(emeraldPoly, L);
+    else if (S.cut === 'princess') pts = princessPts(L);
+    facetCount = new ConvexHull().setFromPoints(pts).faces.length;
+    geo = new ConvexGeometry(pts);
+    return geo;
+  }
+
+  /* ---------- materials ---------- */
+  const stoneOf = () => STONES.find(s => s.id === S.stone) || STONES[0];
+  function makeMaterial() {
+    const st = stoneOf();
+    if (lite) {
+      const isDia = st.id === 'diamond';
+      return new THREE.MeshPhysicalMaterial({
+        color: isDia ? '#ffffff' : st.col, metalness: isDia ? .45 : .6, roughness: .03,
+        envMapIntensity: isDia ? 2.6 : 1.8, flatShading:true, clearcoat:1, clearcoatRoughness:0,
+        emissive: isDia ? '#5a6272' : st.att, emissiveIntensity: isDia ? .55 : .45,
+        transparent:true, opacity:.94, iridescence: isDia ? .6 : .15, iridescenceIOR:1.6
+      });
+    }
+    return new THREE.MeshPhysicalMaterial({
+      color: st.col, metalness:0, roughness:0, transmission:.9, thickness:.8,
+      emissive: st.id === 'diamond' ? '#3a404c' : st.att, emissiveIntensity: st.id === 'diamond' ? .35 : .5,
+      ior: st.ior, dispersion: st.disp, attenuationColor:new THREE.Color(st.att), attenuationDistance: st.dist,
+      specularIntensity:1, specularColor:new THREE.Color('#ffffff'), envMapIntensity:2, flatShading:true,
+      iridescence: st.id === 'diamond' ? .25 : 0
+    });
+  }
+
+  /* ---------- sparkle points ---------- */
+  const sparkMat = new THREE.ShaderMaterial({
+    uniforms:{ uTime:{value:0}, uPx:{value:DPR}, uCol:{value:new THREE.Color('#ffffff')} },
+    vertexShader:`attribute float aPhase; uniform float uTime; uniform float uPx; varying float vA;
+      void main(){ vec4 mv = modelViewMatrix*vec4(position,1.); float t = sin(uTime*1.7 + aPhase*6.283);
+        vA = smoothstep(.55,1.,t); gl_PointSize = (10. + 26.*vA) * uPx * (3.2 / -mv.z); gl_Position = projectionMatrix*mv; }`,
+    fragmentShader:`uniform vec3 uCol; varying float vA;
+      void main(){ vec2 p = gl_PointCoord*2.-1.; float d = length(p);
+        float cross = max(0., 1.-abs(p.x)*14.)*max(0.,1.-abs(p.y)) + max(0., 1.-abs(p.y)*14.)*max(0.,1.-abs(p.x));
+        float a = (cross*.9 + max(0.,1.-d*2.2)) * vA; if(a<.01) discard; gl_FragColor = vec4(uCol*a, a); }`,
+    transparent:true, depthWrite:false, blending:THREE.AdditiveBlending
+  });
+  let sparks;
+
+  const gem = new THREE.Group(); scene.add(gem);
+  let mesh;
+  function rebuild() {
+    if (mesh) { mesh.geometry.dispose(); mesh.material.dispose(); gem.remove(mesh); }
+    if (sparks) { sparks.geometry.dispose(); gem.remove(sparks); }
+    const geo = buildGeometry();
+    mesh = new THREE.Mesh(geo, makeMaterial());
+    gem.add(mesh);
+    const sc = 0.62 * Math.cbrt(S.carat);
+    gem.scale.setScalar(sc);
+    geo.computeBoundingBox();
+    const minY = geo.boundingBox.min.y;
+    gem.position.y = 0.2 - minY * sc * (S.cut === 'raw' ? 0.95 : 0.78);
+    if (S.cut !== 'raw') gem.rotation.set(-0.12, gem.rotation.y, 0.0); else gem.rotation.set(0, gem.rotation.y, 0);
+    shadow.scale.setScalar(sc * (S.cut === 'raw' ? 1.2 : 1.05));
+    // sparkle points: upper vertices
+    const pos = geo.getAttribute('position'), sel = [], seen = new Set();
+    for (let i = 0; i < pos.count; i++) {
+      const y = pos.getY(i); const k = pos.getX(i).toFixed(2)+','+y.toFixed(2)+','+pos.getZ(i).toFixed(2);
+      if (seen.has(k)) continue; seen.add(k);
+      if (y > (S.cut === 'raw' ? -0.4 : -0.05)) sel.push(pos.getX(i), y, pos.getZ(i));
+    }
+    const cap = 120; const arr = new Float32Array(Math.min(cap, sel.length/3)*3); arr.set(sel.slice(0, arr.length));
+    const ph = new Float32Array(arr.length/3).map(() => Math.random());
+    const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(arr,3)); sg.setAttribute('aPhase', new THREE.BufferAttribute(ph,1));
+    sparks = new THREE.Points(sg, sparkMat); sparks.visible = S.sparkle; gem.add(sparks);
+    updateCert();
+  }
+
+  /* ---------- certificate & UI sync ---------- */
+  const mm = () => {
+    const c = S.carat, k = Math.cbrt(c);
+    switch (S.cut) {
+      case 'round': return `${(6.5*k).toFixed(1)} mm`;
+      case 'emerald': return `${(7*k).toFixed(1)}×${(5*k).toFixed(1)}`;
+      case 'princess': return `${(5.5*k).toFixed(1)} mm sq`;
+      case 'pear': return `${(8.5*k).toFixed(1)}×${(5.5*k).toFixed(1)}`;
+      case 'cushion': return `${(6*k).toFixed(1)}×${(5.6*k).toFixed(1)}`;
+      default: return `${(9*k).toFixed(0)} mm tall`;
+    }
+  };
+  function updateCert() {
+    const st = stoneOf(), cut = CUTS.find(c => c.id === S.cut);
+    $('certTitle').innerHTML = `${cut.name} <em>${st.name.toLowerCase()}</em>`;
+    $('certNo').textContent = `Certificate № ${String(S.cert).padStart(4,'0')} · seed ${S.seed}`;
+    $('cCarat').textContent = S.carat.toFixed(2) + ' ct';
+    $('cSize').textContent = mm();
+    $('cFacets').textContent = facetCount;
+    $('cIor').textContent = st.ior.toFixed(2);
+    $('cHard').textContent = st.hard;
+    $('cMode').textContent = lite ? 'Lite' : 'Studio';
+    cushion.material = lite ? velvetLite : velvet; plinth.material = lite ? plinthLite : plinthMat;
+    resize();
+    $('qualTxt').textContent = lite ? 'Lite' : 'Studio';
+    $('qual').classList.toggle('lite', lite);
+    $('stoneName').textContent = st.name;
+    $('caratOut').textContent = S.carat.toFixed(2) + ' ct';
+    $('facetOut').textContent = 'Level ' + S.level;
+    $('carat').value = S.carat; $('facets').value = S.level; setRangeFill($('carat')); setRangeFill($('facets'));
+    document.querySelectorAll('.cut').forEach(b => b.setAttribute('aria-pressed', b.dataset.cut === S.cut));
+    document.querySelectorAll('.stone').forEach(b => b.setAttribute('aria-pressed', b.dataset.stone === S.stone));
+    $('sparkle').setAttribute('aria-pressed', S.sparkle); $('turn').setAttribute('aria-pressed', S.turn);
+    sparkMat.uniforms.uCol.value.set(st.id === 'diamond' ? '#ffffff' : new THREE.Color(st.col).lerp(new THREE.Color('#ffffff'), .6));
+    save();
+  }
+
+  /* ---------- events ---------- */
+  $('cuts').addEventListener('click', e => { const b = e.target.closest('.cut'); if (!b) return; S.cut = b.dataset.cut; S.seed = 1 + Math.floor(Math.random()*9999); rebuild(); });
+  $('stones').addEventListener('click', e => { const b = e.target.closest('.stone'); if (!b) return; S.stone = b.dataset.stone; mesh.material.dispose(); mesh.material = makeMaterial(); updateCert(); });
+  let caratT;
+  $('carat').addEventListener('input', e => { S.carat = +e.target.value; setRangeFill(e.target); const sc = 0.62*Math.cbrt(S.carat); clearTimeout(caratT); caratT = setTimeout(rebuild, 60); $('caratOut').textContent = S.carat.toFixed(2)+' ct'; });
+  $('facets').addEventListener('input', e => { S.level = +e.target.value; setRangeFill(e.target); rebuild(); });
+  $('sparkle').addEventListener('click', () => { S.sparkle = !S.sparkle; sparks.visible = S.sparkle; updateCert(); });
+  $('turn').addEventListener('click', () => { S.turn = !S.turn; updateCert(); });
+  $('reset').addEventListener('click', () => { camera.position.copy(HOME); controls.target.set(0,.55,0); controls.update(); toast('View reset'); });
+  $('qual').addEventListener('click', () => { lite = !lite; S.quality = lite ? 'lite' : 'studio'; slowFrames = 0; mesh.material.dispose(); mesh.material = makeMaterial(); updateCert(); toast(lite ? 'Lite render: reflective, no refraction' : 'Studio render: full refraction'); });
+  $('random').addEventListener('click', () => {
+    S.cut = CUTS[Math.floor(Math.random()*CUTS.length)].id;
+    S.stone = STONES[Math.floor(Math.random()*STONES.length)].id;
+    S.carat = Math.round((0.3 + Math.random()**1.6 * 4.2) * 20) / 20;
+    S.level = 1 + Math.floor(Math.random()*6);
+    S.seed = 1 + Math.floor(Math.random()*9999);
+    S.cert++;
+    rebuild();
+  });
+  $('export').addEventListener('click', () => {
+    renderer.render(scene, camera);
+    const src = renderer.domElement, W = src.width, H = src.height;
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    x.drawImage(src, 0, 0);
+    const pad = Math.round(W*0.04), f = Math.max(14, Math.round(W*0.028));
+    const grd = x.createLinearGradient(0, H*0.72, 0, H); grd.addColorStop(0,'rgba(20,6,11,0)'); grd.addColorStop(1,'rgba(20,6,11,.9)'); x.fillStyle = grd; x.fillRect(0, H*0.72, W, H*0.28);
+    x.fillStyle = '#f2e9da'; x.font = `italic 600 ${f*1.5}px "Cormorant Garamond", serif`;
+    x.fillText($('certTitle').textContent, pad, H - pad - f*1.4);
+    x.fillStyle = '#d9b36c'; x.font = `500 ${f*.75}px Jost, sans-serif`;
+    x.fillText(`${S.carat.toFixed(2)} CT · ${facetCount} FACETS · RI ${stoneOf().ior} · GEM FORGE · BUILD 031/100`, pad, H - pad);
+    c.toBlob(b => { if (!b) return toast('Export failed'); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `gem-forge-${S.cut}-${S.stone}-${S.seed}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast('PNG saved'); }, 'image/png');
+  });
+
+  /* ---------- resize & loop ---------- */
+  function resize() {
+    const r = canvas.parentElement.getBoundingClientRect();
+    // lite: cap pixel count (~450k) so software/low-end GPUs keep up
+    renderer.setPixelRatio(lite ? Math.min(DPR, 1, Math.sqrt(450000 / Math.max(1, r.width * r.height))) : DPR);
+    renderer.setSize(r.width, r.height, false);
+    camera.aspect = r.width / r.height;
+    const wide = r.width >= 900;
+    camera.fov = r.width / r.height < 0.9 ? 40 : 30;
+    camera.updateProjectionMatrix();
+    // on desktop, nudge view so gem sits between panels
+    camera.setViewOffset(r.width, r.height, wide ? -10 : 0, wide ? 0 : -r.height*0.04, r.width, r.height);
+  }
+  addEventListener('resize', resize); resize();
+
+  rebuild();
+
+  const clock = new THREE.Clock();
+  let skip = false, running = true, slowFrames = 0, sampleT = 0, frames = 0;
+  document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running) { clock.getDelta(); loop(); } });
+  function loop() {
+    if (!running) return;
+    requestAnimationFrame(loop);
+    if (lite) { skip = !skip; if (skip) return; }
+    const dt = Math.min(clock.getDelta(), 0.1);
+    if (S.turn) gem.rotation.y += dt * (reduce ? 0.12 : 0.38);
+    sparkMat.uniforms.uTime.value += dt;
+    controls.update();
+    renderer.render(scene, camera);
+    // auto-fallback: if studio render runs slow for ~3s, drop to lite
+    if (!lite && S.quality !== 'studio') {
+      sampleT += dt; frames++;
+      if (sampleT > 1) { if (frames / sampleT < 22) slowFrames++; else slowFrames = 0; sampleT = 0; frames = 0;
+        if (slowFrames >= 3) { lite = true; mesh.material.dispose(); mesh.material = makeMaterial(); updateCert(); toast('Switched to Lite render for smoother motion'); } }
+    }
+  }
+  loop();
+  if (lite && autoLite && S.quality == null) setTimeout(() => toast('Lite render on this device · tap to try Studio'), 900);
+}
+</script>
+</body>
+</html>

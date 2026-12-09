@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cipher Ladder · How encryption works, one rung at a time</title>
+<meta name="description" content="An interactive climb from the Caesar cipher to Diffie–Hellman, RSA and real AES-GCM in your browser. Turn the wheel, crack the code, swap the keys.">
+<meta name="theme-color" content="#07090a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2307090a'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23ffb547' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='11' fill='none' stroke='%234fe3c1' stroke-width='3' stroke-dasharray='4 3'/%3E%3Crect x='30' y='8' width='4' height='10' fill='%23ffb547'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07090a;--bg2:#0c100f;--panel:#0f1413;--panel2:#141a18;--line:#1f2a26;--line2:#2c3a35;--ink:#dbe6df;--ink2:#a9b8b0;--mute:#6f7f78;--amb:#ffb547;--amb2:#ffd28a;--tea:#4fe3c1;--red:#ff5d5d;--sans:'Geist',system-ui,sans-serif;--mono:'Geist Mono',ui-monospace,monospace;--stencil:'Saira Stencil One',Impact,sans-serif;--ease:cubic-bezier(.22,.9,.27,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans);min-height:100vh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px),radial-gradient(1200px 600px at 80% -10%,rgba(255,181,71,.07),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(79,227,193,.06),transparent 60%)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+.wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:0 18px}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0 10px;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font:600 12px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--ink2)}
+.brand i{width:9px;height:9px;border-radius:50%;background:var(--tea);box-shadow:0 0 12px var(--tea);animation:blink 2.4s infinite}
+@keyframes blink{50%{opacity:.35}}
+.clear{font:500 11px/1 var(--mono);letter-spacing:.14em;color:var(--red);border:1px solid rgba(255,93,93,.4);padding:6px 9px;border-radius:3px;transform:rotate(-2deg)}
+.hero{padding:26px 0 22px;border-bottom:1px dashed var(--line2);margin-bottom:22px}
+.hero h1{font:400 clamp(46px,11vw,112px)/.86 var(--stencil);letter-spacing:.01em;text-transform:uppercase}
+.hero h1 span{color:var(--amb)}
+.hero p{max-width:620px;color:var(--ink2);margin-top:14px;font-size:16px}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font:500 12px/1.4 var(--mono);color:var(--mute);letter-spacing:.06em}
+.hero .meta b{color:var(--tea);font-weight:500}
+.layout{display:grid;grid-template-columns:1fr;gap:22px}
+/* rail */
+.rail{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 80%,transparent);padding:8px 0 12px;margin:0 -18px;overflow-x:auto;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.rail ol{list-style:none;display:flex;gap:6px;padding:0 18px;width:max-content}
+.rail button{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px 11px;font:500 12px/1 var(--mono);color:var(--ink2);white-space:nowrap;transition:.25s var(--ease)}
+.rail button .n{color:var(--mute)}
+.rail button:hover{border-color:var(--line2);color:var(--ink)}
+.rail button.on{border-color:var(--amb);color:var(--bg);background:var(--amb)}
+.rail button.on .n{color:rgba(7,9,10,.6)}
+.rail button.done .n{color:var(--tea)}
+.rail .lbl{display:none}
+/* stage */
+.stage{min-width:0}
+.rung{display:none;animation:rise .55s var(--ease)}
+.rung.on{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.rh{display:flex;align-items:flex-end;gap:14px;margin-bottom:6px}
+.rh .num{font:400 64px/.8 var(--stencil);color:transparent;-webkit-text-stroke:1px var(--amb)}
+.rh h2{font:400 clamp(28px,6vw,44px)/1 var(--stencil);text-transform:uppercase;letter-spacing:.01em}
+.kicker{font:500 11px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--tea);margin-bottom:4px}
+.lede{color:var(--ink2);max-width:720px;margin:10px 0 18px}
+.lede b{color:var(--ink);font-weight:600}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:14px;position:relative}
+.card h3{font:600 12px/1.2 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--amb);margin-bottom:12px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.card h3 small{color:var(--mute);letter-spacing:.06em;font-weight:500;text-transform:none}
+.grid2{display:grid;grid-template-columns:1fr;gap:14px}
+label.f{display:block;font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:10px 0 6px}
+input[type=text],input[type=number],input[type=password],textarea,select{width:100%;background:#060807;border:1px solid var(--line2);border-radius:4px;padding:10px 11px;font-family:var(--mono);font-size:14px;color:var(--ink);transition:border-color .2s}
+input:focus,textarea:focus,select:focus{border-color:var(--amb);outline:none}
+textarea{resize:vertical;min-height:84px;line-height:1.5}
+input.bad{border-color:var(--red)}
+.out{font-family:var(--mono);font-size:14px;background:#050706;border:1px solid var(--line);border-left:3px solid var(--tea);border-radius:4px;padding:10px 12px;word-break:break-word;min-height:42px;color:var(--tea);letter-spacing:.04em}
+.out.amb{border-left-color:var(--amb);color:var(--amb2)}
+.out.err{border-left-color:var(--red);color:var(--red)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{background:transparent;border:1px solid var(--line2);border-radius:4px;padding:9px 13px;font:500 13px/1 var(--mono);color:var(--ink);transition:.2s var(--ease);display:inline-flex;align-items:center;gap:7px}
+.btn:hover{border-color:var(--amb);color:var(--amb)}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--amb);color:#160d00;border-color:var(--amb);font-weight:600}
+.btn.pri:hover{background:var(--amb2);color:#160d00}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.note b{color:var(--ink2);font-weight:500}
+.mono{font-family:var(--mono)}
+.amb{color:var(--amb)}.tea{color:var(--tea)}.red{color:var(--red)}
+.pill{display:inline-block;font:500 11px/1 var(--mono);padding:5px 8px;border:1px solid var(--line2);border-radius:20px;color:var(--ink2)}
+/* caesar */
+.wheelbox{display:grid;grid-template-columns:1fr;gap:16px;align-items:center}
+.wheel{width:min(100%,320px);aspect-ratio:1;margin:0 auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.wheel.drag{cursor:grabbing}
+.wheel text{font-family:var(--mono);font-size:13px;font-weight:600;text-anchor:middle;dominant-baseline:central}
+#inner{transition:transform .35s var(--ease)}
+.wheel.drag #inner{transition:none}
+.shiftrow{display:flex;align-items:center;gap:10px}
+.shiftrow input[type=range]{flex:1}
+.shiftval{font:400 40px/1 var(--stencil);color:var(--amb);min-width:58px;text-align:center}
+input[type=range]{-webkit-appearance:none;appearance:none;height:28px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:linear-gradient(90deg,var(--amb) var(--p,0%),var(--line2) var(--p,0%));border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--bg);border:2px solid var(--amb);margin-top:-8px}
+input[type=range]::-moz-range-track{height:4px;background:var(--line2);border-radius:2px}
+input[type=range]::-moz-range-progress{height:4px;background:var(--amb)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--bg);border:2px solid var(--amb)}
+.brute{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px;margin-top:12px;max-height:300px;overflow:auto}
+.brute div{font:12px/1.4 var(--mono);padding:6px 8px;border-radius:3px;background:#060807;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;animation:fade .3s forwards}
+.brute div b{color:var(--ink2);font-weight:500;margin-right:8px}
+.brute div.best{background:rgba(79,227,193,.12);color:var(--tea);outline:1px solid rgba(79,227,193,.5)}
+@keyframes fade{to{opacity:1}}
+/* histogram */
+.hist{display:grid;grid-template-columns:repeat(26,1fr);gap:2px;height:170px;align-items:end;padding-top:10px;border-bottom:1px solid var(--line2)}
+.hist .col{position:relative;height:100%;display:flex;align-items:flex-end;justify-content:center}
+.hist .bar{width:100%;background:linear-gradient(var(--amb),rgba(255,181,71,.35));border-radius:2px 2px 0 0;transition:height .4s var(--ease)}
+.hist .ref{position:absolute;left:-1px;right:-1px;border-top:2px solid var(--tea);transition:bottom .35s var(--ease);box-shadow:0 0 8px rgba(79,227,193,.6)}
+.hlab{display:grid;grid-template-columns:repeat(26,1fr);gap:2px;font:500 10px/1 var(--mono);color:var(--mute);text-align:center;margin-top:5px}
+.hlab span.hot{color:var(--amb)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font:12px var(--mono);color:var(--ink2);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:8px;margin-right:6px;vertical-align:middle;border-radius:1px}
+.score{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-family:var(--mono);font-size:13px;color:var(--ink2);margin-top:10px}
+.score b{font-size:18px;color:var(--amb)}
+/* vigenere */
+.vtab{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}
+.vtab .c{display:grid;grid-template-rows:repeat(4,22px);width:30px;text-align:center;font:500 13px/22px var(--mono);border:1px solid var(--line);border-radius:3px;background:#060807}
+.vtab .c span:nth-child(1){color:var(--ink)}
+.vtab .c span:nth-child(2){color:var(--tea)}
+.vtab .c span:nth-child(3){color:var(--mute);font-size:10px}
+.vtab .c span:nth-child(4){color:var(--amb);background:rgba(255,181,71,.08)}
+.vkey{display:grid;grid-template-rows:repeat(4,22px);font:500 10px/22px var(--mono);color:var(--mute);letter-spacing:.1em;margin-right:4px}
+.meter{margin-top:8px}
+.meter .row{display:grid;grid-template-columns:96px 1fr 58px;gap:10px;align-items:center;font:12px var(--mono);color:var(--ink2);margin-top:6px}
+.meter .track{height:8px;background:#060807;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.meter .fill{height:100%;background:var(--tea);transition:width .4s var(--ease)}
+.meter .fill.a{background:var(--amb)}
+.toggle{display:inline-flex;border:1px solid var(--line2);border-radius:4px;overflow:hidden}
+.toggle button{background:none;border:0;padding:8px 12px;font:500 12px/1 var(--mono);color:var(--ink2)}
+.toggle button.on{background:var(--tea);color:#032019}
+/* xor */
+.bytes{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.byte{display:grid;grid-template-columns:62px 1fr;gap:8px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:4px;background:#060807}
+.byte .ch{font:400 26px/1 var(--stencil);text-align:center;color:var(--ink)}
+.byte .ch small{display:block;font:10px var(--mono);color:var(--mute);margin-top:4px}
+.brow{display:grid;grid-template-columns:30px repeat(8,1fr) 40px;gap:3px;align-items:center;font:500 12px/1 var(--mono)}
+.brow+.brow{margin-top:3px}
+.brow .t{color:var(--mute);font-size:10px}
+.brow .h{color:var(--mute);font-size:11px;text-align:right}
+.bit{height:24px;display:grid;place-items:center;border-radius:2px;background:var(--panel2);border:1px solid var(--line);color:var(--ink2);padding:0}
+.bit.one{background:rgba(219,230,223,.12);color:var(--ink)}
+.krow .bit{cursor:pointer;color:var(--tea)}
+.krow .bit.one{background:rgba(79,227,193,.18)}
+.krow .bit:hover{border-color:var(--tea)}
+.xrow .bit{color:var(--amb)}
+.xrow .bit.one{background:rgba(255,181,71,.18)}
+.bit.flash{animation:flash .5s}
+@keyframes flash{0%{box-shadow:0 0 0 2px var(--red)}100%{box-shadow:0 0 0 0 transparent}}
+/* DH */
+.paint{width:100%;height:auto;display:block;background:#050706;border:1px solid var(--line);border-radius:5px}
+.paint text{font-family:var(--mono);font-size:11px;fill:var(--ink2);text-anchor:middle}
+.paint .ttl{font-family:var(--stencil);font-size:20px;fill:var(--ink)}
+.paint .pot{transition:transform .9s var(--ease),fill .7s var(--ease),opacity .5s}
+.cap{font:13px/1.5 var(--mono);color:var(--ink2);margin-top:10px;min-height:40px;border-left:2px solid var(--amb);padding-left:10px}
+.inrow{display:grid;grid-template-columns:repeat(2,1fr);gap:0 10px}
+.calc{font:13px/1.9 var(--mono);color:var(--ink2);margin-top:12px}
+.calc .ln{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;border-bottom:1px dashed var(--line);padding:3px 0}
+.calc .ln b{color:var(--amb);font-weight:600}
+.calc .ln.k b{color:var(--tea)}
+.chips{display:flex;flex-wrap:wrap;gap:3px;margin-top:10px;max-height:120px;overflow:auto}
+.chips span{font:11px/1 var(--mono);padding:5px 6px;border-radius:2px;background:#060807;border:1px solid var(--line);color:var(--mute)}
+.chips span.hit{color:#160d00;background:var(--amb);border-color:var(--amb)}
+/* rsa */
+.lock{width:150px;height:auto;display:block;margin:0 auto}
+.lock .sh{transition:transform .6s var(--ease)}
+.lock.open .sh{transform:translateY(-16px)}
+.lockrow{display:grid;grid-template-columns:1fr;gap:12px;align-items:center}
+.steps{counter-reset:s;list-style:none;margin-top:6px}
+.steps li{counter-increment:s;position:relative;padding:10px 0 10px 40px;border-bottom:1px dashed var(--line);color:var(--ink2)}
+.steps li::before{content:counter(s,decimal-leading-zero);position:absolute;left:0;top:10px;font:600 12px/1.6 var(--mono);color:var(--amb)}
+.steps li b{color:var(--ink);font-weight:600}
+.bundle{font:12px/1.5 var(--mono);word-break:break-all;color:var(--amb2);background:#050706;border:1px solid var(--line);border-radius:4px;padding:10px;min-height:60px}
+.bundle .s{color:var(--tea)}.bundle .i{color:#c9a7ff}
+.uses{display:grid;grid-template-columns:1fr;gap:10px}
+.uses .u{border:1px solid var(--line);border-radius:5px;padding:12px;background:#060807}
+.uses .u h4{font:600 13px/1.3 var(--mono);color:var(--tea);margin-bottom:4px}
+.uses .u p{font-size:13px;color:var(--ink2)}
+/* nav */
+.nav{position:sticky;bottom:0;z-index:6;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%);margin-top:6px}
+.nav .prog{font:500 12px/1 var(--mono);color:var(--mute);letter-spacing:.08em}
+.nav .prog b{color:var(--amb)}
+#next{min-width:150px;justify-content:center;padding:13px 16px}
+footer{position:relative;z-index:1;border-top:1px dashed var(--line2);margin-top:30px;padding:20px 0 34px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font:12px/1.5 var(--mono);color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,20px);background:var(--panel2);border:1px solid var(--amb);color:var(--ink);font:13px var(--mono);padding:10px 14px;border-radius:4px;opacity:0;pointer-events:none;transition:.3s var(--ease);z-index:20;max-width:90vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(min-width:720px){
+ .grid2{grid-template-columns:1fr 1fr}
+ .wheelbox{grid-template-columns:340px 1fr}
+ .lockrow{grid-template-columns:180px 1fr}
+ .uses{grid-template-columns:1fr 1fr}
+ .inrow{grid-template-columns:repeat(4,1fr)}
+}
+@media(min-width:1024px){
+ .layout{grid-template-columns:230px 1fr;gap:34px}
+ .rail{position:sticky;top:20px;align-self:start;margin:0;padding:0;background:none;overflow:visible}
+ .rail ol{flex-direction:column;width:auto;padding:0 0 0 22px;gap:0;position:relative}
+ .rail ol::before,.rail ol::after{content:"";position:absolute;top:8px;bottom:8px;width:2px;background:var(--line2)}
+ .rail ol::before{left:4px}.rail ol::after{right:4px}
+ .rail li{position:relative}
+ .rail button{width:100%;border-radius:0;border:0;border-top:2px solid var(--line2);background:transparent;padding:14px 10px;margin-left:-18px;width:calc(100% + 14px);flex-direction:row}
+ .rail li:last-child button{border-bottom:2px solid var(--line2)}
+ .rail button .lbl{display:inline;font-family:var(--sans);font-size:13px}
+ .rail button .sh{display:none}
+ .rail button.on{background:rgba(255,181,71,.1);color:var(--amb);border-top-color:var(--amb)}
+ .rail button.on .n{color:var(--amb)}
+ .hist{height:200px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+ <div class="brand"><i></i>Cipher Ladder · field manual</div>
+ <div class="clear">EYES ONLY</div>
+</header>
+<section class="hero">
+ <h1>Climb the<br><span>cipher</span> ladder</h1>
+ <p>Eight rungs, from a spinning wheel Julius Caesar would recognise to the AES-GCM your browser runs every time you see a padlock. Every widget here is live. Break things.</p>
+ <div class="meta"><span><b>08</b> rungs</span><span><b>~2000</b> years of secrets</span><span>runs <b>100%</b> on your device</span></div>
+</section>
+<div class="layout">
+<nav class="rail" aria-label="Ladder rungs"><ol id="rail"></ol></nav>
+<main class="stage" id="stage">
+
+<!-- 1 CAESAR -->
+<section class="rung" data-t="Caesar wheel" data-s="Caesar">
+ <div class="kicker">Rung 01 · c. 50 BC</div>
+ <div class="rh"><span class="num">01</span><h2>The Caesar wheel</h2></div>
+ <p class="lede">Shift every letter a fixed number of places. With shift 3, <b>A becomes D</b>, B becomes E, and Z wraps round to C. The shift is the <b>key</b>. Drag the inner ring or use the slider.</p>
+ <div class="card">
+  <h3>Cipher wheel <small id="pair">A → A</small></h3>
+  <div class="wheelbox">
+   <svg class="wheel" id="wheel" viewBox="-160 -160 320 320" role="img" aria-label="Caesar cipher wheel. Drag to rotate the inner ring.">
+    <circle r="152" fill="#0a0e0d" stroke="#2c3a35"/>
+    <circle r="104" fill="#050706" stroke="#ffb547" stroke-opacity=".5"/>
+    <g id="outer"></g>
+    <g id="inner"></g>
+    <circle r="40" fill="#0f1413" stroke="#2c3a35"/>
+    <text id="hub" y="0" fill="#ffb547" style="font-family:'Saira Stencil One';font-size:30px">0</text>
+    <path d="M0 -158 L-7 -146 L7 -146Z" fill="#4fe3c1"/>
+    <line x1="0" y1="-146" x2="0" y2="-64" stroke="#4fe3c1" stroke-width="1.5" stroke-dasharray="3 3" opacity=".7"/>
+   </svg>
+   <div>
+    <label class="f" for="shift">Shift (the key)</label>
+    <div class="shiftrow">
+     <button class="btn" id="sdec" aria-label="Shift down">−</button>
+     <input type="range" id="shift" min="0" max="25" value="3" aria-label="Caesar shift">
+     <button class="btn" id="sinc" aria-label="Shift up">+</button>
+     <span class="shiftval" id="shiftv">3</span>
+    </div>
+    <label class="f" for="cin">Plaintext</label>
+    <input type="text" id="cin" value="Meet at the old lighthouse at midnight" maxlength="140">
+    <label class="f">Ciphertext</label>
+    <div class="out amb" id="cout"></div>
+    <div class="btns"><button class="btn" id="cswap">⇅ Use ciphertext as input</button><button class="btn" id="ccopy">Copy</button></div>
+   </div>
+  </div>
+ </div>
+ <div class="card">
+  <h3>Brute force <small>only 25 keys to try</small></h3>
+  <p class="note" style="margin-top:0">Pretend you intercepted the ciphertext above. An attacker simply tries every shift and reads which line looks like language. Hark scores each line against English letter frequencies.</p>
+  <div class="btns"><button class="btn pri" id="bf">▶ Try all 25 shifts</button></div>
+  <div class="brute" id="brute"></div>
+ </div>
+</section>
+
+<!-- 2 FREQ -->
+<section class="rung" data-t="Frequency analysis" data-s="Frequency">
+ <div class="kicker">Rung 02 · al-Kindi, 9th century</div>
+ <div class="rh"><span class="num">02</span><h2>Crack it with counting</h2></div>
+ <p class="lede">In English, <b>E, T and A</b> show up far more than Q or Z. A Caesar shift moves letters but keeps their counts, so the ciphertext's histogram is English's histogram, slid sideways. Slide the teal outline until it fits the bars.</p>
+ <div class="card">
+  <h3>Intercepted message <small id="fsecret"></small></h3>
+  <textarea id="ftext" rows="4" spellcheck="false" aria-label="Ciphertext to analyse"></textarea>
+  <div class="btns"><button class="btn" id="fnew">New secret message</button><span class="note" style="margin:0;align-self:center">or paste any Caesar ciphertext</span></div>
+ </div>
+ <div class="card">
+  <h3>Letter histogram <small id="fcount"></small></h3>
+  <div class="hist" id="hist"></div>
+  <div class="hlab" id="hlab"></div>
+  <div class="legend"><span><i style="background:var(--amb)"></i>ciphertext counts</span><span><i style="background:var(--tea)"></i>English, shifted by your guess</span></div>
+  <label class="f" for="fguess">Guess the shift</label>
+  <div class="shiftrow"><input type="range" id="fguess" min="0" max="25" value="0" aria-label="Guessed shift"><span class="shiftval" id="fgv">0</span></div>
+  <div class="score">Misfit (χ²): <b id="fchi">—</b><span id="fverdict" class="pill">keep sliding</span></div>
+  <div class="btns"><button class="btn pri" id="fauto">⚡ Auto-crack</button></div>
+  <label class="f">Decryption with your guess</label>
+  <div class="out" id="fout"></div>
+ </div>
+</section>
+
+<!-- 3 VIGENERE -->
+<section class="rung" data-t="Vigenère" data-s="Vigenère">
+ <div class="kicker">Rung 03 · 1553, "le chiffre indéchiffrable"</div>
+ <div class="rh"><span class="num">03</span><h2>Vigenère: many shifts</h2></div>
+ <p class="lede">Use a <b>keyword</b> instead of one number. Each letter of the key is its own Caesar shift, repeated along the message, so the same plaintext letter turns into different ciphertext letters. That flattens the histogram and defeated codebreakers for three centuries.</p>
+ <div class="card">
+  <h3>Encoder <span class="toggle" role="group" aria-label="Mode"><button class="on" id="venc">Encrypt</button><button id="vdec">Decrypt</button></span></h3>
+  <div class="grid2">
+   <div><label class="f" for="vkeyin">Keyword</label><input type="text" id="vkeyin" value="LEMON" maxlength="24"></div>
+   <div><label class="f" for="vin" id="vinl">Plaintext</label><input type="text" id="vin" value="Attack at dawn, bring the maps" maxlength="160"></div>
+  </div>
+  <label class="f" id="voutl">Ciphertext</label>
+  <div class="out amb" id="vout"></div>
+  <label class="f">How each letter moves <span style="text-transform:none;letter-spacing:0">(first 36 letters)</span></label>
+  <div style="display:flex"><div class="vkey"><span>TEXT</span><span>KEY</span><span>+N</span><span>OUT</span></div><div class="vtab" id="vtab"></div></div>
+ </div>
+ <div class="card">
+  <h3>Why it's harder <small>index of coincidence</small></h3>
+  <p class="note" style="margin-top:0">The index of coincidence is the chance two random letters from a text match. English sits near <b>0.066</b>; random noise near <b>0.038</b>. Longer keys push the ciphertext toward noise. The weakness: the key <b>repeats</b>, and Babbage and Kasiski used that repetition to break it.</p>
+  <div class="meter">
+   <div class="row"><span>plaintext</span><div class="track"><div class="fill" id="vip"></div></div><span id="vipv">—</span></div>
+   <div class="row"><span>ciphertext</span><div class="track"><div class="fill a" id="vic"></div></div><span id="vicv">—</span></div>
+  </div>
+ </div>
+</section>
+
+<!-- 4 XOR -->
+<section class="rung" data-t="XOR & one-time pad" data-s="XOR / OTP">
+ <div class="kicker">Rung 04 · 1917, Vernam</div>
+ <div class="rh"><span class="num">04</span><h2>XOR &amp; the one-time pad</h2></div>
+ <p class="lede">Computers see letters as bits. <b>XOR</b> flips a message bit wherever the key bit is 1. XOR the result with the same key again and the flips undo themselves. If the key is truly random, as long as the message, and <b>never reused</b>, this is mathematically unbreakable.</p>
+ <div class="card">
+  <h3>Bit table <small>tap a key bit to flip it</small></h3>
+  <div class="grid2">
+   <div><label class="f" for="xin">Message (up to 6 characters)</label><input type="text" id="xin" value="HI 007" maxlength="6"></div>
+   <div><label class="f">Pad (random key bytes)</label><div class="btns" style="margin-top:0"><button class="btn pri" id="xnew">⟳ New random pad</button></div></div>
+  </div>
+  <div class="bytes" id="bytes"></div>
+  <div class="grid2" style="margin-top:12px">
+   <div><label class="f">Ciphertext (hex)</label><div class="out amb" id="xhex"></div></div>
+   <div><label class="f">Ciphertext ⊕ pad = decrypted</label><div class="out" id="xdec"></div></div>
+  </div>
+ </div>
+ <div class="card">
+  <h3>The cardinal sin <small>reusing a pad</small></h3>
+  <p class="note" style="margin-top:0">Encrypt a second message with the <b>same</b> pad. An eavesdropper XORs the two ciphertexts and the pad cancels out completely, leaving message ⊕ message, which can be picked apart. Soviet spies reused pads, and the US VENONA project read their traffic.</p>
+  <label class="f" for="x2">Second message (same pad)</label><input type="text" id="x2" value="NO 008" maxlength="6">
+  <div class="calc" id="xreuse"></div>
+ </div>
+</section>
+
+<!-- 5 DH -->
+<section class="rung" data-t="Shared secret (DH)" data-s="Diffie–Hellman">
+ <div class="kicker">Rung 05 · 1976, Diffie &amp; Hellman</div>
+ <div class="rh"><span class="num">05</span><h2>Agree on a secret in public</h2></div>
+ <p class="lede">Every cipher so far needs both sides to share a key first. How do two strangers agree on one when <b>Eve hears everything</b>? Mix paint: mixing is easy, un-mixing is practically impossible.</p>
+ <div class="card">
+  <h3>Paint mixing <small id="dstep">step 0 / 3</small></h3>
+  <svg class="paint" id="paint" viewBox="0 0 640 300" role="img" aria-label="Animated paint mixing analogy for Diffie–Hellman">
+   <line x1="320" y1="40" x2="320" y2="290" stroke="#2c3a35" stroke-dasharray="4 5"/>
+   <text class="ttl" x="95" y="30">ALICE</text><text class="ttl" x="545" y="30">BOB</text><text class="ttl" x="320" y="30" style="fill:#ff5d5d">EVE SEES</text>
+   <text x="95" y="48">private</text><text x="545" y="48">private</text><text x="320" y="48">public channel</text>
+   <g id="pots"></g>
+  </svg>
+  <p class="cap" id="dcap"></p>
+  <div class="btns"><button class="btn pri" id="dplay">▶ Play</button><button class="btn" id="dstepb">Step</button><button class="btn" id="dreset">Reset</button></div>
+ </div>
+ <div class="card">
+  <h3>Now with real numbers <small>modular arithmetic</small></h3>
+  <p class="note" style="margin-top:0">Swap paint for <b>clock arithmetic</b>: work modulo a prime <b>p</b>. Raising <b>g</b> to a power mod p is fast; going back from the answer to the power (the discrete log) is brutally slow when p is hundreds of digits long.</p>
+  <div class="inrow">
+   <div><label class="f" for="dp">prime p</label><input type="number" id="dp" value="23" min="5" max="99991"></div>
+   <div><label class="f" for="dg">base g</label><input type="number" id="dg" value="5" min="2"></div>
+   <div><label class="f" for="da">Alice secret a</label><input type="number" id="da" value="6" min="1"></div>
+   <div><label class="f" for="db">Bob secret b</label><input type="number" id="db" value="15" min="1"></div>
+  </div>
+  <div class="btns"><button class="btn" id="drand">Random secrets</button></div>
+  <div class="calc" id="dcalc"></div>
+  <label class="f">Play Eve: brute-force a from A</label>
+  <div class="btns" style="margin-top:0"><button class="btn" id="deve">🔍 Crack it</button></div>
+  <div class="chips" id="dchips"></div>
+  <p class="note" id="deven"></p>
+ </div>
+</section>
+
+<!-- 6 RSA -->
+<section class="rung" data-t="Public & private keys" data-s="RSA">
+ <div class="kicker">Rung 06 · 1977, Rivest, Shamir &amp; Adleman</div>
+ <div class="rh"><span class="num">06</span><h2>Padlocks anyone can close</h2></div>
+ <p class="lede">Hand out open padlocks to everyone (your <b>public key</b>). Anyone can snap one shut on a box, but only your <b>private key</b> opens it. RSA builds that padlock from two primes: multiplying them is easy, factoring the product back apart is not.</p>
+ <div class="card">
+  <h3>The padlock <small id="lockst">open · waiting for a message</small></h3>
+  <div class="lockrow">
+   <svg class="lock open" id="lock" viewBox="0 0 120 150" aria-hidden="true">
+    <path class="sh" d="M30 70 V44 a30 30 0 0 1 60 0 V70" fill="none" stroke="#a9b8b0" stroke-width="10" stroke-linecap="round"/>
+    <rect x="14" y="66" width="92" height="74" rx="10" fill="#141a18" stroke="#ffb547" stroke-width="2"/>
+    <circle cx="60" cy="96" r="9" fill="#ffb547"/><rect x="56" y="100" width="8" height="20" rx="3" fill="#ffb547"/>
+    <text x="60" y="134" text-anchor="middle" font-family="Geist Mono" font-size="9" fill="#6f7f78">n = <tspan id="lockn">3233</tspan></text>
+   </svg>
+   <div>
+    <ol class="steps">
+     <li><b>Snap shut:</b> anyone computes <span class="mono amb">c = mᵉ mod n</span> with your public (e, n).</li>
+     <li><b>Unlock:</b> only you compute <span class="mono tea">m = cᵈ mod n</span>, because d needs the primes p and q.</li>
+    </ol>
+   </div>
+  </div>
+ </div>
+ <div class="card">
+  <h3>Toy RSA <small>small primes, real maths</small></h3>
+  <div class="inrow">
+   <div><label class="f" for="rp">prime p</label><input type="number" id="rp" value="61" min="3" max="9973"></div>
+   <div><label class="f" for="rq">prime q</label><input type="number" id="rq" value="53" min="3" max="9973"></div>
+   <div><label class="f" for="re">public e</label><input type="number" id="re" value="17" min="3"></div>
+   <div><label class="f">&nbsp;</label><button class="btn" id="rrand" style="width:100%;justify-content:center">Random primes</button></div>
+  </div>
+  <div class="calc" id="rcalc"></div>
+  <div class="grid2" style="margin-top:6px">
+   <div><label class="f" for="rm">Message m (a number below n)</label><input type="number" id="rm" value="65" min="0"></div>
+   <div><label class="f">&nbsp;</label><div class="btns" style="margin-top:0"><button class="btn pri" id="renc">🔒 Encrypt</button><button class="btn" id="rdec">🔑 Decrypt</button></div></div>
+  </div>
+  <div class="grid2"><div><label class="f">Ciphertext c</label><div class="out amb" id="rc">—</div></div><div><label class="f">Decrypted</label><div class="out" id="rd">—</div></div></div>
+  <label class="f">Attack: factor n</label>
+  <div class="btns" style="margin-top:0"><button class="btn" id="rfac">Factor n by trial division</button></div>
+  <p class="note" id="rfacn">Real RSA uses a 2048-bit n (617 digits). No known method factors that in any practical time.</p>
+ </div>
+</section>
+
+<!-- 7 AES -->
+<section class="rung" data-t="AES-GCM, for real" data-s="AES-GCM">
+ <div class="kicker">Rung 07 · 2001, today's workhorse</div>
+ <div class="rh"><span class="num">07</span><h2>The real thing: AES-GCM</h2></div>
+ <p class="lede">Public-key maths is slow, so in practice it's used to agree on a key, then a fast symmetric cipher does the bulk work. That cipher is usually <b>AES</b>. This panel calls your browser's real <b>WebCrypto</b> engine: <b>PBKDF2</b> stretches a passphrase into a 256-bit key, and <b>GCM</b> mode adds a tag that detects any tampering.</p>
+ <div class="card">
+  <h3>Encrypt <small>nothing leaves this page</small></h3>
+  <div class="grid2">
+   <div><label class="f" for="apw">Passphrase</label><input type="password" id="apw" value="correct horse battery" autocomplete="off"></div>
+   <div><label class="f" for="ait">PBKDF2 iterations</label><select id="ait"><option value="100000">100,000 (quick on phones)</option><option value="310000" selected>310,000 (OWASP-style)</option><option value="600000">600,000 (slow, strong)</option></select></div>
+  </div>
+  <label class="f" for="apt">Message</label>
+  <textarea id="apt" rows="2">Rendezvous moved to platform 4. Burn after reading.</textarea>
+  <div class="btns"><button class="btn pri" id="aenc">🔒 Encrypt with AES-256-GCM</button></div>
+  <label class="f">Output: <span class="tea">salt</span> · <span style="color:#c9a7ff">IV</span> · ciphertext+tag (base64)</label>
+  <div class="bundle" id="abundle"><span style="color:var(--mute)">Press encrypt.</span></div>
+  <p class="note" id="ameta"></p>
+ </div>
+ <div class="card">
+  <h3>Decrypt <small>wrong passphrase or one flipped bit = rejected</small></h3>
+  <label class="f" for="apw2">Passphrase</label><input type="password" id="apw2" value="correct horse battery" autocomplete="off">
+  <div class="btns"><button class="btn pri" id="adec">🔑 Decrypt</button><button class="btn" id="atamp">Tamper one byte</button><button class="btn" id="awrong">Try a wrong passphrase</button></div>
+  <label class="f">Result</label>
+  <div class="out" id="aout">—</div>
+ </div>
+</section>
+
+<!-- 8 USES -->
+<section class="rung" data-t="Where it's used" data-s="In your pocket">
+ <div class="kicker">Rung 08 · right now, on your phone</div>
+ <div class="rh"><span class="num">08</span><h2>Where you meet it</h2></div>
+ <p class="lede">You've used every idea on this ladder today without noticing. Here's the simplified, honest version of two everyday cases.</p>
+ <div class="card">
+  <h3>The HTTPS padlock <small>TLS 1.3, simplified</small></h3>
+  <ol class="steps">
+   <li><b>Hello + key share.</b> Your browser and the site each send a Diffie–Hellman public value (usually elliptic-curve DH, rung 05). Both compute the same secret; nobody on the Wi-Fi can.</li>
+   <li><b>Proof of identity.</b> The site sends a certificate and signs the handshake with its private key (rung 06's idea, often with RSA or ECDSA). A certificate authority your device already trusts vouches for that key.</li>
+   <li><b>Bulk encryption.</b> The shared secret becomes symmetric keys, and every page, image and password travels under AES-GCM (rung 07) or ChaCha20-Poly1305.</li>
+   <li><b>Fresh keys each visit.</b> Because the DH secrets are thrown away, recording traffic today doesn't unlock it later even if the site's private key leaks (forward secrecy).</li>
+  </ol>
+  <p class="note">The padlock means the connection is encrypted to that domain. It doesn't mean the site is honest, so check the address.</p>
+ </div>
+ <div class="card">
+  <h3>Your UPI PIN <small>high level</small></h3>
+  <ol class="steps">
+   <li><b>Typed into a secure component.</b> The PIN pad in UPI apps comes from NPCI's Common Library, not the app's own screen.</li>
+   <li><b>Encrypted on your phone.</b> The PIN is encrypted on the device before it leaves, so the payment app itself never handles your PIN in readable form.</li>
+   <li><b>Checked only by your bank.</b> The encrypted PIN travels through NPCI's network to your issuing bank, which verifies it.</li>
+   <li><b>All over an encrypted channel.</b> The traffic between app, PSP bank, NPCI and your bank is itself protected with TLS-style encryption.</li>
+  </ol>
+  <p class="note"><b>Safety rule that follows from this:</b> you never need your PIN to <b>receive</b> money. Anyone asking for it to "send you a refund" is running a scam.</p>
+ </div>
+ <div class="card">
+  <h3>The ladder at a glance</h3>
+  <div class="uses">
+   <div class="u"><h4>01–03 · Substitution</h4><p>Historic only. Broken by brute force and frequency analysis. Great for puzzles, never for secrets.</p></div>
+   <div class="u"><h4>04 · One-time pad</h4><p>Perfect secrecy, impractical key handling. XOR itself lives on inside modern stream ciphers and AES-GCM's counter mode.</p></div>
+   <div class="u"><h4>05–06 · Public-key</h4><p>Solves key exchange and signatures. Used briefly at the start of each connection.</p></div>
+   <div class="u"><h4>07 · AES</h4><p>Carries the actual data: HTTPS, Wi-Fi (WPA2/WPA3), disk encryption, messaging apps.</p></div>
+  </div>
+  <div class="btns"><button class="btn" id="restart">↺ Climb again from rung 01</button></div>
+ </div>
+</section>
+
+<div class="nav">
+ <button class="btn" id="prev">← Back</button>
+ <span class="prog">RUNG <b id="pnum">01</b> / 08</span>
+ <button class="btn pri" id="next">Next rung →</button>
+</div>
+</main>
+</div>
+<footer><span>Cipher Ladder · an interactive explainer. Toy numbers are for learning; never roll your own crypto.</span><span>Concept build · 100 Builds Dare · Build 085 / 100</span></footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const AL='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const ENG=[8.17,1.49,2.78,4.25,12.70,2.23,2.02,6.09,6.97,0.15,0.77,4.03,2.41,6.75,7.51,1.93,0.10,5.99,6.33,9.06,2.76,0.98,2.36,0.15,1.97,0.07];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mod=(a,m)=>((a%m)+m)%m;
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let toastT;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
+function caesar(str,s){return str.replace(/[a-z]/gi,ch=>{const up=ch<='Z';const b=up?65:97;return String.fromCharCode(b+mod(ch.charCodeAt(0)-b+s,26))})}
+function counts(str){const c=new Array(26).fill(0);let n=0;for(const ch of str.toUpperCase()){const i=ch.charCodeAt(0)-65;if(i>=0&&i<26){c[i]++;n++}}return{c,n}}
+function chi(str){const{c,n}=counts(str);if(!n)return Infinity;let x=0;for(let i=0;i<26;i++){const e=ENG[i]/100*n;x+=(c[i]-e)**2/e}return x}
+function ioc(str){const{c,n}=counts(str);if(n<2)return 0;let s=0;for(const k of c)s+=k*(k-1);return s/(n*(n-1))}
+function setP(r){r.style.setProperty('--p',((r.value-r.min)/(r.max-r.min)*100)+'%')}
+$$('input[type=range]').forEach(r=>{setP(r);r.addEventListener('input',()=>setP(r))});
+
+/* ===== Stepper ===== */
+const rungs=$$('.rung');let cur=0;const seen=new Set([0]);
+const rail=$('#rail');
+rungs.forEach((r,i)=>{const li=document.createElement('li');li.innerHTML=`<button data-i="${i}"><span class="n">${String(i+1).padStart(2,'0')}</span><span class="sh">${r.dataset.s}</span><span class="lbl">${r.dataset.t}</span></button>`;rail.appendChild(li)});
+function go(i,scroll=true){
+ cur=Math.max(0,Math.min(rungs.length-1,i));seen.add(cur);
+ rungs.forEach((r,k)=>r.classList.toggle('on',k===cur));
+ $$('#rail button').forEach((b,k)=>{b.classList.toggle('on',k===cur);b.classList.toggle('done',seen.has(k)&&k!==cur)});
+ $('#pnum').textContent=String(cur+1).padStart(2,'0');
+ $('#prev').disabled=cur===0;
+ $('#next').textContent=cur===rungs.length-1?'↺ Back to rung 01':'Next rung →';
+ const rb=$$('#rail button')[cur];rb.scrollIntoView({block:'nearest',inline:'center',behavior:RM?'auto':'smooth'});
+ if(scroll){const top=$('#stage').getBoundingClientRect().top+scrollY-70;if(scrollY>top)scrollTo({top,behavior:RM?'auto':'smooth'})}
+ try{localStorage.setItem('cipherLadder.rung',cur)}catch(e){}
+ if(cur===4)paintRender();
+}
+rail.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+$('#next').addEventListener('click',()=>go(cur===rungs.length-1?0:cur+1));
+$('#prev').addEventListener('click',()=>go(cur-1));
+$('#restart').addEventListener('click',()=>go(0));
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+
+/* ===== 1 Caesar ===== */
+const NS='http://www.w3.org/2000/svg';const TH=360/26;
+const outer=$('#outer'),inner=$('#inner');
+for(let i=0;i<26;i++){
+ const a=(i*TH-90)*Math.PI/180;
+ const t=document.createElementNS(NS,'text');t.setAttribute('x',(128*Math.cos(a)).toFixed(1));t.setAttribute('y',(128*Math.sin(a)).toFixed(1));t.setAttribute('fill','#dbe6df');t.textContent=AL[i];t.dataset.i=i;outer.appendChild(t);
+ const t2=document.createElementNS(NS,'text');t2.setAttribute('x',(84*Math.cos(a)).toFixed(1));t2.setAttribute('y',(84*Math.sin(a)).toFixed(1));t2.setAttribute('fill','#ffb547');t2.textContent=AL[i];t2.dataset.i=i;inner.appendChild(t2);
+ const l=document.createElementNS(NS,'line');const a2=((i+.5)*TH-90)*Math.PI/180;l.setAttribute('x1',(106*Math.cos(a2)).toFixed(1));l.setAttribute('y1',(106*Math.sin(a2)).toFixed(1));l.setAttribute('x2',(150*Math.cos(a2)).toFixed(1));l.setAttribute('y2',(150*Math.sin(a2)).toFixed(1));l.setAttribute('stroke','#1f2a26');outer.appendChild(l);
+}
+const shiftEl=$('#shift');let shift=3,rot=-3*TH;
+function setShift(s,fromDrag){
+ shift=mod(Math.round(s),26);shiftEl.value=shift;setP(shiftEl);$('#shiftv').textContent=shift;$('#hub').textContent=shift;
+ if(!fromDrag){// rotate the shortest way
+  let target=-shift*TH;while(target-rot>180)target-=360;while(target-rot<-180)target+=360;rot=target;inner.style.transform=`rotate(${rot}deg)`}
+ $('#pair').textContent=`A → ${AL[shift]}`;
+ $$('#inner text').forEach(t=>t.setAttribute('fill',+t.dataset.i===shift?'#4fe3c1':'#ffb547'));
+ caesarOut();
+}
+function caesarOut(){$('#cout').textContent=caesar($('#cin').value,shift)||'—';$('#brute').innerHTML=''}
+shiftEl.addEventListener('input',()=>setShift(+shiftEl.value));
+$('#sdec').addEventListener('click',()=>setShift(shift-1));
+$('#sinc').addEventListener('click',()=>setShift(shift+1));
+$('#cin').addEventListener('input',caesarOut);
+$('#cswap').addEventListener('click',()=>{$('#cin').value=$('#cout').textContent;caesarOut();toast('Ciphertext moved to input. Set shift to 26−'+shift+' = '+mod(-shift,26)+' to decrypt.')});
+$('#ccopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#cout').textContent);toast('Ciphertext copied')}catch(e){toast('Copy not allowed here, select the text instead')}});
+const wheel=$('#wheel');let dragging=false,lastA=0;
+function ang(e){const r=wheel.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI}
+wheel.addEventListener('pointerdown',e=>{dragging=true;lastA=ang(e);wheel.setPointerCapture(e.pointerId);wheel.classList.add('drag')});
+wheel.addEventListener('pointermove',e=>{if(!dragging)return;const a=ang(e);let d=a-lastA;if(d>180)d-=360;if(d<-180)d+=360;lastA=a;rot+=d;inner.style.transform=`rotate(${rot}deg)`;const s=mod(Math.round(-rot/TH),26);if(s!==shift)setShift(s,true)});
+const endDrag=()=>{if(!dragging)return;dragging=false;wheel.classList.remove('drag');rot=Math.round(rot/TH)*TH;inner.style.transform=`rotate(${rot}deg)`;setShift(mod(Math.round(-rot/TH),26),true)};
+wheel.addEventListener('pointerup',endDrag);wheel.addEventListener('pointercancel',endDrag);
+wheel.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowUp'){setShift(shift+1);e.preventDefault()}if(e.key==='ArrowLeft'||e.key==='ArrowDown'){setShift(shift-1);e.preventDefault()}});
+wheel.setAttribute('tabindex','0');
+$('#bf').addEventListener('click',()=>{
+ const ct=$('#cout').textContent;const box=$('#brute');box.innerHTML='';
+ if(!/[a-z]/i.test(ct)){box.innerHTML='<div style="opacity:1">Type a message first.</div>';return}
+ let best=1,bs=Infinity;const rows=[];
+ for(let k=1;k<26;k++){const pt=caesar(ct,-k);const sc=chi(pt);rows.push([k,pt]);if(sc<bs){bs=sc;best=k}}
+ rows.forEach(([k,pt],i)=>{const d=document.createElement('div');d.style.animationDelay=(RM?0:i*35)+'ms';d.innerHTML=`<b>−${String(k).padStart(2,'0')}</b>${esc(pt)}`;if(k===best){d.className='best';d.title='Most English-like'}box.appendChild(d)});
+ toast(`Most English-like: shift ${best}`);
+});
+setShift(3);
+
+/* ===== 2 Frequency ===== */
+const PARA="The courier will arrive at the north gate of the old market before dawn. She carries the ledger inside a hollow book. Do not approach her until the bells finish ringing. If the signal lamp is green the route is safe, and you should follow her to the harbour where a fishing boat is waiting with the second half of the message.";
+const hist=$('#hist'),hlab=$('#hlab');let secretShift=0;
+for(let i=0;i<26;i++){hist.insertAdjacentHTML('beforeend','<div class="col"><div class="bar" style="height:0"></div><div class="ref"></div></div>');hlab.insertAdjacentHTML('beforeend',`<span>${AL[i]}</span>`)}
+const bars=$$('#hist .bar'),refs=$$('#hist .ref'),labs=$$('#hlab span');
+function newSecret(){let s;do{s=1+Math.floor(Math.random()*25)}while(s===secretShift);secretShift=s;$('#ftext').value=caesar(PARA,s).toUpperCase();$('#fsecret').textContent='key hidden';$('#fguess').value=0;setP($('#fguess'));freq()}
+function freq(){
+ const txt=$('#ftext').value;const{c,n}=counts(txt);const g=+$('#fguess').value;$('#fgv').textContent=g;
+ $('#fcount').textContent=n+' letters';
+ const mx=Math.max(14,...c.map(k=>n?k/n*100:0));
+ const top=c.map((k,i)=>[k,i]).sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1]);
+ for(let i=0;i<26;i++){const pct=n?c[i]/n*100:0;bars[i].style.height=(pct/mx*100)+'%';refs[i].style.bottom=(ENG[mod(i-g,26)]/mx*100)+'%';labs[i].classList.toggle('hot',top.includes(i)&&c[i]>0)}
+ const dec=caesar(txt,-g);const x=chi(dec);
+ $('#fchi').textContent=isFinite(x)?x.toFixed(0):'—';
+ let best=0,bs=Infinity;for(let k=0;k<26;k++){const v=chi(caesar(txt,-k));if(v<bs){bs=v;best=k}}
+ const v=$('#fverdict');
+ if(!n){v.textContent='no letters';v.style.color=''}else if(g===best){v.textContent='✓ best fit, cracked';v.style.color='var(--tea)';v.style.borderColor='var(--tea)'}else{v.textContent='keep sliding';v.style.color='';v.style.borderColor=''}
+ $('#fout').textContent=dec.slice(0,400)||'—';
+ return best;
+}
+$('#fguess').addEventListener('input',freq);
+$('#ftext').addEventListener('input',freq);
+$('#fnew').addEventListener('click',()=>{newSecret();toast('New message intercepted')});
+let autoT;
+$('#fauto').addEventListener('click',()=>{
+ clearInterval(autoT);const best=freq();const el=$('#fguess');
+ if(RM){el.value=best;setP(el);freq();return}
+ let g=0;el.value=0;autoT=setInterval(()=>{el.value=g;setP(el);freq();if(g===best){clearInterval(autoT);toast(`Cracked: shift ${best}`)}g++;if(g>25){clearInterval(autoT)}},70);
+});
+newSecret();
+
+/* ===== 3 Vigenere ===== */
+let vmode='enc';
+function vig(){
+ const key=$('#vkeyin').value.toUpperCase().replace(/[^A-Z]/g,'');const txt=$('#vin').value;
+ $('#vkeyin').classList.toggle('bad',!key);
+ const tab=$('#vtab');tab.innerHTML='';
+ if(!key){$('#vout').textContent='Enter a keyword using letters A–Z';$('#vout').className='out err';return}
+ $('#vout').className='out amb';
+ let j=0,out='',cells=0;const sign=vmode==='enc'?1:-1;let html='';
+ for(const ch of txt){
+  if(/[a-z]/i.test(ch)){const k=key.charCodeAt(j%key.length)-65;const o=caesar(ch,sign*k);out+=o;
+   if(cells<36){html+=`<div class="c"><span>${ch.toUpperCase()}</span><span>${key[j%key.length]}</span><span>${sign>0?'+':'−'}${k}</span><span>${o.toUpperCase()}</span></div>`;cells++}j++}
+  else out+=ch;
+ }
+ tab.innerHTML=html||'<span class="note">No letters yet.</span>';
+ $('#vout').textContent=out||'—';
+ const plain=vmode==='enc'?txt:out,ciph=vmode==='enc'?out:txt;
+ const ip=ioc(plain),ic=ioc(ciph);const sc=v=>Math.min(100,Math.max(0,(v-.03)/(.08-.03)*100));
+ $('#vip').style.width=sc(ip)+'%';$('#vic').style.width=sc(ic)+'%';$('#vipv').textContent=ip?ip.toFixed(3):'—';$('#vicv').textContent=ic?ic.toFixed(3):'—';
+}
+function setMode(m){if(m===vmode)return;const prev=$('#vout').textContent;vmode=m;$('#venc').classList.toggle('on',m==='enc');$('#vdec').classList.toggle('on',m==='dec');$('#vinl').textContent=m==='enc'?'Plaintext':'Ciphertext';$('#voutl').textContent=m==='enc'?'Ciphertext':'Plaintext';if(prev&&prev!=='—'&&!/keyword/.test(prev))$('#vin').value=prev;vig()}
+$('#venc').addEventListener('click',()=>setMode('enc'));$('#vdec').addEventListener('click',()=>setMode('dec'));
+$('#vkeyin').addEventListener('input',vig);$('#vin').addEventListener('input',vig);
+vig();
+
+/* ===== 4 XOR ===== */
+let pad=new Uint8Array(6);
+function newPad(){crypto.getRandomValues(pad);xor()}
+const enc8=s=>[...s].map(c=>{const v=c.charCodeAt(0);return v>255?63:v});
+const hx=b=>b.toString(16).padStart(2,'0').toUpperCase();
+const bits=b=>[...b.toString(2).padStart(8,'0')];
+const show=v=>v>=32&&v<127?String.fromCharCode(v):'·';
+function brow(cls,t,b,h,bi){return `<div class="brow ${cls}"><span class="t">${t}</span>${bits(b).map((x,k)=>`<button class="bit${x==='1'?' one':''}" ${cls==='krow'?`data-b="${bi}" data-k="${k}" aria-label="Flip key bit"`:'tabindex="-1" disabled style="cursor:default"'}>${x}</button>`).join('')}<span class="h">${h}</span></div>`}
+function xor(){
+ const m=enc8($('#xin').value);const box=$('#bytes');
+ if(!m.length){box.innerHTML='<p class="note">Type a message.</p>';$('#xhex').textContent='—';$('#xdec').textContent='—';reuse();return}
+ let html='',hex=[],dec='';
+ m.forEach((v,i)=>{const c=v^pad[i];hex.push(hx(c));dec+=show(c^pad[i]);
+  html+=`<div class="byte"><div class="ch">${esc(show(v))}<small>byte ${i+1}</small></div><div>${brow('','MSG',v,hx(v))}${brow('krow','KEY',pad[i],hx(pad[i]),i)}${brow('xrow','XOR',c,hx(c))}</div></div>`});
+ box.innerHTML=html;$('#xhex').textContent=hex.join(' ');$('#xdec').textContent=dec;reuse();
+}
+$('#bytes').addEventListener('click',e=>{const b=e.target.closest('.krow .bit');if(!b)return;const i=+b.dataset.b,k=+b.dataset.k;pad[i]^=1<<(7-k);xor();const nb=$(`.krow .bit[data-b="${i}"][data-k="${k}"]`);if(nb){nb.focus();const xr=nb.closest('.byte').querySelector('.xrow').children[k+1];xr.classList.add('flash')}});
+function reuse(){
+ const a=enc8($('#xin').value),b=enc8($('#x2').value);const n=Math.min(a.length,b.length);const out=$('#xreuse');
+ if(!n){out.innerHTML='<div class="ln"><span>Type both messages.</span></div>';return}
+ const c1=[],c2=[],cx=[],mx=[];for(let i=0;i<n;i++){c1.push(hx(a[i]^pad[i]));c2.push(hx(b[i]^pad[i]));cx.push(hx((a[i]^pad[i])^(b[i]^pad[i])));mx.push(hx(a[i]^b[i]))}
+ out.innerHTML=`<div class="ln"><span>C1 = M1 ⊕ pad</span><b>${c1.join(' ')}</b></div><div class="ln"><span>C2 = M2 ⊕ pad</span><b>${c2.join(' ')}</b></div><div class="ln k"><span>C1 ⊕ C2 (Eve computes)</span><b>${cx.join(' ')}</b></div><div class="ln k"><span>M1 ⊕ M2 (no pad at all)</span><b>${mx.join(' ')}</b></div><div class="ln"><span>${cx.join()===mx.join()?'Identical: the pad vanished.':''}</span></div>`;
+}
+$('#xin').addEventListener('input',xor);$('#x2').addEventListener('input',reuse);$('#xnew').addEventListener('click',()=>{newPad();toast('Fresh random pad from crypto.getRandomValues')});
+newPad();
+
+/* ===== 5 DH paint ===== */
+const C={y:[245,200,66],r:[214,64,69],b:[52,120,214]};
+const mix=(...cs)=>cs[0].map((_,k)=>Math.round(cs.reduce((s,c)=>s+c[k],0)/cs.length));
+const rgb=c=>`rgb(${c.join(',')})`;
+const orange=mix(C.y,C.r),green=mix(C.y,C.b),brown=mix(C.y,C.r,C.b);
+const POTS={ // id: label, color, positions per step [x,y,opacity]
+ pubA:{l:'common',c:C.y,p:[[320,100,1],[320,100,1],[320,100,1],[320,100,1]]},
+ secA:{l:'Alice secret',c:C.r,p:[[60,110,1],[60,110,1],[60,110,1],[60,110,1]]},
+ secB:{l:'Bob secret',c:C.b,p:[[580,110,1],[580,110,1],[580,110,1],[580,110,1]]},
+ mixA:{l:'Alice mix',c:orange,p:[[150,110,0],[150,110,1],[490,200,1],[490,200,1]]},
+ mixB:{l:'Bob mix',c:green,p:[[490,110,0],[490,110,1],[150,200,1],[150,200,1]]},
+ evA:{l:'copy',c:orange,p:[[300,200,0],[300,200,0],[285,200,1],[285,200,1]]},
+ evB:{l:'copy',c:green,p:[[340,200,0],[340,200,0],[355,200,1],[355,200,1]]},
+ finA:{l:'shared secret',c:brown,p:[[95,255,0],[95,255,0],[95,255,0],[95,255,1]]},
+ finB:{l:'shared secret',c:brown,p:[[545,255,0],[545,255,0],[545,255,0],[545,255,1]]}
+};
+const CAPS=['Everyone, Eve included, knows the common yellow. Alice and Bob each keep a secret colour.','Each mixes the common colour with their own secret. Eve sees neither mix happen.','They swap mixes over the public channel. Eve copies both, but can\'t un-mix them to find the secrets.','Each adds their own secret to the mix they received. Both end with the exact same colour, yellow + red + blue, which never crossed the wire.'];
+let dstep=0,dtimer;
+const potsG=$('#pots');
+for(const id in POTS){const P=POTS[id];const g=document.createElementNS(NS,'g');g.classList.add('pot');g.id='pot-'+id;g.innerHTML=`<circle r="${id.startsWith('fin')?24:20}" fill="${rgb(P.c)}" stroke="rgba(255,255,255,.25)"/><text y="${id.startsWith('fin')?40:36}">${P.l}</text>`;potsG.appendChild(g)}
+function paintRender(){for(const id in POTS){const [x,y,o]=POTS[id].p[dstep];const g=$('#pot-'+id);g.style.transform=`translate(${x}px,${y}px)`;g.style.opacity=o}$('#dcap').textContent=CAPS[dstep];$('#dstep').textContent=`step ${dstep} / 3`;$('#dstepb').disabled=dstep===3}
+$('#dstepb').addEventListener('click',()=>{clearInterval(dtimer);if(dstep<3){dstep++;paintRender()}});
+$('#dreset').addEventListener('click',()=>{clearInterval(dtimer);dstep=0;paintRender()});
+$('#dplay').addEventListener('click',()=>{clearInterval(dtimer);dstep=0;paintRender();dtimer=setInterval(()=>{if(dstep>=3){clearInterval(dtimer);return}dstep++;paintRender()},RM?300:1600)});
+paintRender();
+
+/* ===== modular maths ===== */
+function modpow(b,e,m){b=BigInt(b);e=BigInt(e);m=BigInt(m);if(m===1n)return 0n;let r=1n;b%=m;while(e>0n){if(e&1n)r=r*b%m;e>>=1n;b=b*b%m}return r}
+function isPrime(n){if(n<2||!Number.isInteger(n))return false;if(n<4)return true;if(n%2===0)return false;for(let i=3;i*i<=n;i+=2)if(n%i===0)return false;return true}
+function gcd(a,b){a=BigInt(a);b=BigInt(b);while(b){[a,b]=[b,a%b]}return a<0n?-a:a}
+function modinv(a,m){a=BigInt(a);m=BigInt(m);let[or,r]=[a,m],[os,s]=[1n,0n];while(r){const q=or/r;[or,r]=[r,or-q*r];[os,s]=[s,os-q*s]}if(or!==1n)return null;return((os%m)+m)%m}
+
+/* DH numbers */
+const num=id=>{const v=Number($(id).value);return Number.isFinite(v)?Math.floor(v):NaN};
+function dh(){
+ const p=num('#dp'),g=num('#dg'),a=num('#da'),b=num('#db');const out=$('#dcalc');
+ const okp=isPrime(p)&&p>=5&&p<=99991,okg=g>=2&&g<=p-2,oka=a>=1&&a<=p-2,okb=b>=1&&b<=p-2;
+ $('#dp').classList.toggle('bad',!okp);$('#dg').classList.toggle('bad',!(okp&&okg));$('#da').classList.toggle('bad',!(okp&&oka));$('#db').classList.toggle('bad',!(okp&&okb));
+ $('#dchips').innerHTML='';$('#deven').textContent='';
+ if(!okp){out.innerHTML='<div class="ln"><span class="red">p must be a prime between 5 and 99991.</span></div>';return null}
+ if(!(okg&&oka&&okb)){out.innerHTML=`<div class="ln"><span class="red">Keep g, a and b between 1 and ${p-2} (g ≥ 2).</span></div>`;return null}
+ const A=modpow(g,a,p),B=modpow(g,b,p),sA=modpow(B,a,p),sB=modpow(A,b,p);
+ out.innerHTML=`<div class="ln"><span>Public: p, g</span><b>${p}, ${g}</b></div>
+ <div class="ln"><span>Alice sends A = g<sup>a</sup> mod p = ${g}<sup>${a}</sup> mod ${p}</span><b>${A}</b></div>
+ <div class="ln"><span>Bob sends B = g<sup>b</sup> mod p = ${g}<sup>${b}</sup> mod ${p}</span><b>${B}</b></div>
+ <div class="ln k"><span>Alice: B<sup>a</sup> mod p = ${B}<sup>${a}</sup> mod ${p}</span><b>${sA}</b></div>
+ <div class="ln k"><span>Bob: A<sup>b</sup> mod p = ${A}<sup>${b}</sup> mod ${p}</span><b>${sB}</b></div>
+ <div class="ln"><span>${sA===sB?'✓ Same secret on both sides. Eve only saw p, g, A, B.':'✗ mismatch'}</span><b class="${sA===sB?'tea':'red'}">${sA===sB?'MATCH':'ERR'}</b></div>`;
+ return{p,g,a,A};
+}
+['#dp','#dg','#da','#db'].forEach(id=>$(id).addEventListener('input',dh));
+$('#drand').addEventListener('click',()=>{const p=num('#dp');if(!isPrime(p)){$('#dp').value=23}const P=num('#dp');$('#da').value=1+Math.floor(Math.random()*(P-2));$('#db').value=1+Math.floor(Math.random()*(P-2));dh()});
+$('#deve').addEventListener('click',()=>{
+ const r=dh();if(!r)return;const{p,g,a,A}=r;let x=1n,v=BigInt(g)%BigInt(p),tries=0,found=null;const seq=[];const P=BigInt(p);
+ for(let k=1;k<=p-1;k++){tries++;if(seq.length<120)seq.push([k,v]);if(v===A){found=k;break}v=v*BigInt(g)%P}
+ $('#dchips').innerHTML=seq.map(([k,v])=>`<span class="${k===found?'hit':''}">${g}^${k}=${v}</span>`).join('')+(tries>120?`<span>… ${tries-120} more</span>`:'');
+ $('#deven').innerHTML=found?`Eve found <b>a = ${found}</b> after ${tries} tries${found!==a?` (a different exponent that gives the same A, which works just as well)`:''}. With a 2048-bit p she would need more tries than there are atoms in the universe.`:'Eve failed: g may not generate every value mod p.';
+});
+dh();
+
+/* ===== 6 RSA ===== */
+let R=null;
+function rsa(){
+ const p=num('#rp'),q=num('#rq');let e=num('#re');const out=$('#rcalc');
+ const okp=isPrime(p)&&p<=9973,okq=isPrime(q)&&q<=9973&&q!==p;
+ $('#rp').classList.toggle('bad',!okp);$('#rq').classList.toggle('bad',!okq);
+ $('#rc').textContent='—';$('#rd').textContent='—';$('#lock').classList.add('open');$('#lockst').textContent='open · waiting for a message';
+ if(!okp||!okq){R=null;out.innerHTML=`<div class="ln"><span class="red">${!okp?'p':'q'} must be a prime ≤ 9973${okp&&q===p?', different from p':''}.</span></div>`;return}
+ const n=BigInt(p)*BigInt(q),phi=BigInt(p-1)*BigInt(q-1);
+ let note='';
+ if(!(e>=3)||BigInt(e)>=phi||gcd(e,phi)!==1n){const old=e;e=3;while(gcd(e,phi)!==1n)e+=2;$('#re').value=e;note=` (adjusted from ${Number.isFinite(old)?old:'?'}: e must share no factor with φ)`}
+ const d=modinv(e,phi);
+ R={p,q,n,phi,e:BigInt(e),d};
+ $('#lockn').textContent=n.toString();
+ $('#rm').max=(n-1n).toString();
+ out.innerHTML=`<div class="ln"><span>n = p × q = ${p} × ${q}</span><b>${n}</b></div>
+ <div class="ln"><span>φ(n) = (p−1)(q−1)</span><b>${phi}</b></div>
+ <div class="ln"><span>public e, gcd(e, φ) = 1${note}</span><b>${e}</b></div>
+ <div class="ln k"><span>private d = e⁻¹ mod φ (e·d mod φ = ${(BigInt(e)*d)%phi})</span><b>${d}</b></div>
+ <div class="ln"><span>Public key → (e, n) · Private key → (d, n)</span><b>(${e}, ${n}) · (${d}, ${n})</b></div>`;
+}
+['#rp','#rq'].forEach(id=>$(id).addEventListener('input',rsa));$('#re').addEventListener('change',rsa);
+$('#rrand').addEventListener('click',()=>{const pr=[];for(let i=101;i<1000;i++)if(isPrime(i))pr.push(i);const p=pr[Math.floor(Math.random()*pr.length)];let q;do{q=pr[Math.floor(Math.random()*pr.length)]}while(q===p);$('#rp').value=p;$('#rq').value=q;$('#re').value=65537;rsa();if(!R)return;if(R.e!==65537n&&BigInt(65537)<R.phi&&gcd(65537,R.phi)===1n){$('#re').value=65537;rsa()}toast(`p=${p}, q=${q}`)});
+function readM(){if(!R)return null;const s=$('#rm').value.trim();if(!/^\d+$/.test(s)){$('#rm').classList.add('bad');return null}const m=BigInt(s);const ok=m<R.n;$('#rm').classList.toggle('bad',!ok);if(!ok){toast(`m must be below n = ${R.n}`);return null}return m}
+$('#renc').addEventListener('click',()=>{const m=readM();if(m===null)return;const c=modpow(m,R.e,R.n);$('#rc').textContent=`${m}^${R.e} mod ${R.n} = ${c}`;$('#rc').dataset.c=c.toString();$('#rd').textContent='—';$('#lock').classList.remove('open');$('#lockst').textContent='locked · only d can open it'});
+$('#rdec').addEventListener('click',()=>{if(!R)return;const cs=$('#rc').dataset.c;if(!cs||$('#rc').textContent==='—'){toast('Encrypt a message first');return}const c=BigInt(cs);const m=modpow(c,R.d,R.n);$('#rd').textContent=`${c}^${R.d} mod ${R.n} = ${m}`;$('#lock').classList.add('open');$('#lockst').textContent='opened with private key d'});
+$('#rm').addEventListener('input',()=>{$('#rm').classList.remove('bad');$('#rc').textContent='—';$('#rd').textContent='—'});
+$('#rfac').addEventListener('click',()=>{if(!R)return;const n=Number(R.n);const t0=performance.now();let f=0,tries=0;for(let i=2;i*i<=n;i++){tries++;if(n%i===0){f=i;break}}const ms=(performance.now()-t0).toFixed(2);if(f){const p2=f,q2=n/f;const d2=modinv(R.e,BigInt(p2-1)*BigInt(q2-1));$('#rfacn').innerHTML=`Found <b>${n} = ${p2} × ${q2}</b> in ${tries} tries (${ms} ms). From that Eve rebuilds d = <b class="red">${d2}</b> and reads everything. Real RSA uses a 2048-bit n (617 digits), far beyond any known factoring method.`}});
+rsa();
+
+/* ===== 7 AES-GCM ===== */
+const te=new TextEncoder(),td=new TextDecoder();
+const b64=u=>{let s='';u.forEach(b=>s+=String.fromCharCode(b));return btoa(s)};
+let blob=null;const hasWC=!!(window.crypto&&crypto.subtle);
+async function deriveKey(pw,salt,it){const base=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:it,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+function renderBlob(){if(!blob){$('#abundle').innerHTML='<span style="color:var(--mute)">Press encrypt.</span>';return}$('#abundle').innerHTML=`<span class="s">${b64(blob.salt)}</span> · <span class="i">${b64(blob.iv)}</span> · ${b64(blob.ct)}`}
+function busy(b,on,label){b.disabled=on;if(on){b.dataset.l=b.textContent;b.textContent=label}else if(b.dataset.l)b.textContent=b.dataset.l}
+$('#aenc').addEventListener('click',async()=>{
+ const btn=$('#aenc');if(!hasWC){$('#abundle').textContent='WebCrypto needs a secure (https) page.';return}
+ const pw=$('#apw').value,pt=$('#apt').value;if(!pw){$('#apw').classList.add('bad');toast('Enter a passphrase');return}$('#apw').classList.remove('bad');
+ if(!pt.trim()){toast('Type a message to encrypt');return}
+ busy(btn,true,'Deriving key…');
+ try{const it=+$('#ait').value;const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const t0=performance.now();const key=await deriveKey(pw,salt,it);const t1=performance.now();const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,te.encode(pt)));blob={salt,iv,ct,it};renderBlob();
+  $('#ameta').innerHTML=`PBKDF2-SHA256 × ${it.toLocaleString('en-IN')} took <b>${Math.round(t1-t0)} ms</b>, deliberately slow to make passphrase guessing expensive. Ciphertext is ${ct.length-16} bytes + a 16-byte auth tag. Encrypt again and everything changes, thanks to the random salt and IV.`;
+  $('#aout').textContent='Ready. Press decrypt.';$('#aout').className='out'}
+ catch(e){$('#abundle').textContent='Encryption failed: '+e.message}
+ busy(btn,false);
+});
+async function decrypt(pw){
+ const out=$('#aout');if(!blob){out.textContent='Encrypt something first.';out.className='out err';return}
+ const btn=$('#adec');busy(btn,true,'Checking…');
+ try{const key=await deriveKey(pw,blob.salt,blob.it);const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:blob.iv},key,blob.ct);out.textContent='✓ '+td.decode(pt);out.className='out'}
+ catch(e){out.textContent='✗ Rejected: the auth tag didn\'t verify. Wrong passphrase, or the data was altered.';out.className='out err'}
+ busy(btn,false);
+}
+$('#adec').addEventListener('click',()=>decrypt($('#apw2').value));
+$('#awrong').addEventListener('click',()=>{$('#apw2').value='correct horse batterz';decrypt('correct horse batterz')});
+$('#atamp').addEventListener('click',()=>{if(!blob){toast('Encrypt something first');return}const i=Math.floor(Math.random()*blob.ct.length);blob.ct=blob.ct.slice();blob.ct[i]^=1;renderBlob();toast(`Flipped one bit in byte ${i}. Now try decrypting.`);$('#aout').textContent='Data altered. Press decrypt to see GCM catch it.';$('#aout').className='out amb'});
+
+/* start */
+let start=0;try{start=+(localStorage.getItem('cipherLadder.rung')||0)}catch(e){}
+go(Number.isInteger(start)&&start>=0&&start<rungs.length?start:0,false);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInterval(dtimer);clearInterval(autoT)}});
+})();
+</script>
+</body>
+</html>

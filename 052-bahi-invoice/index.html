@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bahi — GST Invoice Generator · Print to PDF</title>
+<meta name="description" content="Make a clean Indian GST invoice in a minute: CGST/SGST or IGST by place of supply, HSN/SAC, amount in words, UPI QR code, and one-tap print to PDF. Free, offline, no sign-up.">
+<meta name="theme-color" content="#2a1840">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232a1840'/%3E%3Crect x='16' y='12' width='32' height='40' rx='4' fill='%23fbf8f2'/%3E%3Cpath d='M22 24h20M22 31h20M22 38h12' stroke='%232a1840' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='44' cy='46' r='8' fill='%23e0a526'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:ital,wght@0,400;0,500;0,600;0,800;1,400&family=Reddit+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e7e8ee;--panel:#f7f7fa;--ink:#1d1726;--ink2:#5c566a;--ink3:#938da0;--line:#d9d8e2;--line2:#c6c4d2;
+  --plum:#2a1840;--plum2:#4a2c70;--gold:#e0a526;--red:#c2410c;--ok:#15803d;--paper:#fffdf8;
+  --r:14px;--ease:cubic-bezier(.2,.8,.2,1);
+  --sans:'Epilogue',system-ui,sans-serif;--mono:'Reddit Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.45;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--plum2);outline-offset:2px}
+.top{position:sticky;top:0;z-index:5;background:var(--plum);color:#f5f0fa;display:flex;align-items:center;gap:10px;padding:10px 14px;box-shadow:0 6px 20px #2a184033}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:20px;letter-spacing:-.03em;text-decoration:none;color:inherit}
+.logo span{width:28px;height:28px;border-radius:8px;background:var(--gold);color:var(--plum);display:grid;place-items:center;font-size:15px}
+.logo small{font-weight:400;font-size:12px;opacity:.65;letter-spacing:0}
+.top .sp{flex:1}
+.tbtn{border:1px solid #ffffff30;background:#ffffff12;color:#fff;border-radius:10px;padding:8px 12px;font-size:14px;cursor:pointer;min-height:38px;transition:.2s var(--ease);display:inline-flex;gap:6px;align-items:center}
+.tbtn:hover{background:#ffffff22}
+.tbtn.gold{background:var(--gold);color:var(--plum);border-color:var(--gold);font-weight:600}
+.tbtn.gold:hover{background:#f0b638}
+.tbtn:active{transform:scale(.97)}
+.tabs{display:flex;gap:4px;padding:10px 14px 0;position:sticky;top:58px;z-index:4;background:var(--bg)}
+.tabs button{flex:1;border:0;background:transparent;padding:10px;border-bottom:2px solid transparent;font-weight:600;color:var(--ink2);cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--plum);border-color:var(--plum)}
+.main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:14px;max-width:1440px;margin:0 auto}
+@media(min-width:1040px){.tabs{display:none}.main{grid-template-columns:minmax(380px,520px) minmax(0,1fr);align-items:start}.pv{position:sticky;top:76px}}
+@media(max-width:1039px){body[data-tab=edit] .pv{display:none}body[data-tab=preview] .ed{display:none}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink2);font-weight:600;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h2 em{font-style:normal;text-transform:none;letter-spacing:0;font-weight:400;color:var(--ink3);font-size:12px}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f .w{grid-column:1/-1}
+.l{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink2);font-weight:500;min-width:0}
+.in{width:100%;background:#fff;border:1px solid var(--line2);border-radius:9px;padding:9px 10px;font-size:15px;transition:border-color .2s,box-shadow .2s;min-height:40px}
+.in:focus{outline:none;border-color:var(--plum2);box-shadow:0 0 0 3px #4a2c7022}
+.in::placeholder{text-transform:none;color:#a7a3b3}
+textarea.in{resize:vertical;min-height:62px}
+.in.bad{border-color:var(--red);box-shadow:0 0 0 3px #c2410c1a}
+.hint{font-size:11px;color:var(--red);min-height:0}
+.hint.ok{color:var(--ok)}
+.seg{display:flex;background:#fff;border:1px solid var(--line2);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;border-radius:7px;padding:7px 8px;cursor:pointer;font-size:13px;color:var(--ink2)}
+.seg button[aria-pressed=true]{background:var(--plum);color:#fff}
+.items{display:flex;flex-direction:column;gap:10px}
+.item{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;grid-template-columns:repeat(6,1fr);gap:8px;animation:pop .3s var(--ease)}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+.item .desc{grid-column:1/-1;display:flex;gap:8px;align-items:center}
+.item .desc input{flex:1}
+.item label.l{grid-column:span 2}
+.item .amt{grid-column:span 4;display:flex;align-items:flex-end;justify-content:flex-end;font-family:var(--mono);font-weight:600;font-size:15px;padding-bottom:9px}
+.ib{border:1px solid var(--line2);background:#fff;border-radius:9px;width:38px;height:38px;display:grid;place-items:center;cursor:pointer;color:var(--ink2);flex:none;transition:.15s}
+.ib:hover{background:#f3eef9;color:var(--plum)}
+.ib.del:hover{color:var(--red);background:#fdf0ea}
+.add{width:100%;border:1.5px dashed var(--line2);background:transparent;border-radius:12px;padding:11px;cursor:pointer;color:var(--plum2);font-weight:600;margin-top:10px;transition:.2s}
+.add:hover{background:#efeaf6;border-color:var(--plum2)}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--line2);background:#fff;border-radius:10px;padding:9px 13px;cursor:pointer;font-size:14px;min-height:40px;transition:.15s}
+.btn:hover{border-color:var(--plum2);color:var(--plum)}
+.btn.pri{background:var(--plum);color:#fff;border-color:var(--plum);font-weight:600}
+.btn.pri:hover{background:var(--plum2);color:#fff}
+.hist{list-style:none;padding:0;display:grid;gap:6px;max-height:240px;overflow:auto}
+.hist li{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 10px;font-size:13px}
+.hist li .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist li .t b{font-family:var(--mono);font-weight:600}
+.hist li .t span{color:var(--ink3)}
+.empty{color:var(--ink3);font-size:13px;font-style:italic}
+.errs{background:#fdf0ea;border:1px solid #f4c7b2;color:#7c2d12;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.errs ul{margin:4px 0 0 18px}
+/* preview */
+.pv,.ed{min-width:0}
+.pvwrap{overflow:hidden;border-radius:6px}
+.paperbox{transform-origin:top left}
+.paper{width:794px;min-height:1123px;background:var(--paper);color:#1d1726;padding:52px 56px 40px;box-shadow:0 24px 60px #2a184026,0 2px 6px #2a18401a;position:relative;font-size:12.5px;display:flex;flex-direction:column}
+.paper::before{content:"";position:absolute;left:0;top:0;right:0;height:8px;background:linear-gradient(90deg,var(--plum) 0 70%,var(--gold) 70%)}
+.ph{display:flex;justify-content:space-between;gap:24px;align-items:flex-start}
+.pmark{width:52px;height:52px;border-radius:12px;background:var(--plum);color:var(--gold);display:grid;place-items:center;font-weight:800;font-size:20px;letter-spacing:-.04em;margin-bottom:12px}
+.pfrom b{font-size:17px;font-weight:800;letter-spacing:-.02em;display:block}
+.pfrom div,.pto div{color:#5c566a;white-space:pre-line;overflow-wrap:anywhere}
+.ptitle{text-align:right}
+.ptitle h3{font-size:34px;font-weight:800;letter-spacing:-.04em;line-height:1;color:var(--plum)}
+.ptitle .tg{display:inline-block;margin-top:6px;font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:#938da0}
+.meta{display:grid;grid-template-columns:auto auto;gap:3px 14px;margin-top:14px;justify-content:end;font-size:12px}
+.meta span{color:#938da0;text-align:right}
+.meta b{font-family:var(--mono);font-weight:500;text-align:right}
+.pto{margin-top:28px;display:grid;grid-template-columns:1.2fr 1fr;gap:24px;padding:16px 0;border-top:1px solid #e6e2ea;border-bottom:1px solid #e6e2ea}
+.lab{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:#938da0;margin-bottom:4px}
+.pto b{font-size:14px}
+table{width:100%;border-collapse:collapse;margin-top:20px;table-layout:fixed}
+th{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#938da0;font-weight:600;text-align:left;padding:8px 6px;border-bottom:1.5px solid var(--plum)}
+td{padding:9px 6px;border-bottom:1px solid #eeeaf1;vertical-align:top;overflow-wrap:anywhere}
+td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+th.n{font-family:var(--sans)}
+td .sub{color:#938da0;font-size:11px}
+.foot{display:grid;grid-template-columns:1fr 290px;gap:28px;margin-top:18px}
+.tot{display:grid;grid-template-columns:1fr auto;gap:6px 0;font-size:12.5px}
+.tot span{color:#5c566a}
+.tot b{font-family:var(--mono);font-weight:500;text-align:right;padding-left:10px}
+.tot .grand{border-top:1.5px solid var(--plum);padding-top:10px;margin-top:4px;font-size:15px;font-weight:800;color:var(--plum)}
+.tot .grand+b{border-top:1.5px solid var(--plum);padding-top:10px;margin-top:4px;font-size:17px;font-weight:600;color:var(--plum)}
+.words{margin-top:10px;font-style:italic;color:#5c566a;font-size:12px}
+.pay{display:flex;gap:16px;align-items:flex-start}
+.qr{width:104px;height:104px;flex:none;border:1px solid #e6e2ea;border-radius:8px;padding:6px;background:#fff}
+.qr svg{width:100%;height:100%;display:block}
+.pnotes{white-space:pre-line;color:#5c566a;overflow-wrap:anywhere}
+.sign{margin-top:auto;padding-top:40px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+.sign .s{text-align:right;min-width:200px}
+.sign .s i{display:block;height:36px;border-bottom:1px solid #c6c4d2;margin-bottom:6px}
+.pfine{font-size:10px;color:#938da0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,30px);opacity:0;background:var(--plum);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;transition:.35s var(--ease);pointer-events:none;z-index:20;max-width:92vw;text-align:center;box-shadow:0 10px 30px #2a184044}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.site-foot{text-align:center;font-size:12px;color:var(--ink3);padding:4px 14px 26px;font-family:var(--mono)}
+.keys{font-size:12px;color:var(--ink3);display:flex;flex-wrap:wrap;gap:12px}
+kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:#fff}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:520px){.logo small{display:none}.tbtn .lbl{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@page{size:A4;margin:0}
+@media print{
+  body{background:#fff}
+  .top,.tabs,.ed,.toast,.site-foot,.tip{display:none!important}
+  .main{display:block;padding:0}
+  .pv{display:block!important;position:static}
+  .pvwrap{overflow:visible;height:auto!important;border-radius:0}
+  .paperbox{transform:none!important}
+  .paper{box-shadow:none;width:210mm;min-height:296mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  tr{break-inside:avoid}
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
+</head>
+<body data-tab="edit">
+<header class="top">
+  <a class="logo" href="#ed" id="home"><span>ब</span>Bahi <small>GST invoice → PDF</small></a>
+  <div class="sp"></div>
+  <button class="tbtn" id="newInv" title="New invoice (next number)">＋<span class="lbl"> New</span></button>
+  <button class="tbtn" id="saveInv" title="Save (Ctrl+S)">⤓<span class="lbl"> Save</span></button>
+  <button class="tbtn gold" id="go" title="Download PDF (Ctrl+P)">⎙ <span>PDF</span></button>
+</header>
+<div class="tabs" role="tablist">
+  <button role="tab" id="tEdit" aria-selected="true">Edit</button>
+  <button role="tab" id="tPrev" aria-selected="false">Preview</button>
+</div>
+
+<main class="main">
+<div class="ed" id="ed">
+  <div class="errs" id="errs" hidden></div>
+
+  <section class="card">
+    <h2>Your business <em>remembered on this device</em></h2>
+    <div class="f">
+      <label class="l w">Business / your name *<input class="in" id="fName" autocomplete="organization" maxlength="80" placeholder="Khan Creative Studio"></label>
+      <label class="l">GSTIN <span class="sr">of your business</span><input class="in" id="fGst" maxlength="15" placeholder="29ABCDE1234F1Z5" style="text-transform:uppercase"><span class="hint" id="hfGst"></span></label>
+      <label class="l">State *<select class="in" id="fState"></select></label>
+      <label class="l w">Address<textarea class="in" id="fAddr" rows="2" maxlength="240" placeholder="Street, city, PIN"></textarea></label>
+      <label class="l">Email<input class="in" id="fEmail" type="email" maxlength="80" placeholder="you@studio.in"><span class="hint" id="hfEmail"></span></label>
+      <label class="l">Phone<input class="in" id="fPhone" type="tel" maxlength="16" placeholder="+91 98xxxxxx10"></label>
+      <label class="l w">UPI ID (adds a pay QR)<input class="in" id="fUpi" maxlength="60" placeholder="yourname@okaxis"><span class="hint" id="hfUpi"></span></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Bill to</h2>
+    <div class="f">
+      <label class="l w">Client name *<input class="in" id="cName" maxlength="80" placeholder="Chaatos Cafe"></label>
+      <label class="l">Client GSTIN<input class="in" id="cGst" maxlength="15" placeholder="optional" style="text-transform:uppercase"><span class="hint" id="hcGst"></span></label>
+      <label class="l">Place of supply *<select class="in" id="cState"></select></label>
+      <label class="l w">Client address<textarea class="in" id="cAddr" rows="2" maxlength="240" placeholder="Street, city, PIN"></textarea></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Invoice</h2>
+    <div class="f">
+      <label class="l">Invoice no. *<input class="in" id="iNo" maxlength="20" placeholder="INV-0001"></label>
+      <label class="l">Invoice date<input class="in" id="iDate" type="date"></label>
+      <label class="l">Payment terms<select class="in" id="iTerms"><option value="0">Due on receipt</option><option value="7">Net 7</option><option value="15" selected>Net 15</option><option value="30">Net 30</option><option value="45">Net 45</option></select></label>
+      <label class="l">Due date<input class="in" id="iDue" type="date" readonly tabindex="-1" style="background:#f3f2f7"></label>
+      <div class="l w">Tax
+        <div class="seg" role="group" aria-label="Tax mode"><button data-tax="gst" aria-pressed="true">GST invoice</button><button data-tax="none" aria-pressed="false">No GST (bill of supply)</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Items <em><span id="itemCount">0</span> lines · <kbd>Ctrl</kbd>+<kbd>↵</kbd> adds one</em></h2>
+    <div class="items" id="items"></div>
+    <button class="add" id="addItem">＋ Add line item</button>
+    <div class="f" style="margin-top:12px">
+      <label class="l">Discount<input class="in" id="disc" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></label>
+      <div class="l">Discount type<div class="seg" role="group" aria-label="Discount type"><button data-dt="pct" aria-pressed="true">%</button><button data-dt="amt" aria-pressed="false">₹ flat</button></div></div>
+      <label class="l w" style="flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--ink)"><input type="checkbox" id="round" checked style="width:18px;height:18px;accent-color:var(--plum)"> Round off total to nearest rupee</label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Notes & bank</h2>
+    <div class="f">
+      <label class="l w">Notes / terms<textarea class="in" id="notes" rows="2" maxlength="600" placeholder="Thank you for your business!"></textarea></label>
+      <label class="l w">Bank details<textarea class="in" id="bank" rows="3" maxlength="300" placeholder="A/c name · A/c no · IFSC · Bank"></textarea></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Saved invoices <em id="histCount"></em></h2>
+    <ul class="hist" id="hist"></ul>
+    <div class="btnrow" style="margin-top:10px">
+      <button class="btn" id="example">Load example</button>
+      <button class="btn" id="exportJ">Export backup</button>
+      <button class="btn" id="importJ">Import backup</button>
+      <button class="btn" id="resetAll">Clear this invoice</button>
+      <input type="file" id="fileJ" accept="application/json,.json" hidden>
+    </div>
+  </section>
+  <div class="keys"><span><kbd>Ctrl</kbd>+<kbd>P</kbd> PDF</span><span><kbd>Ctrl</kbd>+<kbd>S</kbd> save</span><span><kbd>Ctrl</kbd>+<kbd>↵</kbd> add item</span></div>
+</div>
+
+<div class="pv" id="pv">
+  <div class="pvwrap" id="pvwrap"><div class="paperbox" id="paperbox"><article class="paper" id="paper" aria-label="Invoice preview"></article></div></div>
+  <p class="tip" style="font-size:12px;color:var(--ink3);margin-top:10px;text-align:center">Tip: in the print dialog choose <b>Save as PDF</b> and turn off “Headers and footers”.</p>
+</div>
+</main>
+<p class="site-foot">Bahi · your data stays in this browser · Build 052 / 100 · Concept build · 100 Builds Dare</p>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const STATES=[["01","Jammu & Kashmir"],["02","Himachal Pradesh"],["03","Punjab"],["04","Chandigarh"],["05","Uttarakhand"],["06","Haryana"],["07","Delhi"],["08","Rajasthan"],["09","Uttar Pradesh"],["10","Bihar"],["11","Sikkim"],["12","Arunachal Pradesh"],["13","Nagaland"],["14","Manipur"],["15","Mizoram"],["16","Tripura"],["17","Meghalaya"],["18","Assam"],["19","West Bengal"],["20","Jharkhand"],["21","Odisha"],["22","Chhattisgarh"],["23","Madhya Pradesh"],["24","Gujarat"],["26","Dadra & Nagar Haveli and Daman & Diu"],["27","Maharashtra"],["29","Karnataka"],["30","Goa"],["31","Lakshadweep"],["32","Kerala"],["33","Tamil Nadu"],["34","Puducherry"],["35","Andaman & Nicobar"],["36","Telangana"],["37","Andhra Pradesh"],["38","Ladakh"],["97","Other Territory"],["96","Outside India (export)"]];
+const SN=Object.fromEntries(STATES);
+['fState','cState'].forEach(id=>{$(id).innerHTML=STATES.map(([c,n])=>`<option value="${c}">${n} (${c})</option>`).join('')});
+const PK='bahi.profile.v1', DK='bahi.draft.v1', HK='bahi.history.v1', CK='bahi.counter.v1';
+const MAXITEMS=100, MAXNUM=1e10;
+const nf=new Intl.NumberFormat('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const money=n=>'₹'+nf.format(n);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const fmtD=s=>{if(!s)return '—';const d=new Date(s+'T00:00:00');return isNaN(d)?'—':d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})};
+const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast('Browser storage is full — export a backup');return false}};
+let tt=0;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
+
+/* --- amount in words (Indian system) --- */
+const ONES=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+const TENS=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+function two(n){return n<20?ONES[n]:TENS[Math.floor(n/10)]+(n%10?'-'+ONES[n%10]:'')}
+function three(n){const h=Math.floor(n/100),r=n%100;return (h?ONES[h]+' Hundred'+(r?' ':''):'')+(r?two(r):'')}
+function inWords(n){
+  if(n===0) return 'Zero';
+  let out=[];const cr=Math.floor(n/1e7);n%=1e7;
+  if(cr) out.push((cr>=100?inWords(cr):two(cr)||'')+' Crore');
+  const l=Math.floor(n/1e5);n%=1e5; if(l) out.push(two(l)+' Lakh');
+  const t=Math.floor(n/1e3);n%=1e3; if(t) out.push(two(t)+' Thousand');
+  if(n) out.push(three(n));
+  return out.join(' ');
+}
+function rupeeWords(x){
+  const r=Math.floor(x+1e-9), p=Math.round((x-r)*100);
+  return 'Indian Rupees '+inWords(r)+(p?' and '+two(p)+' Paise':'')+' Only';
+}
+
+/* --- GSTIN validation (format + checksum) --- */
+const GSTRE=/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
+function gstChecksum(g){
+  const cs='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';let sum=0;
+  for(let i=0;i<14;i++){let v=cs.indexOf(g[i])*((i%2)+1);sum+=Math.floor(v/36)+v%36}
+  return cs[(36-sum%36)%36]===g[14];
+}
+function checkGst(v){ if(!v) return ''; if(v.length<15) return 'GSTIN has 15 characters ('+v.length+' so far)';
+  if(!GSTRE.test(v)) return 'Format looks wrong (e.g. 29ABCDE1234F1Z5)'; if(!SN[v.slice(0,2)]) return 'Unknown state code '+v.slice(0,2);
+  if(!gstChecksum(v)) return 'Check digit does not match — please re-check'; return 'ok'; }
+
+/* --- state --- */
+let S=ld(DK,null);
+const prof=ld(PK,{});
+function blankInv(){
+  const c=ld(CK,0)+1;
+  return {no:'INV-'+String(c).padStart(4,'0'),date:today(),terms:'15',tax:'gst',cName:'',cGst:'',cState:prof.fState||'29',cAddr:'',
+    items:[{d:'',h:'',q:1,r:'',g:18}],disc:'',dt:'pct',round:true,notes:'Thank you for your business!',bank:prof.bank||''};
+}
+if(!S||!Array.isArray(S.items)) S=blankInv();
+const FKEYS=['fName','fGst','fState','fAddr','fEmail','fPhone','fUpi'];
+FKEYS.forEach(k=>{if(prof[k]!=null)$(k).value=prof[k]}); if(!prof.fState)$('fState').value='29';
+
+function fillForm(){
+  $('iNo').value=S.no;$('iDate').value=S.date;$('iTerms').value=S.terms;$('cName').value=S.cName;$('cGst').value=S.cGst;
+  $('cState').value=S.cState||'29';$('cAddr').value=S.cAddr;$('disc').value=S.disc;$('round').checked=!!S.round;$('notes').value=S.notes;$('bank').value=S.bank;
+  document.querySelectorAll('[data-tax]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tax===S.tax));
+  document.querySelectorAll('[data-dt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dt===S.dt));
+  renderItems();
+}
+function readForm(){
+  S.no=$('iNo').value.trim();S.date=$('iDate').value;S.terms=$('iTerms').value;S.cName=$('cName').value;S.cGst=$('cGst').value.toUpperCase().trim();
+  S.cState=$('cState').value;S.cAddr=$('cAddr').value;S.disc=$('disc').value;S.round=$('round').checked;S.notes=$('notes').value;S.bank=$('bank').value;
+  FKEYS.forEach(k=>prof[k]=k==='fGst'?$(k).value.toUpperCase().trim():$(k).value); prof.bank=S.bank;
+}
+const num=v=>{const n=parseFloat(v);return isFinite(n)?Math.min(Math.max(n,0),MAXNUM):0};
+
+function renderItems(){
+  const box=$('items'); box.innerHTML='';
+  S.items.forEach((it,i)=>{
+    const d=document.createElement('div');d.className='item';d.dataset.i=i;
+    d.innerHTML=`<div class="desc"><label class="sr" for="d${i}">Item ${i+1} description</label><input class="in" id="d${i}" data-k="d" maxlength="160" placeholder="Item ${i+1} — e.g. Website design" value="${esc(it.d)}">
+      <button class="ib" data-act="dup" title="Duplicate line" aria-label="Duplicate line ${i+1}">⧉</button><button class="ib del" data-act="del" title="Remove line" aria-label="Remove line ${i+1}">✕</button></div>
+      <label class="l">HSN/SAC<input class="in" data-k="h" maxlength="10" inputmode="numeric" placeholder="998314" value="${esc(it.h)}"></label>
+      <label class="l">Qty<input class="in" data-k="q" type="number" min="0" step="any" inputmode="decimal" value="${esc(it.q)}"></label>
+      <label class="l">Rate ₹<input class="in" data-k="r" type="number" min="0" step="any" inputmode="decimal" placeholder="0.00" value="${esc(it.r)}"></label>
+      <label class="l gstcol">GST %<select class="in" data-k="g">${[0,0.25,3,5,12,18,28].map(g=>`<option value="${g}" ${+it.g===g?'selected':''}>${g}%</option>`).join('')}</select></label>
+      <div class="amt" data-amt>${money(num(it.q)*num(it.r))}</div>`;
+    box.append(d);
+  });
+  $('itemCount').textContent=S.items.length;
+  $('addItem').disabled=S.items.length>=MAXITEMS;
+  document.querySelectorAll('.gstcol').forEach(e=>e.style.opacity=S.tax==='gst'?1:.4);
+}
+$('items').addEventListener('input',e=>{
+  const k=e.target.dataset.k; if(!k) return; const row=e.target.closest('.item'), i=+row.dataset.i;
+  S.items[i][k]=e.target.value; const it=S.items[i];
+  if(k==='q'||k==='r'){ const bad=e.target.value!==''&&(!isFinite(+e.target.value)||+e.target.value<0||+e.target.value>MAXNUM); e.target.classList.toggle('bad',bad)}
+  row.querySelector('[data-amt]').textContent=money(num(it.q)*num(it.r)); queue();
+});
+$('items').addEventListener('change',e=>{if(e.target.dataset.k==='g'){S.items[+e.target.closest('.item').dataset.i].g=+e.target.value;queue()}});
+$('items').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]'); if(!b) return; const i=+b.closest('.item').dataset.i;
+  if(b.dataset.act==='del'){ if(S.items.length===1){S.items[0]={d:'',h:'',q:1,r:'',g:S.items[0].g};toast('Line cleared')} else {S.items.splice(i,1);toast('Line removed')} }
+  else { if(S.items.length>=MAXITEMS){toast('Max '+MAXITEMS+' lines per invoice');return} S.items.splice(i+1,0,{...S.items[i]}); toast('Line duplicated') }
+  renderItems(); queue();
+});
+function addItem(){
+  if(S.items.length>=MAXITEMS){toast('Max '+MAXITEMS+' lines per invoice');return}
+  const last=S.items[S.items.length-1]; S.items.push({d:'',h:last?last.h:'',q:1,r:'',g:last?last.g:18});
+  renderItems(); queue(); const inp=$('d'+(S.items.length-1)); inp.focus(); inp.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+$('addItem').onclick=addItem;
+document.querySelectorAll('[data-tax]').forEach(b=>b.onclick=()=>{S.tax=b.dataset.tax;fillSeg();renderItems();queue()});
+document.querySelectorAll('[data-dt]').forEach(b=>b.onclick=()=>{S.dt=b.dataset.dt;fillSeg();queue()});
+function fillSeg(){document.querySelectorAll('[data-tax]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tax===S.tax));document.querySelectorAll('[data-dt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dt===S.dt))}
+
+/* --- compute --- */
+function compute(){
+  const lines=S.items.map(it=>({...it,q:num(it.q),r:num(it.r),g:S.tax==='gst'?+it.g||0:0})).map(l=>({...l,amt:l.q*l.r}));
+  const sub=lines.reduce((a,l)=>a+l.amt,0);
+  let dv=num(S.disc); let disc=S.dt==='pct'?sub*Math.min(dv,100)/100:Math.min(dv,sub);
+  const f=sub?(sub-disc)/sub:0; // spread discount proportionally before tax
+  const inter=S.tax==='gst'&&$('fState').value!==S.cState;
+  const slabs={}; let tax=0;
+  lines.forEach(l=>{if(!l.g)return;const base=l.amt*f, t=base*l.g/100; tax+=t; (slabs[l.g]=slabs[l.g]||{base:0,tax:0}); slabs[l.g].base+=base; slabs[l.g].tax+=t});
+  const raw=sub-disc+tax, total=S.round?Math.round(raw):Math.round(raw*100)/100;
+  return {lines,sub,disc,tax,inter,slabs,raw,total,ro:total-raw};
+}
+
+/* --- preview --- */
+function due(){const d=new Date((S.date||today())+'T00:00:00');if(isNaN(d))return '';d.setDate(d.getDate()+(+S.terms||0));d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
+function initials(s){const w=(s||'').trim().split(/\s+/).filter(Boolean);return w.length?(w[0][0]+(w[1]?w[1][0]:'')).toUpperCase():'—'}
+function qrSvg(){
+  const upi=(prof.fUpi||'').trim(); if(!upi||!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(upi)) return '';
+  if(typeof qrcode!=='function') return '';
+  const c=compute(); if(c.total<=0) return '';
+  const url=`upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(prof.fName||'Payee')}&am=${c.total.toFixed(2)}&cu=INR&tn=${encodeURIComponent('Invoice '+(S.no||''))}`;
+  try{const q=qrcode(0,'M');q.addData(url);q.make();return q.createSvgTag({cellSize:3,margin:0,scalable:true})}catch(e){return ''}
+}
+function render(){
+  const c=compute(), gst=S.tax==='gst';
+  $('iDue').value=due();
+  const fromState=$('fState').value;
+  const rows=c.lines.map((l,i)=>`<tr><td class="n" style="text-align:left">${i+1}</td><td>${esc(l.d)||'<span class="sub">Untitled item</span>'}${l.h?`<div class="sub">HSN/SAC ${esc(l.h)}</div>`:''}</td><td class="n">${+l.q.toFixed(3)}</td><td class="n">${nf.format(l.r)}</td>${gst?`<td class="n">${l.g}%</td>`:''}<td class="n">${nf.format(l.amt)}</td></tr>`).join('');
+  let taxRows='';
+  Object.keys(c.slabs).sort((a,b)=>a-b).forEach(g=>{const s=c.slabs[g];
+    if(c.inter) taxRows+=`<span>IGST @ ${g}%</span><b>${nf.format(s.tax)}</b>`;
+    else taxRows+=`<span>CGST @ ${g/2}%</span><b>${nf.format(s.tax/2)}</b><span>SGST @ ${g/2}%</span><b>${nf.format(s.tax/2)}</b>`;});
+  const qr=qrSvg();
+  const fromLines=[prof.fAddr,SN[fromState]?SN[fromState]+(gst?' · Code '+fromState:''):'',prof.fGst?'GSTIN: '+prof.fGst:'',[prof.fEmail,prof.fPhone].filter(Boolean).join(' · ')].filter(Boolean).join('\n');
+  const toLines=[S.cAddr,SN[S.cState]||'',S.cGst?'GSTIN: '+S.cGst:''].filter(Boolean).join('\n');
+  $('paper').innerHTML=`
+  <div class="ph">
+    <div class="pfrom"><div class="pmark">${esc(initials(prof.fName))}</div><b>${esc(prof.fName)||'<span style="color:#c6c4d2">Your business name</span>'}</b><div>${esc(fromLines)}</div></div>
+    <div class="ptitle"><h3>${gst?'Tax Invoice':'Invoice'}</h3><span class="tg">${gst?(c.inter?'Inter-state · IGST':'Intra-state · CGST + SGST'):'Bill of supply · GST not charged'}</span>
+      <div class="meta"><span>Invoice no.</span><b>${esc(S.no)||'—'}</b><span>Date</span><b>${fmtD(S.date)}</b><span>Due</span><b>${fmtD(due())}</b>${gst?`<span>Place of supply</span><b>${esc(SN[S.cState]||'—')}</b>`:''}</div></div>
+  </div>
+  <div class="pto"><div><div class="lab">Billed to</div><b>${esc(S.cName)||'<span style="color:#c6c4d2">Client name</span>'}</b><div>${esc(toLines)}</div></div>
+    <div><div class="lab">Amount due</div><b style="font-size:24px;font-family:var(--mono);font-weight:600;color:var(--plum)">${money(c.total)}</b><div>by ${fmtD(due())}</div></div></div>
+  <table><colgroup><col style="width:28px"><col><col style="width:54px"><col style="width:96px">${gst?'<col style="width:52px">':''}<col style="width:110px"></colgroup>
+    <thead><tr><th>#</th><th>Item</th><th class="n">Qty</th><th class="n">Rate</th>${gst?'<th class="n">GST</th>':''}<th class="n">Amount</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="foot">
+    <div>
+      ${qr||S.bank?`<div class="lab">How to pay</div><div class="pay">${qr?`<div class="qr" title="Scan to pay with any UPI app">${qr}</div>`:''}<div class="pnotes">${qr?`<b style="color:#1d1726">UPI:</b> ${esc(prof.fUpi)}\n`:''}${esc(S.bank)}</div></div>`:''}
+      ${S.notes?`<div class="lab" style="margin-top:14px">Notes</div><div class="pnotes">${esc(S.notes)}</div>`:''}
+    </div>
+    <div><div class="tot"><span>Subtotal</span><b>${nf.format(c.sub)}</b>${c.disc>0?`<span>Discount${S.dt==='pct'?' ('+Math.min(num(S.disc),100)+'%)':''}</span><b>− ${nf.format(c.disc)}</b><span>Taxable value</span><b>${nf.format(c.sub-c.disc)}</b>`:''}${taxRows}${S.round&&Math.abs(c.ro)>=0.005?`<span>Round off</span><b>${c.ro>0?'+':'−'} ${nf.format(Math.abs(c.ro))}</b>`:''}<span class="grand">Total</span><b>${money(c.total)}</b></div>
+      <div class="words">${rupeeWords(c.total)}</div></div>
+  </div>
+  <div class="sign"><div class="pfine">${gst?'Tax payable on reverse charge: No':'Supplier not charging GST on this invoice'}<br>This is a computer-generated invoice.</div><div class="s"><i></i><div class="pfine">For ${esc(prof.fName)||'your business'} · Authorised signatory</div></div></div>`;
+  fit();
+}
+function fit(){
+  const w=$('pvwrap').clientWidth; if(!w) return; const s=Math.min(1,w/794);
+  $('paperbox').style.transform=`scale(${s})`; $('pvwrap').style.height=($('paper').offsetHeight*s)+'px';
+}
+addEventListener('resize',()=>requestAnimationFrame(fit));
+
+/* --- inline validation --- */
+function hint(id,msg){const h=$('h'+id); if(!h)return; h.textContent=msg==='ok'?'✓ Valid':msg; h.className='hint'+(msg==='ok'?' ok':''); $(id).classList.toggle('bad',!!msg&&msg!=='ok')}
+function liveChecks(){
+  hint('fGst',checkGst(prof.fGst||'')); hint('cGst',checkGst(S.cGst||''));
+  const em=prof.fEmail||''; hint('fEmail',em&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)?'Email looks incomplete':'');
+  const u=prof.fUpi||''; hint('fUpi',u&&!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(u)?'UPI IDs look like name@bank':(u&&typeof qrcode!=='function'?'QR library offline — UPI ID will print as text':''));
+}
+// auto state from GSTIN
+$('fGst').addEventListener('input',e=>{const v=e.target.value.toUpperCase();if(v.length>=2&&SN[v.slice(0,2)])$('fState').value=v.slice(0,2)});
+$('cGst').addEventListener('input',e=>{const v=e.target.value.toUpperCase();if(v.length>=2&&SN[v.slice(0,2)])$('cState').value=v.slice(0,2)});
+
+let raf=0,saveT=0;
+function queue(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{readForm();liveChecks();render()});clearTimeout(saveT);saveT=setTimeout(()=>{sv(DK,S);sv(PK,prof)},500)}
+document.querySelector('.ed').addEventListener('input',e=>{if(!e.target.dataset.k)queue()});
+document.querySelector('.ed').addEventListener('change',e=>{if(!e.target.dataset.k)queue()});
+
+function validate(){
+  readForm(); const errs=[];
+  if(!prof.fName.trim()) errs.push(['fName','Add your business or your name']);
+  if(!S.cName.trim()) errs.push(['cName','Add the client name']);
+  if(!S.no) errs.push(['iNo','Add an invoice number']);
+  if(!S.date) errs.push(['iDate','Pick an invoice date']);
+  const c=compute(); if(!c.lines.some(l=>l.q>0&&l.r>0)) errs.push(['d0','Add at least one item with quantity and rate']);
+  if(c.lines.some(l=>l.amt>0&&!String(l.d||'').trim())) errs.push([null,'Some items have no description (they will print as “Untitled item”)',true]);
+  const g1=checkGst(prof.fGst||''), g2=checkGst(S.cGst||'');
+  if(g1&&g1!=='ok') errs.push(['fGst','Your GSTIN: '+g1,true]);
+  if(g2&&g2!=='ok') errs.push(['cGst','Client GSTIN: '+g2,true]);
+  if(S.tax==='gst'&&!prof.fGst) errs.push([null,'GST invoice without your GSTIN — switch to “No GST” if you are not registered',true]);
+  return errs;
+}
+function showErrs(errs){
+  const box=$('errs'); document.querySelectorAll('.in.bad').forEach(e=>{if(!/Gst|Email|Upi/.test(e.id))e.classList.remove('bad')});
+  const hard=errs.filter(e=>!e[2]);
+  if(!errs.length){box.hidden=true;return}
+  box.hidden=false; box.innerHTML=`<b>${hard.length?'Fix before downloading:':'Heads up:'}</b><ul>${errs.map(e=>`<li>${esc(e[1])}</li>`).join('')}</ul>`;
+  hard.forEach(e=>{const el=$(e[0]); if(el) el.classList.add('bad')});
+}
+function doPrint(){
+  const errs=validate(); showErrs(errs); const hard=errs.filter(e=>!e[2]);
+  if(hard.length){setTab('edit'); const el=$(hard[0][0]); if(el){el.focus({preventScroll:true}); el.scrollIntoView({block:'center'})} toast(hard[0][1]); return}
+  render(); saveToHistory(true);
+  const old=document.title; document.title=(S.no||'invoice')+' - '+(S.cName||'client');
+  setTimeout(()=>{try{window.print()}catch(e){toast('Printing is blocked here — use the browser menu → Print')} document.title=old},60);
+  toast('Choose “Save as PDF” in the print dialog');
+}
+$('go').onclick=doPrint;
+
+/* --- history --- */
+function saveToHistory(quiet){
+  readForm(); if(!S.no){toast('Give the invoice a number first');$('iNo').focus();return}
+  const h=ld(HK,[]); const c=compute(); const rec={...JSON.parse(JSON.stringify(S)),total:c.total,saved:Date.now()};
+  const i=h.findIndex(x=>x.no===S.no); if(i>=0)h.splice(i,1); h.unshift(rec); if(h.length>50)h.length=50;
+  if(sv(HK,h)){sv(DK,S);sv(PK,prof); const m=/(\d+)\s*$/.exec(S.no); if(m&&+m[1]>ld(CK,0))sv(CK,+m[1]); renderHist(); if(!quiet)toast('Saved '+S.no)}
+}
+function renderHist(){
+  const h=ld(HK,[]),ul=$('hist'); $('histCount').textContent=h.length?h.length+' saved':'';
+  if(!h.length){ul.innerHTML='<li class="empty" style="background:none;border:0">Saved invoices appear here. Press Save or download a PDF.</li>';return}
+  ul.innerHTML=h.map((x,i)=>`<li><div class="t"><b>${esc(x.no)}</b> · ${esc(x.cName||'No client')} <span>· ${money(x.total||0)} · ${fmtD(x.date)}</span></div><button class="btn" data-h="load" data-i="${i}" style="min-height:32px;padding:4px 10px">Open</button><button class="ib del" data-h="del" data-i="${i}" aria-label="Delete ${esc(x.no)}" style="width:32px;height:32px">✕</button></li>`).join('');
+}
+$('hist').addEventListener('click',e=>{
+  const b=e.target.closest('[data-h]'); if(!b) return; const h=ld(HK,[]), i=+b.dataset.i, x=h[i]; if(!x) return;
+  if(b.dataset.h==='load'){const {total,saved,...rest}=x; S={...blankInv(),...rest}; fillForm(); queue(); toast('Opened '+x.no); setTab('edit'); scrollTo({top:0,behavior:'smooth'})}
+  else if(confirm('Delete saved invoice '+x.no+'?')){h.splice(i,1);sv(HK,h);renderHist();toast('Deleted '+x.no)}
+});
+$('saveInv').onclick=()=>saveToHistory(false);
+$('newInv').onclick=()=>{
+  readForm(); if(S.items.some(l=>num(l.r)>0)) saveToHistory(true);
+  const m=/(\d+)\s*$/.exec(S.no); if(m&&+m[1]>ld(CK,0))sv(CK,+m[1]);
+  S=blankInv(); fillForm(); showErrs([]); queue(); toast('New invoice '+S.no); setTab('edit'); $('cName').focus();
+};
+$('resetAll').onclick=()=>{ if(!confirm('Clear the client, items and notes on this invoice? Your business details stay.')) return;
+  const no=S.no; S=blankInv(); S.no=no; fillForm(); showErrs([]); queue(); toast('Invoice cleared'); };
+$('exportJ').onclick=()=>{
+  readForm(); const data={app:'bahi',v:1,profile:prof,draft:S,history:ld(HK,[]),counter:ld(CK,0)};
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
+  a.download='bahi-backup-'+today()+'.json'; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); toast('Backup downloaded');
+};
+$('importJ').onclick=()=>$('fileJ').click();
+$('fileJ').onchange=e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  if(f.size>5e6){toast('That file is too large for a Bahi backup');return}
+  const r=new FileReader(); r.onload=()=>{
+    try{const d=JSON.parse(r.result); if(d.app!=='bahi'||!d.draft||!Array.isArray(d.draft.items)) throw 0;
+      Object.assign(prof,d.profile||{}); FKEYS.forEach(k=>{if(prof[k]!=null)$(k).value=prof[k]});
+      S={...blankInv(),...d.draft}; S.items=S.items.slice(0,MAXITEMS); if(!S.items.length)S.items=blankInv().items;
+      if(Array.isArray(d.history))sv(HK,d.history.slice(0,50)); if(+d.counter)sv(CK,+d.counter);
+      fillForm(); renderHist(); queue(); toast('Backup restored');
+    }catch(err){toast('Not a valid Bahi backup file')}
+  }; r.onerror=()=>toast('Could not read that file'); r.readAsText(f);
+};
+
+$('example').onclick=()=>{
+  const set=(id,v)=>{$(id).value=v};
+  if(!$('fName').value.trim()){set('fName','Khan Creative Studio');set('fState','29');set('fAddr','2nd Cross, Giri Nagara\nTumakuru, Karnataka 572104');set('fEmail','hello@khancreative.in');set('fUpi','khancreative@okaxis');}
+  S={...blankInv(),no:S.no,cName:'Noor Al Qaswa Motors',cState:'27',cAddr:'Lower Parel\nMumbai, Maharashtra 400013',
+    items:[{d:'Premium website design & build',h:'998314',q:1,r:'24000',g:18},{d:'Logo refresh + brand kit',h:'998391',q:1,r:'6500',g:18},{d:'Monthly hosting & care plan',h:'998315',q:3,r:'1200',g:18}],
+    disc:'5',notes:'Thank you! 50% advance received separately.',bank:'Khan Creative Studio · A/c 0000 1111 2222 · IFSC SBIN0000000'};
+  fillForm(); showErrs([]); queue(); toast('Example loaded — edit anything');
+};
+/* --- tabs + keys --- */
+function setTab(t){document.body.dataset.tab=t;$('tEdit').setAttribute('aria-selected',t==='edit');$('tPrev').setAttribute('aria-selected',t==='preview');if(t==='preview')requestAnimationFrame(fit)}
+$('tEdit').onclick=()=>setTab('edit'); $('tPrev').onclick=()=>setTab('preview');
+$('home').onclick=e=>{e.preventDefault();setTab('edit');scrollTo({top:0,behavior:'smooth'})};
+document.addEventListener('keydown',e=>{
+  const m=e.ctrlKey||e.metaKey; if(!m) return; const k=e.key.toLowerCase();
+  if(k==='p'){e.preventDefault();doPrint()} else if(k==='s'){e.preventDefault();saveToHistory(false)} else if(e.key==='Enter'){e.preventDefault();addItem()}
+});
+addEventListener('beforeprint',()=>{const s=$('paperbox');s.dataset.t=s.style.transform});
+
+/* --- boot --- */
+fillForm(); readForm(); liveChecks(); render(); renderHist();
+addEventListener('load',()=>{liveChecks();render()}); // re-render once QR lib arrives
+})();
+</script>
+</body>
+</html>

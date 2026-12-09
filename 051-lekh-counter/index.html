@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lekh — Word Counter & Readability Score</title>
+<meta name="description" content="Count words, characters, sentences and reading time, check readability (Flesch, grade level, Gunning Fog) and platform limits for X, Instagram, LinkedIn and YouTube. Works offline, English + Hindi.">
+<meta name="theme-color" content="#0d1517">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d1517'/%3E%3Cpath d='M18 46V18h6v22h16v6z' fill='%23f2b134'/%3E%3Ccircle cx='46' cy='22' r='5' fill='%23ff7a59'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Atkinson+Hyperlegible:wght@400;700&family=Azeret+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1517;--bg2:#121d20;--card:#16242720;--line:#ffffff14;--line2:#ffffff24;
+  --ink:#e9efe9;--ink2:#a8b6b1;--ink3:#6f8380;
+  --sun:#f2b134;--sun2:#f2b13422;--coral:#ff7a59;--mint:#6fd3a8;--sky:#7cc4e8;
+  --r:16px;--ease:cubic-bezier(.2,.8,.2,1);
+  --serif:'Literata',Georgia,serif;--sans:'Atkinson Hyperlegible',system-ui,sans-serif;--mono:'Azeret Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;min-height:100vh;
+  background-image:radial-gradient(900px 500px at 85% -10%,#f2b13414,transparent 60%),radial-gradient(700px 500px at -10% 30%,#6fd3a80d,transparent 60%);}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--sun);outline-offset:2px;border-radius:8px}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 18px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.brand b{font-family:var(--serif);font-weight:600;font-size:26px;letter-spacing:-.02em}
+.brand i{font-family:var(--serif);color:var(--sun);font-size:15px}
+.mark{width:34px;height:34px;border-radius:10px;background:var(--sun);display:grid;place-items:center;color:#0d1517;font-family:var(--serif);font-weight:600}
+nav{display:flex;gap:4px}
+nav a{color:var(--ink2);text-decoration:none;font-size:14px;padding:6px 10px;border-radius:999px;transition:.2s var(--ease)}
+nav a:hover{color:var(--ink);background:#ffffff0d}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(30px,6vw,54px);line-height:1.05;letter-spacing:-.025em;max-width:16ch}
+h1 em{color:var(--sun)}
+.lede{color:var(--ink2);max-width:56ch;margin:10px 0 22px}
+.grid{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:960px){.grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.nav-hide{display:flex}}
+.panel{background:linear-gradient(180deg,#ffffff08,#ffffff03);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.btn{border:1px solid var(--line2);background:#ffffff08;border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer;transition:transform .15s var(--ease),background .2s,border-color .2s;display:inline-flex;align-items:center;gap:6px;min-height:38px}
+.btn:hover{background:#ffffff12;border-color:#ffffff3a}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--sun);color:#1a1405;border-color:var(--sun);font-weight:700}
+.btn.primary:hover{background:#ffc24f}
+.btn.primary kbd{color:#5a4210;border-color:#1a140540;background:#ffffff30}
+@media(max-width:640px){.btn kbd{display:none}.toolbar .spacer{display:none}}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.spacer{flex:1}
+kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:var(--ink2)}
+.editor{position:relative}
+textarea{width:100%;min-height:300px;resize:vertical;background:#0a1113;border:1px solid var(--line);border-radius:12px;padding:16px;font-family:var(--serif);font-size:17px;line-height:1.7;color:var(--ink);transition:border-color .2s}
+textarea:focus{outline:none;border-color:#f2b13466;box-shadow:0 0 0 4px #f2b13414}
+textarea::placeholder{color:var(--ink3);font-style:italic}
+.emeta{display:flex;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:12px;color:var(--ink3);margin-top:8px;flex-wrap:wrap}
+.saved{transition:opacity .4s}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:560px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{border:1px solid var(--line);border-radius:12px;padding:12px;background:#0a111380}
+.stat .v{font-family:var(--mono);font-size:clamp(20px,4.6vw,26px);font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat .k{font-size:12px;color:var(--ink3);text-transform:uppercase;letter-spacing:.08em}
+.stat.big{grid-column:span 2;background:linear-gradient(135deg,#f2b1341c,#0a111380 60%);border-color:#f2b13433}
+.stat.big .v{font-size:clamp(34px,8vw,46px);color:var(--sun)}
+h2{font-family:var(--serif);font-weight:600;font-size:20px;letter-spacing:-.01em;margin-bottom:12px;display:flex;align-items:baseline;gap:8px}
+h2 small{font-family:var(--sans);font-weight:400;font-size:13px;color:var(--ink3)}
+section{scroll-margin-top:16px}
+.side{display:flex;flex-direction:column;gap:16px}
+.gauge{display:flex;gap:16px;align-items:center}
+.ring{position:relative;width:118px;height:118px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .num{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .num b{font-family:var(--mono);font-size:30px;font-weight:500;display:block;line-height:1}
+.ring .num span{font-size:11px;color:var(--ink3);letter-spacing:.06em;text-transform:uppercase}
+#arc{transition:stroke-dashoffset .8s var(--ease),stroke .4s}
+.verdict b{font-family:var(--serif);font-size:20px;font-weight:600;display:block}
+.verdict p{color:var(--ink2);font-size:14px}
+.rows{margin-top:14px;display:grid;gap:2px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.row span:first-child{color:var(--ink2)}
+.row abbr{text-decoration:none;border-bottom:1px dotted var(--ink3);cursor:help}
+.row b{font-family:var(--mono);font-weight:500;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--ink3);margin-top:10px}
+.note.warn{color:var(--coral)}
+.limits{display:grid;gap:10px}
+.lim{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:14px}
+.lim .bar{grid-column:1/-1;height:6px;border-radius:9px;background:#ffffff0f;overflow:hidden}
+.lim .bar i{display:block;height:100%;width:0;background:var(--mint);border-radius:9px;transition:width .5s var(--ease),background .3s}
+.lim.over .bar i{background:var(--coral)}
+.lim.near .bar i{background:var(--sun)}
+.lim b{font-family:var(--mono);font-weight:500;font-size:13px}
+.lim.over b{color:var(--coral)}
+.goal{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.goal input{width:110px;background:#0a1113;border:1px solid var(--line2);border-radius:10px;padding:8px 10px;font-family:var(--mono)}
+.goal select{background:#0a1113;border:1px solid var(--line2);border-radius:10px;padding:8px 10px}
+.gbar{height:10px;border-radius:9px;background:#ffffff0f;overflow:hidden;margin-top:6px}
+.gbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mint),var(--sun));transition:width .6s var(--ease)}
+.gtxt{font-size:13px;color:var(--ink2);margin-top:6px;font-family:var(--mono)}
+.kw{display:flex;flex-wrap:wrap;gap:6px}
+.kw span{font-size:13px;border:1px solid var(--line2);border-radius:999px;padding:4px 10px;background:#ffffff06}
+.kw span em{font-style:normal;font-family:var(--mono);color:var(--sun);margin-left:6px;font-size:12px}
+.sl{list-style:none;padding:0;display:grid;gap:8px}
+.sl li button{width:100%;text-align:left;background:#0a1113;border:1px solid var(--line);border-left:3px solid var(--sun);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--serif);font-size:14px;line-height:1.5;color:var(--ink2);transition:.2s var(--ease)}
+.sl li button:hover{border-color:var(--line2);color:var(--ink);transform:translateX(2px)}
+.sl li.hot button{border-left-color:var(--coral)}
+.sl li button small{display:block;font-family:var(--mono);font-size:11px;color:var(--ink3);margin-bottom:2px}
+.empty{color:var(--ink3);font-size:14px;font-style:italic;font-family:var(--serif)}
+.dist{display:flex;align-items:flex-end;gap:3px;height:70px;margin:6px 0 4px}
+.dist i{flex:1;background:var(--sky);opacity:.75;border-radius:3px 3px 0 0;min-height:2px;transition:height .5s var(--ease)}
+.dist i.hot{background:var(--coral)}
+.distk{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--ink3)}
+.two{display:grid;gap:16px;grid-template-columns:1fr;margin-top:16px}
+@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:var(--ink);color:#0d1517;padding:10px 16px;border-radius:999px;font-weight:700;font-size:14px;transition:.35s var(--ease);pointer-events:none;z-index:9;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.keys{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--ink3)}
+footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--ink3);font-family:var(--mono)}
+.pulse{animation:pulse .5s var(--ease)}
+@keyframes pulse{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+@media(max-width:640px){nav{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="brand" href="#top" id="top"><span class="mark">ले</span><b>Lekh</b><i>count · read · refine</i></a>
+  <nav aria-label="Sections"><a href="#write">Write</a><a href="#read">Readability</a><a href="#limits">Limits</a><a href="#insight">Insights</a></nav>
+</header>
+
+<h1>Every word, <em>weighed.</em></h1>
+<p class="lede">Paste an essay, SOP, caption or script. Lekh counts it, scores how easy it is to read, and tells you if it fits X, Instagram, LinkedIn or YouTube. Nothing leaves your phone.</p>
+
+<div class="grid">
+  <section id="write" class="panel">
+    <div class="toolbar">
+      <button class="btn primary" id="go" title="Analyse (Ctrl+Enter)">Analyse <kbd>Ctrl ↵</kbd></button>
+      <button class="btn" id="sample">Try a sample</button>
+      <button class="btn" id="paste">Paste</button>
+      <span class="spacer"></span>
+      <button class="btn" id="copy" title="Copy a stats summary">Copy stats</button>
+      <button class="btn" id="clear">Clear</button>
+    </div>
+    <div class="editor">
+      <label for="txt" class="sr">Your text</label>
+      <textarea id="txt" spellcheck="true" placeholder="Start typing or paste your text here. English and Hindi (देवनागरी) both count correctly…"></textarea>
+    </div>
+    <div class="emeta"><span id="live">0 words · 0 chars</span><span class="saved" id="saved">Autosaves on this device</span></div>
+
+    <div class="stats" style="margin-top:14px" aria-live="polite">
+      <div class="stat big"><div class="k">Words</div><div class="v" id="sWords">0</div></div>
+      <div class="stat big"><div class="k">Characters</div><div class="v" id="sChars">0</div></div>
+      <div class="stat"><div class="k">No spaces</div><div class="v" id="sNoSp">0</div></div>
+      <div class="stat"><div class="k">Sentences</div><div class="v" id="sSent">0</div></div>
+      <div class="stat"><div class="k">Paragraphs</div><div class="v" id="sPara">0</div></div>
+      <div class="stat"><div class="k">Unique words</div><div class="v" id="sUniq">0</div></div>
+      <div class="stat"><div class="k">Reading</div><div class="v" id="sRead">0s</div></div>
+      <div class="stat"><div class="k">Speaking</div><div class="v" id="sSpeak">0s</div></div>
+      <div class="stat"><div class="k">Avg sentence</div><div class="v" id="sAvgS">0</div></div>
+      <div class="stat"><div class="k">Avg word len</div><div class="v" id="sAvgW">0</div></div>
+    </div>
+  </section>
+
+  <div class="side">
+    <section id="read" class="panel">
+      <h2>Readability <small>Flesch reading ease</small></h2>
+      <div class="gauge">
+        <div class="ring">
+          <svg width="118" height="118" viewBox="0 0 118 118" aria-hidden="true"><circle cx="59" cy="59" r="50" fill="none" stroke="#ffffff12" stroke-width="10"/><circle id="arc" cx="59" cy="59" r="50" fill="none" stroke="#f2b134" stroke-width="10" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16"/></svg>
+          <div class="num"><div><b id="fre">—</b><span>/ 100</span></div></div>
+        </div>
+        <div class="verdict"><b id="vTitle">Waiting for text</b><p id="vText">Write at least a couple of sentences for a meaningful score.</p></div>
+      </div>
+      <div class="rows">
+        <div class="row"><span><abbr title="US school grade needed to understand the text (Flesch–Kincaid)">Grade level</abbr></span><b id="fk">—</b></div>
+        <div class="row"><span><abbr title="Years of formal education needed on first reading">Gunning Fog</abbr></span><b id="fog">—</b></div>
+        <div class="row"><span><abbr title="Grade estimate based on characters, not syllables">Coleman–Liau</abbr></span><b id="cli">—</b></div>
+        <div class="row"><span><abbr title="Automated Readability Index">ARI</abbr></span><b id="ari">—</b></div>
+        <div class="row"><span>Complex words (3+ syllables)</span><b id="cx">—</b></div>
+        <div class="row"><span>Long sentences (25+ words)</span><b id="ls">—</b></div>
+      </div>
+      <p class="note" id="rNote">Scores use English syllable rules. Aim for 60+ for social posts, 50+ for essays and SOPs.</p>
+    </section>
+
+    <section id="limits" class="panel">
+      <h2>Fits where? <small>character limits</small></h2>
+      <div class="goal">
+        <label for="goalN" style="font-size:14px;color:var(--ink2)">Target</label>
+        <input id="goalN" type="number" min="1" max="1000000" inputmode="numeric" placeholder="500">
+        <select id="goalU" aria-label="Target unit"><option value="w">words</option><option value="c">characters</option></select>
+        <button class="btn" id="goalSet">Set</button>
+      </div>
+      <div id="goalBox" hidden><div class="gbar"><i id="gfill"></i></div><div class="gtxt" id="gtxt"></div></div>
+      <div class="limits" id="lims" style="margin-top:12px"></div>
+    </section>
+  </div>
+</div>
+
+<section id="insight" class="two">
+  <div class="panel">
+    <h2>Longest sentences <small>tap to select & trim</small></h2>
+    <ul class="sl" id="longList"><li class="empty">Your longest sentences will show up here.</li></ul>
+  </div>
+  <div class="panel">
+    <h2>Top words <small>stop-words skipped</small></h2>
+    <div class="kw" id="kw"><span class="empty" style="border:0;padding:0">Repeated words will show up here.</span></div>
+    <h2 style="margin-top:18px">Sentence rhythm <small>words per sentence</small></h2>
+    <div class="dist" id="dist" aria-label="Sentence length chart"></div>
+    <div class="distk"><span id="d0">first</span><span id="d1">last</span></div>
+  </div>
+</section>
+
+<div class="keys" style="margin-top:16px"><span><kbd>Ctrl</kbd>+<kbd>↵</kbd> analyse</span><span><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> copy stats</span><span><kbd>Esc</kbd> leave the editor</span></div>
+
+<footer><span>Lekh · runs fully offline in your browser</span><span>Build 051 / 100 · Concept build · 100 Builds Dare</span></footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const txt=$('txt'), KEY='lekh.text.v1', GKEY='lekh.goal.v1';
+const LIMITS=[['X (Twitter) post',280],['SMS',160],['Meta description',160],['YouTube title',100],['Instagram caption',2200],['LinkedIn post',3000],['YouTube description',5000]];
+const STOP=new Set('a an the and or but if then so of to in on at by for with from as is are was were be been being it its this that these those i me my we our you your he she they them his her their not no do does did have has had will would can could should may might must just also than too very about into over after before up down out more most such what which who whom when where why how all any each other some only own same there here because while through during again further once both few nor s t don now am being yet ka ki ke hai hain aur se ko mein me par bhi ye yeh wo woh tha thi the na ek'.split(' '));
+const SAMPLE=`My first internship taught me that clarity beats cleverness. In the beginning I wrote long emails full of big words, thinking that they made me look smart, but my manager kept replying with one line: "What do you need from me?"
+
+So I changed. I started every message with the ask. I cut sentences that did not earn their place. Within a month, replies came faster and meetings got shorter.
+
+Good writing is not about sounding impressive; it is about being understood by a busy reader on a small phone screen who has exactly thirty seconds to decide whether your idea matters to them at all.`;
+
+const hasSeg=typeof Intl!=='undefined'&&Intl.Segmenter;
+const gSeg=hasSeg?new Intl.Segmenter(undefined,{granularity:'grapheme'}):null;
+const WORD=/[\p{L}\p{M}\p{N}]+(?:['’\-.][\p{L}\p{M}\p{N}]+)*/gu;
+const nf=new Intl.NumberFormat('en-IN');
+const fmt=n=>nf.format(n);
+
+function graphemes(s){
+  if(!s) return 0;
+  if(gSeg&&s.length<300000){let c=0;for(const _ of gSeg.segment(s))c++;return c}
+  return Array.from(s).length;
+}
+function syllables(w){
+  w=w.toLowerCase().replace(/[^a-z]/g,'');
+  if(!w) return 0; if(w.length<=3) return 1;
+  w=w.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/,'').replace(/^y/,'');
+  const m=w.match(/[aeiouy]{1,2}/g); return Math.max(1,m?m.length:1);
+}
+function dur(sec){
+  if(sec<1) return '0s';
+  if(sec<60) return Math.round(sec)+'s';
+  const m=Math.floor(sec/60), s=Math.round(sec%60);
+  if(m<60) return m+'m'+(s?' '+s+'s':'');
+  const h=Math.floor(m/60); return h+'h '+(m%60)+'m';
+}
+function splitSentences(t){
+  const out=[];
+  t.split(/\n+/).forEach(p=>{
+    const re=/[^.!?।…]+(?:[.!?।…]+["'”’)\]]*|$)/g; let m;
+    while((m=re.exec(p))){const s=m[0].trim(); if(s&&/[\p{L}\p{N}]/u.test(s)) out.push(s); if(m[0]==='') re.lastIndex++;}
+  });
+  return out;
+}
+
+let last=null;
+function analyse(t){
+  const words=t.match(WORD)||[];
+  const wc=words.length;
+  const chars=graphemes(t);
+  const noSp=graphemes(t.replace(/\s+/g,''));
+  const sentences=wc?splitSentences(t):[];
+  const sc=sentences.length;
+  const paras=t.split(/\n\s*\n/).filter(p=>/[\p{L}\p{N}]/u.test(p)).length;
+  const latin=words.filter(w=>/^[a-z0-9'’\-.]+$/i.test(w));
+  const latinShare=wc?latin.length/wc:0;
+  let syl=0,complex=0,letters=0;
+  for(const w of latin){const s=syllables(w);syl+=s;if(s>=3&&!/(?:es|ed|ing)$/i.test(w))complex++;letters+=w.replace(/[^a-z0-9]/gi,'').length}
+  const freq=new Map(); let totLen=0;
+  for(const w of words){const l=w.toLowerCase();totLen+=w.length; if(l.length>2&&!STOP.has(l)&&!/^\d+$/.test(l)) freq.set(l,(freq.get(l)||0)+1)}
+  const uniq=new Set(words.map(w=>w.toLowerCase())).size;
+  const sLens=sentences.map(s=>(s.match(WORD)||[]).length);
+  const lw=latin.length, ls=Math.max(1,sc);
+  let r=null;
+  if(lw>=10&&sc>=1&&latinShare>.6){
+    const wps=lw/ls, spw=syl/lw;
+    r={fre:206.835-1.015*wps-84.6*spw, fk:.39*wps+11.8*spw-15.59, fog:.4*(wps+100*complex/lw),
+       cli:.0588*(letters/lw*100)-.296*(ls/lw*100)-15.8, ari:4.71*(letters/lw)+.5*wps-21.43};
+  }
+  return {wc,chars,noSp,sc,paras,uniq,sentences,sLens,freq,complex,latinShare,r,avgS:sc?wc/sc:0,avgW:wc?totLen/wc:0,
+          longCount:sLens.filter(n=>n>=25).length};
+}
+
+function setText(id,v){const e=$(id); if(e.textContent!==String(v)) e.textContent=v}
+function verdict(f){
+  if(f>=80) return ['Very easy','Conversational. Great for captions, posts and scripts.','#6fd3a8'];
+  if(f>=60) return ['Plain English','Easy for most readers, including on a phone.','#6fd3a8'];
+  if(f>=50) return ['Fairly difficult','Fine for essays and SOPs. Shorter sentences would help.','#f2b134'];
+  if(f>=30) return ['Difficult','College-level. Split long sentences and swap long words.','#ff9a59'];
+  return ['Very difficult','Academic/legal density. Most readers will skim or quit.','#ff7a59'];
+}
+function render(a,full){
+  setText('sWords',fmt(a.wc)); setText('sChars',fmt(a.chars)); setText('sNoSp',fmt(a.noSp));
+  setText('sSent',fmt(a.sc)); setText('sPara',fmt(a.paras)); setText('sUniq',fmt(a.uniq));
+  setText('sRead',dur(a.wc/238*60)); setText('sSpeak',dur(a.wc/140*60));
+  setText('sAvgS',a.sc?a.avgS.toFixed(1):'0'); setText('sAvgW',a.wc?a.avgW.toFixed(1):'0');
+  setText('live',`${fmt(a.wc)} words · ${fmt(a.chars)} chars`);
+  // readability
+  const arc=$('arc'), note=$('rNote');
+  if(a.r){
+    const f=Math.max(0,Math.min(100,a.r.fre)); const [t,d,c]=verdict(f);
+    setText('fre',Math.round(f)); setText('vTitle',t); setText('vText',d);
+    arc.style.strokeDashoffset=314.16*(1-f/100); arc.style.stroke=c;
+    const g=x=>Math.max(0,x).toFixed(1);
+    setText('fk',g(a.r.fk)); setText('fog',g(a.r.fog)); setText('cli',g(a.r.cli)); setText('ari',g(a.r.ari));
+    setText('cx',fmt(a.complex)+' ('+Math.round(a.complex/Math.max(1,a.wc)*100)+'%)');
+    setText('ls',fmt(a.longCount));
+    note.className='note'; note.textContent='Scores use English syllable rules. Aim for 60+ for social posts, 50+ for essays and SOPs.';
+  } else {
+    setText('fre','—'); arc.style.strokeDashoffset=314.16;
+    ['fk','fog','cli','ari','cx'].forEach(i=>setText(i,'—')); setText('ls',a.sc?fmt(a.longCount):'—');
+    if(a.wc&&a.latinShare<=.6){setText('vTitle','Non-English text');setText('vText','Counts are exact; readability formulas only work for English.');note.className='note warn';note.textContent='Hindi/other scripts: word, character and time counts are accurate. Readability scores are hidden because they would be misleading.';}
+    else {setText('vTitle',a.wc?'Keep going':'Waiting for text');setText('vText',a.wc?'Add at least 10 words for a reliable score.':'Write at least a couple of sentences for a meaningful score.');note.className='note';}
+  }
+  // limits
+  const box=$('lims'); let h='';
+  for(const [n,l] of LIMITS){const p=a.chars/l, cls=p>1?'over':p>.9?'near':'';
+    const rem=l-a.chars;
+    h+=`<div class="lim ${cls}"><span>${n}</span><b>${rem>=0?fmt(rem)+' left':fmt(-rem)+' over'}</b><div class="bar"><i style="width:${Math.min(100,p*100)}%"></i></div></div>`}
+  box.innerHTML=h;
+  renderGoal(a);
+  if(!full) return;
+  // long sentences
+  const ll=$('longList');
+  if(!a.sc){ll.innerHTML='<li class="empty">Your longest sentences will show up here.</li>'}
+  else{
+    const idx=a.sLens.map((n,i)=>[n,i]).sort((x,y)=>y[0]-x[0]).slice(0,5);
+    ll.innerHTML='';
+    idx.forEach(([n,i])=>{
+      const s=a.sentences[i], li=document.createElement('li'); if(n>=25) li.className='hot';
+      const b=document.createElement('button');
+      const sm=document.createElement('small'); sm.textContent=`#${i+1} · ${n} words${n>=25?' · consider splitting':''}`;
+      b.append(sm, document.createTextNode(s.length>260?s.slice(0,260)+'…':s));
+      b.onclick=()=>selectSentence(s);
+      li.append(b); ll.append(li);
+    });
+  }
+  // keywords
+  const kw=$('kw'); const top=[...a.freq].filter(x=>x[1]>1).sort((x,y)=>y[1]-x[1]).slice(0,14);
+  kw.innerHTML='';
+  if(!top.length){kw.innerHTML='<span class="empty" style="border:0;padding:0">'+(a.wc?'No word repeats yet. Nice variety.':'Repeated words will show up here.')+'</span>'}
+  top.forEach(([w,c])=>{const s=document.createElement('span');s.textContent=w;const e=document.createElement('em');e.textContent='×'+c;s.append(e);kw.append(s)});
+  // distribution (bucket into at most 40 bars)
+  const dist=$('dist'); dist.innerHTML='';
+  const L=a.sLens; if(L.length){
+    const B=Math.min(40,L.length), per=L.length/B, bars=[];
+    for(let b=0;b<B;b++){const sl=L.slice(Math.floor(b*per),Math.floor((b+1)*per)||Math.floor(b*per)+1);bars.push(sl.reduce((x,y)=>x+y,0)/sl.length)}
+    const mx=Math.max(30,...bars);
+    bars.forEach(v=>{const i=document.createElement('i');i.style.height=(v/mx*100)+'%';if(v>=25)i.className='hot';i.title=v.toFixed(0)+' words';dist.append(i)});
+    setText('d0','sentence 1'); setText('d1','sentence '+fmt(L.length));
+  } else {setText('d0','first');setText('d1','last')}
+}
+function selectSentence(s){
+  const t=txt.value, i=t.indexOf(s); if(i<0) return;
+  txt.focus(); txt.setSelectionRange(i,i+s.length);
+  // scroll textarea roughly to selection
+  const ratio=i/Math.max(1,t.length); txt.scrollTop=ratio*txt.scrollHeight-txt.clientHeight/3;
+  txt.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
+  toast('Sentence selected — edit away');
+}
+// goal
+let goal=null; try{goal=JSON.parse(localStorage.getItem(GKEY))}catch(e){}
+function renderGoal(a){
+  const box=$('goalBox'); if(!goal){box.hidden=true;return}
+  box.hidden=false; const cur=goal.u==='w'?a.wc:a.chars, p=cur/goal.n;
+  $('gfill').style.width=Math.min(100,p*100)+'%';
+  const unit=goal.u==='w'?'words':'chars';
+  setText('gtxt',p>=1?`✓ Target hit: ${fmt(cur)} / ${fmt(goal.n)} ${unit}${p>1.1?' · '+fmt(cur-goal.n)+' over':''}`:`${fmt(cur)} / ${fmt(goal.n)} ${unit} · ${fmt(goal.n-cur)} to go`);
+}
+if(goal){$('goalN').value=goal.n;$('goalU').value=goal.u}
+$('goalSet').onclick=()=>{
+  const v=$('goalN').value.trim(), n=Math.floor(+v);
+  if(!v){goal=null;localStorage.removeItem(GKEY);toast('Target removed');run(false);return}
+  if(!isFinite(n)||n<1||n>1000000){toast('Enter a target between 1 and 10,00,000');$('goalN').focus();return}
+  goal={n,u:$('goalU').value}; try{localStorage.setItem(GKEY,JSON.stringify(goal))}catch(e){}
+  toast('Target set: '+fmt(n)+(goal.u==='w'?' words':' characters')); run(false);
+};
+$('goalN').addEventListener('keydown',e=>{if(e.key==='Enter')$('goalSet').click()});
+
+// run loop with debounce scaled to size
+let tLight=0,tFull=0;
+function run(full){last=analyse(txt.value);render(last,full)}
+function schedule(){
+  const n=txt.value.length, big=n>60000;
+  clearTimeout(tLight); clearTimeout(tFull);
+  tLight=setTimeout(()=>run(false), big?250:40);
+  tFull=setTimeout(()=>run(true), big?900:350);
+  clearTimeout(saveT); saveT=setTimeout(save,600);
+}
+let saveT=0;
+function save(){
+  const s=$('saved');
+  try{ if(txt.value.length>2000000){s.textContent='Too large to autosave (>2M chars)';return}
+    localStorage.setItem(KEY,txt.value); s.textContent='Saved · '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); }
+  catch(e){s.textContent='Storage full — not saved'}
+}
+txt.addEventListener('input',schedule);
+let tt=0; function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1900)}
+
+$('go').onclick=()=>{
+  run(true);
+  if(!txt.value.trim()){toast('Nothing to analyse yet — type or paste some text');txt.focus();return}
+  const e=$('fre').closest('.panel'); e.classList.remove('pulse'); void e.offsetWidth; e.classList.add('pulse');
+  if(innerWidth<960) $('read').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  toast(`${fmt(last.wc)} words analysed`);
+};
+$('sample').onclick=()=>{txt.value=SAMPLE;run(true);save();toast('Sample loaded')};
+$('clear').onclick=()=>{
+  if(!txt.value){toast('Already empty');return}
+  const prev=txt.value; txt.value=''; run(true); save();
+  toast('Cleared — press Ctrl+Z in the box to undo'); undoBuf=prev;
+};
+let undoBuf=null;
+txt.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!txt.value&&undoBuf){e.preventDefault();txt.value=undoBuf;undoBuf=null;run(true);save();toast('Restored')}
+  if(e.key==='Escape') txt.blur();
+});
+$('paste').onclick=async()=>{
+  try{const t=await navigator.clipboard.readText(); if(!t){toast('Clipboard is empty');return}
+    const s=txt.selectionStart??txt.value.length, e2=txt.selectionEnd??s;
+    txt.value=txt.value.slice(0,s)+t+txt.value.slice(e2); run(true); save(); toast('Pasted '+fmt(t.length)+' characters');}
+  catch(e){toast('Paste blocked by browser — long-press the box and paste');txt.focus()}
+};
+function summary(){
+  const a=last||analyse(txt.value);
+  const L=[`Words: ${fmt(a.wc)}`,`Characters: ${fmt(a.chars)} (${fmt(a.noSp)} without spaces)`,`Sentences: ${fmt(a.sc)} · Paragraphs: ${fmt(a.paras)}`,
+    `Reading time: ${dur(a.wc/238*60)} · Speaking time: ${dur(a.wc/140*60)}`];
+  if(a.r) L.push(`Flesch reading ease: ${Math.round(Math.max(0,Math.min(100,a.r.fre)))} · Grade level: ${Math.max(0,a.r.fk).toFixed(1)}`);
+  return L.join('\n')+'\n— via Lekh';
+}
+async function copyStats(){
+  if(!txt.value.trim()){toast('Nothing to copy yet');return}
+  const s=summary();
+  try{await navigator.clipboard.writeText(s);toast('Stats copied')}
+  catch(e){const ta=document.createElement('textarea');ta.value=s;document.body.append(ta);ta.select();
+    let ok=false;try{ok=document.execCommand('copy')}catch(_){}
+    ta.remove();toast(ok?'Stats copied':'Copy blocked — select and copy manually')}
+}
+$('copy').onclick=copyStats;
+document.addEventListener('keydown',e=>{
+  const mod=e.ctrlKey||e.metaKey;
+  if(mod&&e.key==='Enter'){e.preventDefault();$('go').click()}
+  else if(mod&&e.shiftKey&&e.key.toLowerCase()==='c'){e.preventDefault();copyStats()}
+});
+// restore
+try{const s=localStorage.getItem(KEY); if(s) txt.value=s}catch(e){}
+run(true);
+})();
+</script>
+</body>
+</html>

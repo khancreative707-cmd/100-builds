@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Flow Field Painter — Build 086</title>
+<meta name="description" content="Generative art: thousands of particles drift through a seeded noise field, painting silk-like trails. Tune, reseed, and export PNG.">
+<meta name="theme-color" content="#efe9dd">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23efe9dd'/%3E%3Cg fill='none' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M8 40c10-18 20 10 30-6s14-14 18-12' stroke='%23c8553d'/%3E%3Cpath d='M8 50c12-14 22 6 32-6s12-10 16-8' stroke='%23588b8b'/%3E%3Cpath d='M8 28c10-14 18 6 28-6s14-10 20-8' stroke='%232d3047'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ease:cubic-bezier(.22,1,.36,1)}
+body[data-ground=paper]{--bg:#efe9dd;--ink:#22201c;--soft:#7a7266;--panel:rgba(247,243,235,.86);--line:rgba(34,32,28,.12);--accent:#c8553d;--chip:rgba(34,32,28,.06)}
+body[data-ground=night]{--bg:#0d0e12;--ink:#ece6da;--soft:#8f8a80;--panel:rgba(20,21,27,.82);--line:rgba(236,230,218,.12);--accent:#e9b44c;--chip:rgba(236,230,218,.07)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12px;transition:background .6s var(--ease),color .6s var(--ease);-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.grain{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .6s;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .25 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+body[data-ground=paper] .grain{opacity:.45}
+.title{position:fixed;left:clamp(18px,3vw,40px);top:clamp(16px,3vw,34px);pointer-events:none;max-width:70vw}
+.title small{display:block;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--soft)}
+.title::before{content:'';position:absolute;left:-60px;top:-60px;right:-80px;bottom:-50px;z-index:-1;background:radial-gradient(closest-side,var(--bg) 35%,transparent);opacity:.8}
+.title small,.title p{text-shadow:0 0 6px var(--bg),0 0 12px var(--bg)}
+.title h1{text-shadow:0 0 18px var(--bg);font-family:"Instrument Serif",serif;font-weight:400;font-size:clamp(34px,6vw,64px);line-height:.95;margin-top:6px;letter-spacing:-.01em}
+.title h1 em{font-style:italic}
+.title p{margin-top:8px;color:var(--soft);font-size:11px}
+.sign{position:fixed;right:clamp(18px,3vw,40px);top:clamp(18px,3vw,36px);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--soft);text-align:right;line-height:1.7}
+/* dock */
+.dock{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:4px;padding:5px;border-radius:999px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);box-shadow:0 10px 40px rgba(0,0,0,.12);z-index:5}
+.dock button{display:flex;align-items:center;gap:7px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:11px;letter-spacing:.06em;padding:10px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:background .25s var(--ease),color .25s}
+.dock button svg{width:15px;height:15px;flex-shrink:0}
+.dock button:hover{background:var(--chip)}
+.dock button.primary{background:var(--ink);color:var(--bg)}
+.dock button.primary:hover{opacity:.88}
+.dock button[aria-pressed=true]{background:var(--chip);color:var(--accent)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* panel */
+.panel{position:fixed;right:clamp(14px,2.4vw,32px);top:50%;transform:translateY(-50%);width:288px;max-height:calc(100% - 180px);overflow:auto;padding:22px 22px 18px;border-radius:18px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 20px 60px rgba(0,0,0,.14);z-index:4;
+  transition:opacity .4s var(--ease),transform .5s var(--ease),visibility 0s}
+.panel.hidden{opacity:0;visibility:hidden;transform:translate(24px,-50%);transition:opacity .3s var(--ease),transform .4s var(--ease),visibility 0s .4s}
+.panel h2{font-family:"Instrument Serif",serif;font-weight:400;font-size:24px;font-style:italic;margin-bottom:14px;display:flex;justify-content:space-between;align-items:baseline}
+.panel h2 button{font-family:"IBM Plex Mono",monospace;font-style:normal;font-size:10px;letter-spacing:.14em;text-transform:uppercase;background:none;border:0;color:var(--soft);cursor:pointer;padding:4px}
+.panel h2 button:hover{color:var(--ink)}
+.grp{padding:12px 0;border-top:1px solid var(--line)}
+.lab{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);margin-bottom:10px}
+.lab output{color:var(--ink);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.pals{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.pal{height:34px;border-radius:9px;border:1px solid var(--line);cursor:pointer;overflow:hidden;display:flex;padding:0;background:none;transition:transform .25s var(--ease),box-shadow .25s}
+.pal i{flex:1}
+.pal:hover{transform:translateY(-2px)}
+.pal[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--ink)}
+.palname{margin-top:8px;font-family:"Instrument Serif",serif;font-style:italic;font-size:16px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--chip);border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;font:inherit;font-size:11px;color:var(--soft);padding:8px;border-radius:8px;cursor:pointer;transition:background .3s var(--ease),color .3s}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:20px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--line);border-radius:2px}
+input[type=range]::-moz-range-track{height:2px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--ink);margin-top:-6px;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--ink);transition:transform .2s}
+input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:var(--ink);border:3px solid var(--bg)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.25)}
+.sl{margin-bottom:12px}.sl:last-child{margin-bottom:0}.sl .lab{margin-bottom:2px}
+.seedrow{display:flex;gap:6px}
+.seedrow input{flex:1;min-width:0;font:inherit;font-size:13px;color:var(--ink);background:var(--chip);border:1px solid transparent;border-radius:9px;padding:9px 10px;transition:border-color .2s}
+.seedrow input:hover{border-color:var(--line)}
+.seedrow input.bad{border-color:#c8553d}
+.seedrow button{font:inherit;font-size:11px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:9px;padding:0 12px;cursor:pointer;transition:background .2s}
+.seedrow button:hover{background:var(--chip)}
+.hint{margin-top:12px;color:var(--soft);font-size:10px;line-height:1.6}
+.hint kbd{font-family:inherit;border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.foot{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:10px;color:var(--soft);letter-spacing:.06em}
+.toast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,10px);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:11px;opacity:0;pointer-events:none;transition:opacity .3s,transform .4s var(--ease);z-index:6;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:720px){
+  .panel{left:10px;right:10px;width:auto;top:auto;bottom:calc(76px + env(safe-area-inset-bottom));transform:none;max-height:58vh;padding:18px}
+  .panel.hidden{transform:translateY(20px)}
+  .dock{width:calc(100% - 20px);gap:2px}
+  .dock button{flex:1 1 auto;justify-content:center;padding:10px 4px;font-size:10px;gap:4px;letter-spacing:0}
+  .dock button svg{width:13px;height:13px}
+  .dock button .t-long{display:none}
+  .sign{display:none}
+}
+@media (max-width:380px){.dock button span{display:none}.dock button{padding:11px}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body data-ground="paper">
+<canvas id="cv" role="img" aria-label="Generative flow field artwork"></canvas>
+<div class="grain"></div>
+<div class="title">
+  <small>Flow Field Painter</small>
+  <h1>Study <em>Nº <span id="seedTitle">0</span></em></h1>
+  <p id="sub">Terracotta · 2,400 particles</p>
+</div>
+<div class="sign">Build 086 / 100<br>Concept build · 100 Builds Dare</div>
+
+<aside class="panel" id="panel" aria-label="Painting controls">
+  <h2>Controls <button id="closePanel" aria-label="Hide controls">Hide</button></h2>
+  <div class="grp">
+    <div class="lab">Palette</div>
+    <div class="pals" id="pals"></div>
+    <div class="palname" id="palName">Terracotta</div>
+  </div>
+  <div class="grp">
+    <div class="lab">Ground</div>
+    <div class="seg" id="ground">
+      <button data-g="paper" aria-pressed="true">Paper</button>
+      <button data-g="night" aria-pressed="false">Night</button>
+    </div>
+  </div>
+  <div class="grp">
+    <div class="sl"><div class="lab"><span>Noise scale</span><output id="oScale"></output></div><input type="range" id="scale" min="1" max="100" step="1" aria-label="Noise scale"></div>
+    <div class="sl"><div class="lab"><span>Particles</span><output id="oCount"></output></div><input type="range" id="count" min="200" max="6000" step="100" aria-label="Particle count"></div>
+    <div class="sl"><div class="lab"><span>Speed</span><output id="oSpeed"></output></div><input type="range" id="speed" min="0.2" max="4" step="0.1" aria-label="Speed"></div>
+    <div class="sl"><div class="lab"><span>Line width</span><output id="oWidth"></output></div><input type="range" id="width" min="0.3" max="4" step="0.1" aria-label="Line width"></div>
+  </div>
+  <div class="grp">
+    <div class="lab">Seed</div>
+    <div class="seedrow"><input id="seed" inputmode="numeric" aria-label="Seed" maxlength="9"><button id="applySeed">Paint</button></div>
+    <div class="hint"><kbd>R</kbd> randomize · <kbd>Space</kbd> pause · <kbd>C</kbd> clear · <kbd>S</kbd> save · <kbd>H</kbd> hide panel</div>
+  </div>
+  <div class="foot">Build 086 / 100 · Concept build · 100 Builds Dare</div>
+</aside>
+
+<nav class="dock" aria-label="Actions">
+  <button class="primary" id="randomize" aria-label="Randomize"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span>Randomize</span></button>
+  <button id="pause" aria-pressed="false" aria-label="Pause"><svg id="pauseIco" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span id="pauseTxt">Pause</span></button>
+  <button id="clear" aria-label="Clear canvas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Clear</span></button>
+  <button id="export" aria-label="Export PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Export<span class="t-long"> PNG</span></span></button>
+  <button id="togglePanel" aria-pressed="true" aria-label="Show controls"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Controls</span></button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MOBILE=innerWidth<720;
+
+const PALETTES=[
+  {name:'Terracotta',paper:['#c8553d','#f28f3b','#588b8b','#2d3047','#e8a87c'],night:['#ff7a59','#ffb26b','#7fc8c3','#c9d6ff','#ffd8be']},
+  {name:'Nocturne',paper:['#1b3b6f','#065a82','#1c7293','#9eb3c2','#e0a43a'],night:['#5fa8ff','#2ec4d6','#9ad1ff','#f1f5ff','#f2c14e']},
+  {name:'Botanica',paper:['#2f5233','#5b8c3e','#94c973','#b4846c','#e07a5f'],night:['#7ddc8c','#c6f08a','#3fbf9f','#f0e6c8','#ff9f7a']},
+  {name:'Aurora',paper:['#5b2a86','#9a1f7a','#0f7fa8','#1f9d74','#e2a01b'],night:['#8a5cff','#ff4fb8','#29d3ff','#3cf0a0','#ffd166']},
+  {name:'Sumi',paper:['#141414','#2c2c2c','#4a4a4a','#7a7a7a','#a8322d'],night:['#f4f0e8','#d8d2c6','#aaa49a','#7f7a72','#e0584f']}
+];
+
+const store={get(){try{return JSON.parse(localStorage.getItem('flowPainter.v1'))||null}catch(e){return null}},set(v){try{localStorage.setItem('flowPainter.v1',JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({seed:4821,pal:0,ground:'paper',scale:28,count:MOBILE?1400:2800,speed:1.4,width:0.9},store.get()||{});
+const save=()=>store.set(S);
+
+/* ---------- seeded simplex noise ---------- */
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let perm=new Uint8Array(512),pm12=new Uint8Array(512);
+const G=[[1,1],[-1,1],[1,-1],[-1,-1],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]];
+function seedNoise(seed){const r=mulberry(seed*9301+49297),p=new Uint8Array(256);for(let i=0;i<256;i++)p[i]=i;for(let i=255;i>0;i--){const j=r()*(i+1)|0;[p[i],p[j]]=[p[j],p[i]]}for(let i=0;i<512;i++){perm[i]=p[i&255];pm12[i]=perm[i]%12}}
+const F2=.5*(Math.sqrt(3)-1),G2=(3-Math.sqrt(3))/6;
+function noise(xin,yin){
+  const s=(xin+yin)*F2,i=Math.floor(xin+s),j=Math.floor(yin+s),t=(i+j)*G2;
+  const x0=xin-(i-t),y0=yin-(j-t),i1=x0>y0?1:0,j1=x0>y0?0:1;
+  const x1=x0-i1+G2,y1=y0-j1+G2,x2=x0-1+2*G2,y2=y0-1+2*G2,ii=i&255,jj=j&255;
+  let n=0,tt;
+  tt=.5-x0*x0-y0*y0;if(tt>0){const g=G[pm12[ii+perm[jj]]];tt*=tt;n+=tt*tt*(g[0]*x0+g[1]*y0)}
+  tt=.5-x1*x1-y1*y1;if(tt>0){const g=G[pm12[ii+i1+perm[jj+j1]]];tt*=tt;n+=tt*tt*(g[0]*x1+g[1]*y1)}
+  tt=.5-x2*x2-y2*y2;if(tt>0){const g=G[pm12[ii+1+perm[jj+1]]];tt*=tt;n+=tt*tt*(g[0]*x2+g[1]*y2)}
+  return 70*n;
+}
+
+/* ---------- canvas ---------- */
+let W=0,H=0,dpr=1,P=[],rand=Math.random,frame=0,paused=false,running=true;
+function resize(){
+  dpr=Math.min(1.5,window.devicePixelRatio||1);
+  W=innerWidth;H=innerHeight;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+function bgColor(){return S.ground==='paper'?'#efe9dd':'#0d0e12'}
+function fillBg(){ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.fillStyle=bgColor();ctx.fillRect(0,0,W,H)}
+function spawnP(p){
+  p.x=rand()*W;p.y=rand()*H;p.px=p.x;p.py=p.y;p.life=60+rand()*360|0;
+  if(p.c===undefined)p.c=Math.min(4,Math.floor(Math.pow(rand(),1.35)*5));
+  return p;
+}
+function setCount(n){
+  while(P.length<n)P.push(spawnP({}));
+  if(P.length>n)P.length=n;
+}
+function restart(){
+  seedNoise(S.seed);rand=mulberry(S.seed);
+  P=[];setCount(S.count);frame=0;fillBg();
+  // pre-warm so the first paint is already a picture
+  for(let i=0;i<(RM?420:70);i++)stepDraw();
+  ui();
+}
+const E=.01;
+function pot(x,y){return noise(x,y)+.35*noise(x*2.7+71.3,y*2.7-19.7)}
+function stepDraw(){
+  const sc=S.scale/100*0.009+0.0004, spd=S.speed*1.6, cols=PALETTES[S.pal][S.ground];
+  const fade=Math.max(.22,1-frame/5000);
+  ctx.lineWidth=S.width;ctx.lineCap='round';
+  ctx.globalCompositeOperation=S.ground==='paper'?'multiply':'screen';
+  ctx.globalAlpha=(S.ground==='paper'?.16:.14)*fade;
+  const paths=[[],[],[],[],[]];
+  for(let k=0;k<P.length;k++){
+    const p=P[k];
+    // curl of a 2-octave noise potential: divergence-free, so trails swirl instead of collapsing into sinks
+    const x=p.x*sc,y=p.y*sc;
+    const n0=pot(x,y),vx=(pot(x,y+E)-n0),vy=-(pot(x+E,y)-n0);
+    const m=Math.hypot(vx,vy)||1;
+    p.px=p.x;p.py=p.y;p.x+=vx/m*spd;p.y+=vy/m*spd;
+    if(--p.life<0||p.x<-10||p.y<-10||p.x>W+10||p.y>H+10){spawnP(p);continue}
+    paths[p.c].push(p);
+  }
+  for(let c=0;c<5;c++){
+    const arr=paths[c];if(!arr.length)continue;
+    ctx.strokeStyle=cols[c];ctx.beginPath();
+    for(const p of arr){ctx.moveTo(p.px,p.py);ctx.lineTo(p.x,p.y)}
+    ctx.stroke();
+  }
+  frame++;
+}
+function loop(){
+  if(!paused&&running)stepDraw();
+  requestAnimationFrame(loop);
+}
+
+/* ---------- UI ---------- */
+const fmt=n=>n.toLocaleString('en-US');
+function ui(){
+  $('seedTitle').textContent=S.seed;
+  $('seed').value=S.seed;
+  $('sub').textContent=`${PALETTES[S.pal].name} · ${fmt(S.count)} particles`;
+  $('palName').textContent=PALETTES[S.pal].name;
+  document.querySelectorAll('.pal').forEach((b,i)=>b.setAttribute('aria-pressed',i===S.pal));
+  document.querySelectorAll('#ground button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===S.ground));
+  document.body.dataset.ground=S.ground;
+  document.querySelector('meta[name=theme-color]').content=bgColor();
+  $('scale').value=S.scale;$('oScale').textContent=S.scale;
+  $('count').value=S.count;$('oCount').textContent=fmt(S.count);
+  $('speed').value=S.speed;$('oSpeed').textContent=(+S.speed).toFixed(1)+'×';
+  $('width').value=S.width;$('oWidth').textContent=(+S.width).toFixed(1)+' px';
+}
+PALETTES.forEach((p,i)=>{
+  const b=document.createElement('button');b.className='pal';b.setAttribute('aria-label',p.name+' palette');b.title=p.name;
+  b.innerHTML=p.paper.map((c,k)=>`<i style="background:linear-gradient(${c},${p.night[k]})"></i>`).join('');
+  b.onclick=()=>{S.pal=i;save();restart()};
+  $('pals').appendChild(b);
+});
+document.querySelectorAll('#ground button').forEach(b=>b.onclick=()=>{if(S.ground===b.dataset.g)return;S.ground=b.dataset.g;save();restart()});
+let rT;
+function bindRange(id,key,live){
+  const el=$(id);
+  el.addEventListener('input',()=>{S[key]=+el.value;ui();
+    if(live)return;
+    if(key==='count'){setCount(S.count)}
+    clearTimeout(rT);rT=setTimeout(()=>{save();if(key==='scale')restart()},key==='scale'?220:300);
+  });
+  el.addEventListener('change',save);
+}
+bindRange('scale','scale');bindRange('count','count');bindRange('speed','speed',true);bindRange('width','width',true);
+
+function applySeed(){
+  const v=parseInt($('seed').value,10);
+  if(!Number.isFinite(v)||v<0){$('seed').classList.add('bad');toast('Seed must be a whole number');return}
+  $('seed').classList.remove('bad');S.seed=v%1000000000;save();restart();setPaused(false);
+}
+$('applySeed').onclick=applySeed;
+$('seed').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applySeed()}});
+$('seed').addEventListener('input',()=>{$('seed').value=$('seed').value.replace(/\D/g,'');$('seed').classList.remove('bad')});
+
+function randomize(){
+  S.seed=Math.floor(Math.random()*99999)+1;
+  S.pal=Math.floor(Math.random()*PALETTES.length);
+  S.scale=10+Math.floor(Math.random()*55);
+  save();restart();setPaused(false);
+}
+$('randomize').onclick=randomize;
+
+function setPaused(v){
+  paused=v;$('pause').setAttribute('aria-pressed',v);$('pauseTxt').textContent=v?'Resume':'Pause';
+  $('pause').setAttribute('aria-label',v?'Resume':'Pause');
+  $('pauseIco').innerHTML=v?'<path d="M7 5l12 7-12 7z"/>':'<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>';
+}
+$('pause').onclick=()=>setPaused(!paused);
+$('clear').onclick=()=>{fillBg();frame=0;P.forEach(spawnP);toast('Canvas cleared')};
+
+function exportPNG(){
+  try{
+    const a=document.createElement('a');
+    a.download=`flow-field-${S.seed}-${PALETTES[S.pal].name.toLowerCase()}.png`;
+    cv.toBlob(b=>{
+      if(!b){toast('Export failed');return}
+      const u=URL.createObjectURL(b);a.href=u;document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Saved '+a.download);
+    },'image/png');
+  }catch(e){toast('Export failed')}
+}
+$('export').onclick=exportPNG;
+
+function setPanel(open){
+  $('panel').classList.toggle('hidden',!open);
+  $('togglePanel').setAttribute('aria-pressed',open);
+  $('togglePanel').setAttribute('aria-label',open?'Hide controls':'Show controls');
+}
+$('togglePanel').onclick=()=>setPanel($('panel').classList.contains('hidden'));
+$('closePanel').onclick=()=>setPanel(false);
+
+let tT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),1800)}
+
+addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'&&e.target.type!=='range')return;
+  const k=e.key.toLowerCase();
+  if(k==='r')randomize();
+  else if(k===' '){e.preventDefault();setPaused(!paused)}
+  else if(k==='c')$('clear').click();
+  else if(k==='s'){e.preventDefault();exportPNG()}
+  else if(k==='h')$('togglePanel').click();
+});
+document.addEventListener('visibilitychange',()=>{running=!document.hidden});
+let lastW=innerWidth,lastH=innerHeight,rzT;
+addEventListener('resize',()=>{
+  if(Math.abs(innerWidth-lastW)<2&&Math.abs(innerHeight-lastH)<140)return;
+  clearTimeout(rzT);rzT=setTimeout(()=>{lastW=innerWidth;lastH=innerHeight;resize();restart()},200);
+});
+
+setPanel(!MOBILE);
+resize();restart();
+if(RM)setPaused(true);
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

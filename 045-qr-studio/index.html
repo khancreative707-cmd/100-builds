@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QR Studio — QR codes from a hand-written encoder</title>
+<meta name="description" content="Make QR codes for links, Wi-Fi, contacts and UPI payments. Own encoder, error correction L–H, mask control, rounded styles, PNG and SVG export. Runs fully offline in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f49ff'/%3E%3Cpath fill='%23fff' d='M7 7h8v8H7zM9.5 9.5v3h3v-3zM17 7h8v8h-8zm2.5 2.5v3h3v-3zM7 17h8v8H7zm2.5 2.5v3h3v-3zM18 18h3v3h-3zm4 4h3v3h-3zm0-4h3v3h-3zm-4 4h3v3h-3z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f4ef;--card:#fff;--ink:#15171a;--ink2:#5d625b;--ink3:#959a90;--line:#e1e3da;--line2:#cfd2c7;--acc:#2f49ff;--accs:#e9ecff;--ok:#1f8a4c;--warn:#b5560b;--bad:#c62f2f;--r:18px;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.5 "Bricolage Grotesque",system-ui,sans-serif;min-height:100vh;
+ background-image:radial-gradient(circle at 1px 1px,#dfe1d7 1px,transparent 1.2px);background-size:22px 22px}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1160px;margin:0 auto;padding:22px 18px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:26px}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{width:40px;height:40px;border-radius:12px;background:var(--acc);display:grid;place-items:center;box-shadow:0 6px 18px -6px #2f49ff88}
+.brand h1{font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.brand p{font-size:12.5px;color:var(--ink2);margin-top:4px}
+.pill{font:500 11px "DM Mono",monospace;padding:6px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.pill b{color:var(--ok);font-weight:500}
+.grid{display:grid;gap:18px;grid-template-columns:1fr;grid-template-areas:"content" "preview" "style"}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1fr) 420px;grid-template-areas:"content preview" "style preview";align-items:start}.preview{position:sticky;top:18px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:0 1px 0 #fff inset,0 10px 30px -22px #2a2e2066}
+.content{grid-area:content}.preview{grid-area:preview}.style{grid-area:style}
+.k{font:500 11px "DM Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:14px;margin-bottom:18px}
+.tab{border:0;background:transparent;padding:10px 4px;border-radius:10px;cursor:pointer;font-weight:600;font-size:13.5px;color:var(--ink2);display:flex;flex-direction:column;align-items:center;gap:3px;transition:background .25s var(--ease),color .25s,box-shadow .25s}
+.tab svg{width:18px;height:18px}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected=true]{background:var(--card);color:var(--acc);box-shadow:0 2px 8px -3px #15171a33}
+.tab:focus-visible,.seg button:focus-visible,.btn:focus-visible,.sw:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.pane{display:none;animation:in .35s var(--ease)}
+.pane.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.f{display:block;margin-bottom:14px}
+.f>span{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:6px}
+.f>span i{font-style:normal;font-weight:400;color:var(--ink3);font-family:"DM Mono",monospace;font-size:11.5px}
+.in{width:100%;border:1px solid var(--line2);background:#fbfbf8;border-radius:11px;padding:11px 13px;outline:none;transition:border-color .2s,box-shadow .2s,background .2s}
+.in:hover{border-color:#b9bdb0}
+.in:focus{border-color:var(--acc);background:#fff;box-shadow:0 0 0 4px var(--accs)}
+.in.bad{border-color:var(--bad);box-shadow:0 0 0 4px #c62f2f14}
+textarea.in{resize:vertical;min-height:110px;line-height:1.45}
+.err{display:block;color:var(--bad);font-size:12px;margin-top:5px;min-height:0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.seg{display:flex;gap:4px;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+.seg button{flex:1;border:0;background:transparent;border-radius:9px;padding:8px 4px;cursor:pointer;font-weight:600;font-size:13px;color:var(--ink2);transition:.2s var(--ease)}
+.seg button small{display:block;font:400 10.5px "DM Mono",monospace;color:var(--ink3)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.seg button[aria-pressed=true] small{color:#c9cdc2}
+.seg button:hover:not([aria-pressed=true]){background:#e8eae2}
+.chk{display:flex;align-items:center;gap:9px;font-size:13.5px;cursor:pointer;user-select:none}
+.chk input{accent-color:var(--acc);width:17px;height:17px}
+.hint{font-size:12.5px;color:var(--ink2);background:var(--bg);border-radius:10px;padding:10px 12px;border:1px dashed var(--line2)}
+/* preview */
+.stage{position:relative;aspect-ratio:1;border-radius:14px;background:repeating-conic-gradient(#eceee7 0 25%,#f7f8f4 0 50%) 0 0/18px 18px;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line)}
+#cv{width:88%;height:88%;image-rendering:auto;border-radius:6px;box-shadow:0 18px 40px -24px #15171a88;transition:transform .45s var(--ease),opacity .3s}
+#cv.pulse{transform:scale(.985)}
+.empty{position:absolute;inset:0;display:none;place-items:center;text-align:center;color:var(--ink2);font-size:14px;padding:30px;background:#f7f8f4f7}
+.empty.on{display:grid}
+.empty svg{width:42px;height:42px;margin:0 auto 10px;display:block;opacity:.5}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
+.stat{background:var(--bg);border-radius:10px;padding:8px 6px;text-align:center}
+.stat b{display:block;font:500 16px "DM Mono",monospace}
+.stat span{font-size:10.5px;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em}
+.cap{margin-top:12px;font:400 11.5px "DM Mono",monospace;color:var(--ink2)}
+.bar{height:6px;border-radius:9px;background:var(--bg);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:9px;transition:width .4s var(--ease),background .3s}
+.payload{margin-top:12px;font:400 11.5px/1.45 "DM Mono",monospace;background:#15171a;color:#d7dbd0;border-radius:10px;padding:10px 12px;max-height:96px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+.warns{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.w{font-size:12.5px;padding:8px 10px;border-radius:9px;background:#fff4e8;color:var(--warn);border:1px solid #f3d6b6}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.btn{border:1px solid var(--line2);background:var(--card);border-radius:12px;padding:12px 10px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s var(--ease),background .2s,box-shadow .2s,border-color .2s}
+.btn:hover{border-color:var(--ink);box-shadow:0 6px 16px -10px #15171a66}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 8px 20px -10px #2f49ffaa}
+.btn.pri:hover{background:#2338e0}
+.btn.wide{grid-column:1/-1}
+.btn:disabled{opacity:.45;pointer-events:none}
+.btn svg{width:16px;height:16px}
+/* style */
+.sgrid{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:560px){.sgrid{grid-template-columns:1fr 1fr}}
+.colors{display:flex;gap:10px}
+.cpick{flex:1;display:flex;align-items:center;gap:9px;border:1px solid var(--line2);border-radius:11px;padding:6px 10px 6px 6px;background:#fbfbf8;cursor:pointer;position:relative}
+.cpick:hover{border-color:#b9bdb0}
+.cpick input{width:32px;height:32px;border:0;border-radius:8px;padding:0;background:none;cursor:pointer}
+.cpick input::-webkit-color-swatch-wrapper{padding:0}.cpick input::-webkit-color-swatch{border:1px solid #0002;border-radius:8px}
+.cpick div{font-size:11px;color:var(--ink3);line-height:1.2}.cpick div b{display:block;font:500 12.5px "DM Mono",monospace;color:var(--ink)}
+.swatches{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.sw{width:34px;height:34px;border-radius:10px;border:1px solid var(--line2);cursor:pointer;padding:0;position:relative;overflow:hidden;transition:transform .2s var(--ease)}
+.sw:hover{transform:translateY(-2px)}
+.sw i{position:absolute;inset:8px;border-radius:4px}
+.rng{width:100%;accent-color:var(--acc)}
+select.in{appearance:none;background:#fbfbf8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235d625b' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") no-repeat right 12px center;padding-right:32px;cursor:pointer}
+footer{margin-top:28px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font:400 11.5px "DM Mono",monospace;color:var(--ink3)}
+footer a{color:var(--ink2)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-size:13.5px;font-weight:600;transition:.35s var(--ease);pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:420px){.brand p{display:none}.wrap{padding:16px 14px 32px}.card{padding:16px}.tab{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="brand">
+  <div class="mark"><svg width="22" height="22" viewBox="0 0 32 32" fill="#fff"><path d="M3 3h11v11H3zm3 3v5h5V6zM18 3h11v11H18zm3 3v5h5V6zM3 18h11v11H3zm3 3v5h5v-5zM18 18h4v4h-4zm6 6h5v5h-5zm0-6h5v4h-5zm-6 6h4v5h-4z"/></svg></div>
+  <div><h1>QR Studio</h1><p>Encoder written from scratch · nothing leaves your browser</p></div>
+ </div>
+ <span class="pill"><b>●</b> offline-ready</span>
+</header>
+
+<main class="grid">
+<section class="card content" aria-label="Content">
+ <div class="k">01 · What goes in the code</div>
+ <div class="tabs" role="tablist">
+  <button class="tab" role="tab" data-t="text" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Text/URL</button>
+  <button class="tab" role="tab" data-t="wifi" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg>Wi-Fi</button>
+  <button class="tab" role="tab" data-t="vcard" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Contact</button>
+  <button class="tab" role="tab" data-t="upi" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 5h10M7 9.5h10M7 5c5 0 5 9 0 9l8 6"/></svg>UPI pay</button>
+ </div>
+
+ <div class="pane on" data-p="text">
+  <label class="f"><span>Text or link <i id="tcount">0 bytes</i></span>
+  <textarea class="in" id="text" spellcheck="false" placeholder="https://your-link.com or any text"></textarea></label>
+  <div class="hint">Tip: links starting with <b>https://</b> open straight away on most phone cameras.</div>
+ </div>
+
+ <div class="pane" data-p="wifi">
+  <label class="f"><span>Network name (SSID)</span><input class="in" id="ssid" autocomplete="off" placeholder="Home_5G"><small class="err" data-e="ssid"></small></label>
+  <label class="f"><span>Password <i><label class="chk" style="display:inline-flex;gap:5px"><input type="checkbox" id="showpw">show</label></i></span><input class="in" id="wpass" type="password" autocomplete="off" placeholder="8–63 characters"><small class="err" data-e="wpass"></small></label>
+  <div class="f"><span style="display:block;font-size:13px;font-weight:600;margin-bottom:6px">Security</span>
+   <div class="seg" id="wsec"><button data-v="WPA" aria-pressed="true">WPA/WPA2</button><button data-v="WEP" aria-pressed="false">WEP</button><button data-v="nopass" aria-pressed="false">None</button></div></div>
+  <label class="chk"><input type="checkbox" id="whidden"> Hidden network</label>
+ </div>
+
+ <div class="pane" data-p="vcard">
+  <div class="row2"><label class="f"><span>First name</span><input class="in" id="vfn" placeholder="Ayesha"></label><label class="f"><span>Last name</span><input class="in" id="vln" placeholder="Khan"></label></div>
+  <small class="err" data-e="vname" style="margin:-8px 0 10px"></small>
+  <div class="row2"><label class="f"><span>Phone</span><input class="in" id="vtel" type="tel" placeholder="+91 98450 12345"><small class="err" data-e="vtel"></small></label><label class="f"><span>Email</span><input class="in" id="vmail" type="email" placeholder="you@mail.com"><small class="err" data-e="vmail"></small></label></div>
+  <div class="row2"><label class="f"><span>Company</span><input class="in" id="vorg" placeholder="Studio name"></label><label class="f"><span>Job title</span><input class="in" id="vtitle" placeholder="Designer"></label></div>
+  <label class="f"><span>Website</span><input class="in" id="vurl" type="url" placeholder="https://"></label>
+ </div>
+
+ <div class="pane" data-p="upi">
+  <label class="f"><span>Payee UPI ID (VPA) <i>name@bank</i></span><input class="in" id="upa" autocomplete="off" placeholder="shopname@okaxis"><small class="err" data-e="upa"></small></label>
+  <label class="f"><span>Payee name</span><input class="in" id="upn" placeholder="Chaatos Cafe"><small class="err" data-e="upn"></small></label>
+  <div class="row2"><label class="f"><span>Amount ₹ <i>optional</i></span><input class="in" id="uam" inputmode="decimal" placeholder="250.00"><small class="err" data-e="uam"></small></label><label class="f"><span>Note <i>optional</i></span><input class="in" id="utn" maxlength="50" placeholder="Order #42"></label></div>
+  <div class="hint">Leave the amount empty for a reusable shop code — the payer types it in. Always test-scan with your own UPI app before printing.</div>
+ </div>
+
+ <div class="k" style="margin-top:22px">02 · Error correction</div>
+ <div class="seg" id="ecl">
+  <button data-v="0" aria-pressed="false">L<small>7%</small></button><button data-v="1" aria-pressed="true">M<small>15%</small></button><button data-v="2" aria-pressed="false">Q<small>25%</small></button><button data-v="3" aria-pressed="false">H<small>30%</small></button>
+ </div>
+ <div class="row2" style="margin-top:14px">
+  <label class="f"><span>Mask pattern</span><select class="in" id="mask"><option value="-1">Auto (lowest penalty)</option></select></label>
+  <label class="f"><span>Version</span><select class="in" id="minv"><option value="0">Auto (smallest)</option></select></label>
+ </div>
+</section>
+
+<aside class="card preview" aria-label="Preview">
+ <div class="k">Live preview <span id="dims"></span></div>
+ <div class="stage"><canvas id="cv" width="600" height="600" role="img" aria-label="QR code preview"></canvas>
+  <div class="empty" id="empty"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v.01M17 21h4v-4"/></svg><span id="emptytxt">Type something to make a code</span></div></div>
+ </div>
+ <div class="stats">
+  <div class="stat"><b id="sv">–</b><span>Version</span></div><div class="stat"><b id="sm">–</b><span>Modules</span></div><div class="stat"><b id="se">–</b><span>EC level</span></div><div class="stat" title="* = picked automatically by lowest penalty score"><b id="sk">–</b><span>Mask</span></div>
+ </div>
+ <div class="cap"><span id="captxt">0 / 0 bytes</span><div class="bar"><i id="capbar"></i></div></div>
+ <div class="warns" id="warns"></div>
+ <div class="payload" id="payload" title="Exact text encoded">—</div>
+ <div class="actions">
+  <button class="btn pri" id="dlpng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>PNG</button>
+  <button class="btn" id="dlsvg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>SVG</button>
+  <button class="btn wide" id="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Copy encoded text</button>
+ </div>
+</aside>
+
+<section class="card style" aria-label="Style">
+ <div class="k">03 · Style <button class="btn" id="reset" style="padding:5px 10px;font-size:11.5px;border-radius:8px">Reset style</button></div>
+ <div class="sgrid">
+  <div>
+   <div class="colors">
+    <label class="cpick"><input type="color" id="fg" value="#15171a"><div>Modules<b id="fgv">#15171A</b></div></label>
+    <label class="cpick"><input type="color" id="bg" value="#ffffff"><div>Background<b id="bgv">#FFFFFF</b></div></label>
+   </div>
+   <div class="swatches" id="sw"></div>
+  </div>
+  <div>
+   <div class="f"><span>Module shape</span><div class="seg" id="shape"><button data-v="square" aria-pressed="true">Square</button><button data-v="round" aria-pressed="false">Rounded</button><button data-v="dots" aria-pressed="false">Dots</button></div></div>
+   <div class="f" style="margin:0"><span>Corner eyes</span><div class="seg" id="eye"><button data-v="square" aria-pressed="true">Square</button><button data-v="round" aria-pressed="false">Soft</button><button data-v="circle" aria-pressed="false">Round</button></div></div>
+  </div>
+  <label class="f"><span>Quiet zone <i id="qzv">4 modules</i></span><input type="range" class="rng" id="qz" min="0" max="10" value="4"></label>
+  <label class="f"><span>Export size <i id="pxv">1024 px</i></span><input type="range" class="rng" id="px" min="128" max="2048" step="64" value="1024"></label>
+ </div>
+</section>
+</main>
+
+<footer><span>QR Studio · ISO/IEC 18004 byte mode, versions 1–40 · all local</span><span>Build 045 / 100 · Concept build · 100 Builds Dare</span></footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const QR=(()=>{
+const ECC=[[-1,7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28,28,28,30,30,26,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+[-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28],
+[-1,13,22,18,26,18,24,18,22,20,24,28,26,24,20,30,24,28,28,26,30,28,30,30,30,30,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+[-1,17,28,22,16,22,28,26,26,24,28,24,28,22,24,24,30,28,28,26,28,30,24,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30]];
+const NB=[[-1,1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8,8,9,9,10,12,12,12,13,14,15,16,17,18,19,19,20,21,22,24,25],
+[-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,37,38,40,43,45,47,49],
+[-1,1,1,2,2,4,4,6,6,8,8,8,10,12,16,12,17,16,18,21,20,23,23,25,27,29,34,34,35,38,40,43,45,48,51,53,56,59,62,65,68],
+[-1,1,1,2,4,4,4,5,6,8,8,11,11,16,16,18,16,19,21,25,25,25,34,30,32,35,37,40,42,45,48,51,54,57,60,63,66,70,74,77,81]];
+const FMT=[1,0,3,2];
+const raw=v=>{let r=(16*v+128)*v+64;if(v>=2){const n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36;}return r;};
+const dataCw=(v,e)=>Math.floor(raw(v)/8)-ECC[e][v]*NB[e][v];
+const mul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x;}return z&255;};
+const divisor=d=>{const r=new Array(d).fill(0);r[d-1]=1;let root=1;for(let i=0;i<d;i++){for(let j=0;j<d;j++){r[j]=mul(r[j],root);if(j+1<d)r[j]^=r[j+1];}root=mul(root,2);}return r;};
+const rem=(data,div)=>{const r=div.map(()=>0);for(const b of data){const f=b^r.shift();r.push(0);div.forEach((c,i)=>r[i]^=mul(c,f));}return r;};
+const bit=(x,i)=>((x>>>i)&1)!==0;
+const capacity=(v,e)=>{const cb=v<10?8:16;return Math.floor((dataCw(v,e)*8-4-cb)/8);};
+function alignPos(v){if(v===1)return[];const n=Math.floor(v/7)+2,size=v*4+17;const step=v===32?26:Math.ceil((v*4+4)/(n*2-2))*2;const r=[6];for(let p=size-7;r.length<n;p-=step)r.splice(1,0,p);return r;}
+function encode(text,ecl,opt={}){
+ const bytes=Array.from(new TextEncoder().encode(text));
+ const minV=opt.minVersion||1;let v;
+ for(v=minV;v<=40;v++){const cb=v<10?8:16;if(bytes.length<(1<<cb)&&4+cb+bytes.length*8<=dataCw(v,ecl)*8)break;}
+ if(v>40)throw new Error('Data too long for a QR code at this error-correction level');
+ const bits=[];const push=(val,n)=>{for(let i=n-1;i>=0;i--)bits.push((val>>>i)&1);};
+ push(4,4);push(bytes.length,v<10?8:16);bytes.forEach(b=>push(b,8));
+ const capBits=dataCw(v,ecl)*8;push(0,Math.min(4,capBits-bits.length));push(0,(8-bits.length%8)%8);
+ for(let p=0xEC;bits.length<capBits;p^=0xEC^0x11)push(p,8);
+ const data=[];for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=(b<<1)|bits[i+j];data.push(b);}
+ // ecc + interleave
+ const nb=NB[ecl][v],el=ECC[ecl][v],rc=Math.floor(raw(v)/8),ns=nb-rc%nb,sl=Math.floor(rc/nb);
+ const blocks=[],div=divisor(el);
+ for(let i=0,k=0;i<nb;i++){const d=data.slice(k,k+sl-el+(i<ns?0:1));k+=d.length;const e=rem(d,div);if(i<ns)d.push(0);blocks.push(d.concat(e));}
+ const cw=[];for(let i=0;i<blocks[0].length;i++)blocks.forEach((b,j)=>{if(i!==sl-el||j>=ns)cw.push(b[i]);});
+ const size=v*4+17;
+ const mk=()=>Array.from({length:size},()=>new Array(size).fill(false));
+ const m=mk(),fn=mk();
+ const set=(x,y,d)=>{m[y][x]=d;fn[y][x]=true;};
+ for(let i=0;i<size;i++){set(6,i,i%2===0);set(i,6,i%2===0);}
+ const finder=(x,y)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const d=Math.max(Math.abs(dx),Math.abs(dy)),xx=x+dx,yy=y+dy;if(xx>=0&&xx<size&&yy>=0&&yy<size)set(xx,yy,d!==2&&d!==4);}};
+ finder(3,3);finder(size-4,3);finder(3,size-4);
+ const ap=alignPos(v),na=ap.length;
+ for(let i=0;i<na;i++)for(let j=0;j<na;j++){if((i===0&&j===0)||(i===0&&j===na-1)||(i===na-1&&j===0))continue;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(ap[i]+dx,ap[j]+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1);}
+ const fmt=mask=>{const d=FMT[ecl]<<3|mask;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=(d<<10|r)^0x5412;
+  for(let i=0;i<=5;i++)set(8,i,bit(b,i));set(8,7,bit(b,6));set(8,8,bit(b,7));set(7,8,bit(b,8));for(let i=9;i<15;i++)set(14-i,8,bit(b,i));
+  for(let i=0;i<8;i++)set(size-1-i,8,bit(b,i));for(let i=8;i<15;i++)set(8,size-15+i,bit(b,i));set(8,size-8,true);};
+ fmt(0);
+ if(v>=7){let r=v;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1F25);const b=v<<12|r;for(let i=0;i<18;i++){const t=bit(b,i),a=size-11+i%3,c=Math.floor(i/3);set(a,c,t);set(c,a,t);}}
+ let i=0;
+ for(let right=size-1;right>=1;right-=2){if(right===6)right=5;for(let vert=0;vert<size;vert++)for(let j=0;j<2;j++){const x=right-j,up=((right+1)&2)===0,y=up?size-1-vert:vert;if(!fn[y][x]&&i<cw.length*8){m[y][x]=bit(cw[i>>>3],7-(i&7));i++;}}}
+ const cond=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+ const apply=k=>{for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(!fn[y][x]&&cond[k](x,y))m[y][x]=!m[y][x];};
+ const penalty=()=>{let p=0;const line=get=>{let run=1,s='0000'+Array.from({length:size},(_,k)=>get(k)?'1':'0').join('')+'0000';
+   for(let k=1;k<size;k++){if(get(k)===get(k-1)){run++;if(run===5)p+=3;else if(run>5)p++;}else run=1;}
+   let idx=-1;while((idx=s.indexOf('00001011101',idx+1))!==-1)p+=40;idx=-1;while((idx=s.indexOf('10111010000',idx+1))!==-1)p+=40;};
+  for(let y=0;y<size;y++)line(x=>m[y][x]);for(let x=0;x<size;x++)line(y=>m[y][x]);
+  let dark=0;for(let y=0;y<size;y++)for(let x=0;x<size;x++){if(m[y][x])dark++;if(x<size-1&&y<size-1){const c=m[y][x];if(c===m[y][x+1]&&c===m[y+1][x]&&c===m[y+1][x+1])p+=3;}}
+  const t=size*size;p+=(Math.ceil(Math.abs(dark*20-t*10)/t)-1)*10;return p;};
+ let mask=opt.mask;let scores=[];
+ if(mask==null||mask<0){let best=1e9;for(let k=0;k<8;k++){apply(k);fmt(k);const s=penalty();scores.push(s);if(s<best){best=s;mask=k;}apply(k);}}
+ apply(mask);fmt(mask);
+ return {version:v,size,ecl,mask,modules:m,isFunction:fn,bytes:bytes.length,capacity:capacity(v,ecl),scores};
+}
+return {encode,capacity,ECL:['L','M','Q','H']};
+})();
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const KEY='qrstudio.v1';
+const DEF={t:'text',text:'https://example.com/hello',ssid:'',wpass:'',wsec:'WPA',whidden:false,vfn:'',vln:'',vtel:'',vmail:'',vorg:'',vtitle:'',vurl:'',upa:'',upn:'',uam:'',utn:'',ecl:1,mask:-1,minv:0,fg:'#15171a',bg:'#ffffff',shape:'square',eye:'square',qz:4,px:1024};
+let S=Object.assign({},DEF);
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1800);};
+// selects
+const maskSel=$('#mask');for(let k=0;k<8;k++)maskSel.add(new Option('Mask '+k,k));
+const vSel=$('#minv');for(let v=1;v<=40;v++){const n=v*4+17;vSel.add(new Option(`v${v} · ${n}×${n}`,v));}
+// fields
+const touched=new Set();const FIELDS=['text','ssid','wpass','vfn','vln','vtel','vmail','vorg','vtitle','vurl','upa','upn','uam','utn'];
+FIELDS.forEach(id=>{const el=$('#'+id);el.value=S[id]||'';el.addEventListener('input',()=>{S[id]=el.value;touched.add(id);queue();});el.addEventListener('blur',()=>{touched.add(id);queue();});});
+$('#whidden').checked=!!S.whidden;$('#whidden').onchange=e=>{S.whidden=e.target.checked;queue();};
+$('#showpw').onchange=e=>{$('#wpass').type=e.target.checked?'text':'password';};
+maskSel.value=S.mask;maskSel.onchange=()=>{S.mask=+maskSel.value;queue();};
+vSel.value=S.minv;vSel.onchange=()=>{S.minv=+vSel.value;queue();};
+const seg=(id,key,num)=>{const box=$('#'+id);const sync=()=>box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v==String(S[key]))));
+ box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[key]=num?+b.dataset.v:b.dataset.v;sync();queue();});sync();return sync;};
+const syncs=[seg('wsec','wsec'),seg('ecl','ecl',1),seg('shape','shape'),seg('eye','eye')];
+$$('.tab').forEach(b=>b.addEventListener('click',()=>{S.t=b.dataset.t;syncTabs();queue();}));
+function syncTabs(){$$('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===S.t)));$$('.pane').forEach(p=>p.classList.toggle('on',p.dataset.p===S.t));}
+syncTabs();
+const fg=$('#fg'),bg=$('#bg');
+const syncColors=()=>{fg.value=S.fg;bg.value=S.bg;$('#fgv').textContent=S.fg.toUpperCase();$('#bgv').textContent=S.bg.toUpperCase();};
+fg.oninput=()=>{S.fg=fg.value;syncColors();queue();};bg.oninput=()=>{S.bg=bg.value;syncColors();queue();};
+const SW=[['Ink','#15171a','#ffffff'],['Cobalt','#2f49ff','#ffffff'],['Forest','#1d4d3a','#eef4ec'],['Plum','#4b1f5e','#faf4fb'],['Espresso','#3a2618','#fff6e6'],['Night','#f2f4ee','#15171a']];
+SW.forEach(([n,f,b])=>{const e=document.createElement('button');e.className='sw';e.title=n+' palette';e.setAttribute('aria-label',n+' palette');e.style.background=b;e.innerHTML=`<i style="background:${f}"></i>`;e.onclick=()=>{S.fg=f;S.bg=b;syncColors();queue();toast(n+' palette');};$('#sw').append(e);});
+syncColors();
+const qz=$('#qz'),px=$('#px');qz.value=S.qz;px.value=S.px;
+qz.oninput=()=>{S.qz=+qz.value;queue();};px.oninput=()=>{S.px=+px.value;$('#pxv').textContent=S.px+' px';save();};
+$('#pxv').textContent=S.px+' px';
+$('#reset').onclick=()=>{['fg','bg','shape','eye','qz','px'].forEach(k=>S[k]=DEF[k]);syncColors();syncs.forEach(f=>f());qz.value=S.qz;px.value=S.px;$('#pxv').textContent=S.px+' px';queue();toast('Style reset');};
+
+// payload builders
+const errs={};
+const setErr=(k,m)=>{errs[k]=m;};
+const wesc=s=>s.replace(/([\\;,:"])/g,'\\$1');
+const vesc=s=>s.replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/([,;])/g,'\\$1');
+const uenc=s=>encodeURIComponent(s).replace(/%40/g,'@');
+function payload(){
+ for(const k in errs)delete errs[k];
+ if(S.t==='text'){return S.text;}
+ if(S.t==='wifi'){
+  const ssid=S.ssid,pw=S.wpass,sec=S.wsec;
+  if(!ssid)return setErr('ssid','Enter the network name'),'';
+  if(sec==='WPA'&&pw&&(pw.length<8||pw.length>63))setErr('wpass','WPA passwords are 8–63 characters');
+  if(sec==='WPA'&&!pw)setErr('wpass','Add the password, or choose “None”');
+  if(sec==='WEP'&&!/^(.{5}|.{13}|[0-9a-fA-F]{10}|[0-9a-fA-F]{26})$/.test(pw))setErr('wpass','WEP keys are 5/13 characters or 10/26 hex digits');
+  return `WIFI:T:${sec};S:${wesc(ssid)};${sec!=='nopass'?`P:${wesc(pw)};`:''}${S.whidden?'H:true;':''};`;
+ }
+ if(S.t==='vcard'){
+  const fn=S.vfn.trim(),ln=S.vln.trim();
+  if(!fn&&!ln&&!S.vorg.trim())return setErr('vname','Add at least a name or company'),'';
+  if(S.vtel&&!/^\+?[\d\s\-()]{6,20}$/.test(S.vtel.trim()))setErr('vtel','Digits, spaces, + ( ) - only');
+  if(S.vmail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(S.vmail.trim()))setErr('vmail','That email looks off');
+  const L=['BEGIN:VCARD','VERSION:3.0',`N:${vesc(ln)};${vesc(fn)};;;`,`FN:${vesc([fn,ln].filter(Boolean).join(' ')||S.vorg.trim())}`];
+  if(S.vorg.trim())L.push('ORG:'+vesc(S.vorg.trim()));
+  if(S.vtitle.trim())L.push('TITLE:'+vesc(S.vtitle.trim()));
+  if(S.vtel.trim())L.push('TEL;TYPE=CELL:'+S.vtel.trim());
+  if(S.vmail.trim())L.push('EMAIL:'+S.vmail.trim());
+  if(S.vurl.trim())L.push('URL:'+S.vurl.trim());
+  L.push('END:VCARD');return L.join('\r\n');
+ }
+ if(S.t==='upi'){
+  const pa=S.upa.trim(),pn=S.upn.trim(),am=S.uam.trim(),tn=S.utn.trim();
+  if(!pa)return setErr('upa','Enter the UPI ID that receives money'),'';
+  if(!/^[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z][a-zA-Z0-9]{1,63}$/.test(pa))setErr('upa','Format is name@bank, e.g. shop@okicici');
+  if(!pn)setErr('upn','UPI apps show this name to the payer');
+  let amt='';
+  if(am){const v=Number(am);if(!/^\d+(\.\d{1,2})?$/.test(am)||!(v>0))setErr('uam','Use a number like 250 or 99.50');else if(v>100000)setErr('uam','UPI limit is usually ₹1,00,000');else amt=v.toFixed(2);}
+  let u=`upi://pay?pa=${uenc(pa)}`;if(pn)u+=`&pn=${uenc(pn)}`;if(amt)u+=`&am=${amt}`;u+='&cu=INR';if(tn)u+=`&tn=${uenc(tn)}`;
+  return u;
+ }
+}
+// geometry
+const f3=n=>Math.round(n*1000)/1000;
+function rr(x,y,w,h,r){const[a,b,c,d]=r;let p=`M${f3(x+a)} ${f3(y)}H${f3(x+w-b)}`;if(b)p+=`A${b} ${b} 0 0 1 ${f3(x+w)} ${f3(y+b)}`;p+=`V${f3(y+h-c)}`;if(c)p+=`A${c} ${c} 0 0 1 ${f3(x+w-c)} ${f3(y+h)}`;p+=`H${f3(x+d)}`;if(d)p+=`A${d} ${d} 0 0 1 ${f3(x)} ${f3(y+h-d)}`;p+=`V${f3(y+a)}`;if(a)p+=`A${a} ${a} 0 0 1 ${f3(x+a)} ${f3(y)}`;return p+'Z';}
+function geometry(qr,q){
+ const n=qr.size,m=qr.modules;const inEye=(x,y)=>(x<7&&y<7)||(x>=n-7&&y<7)||(x<7&&y>=n-7);
+ const dk=(x,y)=>x>=0&&y>=0&&x<n&&y<n&&m[y][x]&&!inEye(x,y);
+ let d='';const rects=[];
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){if(!dk(x,y))continue;const X=x+q,Y=y+q;
+  if(S.shape==='square'){rects.push([X,Y]);d+=`M${X} ${Y}h1v1h-1z`;}
+  else if(S.shape==='dots'){const r=.44;d+=`M${f3(X+.5-r)} ${Y+.5}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0z`;}
+  else{const t=!dk(x,y-1),b=!dk(x,y+1),l=!dk(x-1,y),r=!dk(x+1,y),R=.5;d+=rr(X,Y,1,1,[t&&l?R:0,t&&r?R:0,b&&r?R:0,b&&l?R:0]);}
+ }
+ const ER={square:[0,0,0],round:[2,1.3,.9],circle:[3.5,2.5,1.5]}[S.eye];
+ let e='';[[0,0],[n-7,0],[0,n-7]].forEach(([ex,ey])=>{const X=ex+q,Y=ey+q;e+=rr(X,Y,7,7,Array(4).fill(ER[0]))+rr(X+1,Y+1,5,5,Array(4).fill(ER[1]))+rr(X+2,Y+2,3,3,Array(4).fill(ER[2]));});
+ return {d,e,rects,N:n+2*q};
+}
+function paint(cv,qr,size){
+ const q=S.qz,g=geometry(qr,q),s=size/g.N;cv.width=cv.height=size;const c=cv.getContext('2d');
+ c.setTransform(1,0,0,1,0,0);c.fillStyle=S.bg;c.fillRect(0,0,size,size);c.fillStyle=S.fg;
+ if(S.shape==='square'){const P=v=>Math.round(v*s);g.rects.forEach(([X,Y])=>c.fillRect(P(X),P(Y),P(X+1)-P(X),P(Y+1)-P(Y)));}
+ c.setTransform(s,0,0,s,0,0);
+ if(S.shape!=='square')c.fill(new Path2D(g.d),'evenodd');
+ c.fill(new Path2D(g.e),'evenodd');c.setTransform(1,0,0,1,0,0);
+}
+function svg(qr){const g=geometry(qr,S.qz),sz=S.px;
+ return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${sz}" height="${sz}" viewBox="0 0 ${g.N} ${g.N}"${S.shape==='square'?' shape-rendering="crispEdges"':''}><rect width="${g.N}" height="${g.N}" fill="${S.bg}"/><path fill="${S.fg}" fill-rule="evenodd" d="${g.d}${g.e}"/></svg>`;}
+// contrast
+const lum=h=>{const v=[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255).map(c=>c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4));return .2126*v[0]+.7152*v[1]+.0722*v[2];};
+// render
+let cur=null,curPayload='',raf=0;
+function queue(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;render();save();});}
+function render(){
+ const pl=payload();curPayload=pl;
+ const shown=k=>errs[k]&&(touched.has(k)||(k==='vname'&&(touched.has('vfn')||touched.has('vln')))||(k!=='vname'&&S[k]));
+ $$('[data-e]').forEach(el=>{el.textContent=shown(el.dataset.e)?errs[el.dataset.e]:'';});
+ FIELDS.forEach(id=>$('#'+id).classList.toggle('bad',!!shown(id)));
+ const bytes=new TextEncoder().encode(pl).length;
+ $('#tcount').textContent=bytes+' bytes';
+ $('#qzv').textContent=S.qz+' module'+(S.qz===1?'':'s');
+ const cv=$('#cv'),empty=$('#empty'),warns=[];
+ let qr=null,fail='';
+ if(!pl)fail=S.t==='text'?'Type something to make a code':'Fill in the fields to make a code';
+ else{try{qr=QR.encode(pl,S.ecl,{mask:S.mask,minVersion:S.minv||1});}catch(e){fail='Too much data for one QR code at '+'LMQH'[S.ecl]+' — shorten it or lower error correction';}}
+ cur=qr;
+ empty.classList.toggle('on',!qr);$('#emptytxt').textContent=fail;
+ ['#dlpng','#dlsvg','#copy'].forEach(s=>$(s).disabled=!qr);
+ $('#payload').textContent=pl||'—';
+ if(!qr){['#sv','#sm','#se','#sk'].forEach(s=>$(s).textContent='–');$('#captxt').textContent=bytes+' bytes';$('#capbar').style.width=bytes?'100%':'0';$('#capbar').style.background='var(--bad)';$('#dims').textContent='';$('#warns').innerHTML='';return;}
+ const N=qr.size+2*S.qz,sc=Math.max(2,Math.ceil(560/N));
+ paint(cv,qr,sc*N);
+ cv.classList.add('pulse');setTimeout(()=>cv.classList.remove('pulse'),140);
+ $('#sv').textContent=qr.version;$('#sm').textContent=qr.size;$('#se').textContent='LMQH'[qr.ecl];$('#sk').textContent=qr.mask+(S.mask<0?'*':'');
+ const pct=Math.min(100,qr.bytes/qr.capacity*100);
+ $('#captxt').textContent=`${qr.bytes} / ${qr.capacity} bytes in v${qr.version} · ${Math.round(pct)}% full`;
+ const bar=$('#capbar');bar.style.width=pct+'%';bar.style.background=pct>90?'var(--warn)':'var(--acc)';
+ const mm=Math.max(15,Math.ceil(N*.4));$('#dims').textContent=`print ≥ ${(mm/10).toFixed(1)} cm`;
+ 
+ if(S.minv&&qr.version>S.minv)warns.push(`Data needs at least v${qr.version}, so v${S.minv} was bumped up.`);
+ const L1=lum(S.fg),L2=lum(S.bg),cr=(Math.max(L1,L2)+.05)/(Math.min(L1,L2)+.05);
+ if(cr<3)warns.push(`Low contrast (${cr.toFixed(1)}:1) — many cameras won’t read it. Aim for 4:1 or more.`);
+ else if(L1>L2)warns.push('Light modules on dark background — some older scanner apps can’t read inverted codes.');
+ if(S.qz<2)warns.push('Quiet zone under 2 modules — only safe on a plain, light surround.');
+ if(S.shape==='dots'&&qr.ecl===0)warns.push('Dots remove ink from each module — use M or higher for reliable scans.');
+ $('#warns').innerHTML=warns.map(w=>`<div class="w">${w}</div>`).join('');
+}
+const fname=ext=>{const base={text:'qr-link',wifi:'qr-wifi-'+S.ssid,vcard:'qr-contact-'+(S.vfn||S.vorg),upi:'qr-upi-'+S.upa.split('@')[0]}[S.t]||'qr';return base.toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/-+$/,'')+'.'+ext;};
+const dl=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);};
+$('#dlpng').onclick=()=>{if(!cur)return;const c=document.createElement('canvas');paint(c,cur,S.px);c.toBlob(b=>{dl(b,fname('png'));toast(`PNG saved · ${S.px}×${S.px}`);},'image/png');};
+$('#dlsvg').onclick=()=>{if(!cur)return;dl(new Blob([svg(cur)],{type:'image/svg+xml'}),fname('svg'));toast('SVG saved · scales to any size');};
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(curPayload);}catch(e){const t=document.createElement('textarea');t.value=curPayload;document.body.append(t);t.select();try{document.execCommand('copy');}catch(_){}t.remove();}toast('Encoded text copied');};
+window.QRStudio={encode:QR.encode,state:S,svg:()=>cur&&svg(cur),png:size=>{const c=document.createElement('canvas');paint(c,cur,size||S.px);return c.toDataURL('image/png');},payload:()=>curPayload,set:(o)=>{Object.assign(S,o);FIELDS.forEach(id=>$('#'+id).value=S[id]||'');syncTabs();syncs.forEach(f=>f());syncColors();render();}};
+render();
+})();
+</script>
+</body></html>

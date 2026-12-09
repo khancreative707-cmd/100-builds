@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Agent Loop — How an AI agent actually works</title>
+<meta name="description" content="An interactive, step-by-step explainer of the AI agent loop: goal, plan, tool call, observation, memory, repeat, answer.">
+<meta name="theme-color" content="#0f0e0c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f0e0c'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%23f2a541' stroke-width='5' stroke-dasharray='80 27'/%3E%3Ccircle cx='47' cy='22' r='5' fill='%236fd3c1'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0f0e0c; --ink2:#171512; --ink3:#211e1a; --line:#35302a;
+  --paper:#efe8da; --muted:#a59c8c; --dim:#6f685c;
+  --amber:#f2a541; --amber2:#ffcf87; --teal:#6fd3c1; --rose:#ef7a6a;
+  --serif:'Fraunces',Georgia,serif; --sans:'IBM Plex Sans',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --ease:cubic-bezier(.22,.8,.24,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--ink);color:var(--paper);font-family:var(--sans);font-size:16px;line-height:1.55;overflow-x:hidden;
+  background-image:radial-gradient(900px 500px at 85% -10%,rgba(242,165,65,.10),transparent 60%),radial-gradient(700px 500px at -10% 40%,rgba(111,211,193,.06),transparent 60%)}
+a{color:inherit}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+
+/* header */
+header.top{position:sticky;top:0;z-index:20;background:rgba(15,14,12,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:52px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-decoration:none}
+.brand i{width:10px;height:10px;border-radius:50%;background:var(--amber);box-shadow:0 0 12px var(--amber);display:block}
+nav.links{display:flex;gap:4px}
+nav.links a{font-size:13px;text-decoration:none;color:var(--muted);padding:6px 10px;border-radius:999px;transition:.25s var(--ease)}
+nav.links a:hover{color:var(--paper);background:var(--ink3)}
+
+/* hero */
+.hero{padding-top:26px;padding-bottom:8px}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--amber)}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(30px,7.4vw,64px);line-height:1.02;letter-spacing:-.02em;margin:8px 0 10px;font-variation-settings:"opsz" 144}
+h1 em{font-style:italic;padding-right:.12em;color:var(--amber2);font-weight:400}
+.lede{color:var(--muted);max-width:640px;font-size:15px}
+
+/* stage */
+#loop{padding-top:18px;padding-bottom:40px}
+.grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:920px){.grid{grid-template-columns:1.15fr .85fr;gap:28px;align-items:start}.diagram-card{position:sticky;top:68px}}
+.card{background:linear-gradient(180deg,var(--ink2),#13110f);border:1px solid var(--line);border-radius:18px}
+.diagram-card{padding:12px 12px 10px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.goalpick{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.selectwrap{position:relative}
+.selectwrap::after{content:"";position:absolute;right:12px;top:50%;width:7px;height:7px;border-right:1.5px solid var(--amber);border-bottom:1.5px solid var(--amber);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+select{appearance:none;-webkit-appearance:none;background:var(--ink3);border:1px solid var(--line);border-radius:10px;padding:8px 32px 8px 12px;font-size:14px;text-transform:none;letter-spacing:0;font-family:var(--sans);cursor:pointer;max-width:220px}
+select:hover{border-color:var(--amber)}
+.loopct{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.loopct b{color:var(--teal);font-weight:500}
+svg#dia{width:100%;height:auto;display:block}
+.node rect{fill:#1b1916;stroke:#3a342c;stroke-width:1.5;transition:fill .45s var(--ease),stroke .45s var(--ease)}
+.node text{fill:#8c8477;font-family:var(--sans);font-weight:600;font-size:20px;transition:fill .45s var(--ease)}
+.node .num{font-family:var(--mono);font-weight:400;font-size:13px;fill:#5d574d}
+.node.done rect{stroke:#6b5a3e}
+.node.done text{fill:#c9bfae}
+.node.on rect{fill:#2a2116;stroke:var(--amber);stroke-width:2.5}
+.node.on text{fill:#fff3dd}
+.node.on .num{fill:var(--amber)}
+.node .halo{fill:none;stroke:var(--amber);stroke-width:2;opacity:0}
+.node.on .halo{animation:halo 1.8s var(--ease) infinite}
+@keyframes halo{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.18)}}
+.node .halo{transform-box:fill-box;transform-origin:center}
+.node.answer rect{fill:#122421;stroke:#2c4d47}
+.node.answer.on rect{fill:#143a33;stroke:var(--teal)}
+.node.answer.on .halo{stroke:var(--teal)}
+.edge{fill:none;stroke:#3a342c;stroke-width:2;transition:stroke .4s}
+.edge.lit{stroke:var(--amber);stroke-dasharray:6 7;animation:flow 1s linear infinite}
+.edge.loopback.lit{stroke:var(--teal)}
+@keyframes flow{to{stroke-dashoffset:-26}}
+.elabel{font-family:var(--mono);font-size:16px;fill:#6f685c}
+.elabel.lit{fill:var(--teal)}
+.core{fill:none;stroke:#26221d;stroke-width:1;stroke-dasharray:2 6}
+#packet{fill:var(--amber);filter:drop-shadow(0 0 6px var(--amber))}
+.ctx{display:flex;align-items:center;gap:10px;margin-top:4px;font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.04em}
+.ctxbar{flex:1;height:8px;border-radius:99px;background:#24201b;overflow:hidden;border:1px solid var(--line)}
+.ctxbar i{display:block;height:100%;width:5%;background:linear-gradient(90deg,var(--teal),var(--amber));border-radius:99px;transition:width .7s var(--ease)}
+
+/* controls */
+.controls{display:flex;gap:8px;align-items:center;margin-top:12px}
+.btn{border:1px solid var(--line);background:var(--ink3);border-radius:12px;padding:11px 16px;cursor:pointer;font-weight:500;font-size:14px;display:inline-flex;align-items:center;gap:8px;transition:background .25s var(--ease),border-color .25s,transform .15s}
+.btn:hover{border-color:#5b5145;background:#29251f}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.primary{background:var(--amber);color:#1a1206;border-color:var(--amber);font-weight:600}
+.btn.primary:hover{background:var(--amber2)}
+.btn svg{width:14px;height:14px}
+.controls .grow{flex:1}
+.dots{display:flex;gap:5px;justify-content:center;margin-top:12px}
+.dots button{width:26px;height:6px;border:0;border-radius:99px;background:#2d2924;cursor:pointer;padding:0;transition:background .3s,width .3s var(--ease)}
+.dots button.on{background:var(--amber);width:38px}
+.dots button.done{background:#6b5a3e}
+
+/* panel */
+.panel{padding:22px 20px}
+.stepnum{font-family:var(--mono);font-size:12px;color:var(--amber);letter-spacing:.14em;text-transform:uppercase}
+.panel h2{font-family:var(--serif);font-weight:600;font-size:clamp(26px,4.2vw,36px);line-height:1.08;margin:6px 0 10px;letter-spacing:-.01em}
+.panel p.explain{color:#d6cebf;font-size:16px}
+.fade{animation:fade .5s var(--ease)}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.trace{margin-top:18px;border:1px solid var(--line);border-radius:14px;background:#0b0a09;overflow:hidden}
+.trace .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase}
+.tag{white-space:nowrap;flex:none;font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid #4b3f2e;color:var(--amber2);text-transform:none;letter-spacing:0}
+.tag.teal{border-color:#2c4d47;color:var(--teal)}
+.trace pre{font-family:var(--mono);font-size:13px;line-height:1.6;color:#e6dfd2;padding:14px;white-space:pre-wrap;word-break:break-word}
+.trace pre .k{color:var(--amber)}
+.trace pre .c{color:var(--dim)}
+.trace pre .g{color:var(--teal)}
+.why{margin-top:14px;display:flex;gap:10px;padding:12px 14px;border-radius:12px;background:rgba(111,211,193,.06);border:1px solid rgba(111,211,193,.18);font-size:14px;color:#cfe9e3}
+.why b{color:var(--teal);font-weight:600;white-space:nowrap}
+
+/* glossary */
+section.gloss{padding-top:30px;padding-bottom:50px;border-top:1px solid var(--line)}
+.sechead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:18px}
+.sechead h2{font-family:var(--serif);font-size:clamp(28px,5vw,44px);font-weight:600;letter-spacing:-.015em;line-height:1.05}
+.sechead p{color:var(--muted);max-width:420px;font-size:14px}
+.terms{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:700px){.terms{grid-template-columns:1fr 1fr}}
+.term{text-align:left;width:100%;cursor:pointer;background:var(--ink2);border:1px solid var(--line);border-radius:16px;padding:18px;transition:border-color .3s,background .3s}
+.term:hover{border-color:#5b5145}
+.term .t{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.term h3{font-family:var(--serif);font-size:22px;font-weight:600}
+.term .plus{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;flex:none;transition:transform .35s var(--ease),background .3s}
+.term .plus::before{content:"+";font-family:var(--mono);color:var(--amber);font-size:16px;line-height:1}
+.term[aria-expanded="true"]{border-color:var(--amber);background:#1d1914}
+.term[aria-expanded="true"] .plus{transform:rotate(45deg);background:#2a2116}
+.term .short{color:var(--muted);font-size:14px;margin-top:4px}
+.term .long{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}
+.term .long>div{overflow:hidden;font-size:15px;color:#d6cebf}
+.term .long>div p{padding-top:12px}
+.term .long .eg{font-family:var(--mono);font-size:12.5px;color:var(--amber2);background:#0b0a09;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;display:block}
+.term[aria-expanded="true"] .long{grid-template-rows:1fr}
+
+footer{border-top:1px solid var(--line);padding:22px 0 34px;color:var(--dim);font-size:12px;font-family:var(--mono)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+footer a{color:var(--muted)}
+
+@media(max-width:520px){
+  .wrap{padding:0 12px}
+  .diagram-card{padding:10px 6px 10px}
+  .toolbar,.ctx,.controls{padding:0 6px}
+  nav.links a{padding:6px 8px;font-size:12px}
+  .controls .btn{padding:11px 12px}
+  .controls .lbl{display:none}
+  .panel{padding:18px 16px}
+  select{max-width:190px;font-size:13px}
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#top"><i></i>The Agent Loop</a>
+  <nav class="links"><a href="#loop">Loop</a><a href="#glossary">Glossary</a></nav>
+</div></header>
+
+<main id="top">
+  <section class="hero wrap">
+    <div class="kicker">Explainer · 7 stages</div>
+    <h1>How an AI agent <em>actually</em> gets things done</h1>
+    <p class="lede">A chatbot answers once. An agent works in a loop — think, use a tool, look at what happened, remember it, and go again until the job is finished. Step through it below.</p>
+  </section>
+
+  <section id="loop" class="wrap">
+    <div class="grid">
+      <div class="card diagram-card">
+        <div class="toolbar">
+          <label class="goalpick" for="goal">Goal
+            <span class="selectwrap"><select id="goal" aria-label="Pick an example goal">
+              <option value="flight">Book a cheap flight</option>
+              <option value="inbox">Summarise my inbox</option>
+              <option value="bug">Fix a bug</option>
+            </select></span>
+          </label>
+          <span class="loopct">loop <b id="loopNo">1</b> · step <b id="stepNo">1</b>/7</span>
+        </div>
+        <svg id="dia" viewBox="0 0 640 430" role="img" aria-label="Diagram of the agent loop">
+          <circle class="core" cx="320" cy="225" r="150"/>
+          <!-- edges -->
+          <path id="e0" class="edge" d="M150 62 L232 62"/>
+          <path id="e1" class="edge" d="M404 78 C470 92 520 115 538 152"/>
+          <path id="e2" class="edge" d="M548 210 C548 250 540 282 520 306"/>
+          <path id="e3" class="edge" d="M436 362 L404 362"/>
+          <path id="e4" class="edge" d="M236 362 C170 362 130 340 116 306"/>
+          <path id="e5" class="edge loopback" d="M100 254 C86 180 150 100 232 72"/>
+          <path id="e6" class="edge" d="M186 280 C230 268 250 252 262 236"/>
+          <text id="l5" class="elabel" x="44" y="160">not yet ↺</text>
+          <text id="l6" class="elabel" x="190" y="262">done ✓</text>
+          <!-- nodes -->
+          <g class="node" data-i="0" transform="translate(14 34)"><rect class="halo" width="136" height="56" rx="14"/><rect width="136" height="56" rx="14"/><text class="num" x="14" y="22">01</text><text x="14" y="45">Goal</text></g>
+          <g class="node" data-i="1" transform="translate(232 34)"><rect class="halo" width="172" height="56" rx="14"/><rect width="172" height="56" rx="14"/><text class="num" x="14" y="22">02</text><text x="14" y="45">Think &amp; plan</text></g>
+          <g class="node" data-i="2" transform="translate(472 152)"><rect class="halo" width="152" height="58" rx="14"/><rect width="152" height="58" rx="14"/><text class="num" x="14" y="22">03</text><text x="14" y="46">Pick a tool</text></g>
+          <g class="node" data-i="3" transform="translate(436 306)"><rect class="halo" width="160" height="58" rx="14"/><rect width="160" height="58" rx="14"/><text class="num" x="14" y="22">04</text><text x="14" y="46">Observe result</text></g>
+          <g class="node" data-i="4" transform="translate(236 334)"><rect class="halo" width="168" height="58" rx="14"/><rect width="168" height="58" rx="14"/><text class="num" x="14" y="22">05</text><text x="14" y="46">Update memory</text></g>
+          <g class="node" data-i="5" transform="translate(30 254)"><rect class="halo" width="156" height="52" rx="14"/><rect width="156" height="52" rx="14"/><text class="num" x="14" y="21">06</text><text x="14" y="43">Done yet?</text></g>
+          <g class="node answer" data-i="6" transform="translate(250 176)"><rect class="halo" width="140" height="58" rx="29"/><rect width="140" height="58" rx="29"/><text class="num" x="70" y="23" text-anchor="middle">07</text><text x="70" y="46" text-anchor="middle">Answer</text></g>
+          <circle id="packet" r="7" cx="150" cy="62" opacity="0"/>
+        </svg>
+        <div class="ctx" title="How much of the model's context window this task has used (illustrative)"><span>context window</span><div class="ctxbar"><i id="ctxfill"></i></div><span id="ctxpct">6%</span></div>
+        <div class="controls">
+          <button class="btn" id="prev" aria-label="Previous step"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="lbl">Prev</span></button>
+          <button class="btn" id="play" aria-label="Auto-play"><svg viewBox="0 0 16 16" id="playIco"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg><span class="lbl" id="playLbl">Auto-play</span></button>
+          <span class="grow"></span>
+          <button class="btn primary" id="next" aria-label="Next step"><span>Next</span><svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+        </div>
+        <div class="dots" id="dots" role="tablist" aria-label="Jump to step"></div>
+      </div>
+
+      <article class="card panel" aria-live="polite">
+        <div id="panelInner"></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="gloss wrap" id="glossary">
+    <div class="sechead">
+      <h2>Glossary</h2>
+      <p>The words you'll hear when people talk about agents. Tap a card to open it.</p>
+    </div>
+    <div class="terms" id="terms"></div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <span>Simplified for learning — real agents vary in the details. Example traces are illustrative.</span>
+  <span>Build 076 / 100 · Concept build · 100 Builds Dare · <a href="#top">Back to top ↑</a></span>
+</div></footer>
+
+<script>
+(()=>{
+const STAGES=[
+ {t:"The goal",ex:"Everything starts with a person asking for an outcome, not a single answer. The agent turns your request into a target it can check against: what does “done” look like?",why:"A clear goal is how the agent knows when to stop."},
+ {t:"Think & plan",ex:"The language model reads the goal plus everything in its context window, then writes a short plan: which steps, in which order. It isn't magic — it's predicting the most useful next move from the text in front of it.",why:"Planning first stops the agent from wandering."},
+ {t:"Pick a tool",ex:"A model on its own can only write text. To act in the world it writes a tool call — a structured request like “search for X” or “run this code”. The app around the model actually runs it.",why:"Tools give the model hands: search, a browser, code, email."},
+ {t:"Observe the result",ex:"Whatever the tool returns — search results, a web page, an error message — is pasted back into the context window. The model reads it like new evidence.",why:"The agent learns from reality, not just from its training."},
+ {t:"Update memory",ex:"The agent writes down what matters: facts found, what's still unknown, what the user prefers. Short-term memory lives in the context window; long-term memory is saved to files or a database for later.",why:"Notes keep the agent from repeating work or forgetting details."},
+ {t:"Done yet? Repeat.",ex:"The agent checks its notes against the goal. Missing something? It loops back to Think and goes around again with a new tool call. Most real tasks take several loops — and a step limit stops it looping forever.",why:"The loop is what makes it an agent instead of a chatbot."},
+ {t:"Final answer",ex:"When the goal is met, the agent replies with the result and how it got there. Good agents stop and ask before anything risky — like paying money or deleting files. That's a guardrail.",why:"Show the work, ask before risky actions."}
+];
+const GOALS={
+ flight:{tool:["browser","search"],ctx:[6,14,22,41,48,72,78],traces:[
+  `<span class="c"># user</span>\n“Find me the cheapest flight Bengaluru → Delhi next Friday. Mornings only.”\n\n<span class="k">done when:</span> cheapest morning fare found + user approves booking`,
+  `<span class="c"># model's plan</span>\n1. search fares BLR → DEL, Friday\n2. keep only 06:00–12:00 departures\n3. compare price + baggage\n4. ask user before paying`,
+  `<span class="k">tool_call</span>: browser.search_flights({\n  from: "BLR", to: "DEL",\n  date: "next Friday",\n  depart: "06:00–12:00"\n})`,
+  `<span class="c"># tool result (example data)</span>\n14 flights found\n06:10  ₹4,890  non-stop\n07:45  ₹5,120  non-stop\n09:30  ₹5,640  1 stop\n…`,
+  `<span class="g">memory += </span>\n• cheapest morning: ₹4,890 at 06:10\n• user wants mornings only\n• <span class="k">unknown:</span> is a bag included?`,
+  `<span class="k">check:</span> baggage unknown → <span class="g">loop again</span>\n  think → tool: browser.open(fare_rules)\n  observe → 15 kg check-in included\n  memory += bag included\n<span class="k">check:</span> goal met ✓`,
+  `<span class="g">answer</span>\nCheapest morning flight: <b>₹4,890</b>, 06:10, non-stop, 15 kg bag included.\n\n<span class="k">guardrail:</span> “Want me to book it? I won't pay until you say yes.”`]},
+ inbox:{tool:["email","read-only"],ctx:[5,12,19,58,64,80,86],traces:[
+  `<span class="c"># user</span>\n“Summarise my inbox from today.”\n\n<span class="k">done when:</span> short summary of what needs action`,
+  `<span class="c"># model's plan</span>\n1. fetch today's emails\n2. sort: needs action / FYI / ignore\n3. open anything with key details\n4. write a 4-line summary`,
+  `<span class="k">tool_call</span>: email.list({\n  since: "today",\n  fields: ["from","subject","snippet"]\n})`,
+  `<span class="c"># tool result (example data)</span>\n23 emails\n• College office — "Assignment 3 due Friday"\n• Startup HR — "Interview invite (attached)"\n• 1 × OTP, 12 × newsletters, 8 × promos`,
+  `<span class="g">memory += </span>\n• action: assignment due Fri\n• action: interview — time is in attachment\n• skip: newsletters, promos, old OTP`,
+  `<span class="k">check:</span> interview time missing → <span class="g">loop again</span>\n  think → tool: email.open(attachment)\n  observe → Thursday 4:00 PM, video call\n  memory += interview Thu 4 PM\n<span class="k">check:</span> goal met ✓`,
+  `<span class="g">answer</span>\n• Interview: Thursday 4 PM (video)\n• Assignment 3 due Friday\n• 20 others are newsletters/promos\n\n<span class="k">guardrail:</span> read-only — it never replies or deletes without asking.`]},
+ bug:{tool:["code","terminal"],ctx:[7,15,24,46,52,74,82],traces:[
+  `<span class="c"># user</span>\n“My site's contact form crashes when I click Send. Fix it.”\n\n<span class="k">done when:</span> form works + all tests pass`,
+  `<span class="c"># model's plan</span>\n1. reproduce the bug (run tests)\n2. read the error message\n3. find the line, make the smallest fix\n4. re-run tests to prove it`,
+  `<span class="k">tool_call</span>: code.run({\n  cmd: "npm test"\n})`,
+  `<span class="c"># tool result</span>\n✗ 1 failing\nTypeError: Cannot read properties of\nnull (reading 'value')\n    at sendForm (form.js:42)`,
+  `<span class="g">memory += </span>\n• crash at form.js line 42\n• script reads #email before the\n  page has built the form\n• fix idea: wait for DOMContentLoaded`,
+  `<span class="k">check:</span> not fixed yet → <span class="g">loop again</span>\n  think → tool: code.edit("form.js")\n  tool → code.run("npm test")\n  observe → 12 / 12 passing\n<span class="k">check:</span> goal met ✓`,
+  `<span class="g">answer</span>\nFixed. The script ran before the form existed, so #email was null. Wrapped it in a DOMContentLoaded listener — 1 line changed, 12/12 tests pass.\n\n<span class="k">guardrail:</span> shows the diff; doesn't push to live without asking.`]}
+};
+const TERMS=[
+ {h:"Context window",s:"The model's working desk — everything it can 'see' right now.",l:"Every message, tool result and note has to fit in a fixed amount of text, measured in tokens (small chunks of words). When the desk is full, older stuff has to be summarised or dropped. That's why agents keep notes.",eg:"goal + plan + 3 search results + notes  →  all in the window"},
+ {h:"Tool call",s:"A structured request the model writes so software can act for it.",l:"The model doesn't click or browse by itself. It outputs something like a function call with arguments; the program around it runs that tool and pastes the result back.",eg:'search({ query: "BLR to DEL flights Friday" })'},
+ {h:"Memory",s:"Short-term lives in the context window; long-term is saved outside it.",l:"Short-term memory disappears when the conversation ends. Long-term memory is written to a file or database so the agent can look it up next time — like your preferences or past decisions.",eg:"notes.md: “prefers morning flights”"},
+ {h:"Guardrails",s:"Rules that keep an agent safe and in bounds.",l:"Limits on what it may do without asking (spend money, send messages, delete files), a maximum number of loops, read-only access where possible, and checks on its output. Good guardrails make agents trustworthy.",eg:"if action == 'pay': ask_user_first()"},
+ {h:"LLM (the model)",s:"The 'brain' that reads text and predicts what to write next.",l:"A large language model is trained on huge amounts of text. In an agent it does the thinking: planning, choosing tools and writing the answer. It can be wrong, so agents check their work with tools.",eg:"input text  →  model  →  next words"},
+ {h:"Hallucination",s:"When a model states something confidently that isn't true.",l:"Because it predicts likely text, a model can invent facts. Agents reduce this by looking things up with tools and quoting what they found instead of guessing.",eg:"guess ✗   →   search + cite ✓"}
+];
+
+const $=s=>document.querySelector(s);
+const nodes=[...document.querySelectorAll('.node')];
+const edges=[0,1,2,3,4,5,6].map(i=>document.getElementById('e'+i));
+const packet=$('#packet');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let step=0, goal=localStorage.getItem('agentloop.goal')||'flight', timer=null, raf=null;
+if(!GOALS[goal]) goal='flight';
+$('#goal').value=goal;
+
+// dots
+const dots=$('#dots');
+STAGES.forEach((s,i)=>{const b=document.createElement('button');b.setAttribute('role','tab');b.setAttribute('aria-label','Step '+(i+1)+': '+s.t);b.onclick=()=>{stopPlay();go(i)};dots.appendChild(b)});
+
+// which edge leads INTO each step
+const INTO={1:[0],2:[1],3:[2],4:[3],5:[4],6:[6]};
+function travel(list){
+  cancelAnimationFrame(raf);
+  if(reduce||!list.length){packet.setAttribute('opacity',0);return}
+  const segs=list.map(i=>edges[i]); let k=0,t0=null; const dur=700;
+  packet.setAttribute('opacity',1);
+  const tick=ts=>{
+    if(!t0)t0=ts; let p=Math.min(1,(ts-t0)/dur); const e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+    const path=segs[k], L=path.getTotalLength(), pt=path.getPointAtLength(L*e);
+    packet.setAttribute('cx',pt.x);packet.setAttribute('cy',pt.y);
+    if(p<1) raf=requestAnimationFrame(tick);
+    else if(++k<segs.length){t0=null;raf=requestAnimationFrame(tick)}
+    else setTimeout(()=>packet.setAttribute('opacity',0),250);
+  };
+  raf=requestAnimationFrame(tick);
+}
+function render(animate){
+  const G=GOALS[goal], S=STAGES[step];
+  nodes.forEach((n,i)=>{n.classList.toggle('on',i===step);n.classList.toggle('done',i<step)});
+  edges.forEach(e=>e.classList.remove('lit'));
+  $('#l5').classList.remove('lit');$('#l6').classList.remove('lit');
+  (INTO[step]||[]).forEach(i=>edges[i].classList.add('lit'));
+  if(step===5){edges[5].classList.add('lit');$('#l5').classList.add('lit')}
+  if(step===6){$('#l6').classList.add('lit')}
+  [...dots.children].forEach((d,i)=>{d.classList.toggle('on',i===step);d.classList.toggle('done',i<step);d.setAttribute('aria-selected',i===step)});
+  $('#stepNo').textContent=step+1;
+  $('#loopNo').textContent=step>=5?2:1;
+  const pct=G.ctx[step]; $('#ctxfill').style.width=pct+'%'; $('#ctxpct').textContent=pct+'%';
+  const toolTag=step===2?`<span class="tag">tool: ${G.tool[0]}</span>`:step===6?`<span class="tag teal">final</span>`:`<span class="tag">${G.tool[0]} · ${G.tool[1]}</span>`;
+  $('#panelInner').innerHTML=`<div class="fade"><div class="stepnum">Stage ${String(step+1).padStart(2,'0')} / 07</div>
+   <h2>${S.t}</h2><p class="explain">${S.ex}</p>
+   <div class="trace"><div class="bar"><span>Example trace · ${$('#goal').selectedOptions[0].text}</span>${toolTag}</div><pre>${G.traces[step]}</pre></div>
+   <div class="why"><b>Why it matters</b><span>${S.why}</span></div></div>`;
+  $('#prev').disabled=step===0;
+  $('#next').querySelector('span').textContent=step===6?'Restart':'Next';
+  if(animate){ if(step===5) travel([4,5]); else travel(INTO[step]||[]); }
+}
+function go(i,anim=true){step=Math.max(0,Math.min(6,i));render(anim)}
+function next(){go(step===6?0:step+1, step!==6)}
+$('#next').onclick=()=>{stopPlay();next()};
+$('#prev').onclick=()=>{stopPlay();go(step-1)};
+$('#goal').onchange=e=>{goal=e.target.value;localStorage.setItem('agentloop.goal',goal);render(false)};
+function setPlayUI(on){$('#playLbl').textContent=on?'Pause':'Auto-play';$('#playIco').innerHTML=on?'<path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"/>':'<path d="M4 2.5v11l9-5.5z" fill="currentColor"/>';$('#play').setAttribute('aria-pressed',on)}
+function startPlay(){if(step===6)go(0);timer=setInterval(()=>{if(step>=6){stopPlay();return}next()},3400);setPlayUI(true)}
+function stopPlay(){clearInterval(timer);timer=null;setPlayUI(false)}
+$('#play').onclick=()=>timer?stopPlay():(next(),startPlay());
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&timer)stopPlay()});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;if(e.key==='ArrowRight'){stopPlay();next()}if(e.key==='ArrowLeft'){stopPlay();go(step-1)}});
+// clicking a node jumps
+nodes.forEach(n=>{n.style.cursor='pointer';n.addEventListener('click',()=>{stopPlay();go(+n.dataset.i)})});
+
+// glossary
+const terms=$('#terms');
+TERMS.forEach(t=>{const b=document.createElement('button');b.className='term';b.setAttribute('aria-expanded','false');
+ b.innerHTML=`<div class="t"><h3>${t.h}</h3><span class="plus"></span></div><div class="short">${t.s}</div><div class="long"><div><p>${t.l}</p><code class="eg">${t.eg.replace(/</g,'&lt;')}</code></div></div>`;
+ b.onclick=()=>b.setAttribute('aria-expanded',b.getAttribute('aria-expanded')==='true'?'false':'true');terms.appendChild(b)});
+
+render(false);
+})();
+</script>
+</body>
+</html>

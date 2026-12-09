@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wayfinder — Pathfinding on Graph Paper · Build 080</title>
+<meta name="description" content="Draw walls and weights, then watch A*, Dijkstra, BFS, DFS and Greedy best-first search a grid. Mazes, live stats, and plain-English explainers.">
+<meta name="theme-color" content="#f7f5ee">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f7f5ee'/%3E%3Cpath d='M8 0v32M16 0v32M24 0v32M0 8h32M0 16h32M0 24h32' stroke='%23cddbea' stroke-width='1'/%3E%3Cpath d='M8 24h8v-8h8V8' fill='none' stroke='%23ff6b3d' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='8' cy='24' r='3.2' fill='%231f9d6b'/%3E%3Ccircle cx='24' cy='8' r='3.2' fill='%23d9412f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Martian+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f7f5ee; --paper2:#fffefa; --grid:#d6e2ee; --grid2:#bccfe2;
+  --ink:#1a2330; --ink2:#4b5768; --ink3:#8792a2;
+  --blue:#2c64d6; --start:#1f9d6b; --end:#d9412f; --path:#ff6b3d;
+  --visit:#a9dbe6; --fresh:#ffd25e; --weight:#b07a1f;
+  --r:14px; --sh:0 1px 0 rgba(26,35,48,.06),0 10px 30px -14px rgba(26,35,48,.22);
+  --mono:'Martian Mono',ui-monospace,monospace; --sans:'Schibsted Grotesk',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);color:var(--ink);background:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px),
+  linear-gradient(rgba(214,226,238,.45) 1px,transparent 1px),linear-gradient(90deg,rgba(214,226,238,.45) 1px,transparent 1px);
+  background-size:120px 120px,120px 120px,24px 24px,24px 24px;background-position:-1px -1px;
+  -webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;left:44px;top:0;bottom:0;width:1.5px;background:rgba(217,65,47,.22);pointer-events:none;z-index:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px;position:relative;z-index:1}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0 6px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+.brand svg{width:38px;height:38px;flex:none}
+.brand b{font-weight:800;font-size:20px;letter-spacing:-.02em;display:block}
+.brand small{font-family:var(--mono);font-size:10px;color:var(--ink3);letter-spacing:.06em;text-transform:uppercase}
+nav.links{display:flex;gap:6px}
+nav.links a{font-size:14px;color:var(--ink2);text-decoration:none;padding:8px 12px;border-radius:999px;transition:background .2s,color .2s}
+nav.links a:hover,nav.links a:focus-visible{background:#fff;color:var(--ink);outline:none;box-shadow:var(--sh)}
+.hero{padding:26px 0 18px;display:grid;grid-template-columns:1.2fr .8fr;gap:28px;align-items:end}
+.hero h1{font-size:clamp(34px,5.4vw,64px);line-height:.98;letter-spacing:-.035em;font-weight:800}
+.hero h1 em{font-style:normal;background:linear-gradient(transparent 62%,rgba(255,107,61,.32) 62%);padding:0 .06em}
+.hero p{color:var(--ink2);font-size:16px;line-height:1.55;max-width:46ch}
+.kbd{font-family:var(--mono);font-size:11px;background:#fff;border:1px solid var(--grid2);border-bottom-width:2px;border-radius:6px;padding:1px 6px;color:var(--ink)}
+
+.lab{background:var(--paper2);border:1px solid var(--grid2);border-radius:20px;box-shadow:var(--sh);overflow:hidden}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--grid)}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label,.lbl{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+select{font:500 14px var(--sans);color:var(--ink);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%234b5768' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 11px center;
+  -webkit-appearance:none;appearance:none;border:1px solid var(--grid2);border-radius:10px;padding:9px 30px 9px 11px;min-height:40px;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+select:hover{border-color:var(--ink3)} select:focus-visible{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(44,100,214,.18)}
+select:disabled{opacity:.45;cursor:not-allowed}
+.seg{display:inline-flex;background:#eef2f6;border-radius:11px;padding:3px;gap:2px}
+.seg button{font:600 12.5px var(--sans);border:0;background:transparent;color:var(--ink2);padding:8px 10px;border-radius:8px;cursor:pointer;min-height:34px;transition:background .2s,color .2s,box-shadow .2s;display:inline-flex;align-items:center;gap:6px}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(26,35,48,.16)}
+.seg button:focus-visible,.btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.sw{width:10px;height:10px;border-radius:3px;display:inline-block}
+.btn{font:600 14px var(--sans);border:1px solid var(--grid2);background:#fff;color:var(--ink);padding:9px 14px;border-radius:10px;cursor:pointer;min-height:40px;transition:transform .15s,background .2s,border-color .2s,box-shadow .2s;white-space:nowrap}
+.btn:hover{border-color:var(--ink3);transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink);padding:10px 20px;box-shadow:0 6px 18px -8px rgba(26,35,48,.6)}
+.btn.primary:hover{background:#243245}
+.btn.primary .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--path);margin-right:8px;vertical-align:1px}
+.btn.primary.busy .dot{animation:blink .8s infinite}
+@keyframes blink{50%{opacity:.25}}
+.spacer{flex:1}
+.grp{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.stage{position:relative;padding:14px;background:var(--paper2)}
+#board{display:block;width:100%;touch-action:none;cursor:crosshair;border-radius:8px}
+.toast{position:absolute;left:50%;top:22px;transform:translate(-50%,-8px);background:var(--ink);color:#fff;font-size:13px;padding:8px 14px;border-radius:999px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--grid)}
+.stat{padding:12px 16px;border-right:1px solid var(--grid)}
+.stat:last-child{border-right:0}
+.stat b{display:block;font-family:var(--mono);font-weight:500;font-size:20px;letter-spacing:-.03em;margin-top:4px;font-variant-numeric:tabular-nums}
+.stat b.ok{color:var(--start)} .stat b.no{color:var(--end)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;padding:10px 16px;border-top:1px solid var(--grid);font-size:12.5px;color:var(--ink2)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+
+section{padding:56px 0 8px}
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.sh h2{font-size:clamp(26px,3.4vw,38px);letter-spacing:-.03em;font-weight:800}
+.sh p{color:var(--ink2);max-width:52ch;line-height:1.5}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:var(--paper2);border:1px solid var(--grid2);border-radius:var(--r);padding:18px 18px 16px;cursor:pointer;position:relative;transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s,border-color .25s;text-align:left;font:inherit;color:inherit;width:100%}
+.card:hover{transform:translateY(-3px);box-shadow:var(--sh)}
+.card:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.card.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink),var(--sh)}
+.card .tag{font-family:var(--mono);font-size:10px;color:var(--ink3);letter-spacing:.06em}
+.card h3{font-size:20px;letter-spacing:-.02em;margin:6px 0 8px}
+.card p{font-size:14px;line-height:1.55;color:var(--ink2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{font-family:var(--mono);font-size:10px;padding:4px 8px;border-radius:999px;border:1px solid var(--grid2);color:var(--ink2);background:#fff}
+.chip.y{border-color:rgba(31,157,107,.4);color:#14724d;background:#eaf7f1}
+.chip.n{border-color:rgba(217,65,47,.35);color:#a8301f;background:#fdf0ed}
+.card .now{position:absolute;top:14px;right:14px;font-family:var(--mono);font-size:9.5px;background:var(--ink);color:#fff;padding:3px 7px;border-radius:999px;opacity:0;transition:opacity .2s}
+.card.on .now{opacity:1}
+.how{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.how div{border-top:2px solid var(--ink);padding-top:12px}
+.how b{font-family:var(--mono);font-size:11px;color:var(--path)}
+.how h4{font-size:16px;margin:4px 0 6px}
+.how p{font-size:14px;color:var(--ink2);line-height:1.5}
+footer{padding:56px 0 34px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;color:var(--ink3)}
+footer a{color:var(--ink2)}
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;gap:12px}
+  .cards{grid-template-columns:1fr 1fr}
+  .how{grid-template-columns:1fr 1fr}
+  .stats{grid-template-columns:repeat(3,1fr)}
+  .stat:nth-child(3){border-right:0}
+  .stat:nth-child(n+4){border-top:1px solid var(--grid)}
+}
+@media (max-width:600px){
+  body:before{left:14px}
+  .wrap{padding:0 12px}
+  nav.links{display:none}
+  .hero{padding:16px 0 14px}
+  .hero p{font-size:15px}
+  .bar{padding:12px;gap:10px}
+  .bar .field{flex:1 1 44%}
+  .bar .field select{width:100%}
+  .grp.actions{width:100%}
+  .grp.actions .btn{flex:1}
+  .grp.actions .btn.primary{flex:1 1 100%}
+  .seg{flex-wrap:wrap}
+  .seg button{padding:7px 9px;font-size:12px}
+  .stage{padding:8px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stat{border-right:1px solid var(--grid)!important;border-top:1px solid var(--grid)}
+  .stat:nth-child(-n+2){border-top:0}
+  .stat:nth-child(2n){border-right:0!important}
+  .stat:last-child{grid-column:1/-1}
+  .stat b{font-size:17px}
+  .cards,.how{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="#lab" aria-label="Wayfinder home">
+    <svg viewBox="0 0 38 38" aria-hidden="true"><rect x=".5" y=".5" width="37" height="37" rx="9" fill="#fff" stroke="#bccfe2"/><path d="M10 28h9v-9h9v-9" fill="none" stroke="#ff6b3d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="28" r="3.5" fill="#1f9d6b"/><circle cx="28" cy="10" r="3.5" fill="#d9412f"/></svg>
+    <span><b>Wayfinder</b><small>Pathfinding lab · Build 080</small></span>
+  </a>
+  <nav class="links" aria-label="Sections">
+    <a href="#lab">Lab</a><a href="#algorithms">Algorithms</a><a href="#how">How to use</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <h1>Watch a computer <em>find its way.</em></h1>
+  <p>Sketch walls on graph paper, drop heavy terrain, then let six search strategies race from <b style="color:var(--start)">start</b> to <b style="color:var(--end)">goal</b>. Drag to draw · hold <span class="kbd">Shift</span> for weights · drag the dots to move them.</p>
+</div>
+
+<div class="lab" id="lab">
+  <div class="bar">
+    <div class="field"><label for="algo">Algorithm</label>
+      <select id="algo">
+        <option value="astar">A* search</option>
+        <option value="dijkstra">Dijkstra</option>
+        <option value="bfs">Breadth-first</option>
+        <option value="dfs">Depth-first</option>
+        <option value="greedy">Greedy best-first</option>
+      </select></div>
+    <div class="field"><label for="heur">Heuristic</label>
+      <select id="heur"><option value="manhattan">Manhattan</option><option value="euclid">Euclidean</option></select></div>
+    <div class="field"><span class="lbl">Speed</span>
+      <div class="seg" id="speed" role="group" aria-label="Speed">
+        <button data-v="slow">Slow</button><button data-v="med">Med</button><button data-v="fast">Fast</button><button data-v="instant">Instant</button>
+      </div></div>
+    <div class="field"><span class="lbl">Draw tool</span>
+      <div class="seg" id="tool" role="group" aria-label="Drawing tool">
+        <button data-v="wall"><span class="sw" style="background:var(--ink)"></span>Wall</button>
+        <button data-v="weight"><span class="sw" style="background:var(--weight);border-radius:50%"></span>Weight</button>
+        <button data-v="erase"><span class="sw" style="background:#fff;border:1px solid var(--grid2)"></span>Erase</button>
+      </div></div>
+  </div>
+  <div class="bar">
+    <div class="grp actions">
+      <button class="btn primary" id="run"><span class="dot"></span><span id="runLbl">Visualize A*</span></button>
+      <div class="field"><label for="mazeType">Maze</label>
+        <select id="mazeType"><option value="division">Recursive division</option><option value="random">Random walls</option><option value="weights">Random weights</option></select></div>
+      <button class="btn" id="maze">Generate</button>
+      <span class="spacer"></span>
+      <button class="btn" id="clearPath">Clear path</button>
+      <button class="btn" id="clearWalls">Clear board</button>
+    </div>
+  </div>
+  <div class="stage">
+    <canvas id="board" aria-label="Pathfinding grid. Drag to draw walls."></canvas>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+  <div class="stats" aria-live="polite">
+    <div class="stat"><span class="lbl">Visited</span><b id="sVisited">—</b></div>
+    <div class="stat"><span class="lbl">Path length</span><b id="sLen">—</b></div>
+    <div class="stat"><span class="lbl">Path cost</span><b id="sCost">—</b></div>
+    <div class="stat"><span class="lbl">Compute</span><b id="sMs">—</b></div>
+    <div class="stat"><span class="lbl">Shortest?</span><b id="sOpt">—</b></div>
+  </div>
+  <div class="legend">
+    <span><i style="background:var(--start);border-radius:50%"></i>Start</span>
+    <span><i style="background:var(--end);border-radius:50%"></i>Goal</span>
+    <span><i style="background:var(--ink)"></i>Wall</span>
+    <span><i style="background:#f3e3c2;box-shadow:inset 0 0 0 4px #f3e3c2,inset 0 0 0 8px var(--weight)"></i>Weight (cost 5)</span>
+    <span><i style="background:var(--fresh)"></i>Frontier</span>
+    <span><i style="background:var(--visit)"></i>Visited</span>
+    <span><i style="background:var(--path)"></i>Path</span>
+  </div>
+</div>
+
+<section id="algorithms">
+  <div class="sh"><h2>Six ways to search</h2><p>Tap a card to load that algorithm. Weights only matter to the ones that count cost.</p></div>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section id="how">
+  <div class="sh"><h2>How to use the lab</h2></div>
+  <div class="how">
+    <div><b>01</b><h4>Draw</h4><p>Drag across the grid to lay walls. Start on a wall to erase instead. On phones, pick a tool above the grid.</p></div>
+    <div><b>02</b><h4>Add terrain</h4><p>Hold Shift (or choose Weight) to paint cost-5 cells: mud the cost-aware searches try to avoid.</p></div>
+    <div><b>03</b><h4>Run</h4><p>Press Visualize. Gold is the frontier, blue is explored, orange is the final route.</p></div>
+    <div><b>04</b><h4>Tweak live</h4><p>After a run, drag the start or goal: the path re-solves instantly so you can feel each algorithm's habits.</p></div>
+  </div>
+</section>
+
+<footer>
+  <span>Wayfinder · a pathfinding explainer</span>
+  <span>Build 080 / 100 · Concept build · 100 Builds Dare · <a href="#lab">Back to the lab ↑</a></span>
+</footer>
+</div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ALGOS={
+  astar:{name:'A* search',tag:'WEIGHTED · HEURISTIC',weighted:true,opt:true,desc:'Ranks cells by cost so far plus an estimate of what remains. Explores far less than Dijkstra and still finds the cheapest route, provided the estimate never overshoots.',chips:['Shortest path ✓','Uses weights','f = g + h']},
+  dijkstra:{name:'Dijkstra',tag:'WEIGHTED · UNINFORMED',weighted:true,opt:true,desc:'Grows outward in rings of equal cost, always expanding the cheapest cell next. Guaranteed cheapest route, but has no idea where the goal is, so it explores widely.',chips:['Shortest path ✓','Uses weights','Priority queue']},
+  bfs:{name:'Breadth-first',tag:'UNWEIGHTED',weighted:false,opt:true,desc:'Explores layer by layer with a simple queue. Finds the path with the fewest steps, but ignores weights, so it may march straight through mud.',chips:['Fewest steps ✓','Ignores weights','FIFO queue']},
+  dfs:{name:'Depth-first',tag:'UNWEIGHTED',weighted:false,opt:false,desc:'Dives down one corridor as far as it can, backtracking only at dead ends. Cheap on memory, entertaining to watch, and usually wildly far from optimal.',chips:['No guarantee ✗','Ignores weights','LIFO stack']},
+  greedy:{name:'Greedy best-first',tag:'HEURISTIC ONLY',weighted:true,opt:false,desc:'Always steps toward whichever cell looks closest to the goal, ignoring the cost already paid. Very fast in open space, easily fooled by walls.',chips:['No guarantee ✗','Sees weights in cost','h only']},
+  astarE:null
+};
+const cardOrder=['astar','dijkstra','bfs','dfs','greedy'];
+// Extra explainer card for heuristics
+const cardsEl=$('#cards');
+cardOrder.forEach(k=>{const a=ALGOS[k];const c=document.createElement('button');c.className='card';c.dataset.k=k;
+  c.innerHTML=`<span class="now">LOADED</span><span class="tag">${a.tag}</span><h3>${a.name}</h3><p>${a.desc}</p><div class="chips">${a.chips.map(x=>`<span class="chip ${x.includes('✓')?'y':x.includes('✗')?'n':''}">${x}</span>`).join('')}</div>`;
+  c.onclick=()=>{setAlgo(k);document.getElementById('lab').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});};
+  cardsEl.appendChild(c);});
+const hc=document.createElement('button');hc.className='card';hc.dataset.k='heur';
+hc.innerHTML=`<span class="tag">A* HEURISTICS</span><h3>Manhattan vs Euclidean</h3><p>Manhattan counts blocks (|dx|+|dy|), a perfect fit for four-way moves. Euclidean measures the straight line: still admissible, but a looser guess, so A* explores a little more.</p><div class="chips"><span class="chip y">Both admissible ✓</span><span class="chip">Tap to toggle</span></div>`;
+hc.onclick=()=>{setAlgo('astar');heurSel.value=heurSel.value==='manhattan'?'euclid':'manhattan';save();toast('A* heuristic: '+(heurSel.value==='manhattan'?'Manhattan':'Euclidean'));if(result)resolveInstant();};
+cardsEl.appendChild(hc);
+
+// ---------- state ----------
+const cv=$('#board'),ctx=cv.getContext('2d');
+let COLS=0,ROWS=0,CS=24,N=0;
+let wall,weight,wallT,visT,pathT,startI,endI;
+let result=null,anim=null,editGen=0;
+const algoSel=$('#algo'),heurSel=$('#heur');
+let speed='med',tool='wall';
+const store=JSON.parse(localStorage.getItem('wayfinder080')||'{}');
+if(store.algo&&ALGOS[store.algo])algoSel.value=store.algo;
+if(store.heur)heurSel.value=store.heur;
+if(store.speed)speed=store.speed;
+function save(){localStorage.setItem('wayfinder080',JSON.stringify({algo:algoSel.value,heur:heurSel.value,speed}));}
+
+function dims(){
+  const w=cv.parentElement.clientWidth-(innerWidth<600?16:28);
+  CS=innerWidth<600?Math.max(16,Math.floor(w/21)):innerWidth<900?22:25;
+  let c=Math.floor(w/CS);if(c%2===0)c--;
+  let r=innerWidth<600?25:innerWidth<900?23:23;if(r%2===0)r--;
+  return [c,r,w];
+}
+function build(keep){
+  const [c,r,w]=dims();
+  const old=keep&&N?{wall,weight,COLS,ROWS,s:startI,e:endI}:null;
+  if(old&&c===COLS&&r===ROWS){size(w);return;}
+  COLS=c;ROWS=r;N=c*r;
+  wall=new Uint8Array(N);weight=new Uint8Array(N).fill(1);wallT=new Float64Array(N);
+  visT=new Float64Array(N).fill(-1);pathT=new Float64Array(N).fill(-1);
+  const mid=(ROWS>>1)|1;
+  startI=idx(mid,Math.max(1,Math.floor(COLS*.2))|1);endI=idx(mid,Math.min(COLS-2,Math.floor(COLS*.8))|1);
+  if(old){for(let y=0;y<Math.min(ROWS,old.ROWS);y++)for(let x=0;x<Math.min(COLS,old.COLS);x++){const o=y*old.COLS+x;wall[idx(y,x)]=old.wall[o];weight[idx(y,x)]=old.weight[o];}
+    wall[startI]=wall[endI]=0;}
+  result=null;anim=null;resetStats();size(w);
+}
+function size(w){
+  const dpr=Math.min(devicePixelRatio||1,2);
+  const W=COLS*CS,H=ROWS*CS;
+  cv.style.width=W+'px';cv.style.height=H+'px';cv.style.margin='0 auto';
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+  kick();
+}
+const idx=(r,c)=>r*COLS+c;
+const rc=i=>[Math.floor(i/COLS),i%COLS];
+
+// ---------- algorithms ----------
+function neighbors(i,out){out.length=0;const r=Math.floor(i/COLS),c=i-r*COLS;
+  if(r>0)out.push(i-COLS);if(c<COLS-1)out.push(i+1);if(r<ROWS-1)out.push(i+COLS);if(c>0)out.push(i-1);return out;}
+function heur(i,j,kind){const[a,b]=rc(i),[c,d]=rc(j);const dx=Math.abs(b-d),dy=Math.abs(a-c);return kind==='euclid'?Math.hypot(dx,dy):dx+dy;}
+class Heap{constructor(){this.k=[];this.v=[];}
+  push(v,k){const K=this.k,V=this.v;let i=K.length;K.push(k);V.push(v);while(i>0){const p=(i-1)>>1;if(K[p]<=k)break;K[i]=K[p];V[i]=V[p];i=p;}K[i]=k;V[i]=v;}
+  pop(){const K=this.k,V=this.v,top=V[0],lk=K.pop(),lv=V.pop();const n=K.length;if(n){let i=0;while(true){let l=2*i+1,r=l+1,m=i,mk=lk;if(l<n&&K[l]<mk){m=l;mk=K[l];}if(r<n&&K[r]<mk){m=r;mk=K[r];}if(m===i)break;K[i]=K[m];V[i]=V[m];i=m;}K[i]=lk;V[i]=lv;}return top;}
+  get size(){return this.k.length;}}
+function solve(algo,hk){
+  const prev=new Int32Array(N).fill(-1),seen=new Uint8Array(N),visited=[],nb=[];
+  const g=new Float64Array(N).fill(Infinity);let found=false;
+  if(algo==='bfs'){const q=[startI];let h=0;seen[startI]=1;
+    while(h<q.length){const u=q[h++];visited.push(u);if(u===endI){found=true;break;}
+      for(const v of neighbors(u,nb))if(!seen[v]&&!wall[v]){seen[v]=1;prev[v]=u;q.push(v);}}}
+  else if(algo==='dfs'){const st=[startI];
+    while(st.length){const u=st.pop();if(seen[u])continue;seen[u]=1;visited.push(u);if(u===endI){found=true;break;}
+      const ns=neighbors(u,nb).slice().reverse();for(const v of ns)if(!seen[v]&&!wall[v]){prev[v]=u;st.push(v);}}}
+  else{const H=new Heap();g[startI]=0;H.push(startI,algo==='dijkstra'?0:heur(startI,endI,hk));let tie=0;
+    while(H.size){const u=H.pop();if(seen[u])continue;seen[u]=1;visited.push(u);if(u===endI){found=true;break;}
+      for(const v of neighbors(u,nb)){if(wall[v]||seen[v])continue;const ng=g[u]+weight[v];
+        if(algo==='greedy'){if(g[v]===Infinity){g[v]=ng;prev[v]=u;H.push(v,heur(v,endI,hk)+(tie++)*1e-9);}}
+        else if(ng<g[v]){g[v]=ng;prev[v]=u;const h=algo==='astar'?heur(v,endI,hk):0;H.push(v,ng+h*(1+1e-6)+(tie++)*1e-12);}}}}
+  const path=[];let cost=0;
+  if(found){for(let u=endI;u!==-1;u=prev[u])path.push(u);path.reverse();for(let k=1;k<path.length;k++)cost+=weight[path[k]];}
+  return{visited,path,cost,found};
+}
+
+// ---------- run / animate ----------
+const RATE={slow:28,med:110,fast:420};
+const runBtn=$('#run'),runLbl=$('#runLbl');
+function label(){const a=algoSel.value;runLbl.textContent=anim?'Stop':'Visualize '+(a==='astar'?'A*':ALGOS[a].name.replace(' search',''));
+  runBtn.classList.toggle('busy',!!anim);heurSel.disabled=!(a==='astar'||a==='greedy');
+  document.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',c.dataset.k===a));}
+function setAlgo(a){algoSel.value=a;save();label();if(result&&!anim)resolveInstant();}
+function clearPath(){visT.fill(-1);pathT.fill(-1);result=null;anim=null;label();resetStats();kick();}
+function resetStats(){['sVisited','sLen','sCost','sMs','sOpt'].forEach(id=>{const e=$('#'+id);e.textContent='—';e.className='';});}
+function run(){
+  if(anim){anim=null;label();toast('Stopped');return;}
+  visT.fill(-1);pathT.fill(-1);
+  const t0=performance.now();const r=solve(algoSel.value,heurSel.value);const ms=performance.now()-t0;
+  result={...r,ms,algo:algoSel.value};
+  if(speed==='instant'||RM){paintInstant(true);finish();return;}
+  anim={i:0,p:0,last:performance.now(),phase:'visit'};label();
+  $('#sVisited').textContent='0';$('#sMs').textContent=ms.toFixed(2)+' ms';kick();
+}
+function paintInstant(fade){const now=performance.now();result.visited.forEach((u,k)=>visT[u]=fade?now-700+Math.min(k,500)*1.2:now-5000);
+  result.path.forEach((u,k)=>pathT[u]=fade?now-400+k*6:now-5000);}
+function resolveInstant(){if(anim)return;const t0=performance.now();const r=solve(algoSel.value,heurSel.value);
+  result={...r,ms:performance.now()-t0,algo:algoSel.value};visT.fill(-1);pathT.fill(-1);
+  const now=performance.now();r.visited.forEach(u=>visT[u]=now-5000);r.path.forEach(u=>pathT[u]=now-5000);finish(true);kick();}
+function finish(quiet){anim=null;label();const r=result,a=ALGOS[r.algo];
+  $('#sVisited').textContent=r.visited.length;$('#sMs').textContent=r.ms.toFixed(2)+' ms';
+  if(r.found){$('#sLen').textContent=(r.path.length-1)+' steps';$('#sCost').textContent=r.cost;
+    const o=$('#sOpt');const best=a.weighted&&a.opt?true:(r.algo==='bfs'?'steps':false);
+    o.textContent=best===true?'Guaranteed':best==='steps'?'Fewest steps':'Not guaranteed';o.className=best?'ok':'no';
+    if(!quiet)toast(`${a.name}: ${r.path.length-1} steps, cost ${r.cost}`);}
+  else{$('#sLen').textContent='No path';$('#sLen').className='no';$('#sCost').textContent='∞';$('#sOpt').textContent='—';if(!quiet)toast('No route: the goal is walled off');}
+  kick();}
+function step(now){
+  if(!anim||!result)return;
+  const dt=Math.min(100,now-anim.last);anim.last=now;
+  if(anim.phase==='visit'){anim.p+=RATE[speed]*dt/1000;const n=Math.floor(anim.p);
+    while(anim.i<n&&anim.i<result.visited.length){visT[result.visited[anim.i]]=now;anim.i++;}
+    $('#sVisited').textContent=anim.i;
+    if(anim.i>=result.visited.length){anim.phase='path';anim.p=0;anim.i=0;}}
+  else{anim.p+=Math.max(24,RATE[speed]*.35)*dt/1000;const n=Math.floor(anim.p);
+    while(anim.i<n&&anim.i<result.path.length){pathT[result.path[anim.i]]=now;anim.i++;}
+    if(anim.i>=result.path.length)finish();}
+}
+
+// ---------- mazes ----------
+function maze(type){
+  anim=null;visT.fill(-1);pathT.fill(-1);result=null;resetStats();
+  const now=performance.now();const order=[];
+  if(type==='weights'){weight.fill(1);for(let i=0;i<N;i++)if(!wall[i]&&i!==startI&&i!==endI&&Math.random()<.3){weight[i]=5;order.push(i);}}
+  else{wall.fill(0);weight.fill(1);
+    if(type==='random'){for(let i=0;i<N;i++)if(Math.random()<.28)order.push(i);}
+    else{
+      for(let c=0;c<COLS;c++)order.push(idx(0,c));for(let r=1;r<ROWS;r++)order.push(idx(r,COLS-1));
+      for(let c=COLS-2;c>=0;c--)order.push(idx(ROWS-1,c));for(let r=ROWS-2;r>0;r--)order.push(idx(r,0));
+      divide(1,ROWS-2,1,COLS-2,order);}
+    order.forEach(i=>{if(i!==startI&&i!==endI)wall[i]=1;});}
+  const dur=RM?0:Math.min(1400,order.length*3.2);
+  order.forEach((i,k)=>wallT[i]=now+(dur*k/order.length));
+  label();kick();toast(type==='division'?'Recursive division maze':type==='random'?'Random walls (28%)':'Random weights (30%)');
+}
+function divide(top,bot,left,right,out){
+  const h=bot-top+1,w=right-left+1;if(h<3&&w<3)return;
+  const horiz=h>w?true:w>h?false:Math.random()<.5;
+  const evens=(a,b)=>{const xs=[];for(let i=a;i<=b;i++)if(i%2===0)xs.push(i);return xs;};
+  const odds=(a,b)=>{const xs=[];for(let i=a;i<=b;i++)if(i%2===1)xs.push(i);return xs;};
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  if(horiz){const rows=evens(top+1,bot-1);if(!rows.length)return;const r=pick(rows),gap=pick(odds(left,right));
+    for(let c=left;c<=right;c++)if(c!==gap)out.push(idx(r,c));
+    divide(top,r-1,left,right,out);divide(r+1,bot,left,right,out);}
+  else{const cols=evens(left+1,right-1);if(!cols.length)return;const c=pick(cols),gap=pick(odds(top,bot));
+    for(let r=top;r<=bot;r++)if(r!==gap)out.push(idx(r,c));
+    divide(top,bot,left,c-1,out);divide(top,bot,c+1,right,out);}
+}
+
+// ---------- drawing ----------
+const C={paper:'#fffefa',grid:'#dde7f1',grid2:'#c3d4e6',ink:'#1a2330',visit:[169,219,230],fresh:[255,210,94],path:'#ff6b3d',start:'#1f9d6b',end:'#d9412f',weight:'#b07a1f',wfill:'#f6e9cc'};
+const ease=t=>1-Math.pow(1-t,3);
+let rafId=0;
+function kick(){if(!rafId)rafId=requestAnimationFrame(frame);}
+function frame(now){rafId=0;step(now);const busy=draw(now);if(busy||anim)kick();}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h);}
+function draw(now){
+  const W=COLS*CS,H=ROWS*CS;let busy=false;
+  ctx.fillStyle=C.paper;ctx.fillRect(0,0,W,H);
+  // grid
+  ctx.lineWidth=1;ctx.strokeStyle=C.grid;ctx.beginPath();
+  for(let c=1;c<COLS;c++){ctx.moveTo(c*CS+.5,0);ctx.lineTo(c*CS+.5,H);}for(let r=1;r<ROWS;r++){ctx.moveTo(0,r*CS+.5);ctx.lineTo(W,r*CS+.5);}ctx.stroke();
+  ctx.strokeStyle=C.grid2;ctx.beginPath();
+  for(let c=5;c<COLS;c+=5){ctx.moveTo(c*CS+.5,0);ctx.lineTo(c*CS+.5,H);}for(let r=5;r<ROWS;r+=5){ctx.moveTo(0,r*CS+.5);ctx.lineTo(W,r*CS+.5);}ctx.stroke();
+  for(let i=0;i<N;i++){
+    const r=(i/COLS)|0,c=i-r*COLS,x=c*CS,y=r*CS;
+    if(weight[i]>1&&!wall[i]){ctx.fillStyle=C.wfill;ctx.fillRect(x+1,y+1,CS-1,CS-1);}
+    const vt=visT[i];
+    if(vt>=0){const t=(now-vt)/650;
+      if(t<1){busy=true;const e=ease(Math.max(0,t));const col=C.fresh.map((f,k)=>Math.round(f+(C.visit[k]-f)*e));
+        ctx.fillStyle=`rgb(${col})`;const s=(CS-1)*(.25+.75*e);const o=(CS-s)/2;rr(x+o+.5,y+o+.5,s,s,Math.max(2,s*.5*(1-e)));ctx.fill();}
+      else{ctx.fillStyle=`rgb(${C.visit})`;ctx.fillRect(x+1,y+1,CS-1,CS-1);}}
+    if(weight[i]>1&&!wall[i]){ctx.strokeStyle=C.weight;ctx.lineWidth=Math.max(1.5,CS*.08);ctx.beginPath();ctx.arc(x+CS/2+.5,y+CS/2+.5,CS*.24,0,Math.PI*2);ctx.stroke();
+      ctx.fillStyle=C.weight;ctx.beginPath();ctx.arc(x+CS/2+.5,y+CS/2+.5,CS*.08,0,Math.PI*2);ctx.fill();}
+    const pt=pathT[i];
+    if(pt>=0){const t=Math.min(1,(now-pt)/380);if(t<1)busy=true;const e=ease(Math.max(0,t));
+      ctx.fillStyle='#ffd8c6';ctx.globalAlpha=e;ctx.fillRect(x+1,y+1,CS-1,CS-1);ctx.globalAlpha=1;}
+    if(wall[i]){const t=(now-wallT[i])/300;if(t<1)busy=true;if(t>0){const e=t>=1?1:1-Math.pow(1-t,3)*(1-t*.3);const s=Math.min(CS+1,(CS+1)*e*(t<1?1.08-.08*t:1));const o=(CS+1-s)/2;
+      ctx.fillStyle=C.ink;rr(x+o,y+o,s,s,t<1?3:1.5);ctx.fill();}}
+  }
+  // path line
+  if(result&&result.found){const pts=result.path.filter(u=>pathT[u]>=0&&now>=pathT[u]);
+    if(pts.length>1){ctx.strokeStyle=C.path;ctx.lineWidth=Math.max(3,CS*.2);ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();
+      pts.forEach((u,k)=>{const[r,c]=rc(u);const px=c*CS+CS/2+.5,py=r*CS+CS/2+.5;k?ctx.lineTo(px,py):ctx.moveTo(px,py);});ctx.stroke();}}
+  // start / end
+  drawNode(startI,C.start,'S',now);drawNode(endI,C.end,'G',now);
+  return busy;
+}
+function drawNode(i,col,ch,now){const[r,c]=rc(i);const x=c*CS+CS/2+.5,y=r*CS+CS/2+.5;const R=CS*.42;
+  ctx.fillStyle='rgba(26,35,48,.18)';ctx.beginPath();ctx.arc(x,y+1.5,R,0,7);ctx.fill();
+  ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,R,0,7);ctx.fill();
+  ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(1.5,CS*.08);ctx.beginPath();ctx.arc(x,y,R*.62,0,7);ctx.stroke();
+  if(drag&&drag.mode===ch){ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,R*1.45,0,7);ctx.stroke();}}
+
+// ---------- input ----------
+let drag=null;
+function cellAt(e){const b=cv.getBoundingClientRect();const c=Math.floor((e.clientX-b.left)/CS),r=Math.floor((e.clientY-b.top)/CS);
+  if(c<0||r<0||c>=COLS||r>=ROWS)return-1;return idx(r,c);}
+function edited(){editGen++;if(anim){anim=null;visT.fill(-1);pathT.fill(-1);result=null;resetStats();label();}else if(result)resolveInstant();kick();}
+function apply(i){if(i<0||i===startI||i===endI)return;const m=drag.mode;const now=performance.now();
+  if(m==='wall'){if(!wall[i]){wall[i]=1;weight[i]=1;wallT[i]=now;}}
+  else if(m==='unwall'){wall[i]=0;}
+  else if(m==='weight'){if(!wall[i])weight[i]=5;}
+  else if(m==='unweight'){weight[i]=1;}
+  else if(m==='erase'){wall[i]=0;weight[i]=1;}}
+function line(a,b,fn){let[y0,x0]=rc(a);const[y1,x1]=rc(b);const dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let err=dx+dy;
+  while(true){fn(idx(y0,x0));if(x0===x1&&y0===y1)break;const e2=2*err;if(e2>=dy){err+=dy;x0+=sx;}if(e2<=dx){err+=dx;y0+=sy;}}}
+cv.addEventListener('pointerdown',e=>{const i=cellAt(e);if(i<0)return;cv.setPointerCapture(e.pointerId);e.preventDefault();
+  if(i===startI)drag={mode:'S',last:i};else if(i===endI)drag={mode:'G',last:i};
+  else{let t=e.shiftKey?'weight':tool;let m=t==='wall'?(wall[i]?'unwall':'wall'):t==='weight'?(weight[i]>1?'unweight':'weight'):'erase';drag={mode:m,last:i};apply(i);edited();}
+  kick();});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const i=cellAt(e);if(i<0||i===drag.last)return;
+  if(drag.mode==='S'||drag.mode==='G'){if(wall[i]||i===startI||i===endI)return;if(drag.mode==='S')startI=i;else endI=i;drag.last=i;edited();return;}
+  line(drag.last,i,apply);drag.last=i;edited();});
+const up=()=>{if(drag){drag=null;kick();}};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+
+// ---------- ui ----------
+function segInit(id,get,set){const el=$(id);const sync=()=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===get()));
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);sync();});sync();}
+segInit('#speed',()=>speed,v=>{speed=v;save();if(v==='instant'&&anim){paintInstant(false);finish();}});
+segInit('#tool',()=>tool,v=>{tool=v;toast(v==='wall'?'Drawing walls':v==='weight'?'Painting weights (cost 5)':'Eraser');});
+algoSel.onchange=()=>setAlgo(algoSel.value);
+heurSel.onchange=()=>{save();if(result&&!anim)resolveInstant();};
+runBtn.onclick=run;
+$('#maze').onclick=()=>maze($('#mazeType').value);
+$('#clearPath').onclick=()=>{clearPath();toast('Path cleared');};
+$('#clearWalls').onclick=()=>{wall.fill(0);weight.fill(1);clearPath();toast('Board cleared');};
+addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;if(e.key==='Enter'&&document.activeElement===document.body){run();}});
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600);}
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>build(true),150);});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(anim)anim.last=performance.now();kick();}});
+
+build(false);label();
+// a gentle starter scene so the board isn't empty
+(function seed(){const mid=(ROWS>>1)|1;const cx=Math.floor(COLS/2);const now=performance.now();
+  for(let r=2;r<ROWS-2;r++){if(Math.abs(r-mid)>1){const i=idx(r,cx);wall[i]=1;wallT[i]=now+r*25;}}
+  for(let r=mid-3;r<=mid+3;r++)for(let c=cx-4;c<=cx-2;c++){const i=idx(r,c);if(i!==startI&&i!==endI&&!wall[i])weight[i]=5;}
+  kick();})();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Arbor — an L-system forest</title>
+<meta name="description" content="Grow 3D trees from L-system grammars: oak, pine, willow, bush or your own rules. Watch each generation grow, feel the wind, plant a forest and turn the seasons.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e9ecdf'/%3E%3Cpath d='M32 56V30M32 40l-10-9M32 34l9-8M22 31l-5-7M41 26l4-8' stroke='%236b513e' stroke-width='3.4' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='17' cy='22' r='6' fill='%237fa35a'/%3E%3Ccircle cx='45' cy='16' r='7' fill='%234f7a3a'/%3E%3Ccircle cx='31' cy='20' r='8' fill='%23a3bf6a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,700;1,500;1,700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --mist:#e3e8da; --paper:#f5f3ec; --paper2:#ecebe2; --ink:#1f2a22; --mute:#66705f; --rule:#d5d7c8;
+  --moss:#4c6a38; --moss-d:#38512a; --bark:#6b513e; --sun:#d9a441; --warn:#a2462a;
+  --ease:cubic-bezier(.22,.8,.24,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Alegreya Sans',system-ui,sans-serif;color:var(--ink);background:var(--mist);overflow:hidden;
+  display:grid;grid-template-columns:1fr 360px;height:100dvh}
+.stage{position:relative;min-height:0;overflow:hidden}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
+.title{position:absolute;left:28px;top:24px;pointer-events:none;max-width:min(520px,80%)}
+.title h1{font-family:'Alegreya',serif;font-style:italic;font-weight:700;font-size:56px;line-height:.9;letter-spacing:-1px;color:var(--ink)}
+.title p{margin-top:8px;font-size:15px;color:var(--mute);letter-spacing:.01em}
+.rule{position:absolute;left:28px;bottom:22px;right:28px;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:500 13px/1.4 'Alegreya Sans';color:var(--mute)}
+.rule code{font-family:ui-monospace,'SFMono-Regular',Menlo,monospace;font-size:12px;color:var(--ink);background:rgba(245,243,236,.7);padding:2px 6px;border-radius:5px;word-break:break-all}
+.pan{background:var(--paper);border-left:1px solid var(--rule);overflow-y:auto;overscroll-behavior:contain;
+  background-image:repeating-linear-gradient(180deg,transparent 0 31px,rgba(76,106,56,.06) 31px 32px)}
+.sec{padding:18px 22px;border-bottom:1px solid var(--rule)}
+.sec h2{font:700 11px/1 'Alegreya Sans';letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline}
+.sec h2 span{letter-spacing:.02em;text-transform:none;font-weight:500;font-size:12px}
+.presets{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.presets button,.seasons button{font:500 14px/1.1 'Alegreya',serif;color:var(--ink);background:transparent;border:1px solid var(--rule);border-radius:10px;padding:9px 2px 8px;cursor:pointer;transition:background .25s var(--ease),border-color .25s,color .25s,transform .2s var(--ease)}
+.presets button svg{display:block;margin:0 auto 4px;width:22px;height:22px}
+.presets button:hover,.seasons button:hover{border-color:var(--moss);transform:translateY(-1px)}
+.presets button[aria-pressed="true"],.seasons button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+.gen{display:flex;align-items:center;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.gen .dot{width:26px;height:26px;border-radius:50%;border:1px solid var(--rule);background:transparent;font:700 12px/1 'Alegreya Sans';color:var(--mute);cursor:pointer;transition:.25s var(--ease)}
+.gen .dot.on{background:var(--moss);border-color:var(--moss);color:#fff}
+.gen .dot.cur{box-shadow:0 0 0 3px rgba(76,106,56,.25)}
+.gen .dot:disabled{opacity:.35;cursor:not-allowed}
+.row{display:flex;gap:8px}
+.btn{font:700 15px/1 'Alegreya Sans';border-radius:12px;padding:13px 16px;cursor:pointer;border:1px solid var(--ink);background:transparent;color:var(--ink);transition:transform .2s var(--ease),background .2s,color .2s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--moss);border-color:var(--moss);color:#fff;flex:1}
+.btn.primary:hover{background:var(--moss-d)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.sl{display:grid;grid-template-columns:96px 1fr 44px;align-items:center;gap:10px;margin:9px 0;font-size:14px}
+.sl output{font-variant-numeric:tabular-nums;text-align:right;color:var(--mute);font-size:13px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:4px;background:var(--rule);cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--paper);border:2px solid var(--moss)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--paper);border:2px solid var(--moss)}
+.seasons{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.seasons button{font-size:15px;padding:10px 2px}
+.seasons button i{display:block;width:12px;height:12px;border-radius:50%;margin:0 auto 5px}
+.stats{font-size:13px;color:var(--mute);margin-top:10px;font-variant-numeric:tabular-nums}
+.warn{margin-top:10px;font-size:13.5px;line-height:1.35;color:var(--warn);background:rgba(162,70,42,.08);border-left:3px solid var(--warn);padding:8px 10px;border-radius:0 8px 8px 0}
+.warn[hidden]{display:none}
+details summary{cursor:pointer;font:700 11px/1 'Alegreya Sans';letter-spacing:.16em;text-transform:uppercase;color:var(--mute);list-style:none;display:flex;justify-content:space-between}
+details summary::after{content:'+';font-size:16px;letter-spacing:0}
+details[open] summary::after{content:'–'}
+details summary::-webkit-details-marker{display:none}
+.ed label{display:block;font-size:13px;color:var(--mute);margin:12px 0 5px}
+.ed input,.ed textarea{width:100%;font:13px/1.45 ui-monospace,'SFMono-Regular',Menlo,monospace;color:var(--ink);background:#fff;border:1px solid var(--rule);border-radius:8px;padding:8px 10px;resize:vertical}
+.ed textarea{min-height:84px}
+.ed .help{font-size:12.5px;color:var(--mute);line-height:1.45;margin-top:8px}
+.ed .help code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--paper2);padding:0 4px;border-radius:4px}
+.ed .err{font-size:13px;color:var(--warn);margin-top:8px;line-height:1.4}
+.ed .ok{font-size:13px;color:var(--moss);margin-top:8px}
+.ed .row{margin-top:10px}
+.foot{padding:16px 22px 22px;font-size:12px;color:var(--mute);line-height:1.5}
+.toast{position:absolute;left:50%;top:18px;transform:translate(-50%,-8px);opacity:0;background:var(--ink);color:var(--paper);font:500 14px/1.3 'Alegreya Sans';padding:9px 14px;border-radius:10px;transition:.35s var(--ease);pointer-events:none;max-width:86%;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:820px){
+  body{grid-template-columns:1fr;grid-template-rows:54dvh 46dvh}
+  .pan{border-left:0;border-top:1px solid var(--rule);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(31,42,34,.08)}
+  .title{left:18px;top:14px}
+  .title h1{font-size:40px}
+  .title p{font-size:13.5px;margin-top:4px}
+  .rule{left:18px;right:18px;bottom:10px;font-size:12px}
+  .sec{padding:14px 16px}
+  .sl{grid-template-columns:86px 1fr 40px}
+  .toast{top:auto;bottom:36px}
+  .title p{max-width:260px}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+  <canvas id="c" tabindex="0" aria-label="3D tree. Drag to orbit, pinch or scroll to zoom."></canvas>
+  <div class="title"><h1 id="tname">Oak</h1><p id="tsub">A tree written as a sentence, rewritten each generation.</p></div>
+  <div class="rule" id="rule"></div>
+  <div class="toast" id="toast" role="status"></div>
+</main>
+<aside class="pan" aria-label="Tree controls">
+  <section class="sec">
+    <h2>Specimen <span>Arbor · field notes</span></h2>
+    <div class="presets" id="presets">
+      <button data-preset="oak" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 22v-8M12 16l-4-3M12 15l4-3"/><path d="M5 11a4 4 0 0 1 3-6 4.5 4.5 0 0 1 8 0 4 4 0 0 1 3 6 4 4 0 0 1-4 3H9a4 4 0 0 1-4-3z"/></svg>Oak</button>
+      <button data-preset="pine" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2l-5 7h3l-4 6h4l-4 5h12l-4-5h4l-4-6h3z"/><path d="M12 20v3"/></svg>Pine</button>
+      <button data-preset="willow" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 22V9M12 9c-3-4-8-2-8 6M12 9c3-4 8-2 8 6M12 10c-2 0-4 3-4 8M12 10c2 0 4 3 4 8"/></svg>Willow</button>
+      <button data-preset="bush" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 20h18M5 20a4 4 0 0 1 1-6 5 5 0 0 1 6-4 5 5 0 0 1 6 4 4 4 0 0 1 1 6"/></svg>Bush</button>
+      <button data-preset="custom" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg>Yours</button>
+    </div>
+  </section>
+  <section class="sec">
+    <h2>Generation <span id="genlbl">4 of 6</span></h2>
+    <div class="gen" id="gens" aria-label="Jump to a generation"></div>
+    <div class="row">
+      <button class="btn primary" id="grow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 21V10M12 14c-4 0-6-3-6-7 4 0 6 3 6 7zM12 11c0-4 2-7 6-7 0 4-2 7-6 7z"/></svg><span>Grow a generation</span></button>
+      <button class="btn" id="seedling" title="Back to generation 1">Seedling</button>
+    </div>
+    <div class="warn" id="warn" hidden></div>
+    <p class="stats" id="stats">—</p>
+  </section>
+  <section class="sec">
+    <h2>Shape</h2>
+    <label class="sl">Branch angle <input type="range" id="angle" min="10" max="45" step="0.5"><output id="angleo"></output></label>
+    <label class="sl">Segment length <input type="range" id="len" min="0.5" max="1.6" step="0.05"><output id="leno"></output></label>
+    <label class="sl">Thickness <input type="range" id="thick" min="0.4" max="2" step="0.05"><output id="thicko"></output></label>
+    <label class="sl">Wind <input type="range" id="wind" min="0" max="1" step="0.05"><output id="windo"></output></label>
+  </section>
+  <section class="sec">
+    <h2>Season</h2>
+    <div class="seasons" id="seasons">
+      <button data-season="spring" aria-pressed="false"><i style="background:#f1b2c4"></i>Spring</button>
+      <button data-season="summer" aria-pressed="true"><i style="background:#4f8f35"></i>Summer</button>
+      <button data-season="autumn" aria-pressed="false"><i style="background:#d9752a"></i>Autumn</button>
+      <button data-season="winter" aria-pressed="false"><i style="background:#dfe6ea;box-shadow:inset 0 0 0 1px #b9c3c8"></i>Winter</button>
+    </div>
+  </section>
+  <section class="sec">
+    <h2>Forest <span id="forestlbl">one tree</span></h2>
+    <button class="btn" id="forest" style="width:100%" aria-pressed="false">Plant a forest around it</button>
+  </section>
+  <section class="sec">
+    <details id="edwrap">
+      <summary>Write your own grammar</summary>
+      <div class="ed">
+        <label for="axiom">Axiom (the seed)</label>
+        <input id="axiom" spellcheck="false" autocomplete="off" maxlength="30">
+        <label for="rules">Rules — one per line, like <code>X=F[+X]F</code></label>
+        <textarea id="rules" spellcheck="false" rows="4"></textarea>
+        <p class="help"><code>F</code> draw · <code>f</code> move · <code>+ -</code> turn · <code>&amp; ^</code> pitch · <code>/ \</code> roll · <code>|</code> about-face · <code>[ ]</code> branch · <code>!</code> thinner · <code>L</code> leaf. Other letters are placeholders that only rewrite.</p>
+        <div id="edmsg"></div>
+        <div class="row"><button class="btn primary" id="apply">Grow this grammar</button><button class="btn" id="example">Example</button></div>
+      </div>
+    </details>
+  </section>
+  <footer class="foot">Trees are grown live from Lindenmayer systems: every generation rewrites each symbol by its rule, then a 3D turtle draws the result. Your settings stay on this device.<br><br>Build 036 / 100 · Concept build · 100 Builds Dare</footer>
+</aside>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const small = Math.min(innerWidth, innerHeight) < 600 || innerWidth < 820;
+const SEG_CAP = small ? 3200 : 6500, LEAF_CAP = small ? 3500 : 6000, STR_CAP = 250000;
+const V3 = THREE.Vector3;
+
+/* ---------- presets ---------- */
+const PRESETS = {
+  oak: { name: 'Oak', sub: 'Broad crown, three-way forks rolled by 112°, leaves along every twig.',
+    axiom: 'FFFA', rules: { A: '!F[&FLA]/////[&FLA]///////[&FLA]' },
+    angle: 36, len: 1, thick: 1, iter: 6, max: 8, w: 0.2, taper: 0.97, lenDecay: 0.87, bw: 0.8, trop: [0, -1, 0], e: 0.05, leaf: 0.5, leafW: 0.3, cluster: 3, leafDepth: 1, ever: false, forestIter: 5 },
+  pine: { name: 'Pine', sub: 'Whorls of level branches; the oldest grow longest, so the cone draws itself.',
+    axiom: 'FFT', rules: { T: 'F[&&&&B]////[&&&&B]////[&&&&B]////[&&&&B]/T', B: 'F[-L][+L]LB' },
+    angle: 22, len: 0.75, thick: 1, iter: 9, max: 13, w: 0.11, bw: 0.4, taper: 0.97, lenDecay: 0.92, trop: [0, -1, 0], e: 0.08, leaf: 0.42, leafW: 0.1, cluster: 4, leafDepth: 1, ever: true, forestIter: 8 },
+  willow: { name: 'Willow', sub: 'Long whips pulled earthward by strong tropism, sweeping in the wind.',
+    axiom: 'FFFA', rules: { A: 'F[&&LFLA]/////[&&LFLA]///////[&&LFLA]', F: 'FL' },
+    angle: 26, len: 0.85, thick: 1, iter: 5, max: 6, w: 0.13, bw: 0.62, taper: 0.97, lenDecay: 0.94, trop: [0, -1, 0], e: 0.42, leaf: 0.42, leafW: 0.16, cluster: 2, leafDepth: 1, ever: false, forestIter: 4 },
+  bush: { name: 'Bush', sub: 'No trunk to speak of: branching from the ground, dense and round.',
+    axiom: 'A', rules: { A: '[&FL!A]/////[&FL!A]///////[&FL!A]', F: 'SF', S: 'FL' },
+    angle: 30, len: 0.55, thick: 1.2, iter: 5, max: 7, w: 0.07, taper: 0.98, lenDecay: 0.96, bw: 0.85, trop: [0, 1, 0], e: 0.04, leaf: 0.4, leafW: 0.3, cluster: 2, leafDepth: 0, ever: false, forestIter: 4 },
+  custom: { name: 'Yours', sub: 'Your own grammar, grown by the same turtle.',
+    axiom: 'X', rules: { X: 'F[&+XL]///[&-XL]///[&XL]FX', F: 'FF' },
+    angle: 24, len: 0.5, thick: 1, iter: 4, max: 7, w: 0.08, taper: 0.97, lenDecay: 0.95, trop: [0, -1, 0], e: 0.03, leaf: 0.4, leafW: 0.28, cluster: 2, leafDepth: 1, ever: false },
+};
+const EXAMPLE = { axiom: 'X', rules: 'X=F[&+XL]///[&-XL]///[&XL]FX\nF=FF' };
+
+const SEASONS = {
+  spring: { leaf: ['#93c457', '#bfdc79', '#f4b6c8'], ever: ['#2f5c33', '#43733d', '#7da653'], ground: '#a3bf78', bg: '#e8eedc', grow: 0.92, fall: 'petal' },
+  summer: { leaf: ['#2d6527', '#4a8a33', '#7fae45'], ever: ['#284f2c', '#386536', '#527c3e'], ground: '#809f56', bg: '#e0e7d4', grow: 1, fall: null },
+  autumn: { leaf: ['#b8401c', '#df8a2c', '#efc24b'], ever: ['#2a4e2d', '#375c34', '#58743e'], ground: '#b59a64', bg: '#eee3cf', grow: 1, fall: 'leaf' },
+  winter: { leaf: ['#8a7b66', '#9a8a70', '#b8a886'], ever: ['#2b4a35', '#55705b', '#e4ece8'], ground: '#eef0ec', bg: '#e5e9ec', grow: 0, fall: 'snow' },
+};
+
+/* ---------- state ---------- */
+const saved = JSON.parse(localStorage.getItem('arbor') || '{}');
+const state = Object.assign({ preset: 'oak', season: 'summer', wind: 0.45, custom: { axiom: EXAMPLE.axiom, rules: EXAMPLE.rules }, params: {} }, saved);
+const save = () => localStorage.setItem('arbor', JSON.stringify({ preset: state.preset, season: state.season, wind: state.wind, custom: state.custom, params: state.params }));
+
+/* ---------- renderer ---------- */
+const stage = $('#stage'), canvas = $('#c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !small, powerPreference: 'high-performance' });
+let pr = Math.min(devicePixelRatio || 1, 1.5);
+renderer.setPixelRatio(pr);
+const scene = new THREE.Scene();
+const bg = new THREE.Color(SEASONS[state.season].bg);
+renderer.setClearColor(bg); scene.fog = new THREE.Fog(bg.clone(), 22, 60);
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
+camera.position.set(9, 6, 12);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 3; controls.maxDistance = 70;
+controls.target.set(0, 3, 0); controls.autoRotate = !reduce; controls.autoRotateSpeed = 0.4;
+const hemi = new THREE.HemisphereLight(0xf4f7ea, 0x6f6a52, 1.25); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff1d6, 1.5); sun.position.set(6, 12, 5); scene.add(sun);
+
+/* shared uniforms */
+const U = { uTime: { value: 0 }, uWind: { value: state.wind } };
+function makeMat(kind, opts) {
+  const m = new THREE.MeshLambertMaterial({ color: kind === 'bark' ? 0x6b513e : 0xffffff, side: kind === 'leaf' ? THREE.DoubleSide : THREE.FrontSide });
+  const own = { uGrow: { value: 1 }, uLeaf: { value: 1 }, uC1: { value: new THREE.Color() }, uC2: { value: new THREE.Color() }, uC3: { value: new THREE.Color() } };
+  m.userData.u = own;
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, { uTime: U.uTime, uWind: U.uWind }, own);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
+attribute vec3 aBase; attribute vec2 aRange; attribute float aSway; attribute float aHue;
+uniform float uTime, uWind, uGrow, uLeaf; varying float vHue;`).replace('#include <begin_vertex>', `
+vec3 transformed = vec3(position);
+float gk = clamp((uGrow - aRange.x) / max(aRange.y - aRange.x, 1e-4), 0.0, 1.0);
+gk = gk * gk * (3.0 - 2.0 * gk);
+${kind === 'leaf' ? 'gk *= uLeaf;' : ''}
+transformed = aBase + (transformed - aBase) * gk;
+float ph = 0.0;
+#ifdef USE_INSTANCING
+ph = instanceMatrix[3].x * 0.37 + instanceMatrix[3].z * 0.23;
+#endif
+float sw = aSway * uWind;
+transformed.x += sw * (sin(uTime * 1.3 + ph + transformed.y * 0.35) * 0.8 + sin(uTime * 2.9 + ph * 1.7) * 0.2);
+transformed.z += sw * cos(uTime * 1.05 + ph * 1.3 + transformed.y * 0.25) * 0.6;
+${kind === 'leaf' ? 'transformed += vec3(sin(uTime*5.0+aHue*40.0), 0.0, cos(uTime*4.3+aHue*31.0)) * 0.025 * uWind * aSway * 3.0;' : ''}
+vHue = aHue;`);
+    if (kind === 'leaf') sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+uniform vec3 uC1, uC2, uC3; varying float vHue;`).replace('vec4 diffuseColor = vec4( diffuse, opacity );', `
+vec3 lc = vHue < 0.5 ? mix(uC1, uC2, vHue * 2.0) : mix(uC2, uC3, (vHue - 0.5) * 2.0);
+vec4 diffuseColor = vec4(lc * diffuse, opacity);`);
+  };
+  m.customProgramCacheKey = () => 'arbor-' + kind;
+  return m;
+}
+const heroBark = makeMat('bark'), heroLeafD = makeMat('leaf'), heroLeafE = makeMat('leaf');
+const forBark = makeMat('bark'), forLeafD = makeMat('leaf'), forLeafE = makeMat('leaf');
+const leafMats = { d: [heroLeafD, forLeafD], e: [heroLeafE, forLeafE] };
+
+/* ---------- ground ---------- */
+const groundMat = new THREE.MeshLambertMaterial({ color: SEASONS[state.season].ground, vertexColors: true });
+{
+  const g = new THREE.RingGeometry(0.01, 34, 56, 14); g.rotateX(-Math.PI / 2);
+  const p = g.attributes.position, col = [];
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z);
+    const h = (Math.sin(x * 0.23) * Math.cos(z * 0.19) * 0.6 + Math.sin(x * 0.07 + z * 0.11) * 1.1) * Math.min(1, Math.max(0, (r - 3) / 10));
+    p.setY(i, h);
+    const v = 0.88 + 0.12 * Math.sin(x * 1.7 + z * 1.3) * Math.cos(z * 0.9);
+    col.push(v, v, v * 0.98);
+  }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
+  scene.add(new THREE.Mesh(g, groundMat));
+  // soft contact shadow under the hero
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+  const rg = x.createRadialGradient(32, 32, 0, 32, 32, 32); rg.addColorStop(0, 'rgba(30,40,25,.38)'); rg.addColorStop(1, 'rgba(30,40,25,0)');
+  x.fillStyle = rg; x.fillRect(0, 0, 64, 64);
+  const sh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+  sh.rotation.x = -Math.PI / 2; sh.position.y = 0.02; sh.name = 'contact'; scene.add(sh);
+}
+const contact = scene.getObjectByName('contact');
+
+/* ---------- L-system ---------- */
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const countDraw = s => { let n = 0; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); if (c === 70 || c === 71) n++; } return n; };
+// expand generation by generation until caps; returns list of strings (index = generation-1) and why it stopped
+function generations(axiom, rules, maxGen, segCap) {
+  const gens = [axiom]; let s = axiom, explode = null;
+  for (let g = 1; g < maxGen; g++) {
+    let out = '', ok = true;
+    for (let i = 0; i < s.length; i++) { const r = rules[s[i]]; out += r !== undefined ? r : s[i]; if (out.length > STR_CAP) { ok = false; break; } }
+    if (!ok) { explode = { gen: g + 1, why: 'over ' + (STR_CAP / 1000) + 'k symbols' }; break; }
+    const n = countDraw(out);
+    if (n > segCap) { explode = { gen: g + 1, why: n.toLocaleString() + ' branches' }; break; }
+    gens.push(out); s = out;
+  }
+  return { gens, explode };
+}
+
+/* turtle → geometry */
+const tmp = { a: new V3(), b: new V3(), c: new V3() };
+function rot(v, axis, ang) { return v.applyAxisAngle(axis, ang); }
+function interpret(str, P, opt) {
+  const rnd = mulberry(opt.seed || 7);
+  const A = THREE.MathUtils.degToRad(P.angle);
+  const radial = opt.radial;
+  const segs = []; const leaves = [];
+  let pos = new V3(), H = new V3(0, 1, 0), L = new V3(-1, 0, 0), Uv = new V3(0, 0, 1);
+  let w = P.w * P.thick, dist = 0, depth = 0;
+  const stack = [];
+  const trop = new V3(...P.trop);
+  const jit = () => 1 + (rnd() - 0.5) * 0.35;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i];
+    switch (ch) {
+      case 'F': case 'G': {
+        if (segs.length >= opt.segCap) break;
+        const len = P.baseLen * P.len * Math.pow(P.lenDecay, depth) * (0.9 + rnd() * 0.2);
+        const s = pos.clone(); pos.addScaledVector(H, len);
+        const w1 = Math.max(0.008, w * P.taper);
+        segs.push({ s, e: pos.clone(), r0: w, r1: w1, L: L.clone(), U: Uv.clone(), d0: dist, d1: dist + len });
+        dist += len; w = w1;
+        if (P.e && depth > 0) { // tropism
+          tmp.a.crossVectors(H, trop); const m = tmp.a.length();
+          if (m > 1e-4) { tmp.a.divideScalar(m); const ang = P.e * m * Math.min(1, depth / 1.5); rot(H, tmp.a, ang); rot(L, tmp.a, ang); rot(Uv, tmp.a, ang); }
+        }
+        break;
+      }
+      case 'f': pos.addScaledVector(H, P.baseLen * P.len * Math.pow(P.lenDecay, depth)); break;
+      case '+': { const a = A * jit(); rot(H, Uv, a); rot(L, Uv, a); break; }
+      case '-': { const a = -A * jit(); rot(H, Uv, a); rot(L, Uv, a); break; }
+      case '&': { const a = A * jit(); rot(H, L, a); rot(Uv, L, a); break; }
+      case '^': { const a = -A * jit(); rot(H, L, a); rot(Uv, L, a); break; }
+      case '\\': { const a = A * jit(); rot(L, H, a); rot(Uv, H, a); break; }
+      case '/': { const a = -A * jit(); rot(L, H, a); rot(Uv, H, a); break; }
+      case '|': rot(H, Uv, Math.PI); rot(L, Uv, Math.PI); break;
+      case '!': w *= 0.72; break;
+      case '[': stack.push([pos.clone(), H.clone(), L.clone(), Uv.clone(), w, dist, depth]); depth++; w *= (P.bw || 0.68); break;
+      case ']': { const st = stack.pop(); if (st) [pos, H, L, Uv, w, dist, depth] = st; break; }
+      case 'L': {
+        if (depth < P.leafDepth) break;
+        for (let c = 0; c < (P.cluster || 1) && leaves.length < opt.leafCap; c++)
+          leaves.push({ p: pos.clone(), H: H.clone(), L: L.clone(), U: Uv.clone(), d: dist, hue: rnd(), r: rnd(), r2: rnd() });
+        break;
+      }
+    }
+    // normalise frame occasionally
+    if (i % 64 === 0) { H.normalize(); L.crossVectors(Uv, H).normalize(); Uv.crossVectors(H, L).normalize(); }
+  }
+  // ---- build buffers
+  let maxY = 0.001, maxD = 0.001, maxR = 0.5;
+  for (const s of segs) { maxY = Math.max(maxY, s.e.y); maxD = Math.max(maxD, s.d1); maxR = Math.max(maxR, Math.hypot(s.e.x, s.e.z)); }
+  const sway = y => Math.pow(Math.max(0, y) / maxY, 2) * maxY * 0.035;
+  const nV = segs.length * (radial + 1) * 2;
+  const bp = new Float32Array(nV * 3), bn = new Float32Array(nV * 3), bb = new Float32Array(nV * 3), br = new Float32Array(nV * 2), bs = new Float32Array(nV), bh = new Float32Array(nV);
+  const bi = []; let v = 0;
+  const dir = new V3(), side = new V3();
+  for (const s of segs) {
+    const base = v;
+    for (let ring = 0; ring < 2; ring++) {
+      const c = ring ? s.e : s.s, r = ring ? s.r1 : s.r0;
+      for (let k = 0; k <= radial; k++) {
+        const a = k / radial * Math.PI * 2;
+        dir.copy(s.L).multiplyScalar(Math.cos(a)).addScaledVector(s.U, Math.sin(a));
+        side.copy(c).addScaledVector(dir, r);
+        bp.set([side.x, side.y, side.z], v * 3); bn.set([dir.x, dir.y, dir.z], v * 3);
+        bb.set([s.s.x, s.s.y, s.s.z], v * 3); br.set([s.d0 / maxD, s.d1 / maxD], v * 2);
+        bs[v] = sway(side.y); v++;
+      }
+    }
+    for (let k = 0; k < radial; k++) { const a = base + k, b = base + radial + 1 + k; bi.push(a, a + 1, b, a + 1, b + 1, b); }
+  }
+  const bg = new THREE.BufferGeometry();
+  bg.setAttribute('position', new THREE.BufferAttribute(bp, 3)); bg.setAttribute('normal', new THREE.BufferAttribute(bn, 3));
+  bg.setAttribute('aBase', new THREE.BufferAttribute(bb, 3)); bg.setAttribute('aRange', new THREE.BufferAttribute(br, 2));
+  bg.setAttribute('aSway', new THREE.BufferAttribute(bs, 1)); bg.setAttribute('aHue', new THREE.BufferAttribute(bh, 1));
+  bg.setIndex(nV > 65000 ? new THREE.Uint32BufferAttribute(bi, 1) : new THREE.Uint16BufferAttribute(bi, 1));
+  // leaves: 4 verts each (diamond)
+  const nL = leaves.length * 4;
+  const lp = new Float32Array(nL * 3), ln = new Float32Array(nL * 3), lb = new Float32Array(nL * 3), lr = new Float32Array(nL * 2), ls = new Float32Array(nL), lh = new Float32Array(nL);
+  const li = []; let q = 0;
+  const ld = new V3(), lw = new V3(), nrm = new V3(), pt = new V3();
+  const sz = P.leaf * (0.75 + 0.25 * P.len);
+  for (const f of leaves) {
+    ld.copy(f.H).multiplyScalar(0.35).addScaledVector(f.L, (f.r - 0.5) * 2.2).addScaledVector(f.U, (f.r2 - 0.5) * 2.2);
+    ld.y -= 0.25; ld.normalize();
+    lw.crossVectors(ld, f.U).normalize(); if (lw.lengthSq() < 0.1) lw.copy(f.L);
+    nrm.crossVectors(ld, lw).normalize();
+    const s = sz * (0.8 + f.r2 * 0.45);
+    const hw = (P.leafW || 0.28) * 0.85; const pts = [[0, 0], [0.45, hw], [1, 0], [0.45, -hw]];
+    for (const [a, b] of pts) {
+      pt.copy(f.p).addScaledVector(ld, a * s).addScaledVector(lw, b * s);
+      lp.set([pt.x, pt.y, pt.z], q * 3); ln.set([nrm.x, nrm.y + 0.4, nrm.z], q * 3);
+      lb.set([f.p.x, f.p.y, f.p.z], q * 3); const d = f.d / maxD; lr.set([Math.min(d, 0.98), Math.min(d + 0.06, 1)], q * 2);
+      ls[q] = sway(pt.y) * 1.15; lh[q] = f.hue; q++;
+    }
+    const b = q - 4; li.push(b, b + 1, b + 2, b, b + 2, b + 3);
+  }
+  const lg = new THREE.BufferGeometry();
+  lg.setAttribute('position', new THREE.BufferAttribute(lp, 3)); lg.setAttribute('normal', new THREE.BufferAttribute(ln, 3));
+  lg.setAttribute('aBase', new THREE.BufferAttribute(lb, 3)); lg.setAttribute('aRange', new THREE.BufferAttribute(lr, 2));
+  lg.setAttribute('aSway', new THREE.BufferAttribute(ls, 1)); lg.setAttribute('aHue', new THREE.BufferAttribute(lh, 1));
+  lg.setIndex(nL > 65000 ? new THREE.Uint32BufferAttribute(li, 1) : new THREE.Uint16BufferAttribute(li, 1));
+  return { bark: bg, leaves: lg, nSeg: segs.length, nLeaf: leaves.length, height: maxY, radius: maxR, maxD };
+}
+
+/* ---------- hero tree ---------- */
+const hero = new THREE.Group(); scene.add(hero);
+let heroData = null, gens = null, gen = 1, maxGen = 1, explode = null;
+function currentP() {
+  const base = PRESETS[state.preset];
+  const pp = state.params[state.preset] || {};
+  const P = Object.assign({ baseLen: 0.55 }, base, pp);
+  if (state.preset === 'custom') { const parsed = parseGrammar(state.custom.axiom, state.custom.rules); if (parsed.ok) { P.axiom = parsed.axiom; P.rules = parsed.rules; } }
+  return P;
+}
+function rebuildGrammar() {
+  const P = currentP();
+  const r = generations(P.axiom, P.rules, P.max, SEG_CAP);
+  gens = r.gens; explode = r.explode; maxGen = gens.length;
+  const pp = state.params[state.preset] || {};
+  gen = Math.min(pp.gen || P.iter, maxGen);
+  renderGens(); showWarn();
+}
+function buildHero(animateFrom) {
+  const P = currentP();
+  if (heroData) { heroData.bark.dispose(); heroData.leaves.dispose(); }
+  hero.clear();
+  heroData = interpret(gens[gen - 1], P, { radial: small ? 5 : 6, segCap: SEG_CAP, leafCap: LEAF_CAP, seed: 11 });
+  const leafMat = P.ever ? heroLeafE : heroLeafD;
+  const b = new THREE.Mesh(heroData.bark, heroBark), l = new THREE.Mesh(heroData.leaves, leafMat);
+  b.frustumCulled = l.frustumCulled = false;
+  hero.add(b, l);
+  const s = Math.max(1.5, heroData.radius * 2.2); contact.scale.set(s, s, 1);
+  $('#stats').textContent = `${heroData.nSeg.toLocaleString()} branches · ${heroData.nLeaf.toLocaleString()} leaves · ${gens[gen - 1].length.toLocaleString()} symbols`;
+  $('#rule').innerHTML = 'Rules&nbsp; ' + Object.entries(P.rules).map(([k, v]) => `<code>${esc(k)} → ${esc(v)}</code>`).join(' ');
+  $('#tname').textContent = P.name; $('#tsub').textContent = P.sub;
+  if (animateFrom !== undefined && !reduce) growAnim = { t: 0, from: animateFrom, dur: 1.8 };
+  else { growAnim = null; heroBark.userData.u.uGrow.value = heroLeafD.userData.u.uGrow.value = heroLeafE.userData.u.uGrow.value = 1; }
+  if (growAnim) setGrow(animateFrom);
+  frame();
+}
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let growAnim = null;
+function setGrow(v) { heroBark.userData.u.uGrow.value = heroLeafD.userData.u.uGrow.value = heroLeafE.userData.u.uGrow.value = v; }
+
+/* camera framing */
+let frameTw = null;
+function frame() {
+  const h = heroData.height, r = heroData.radius;
+  const tgt = new V3(0, forestOn ? Math.max(2, h * 0.4) : h * 0.48, 0);
+  const aspect = camera.aspect || 1;
+  let dist = Math.max(h * 1.55, r * 2.6 / Math.max(aspect, 0.55)) + 3;
+  if (aspect < 1) dist *= 1.1;
+  if (forestOn) dist = Math.max(dist * 1.6, aspect < 1 ? 46 : 36);
+  frameTw = { t: 0, fromT: controls.target.clone(), toT: tgt, fromD: camera.position.distanceTo(controls.target), toD: dist, lift: forestOn ? 0.5 : 0.2 };
+}
+function stepFrame(dt) {
+  if (!frameTw) return;
+  frameTw.t = Math.min(1, frameTw.t + dt / (reduce ? 0.01 : 1.2));
+  const k = 1 - Math.pow(1 - frameTw.t, 3);
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  dir.y = THREE.MathUtils.lerp(dir.y, frameTw.lift, Math.min(1, k * 0.6)); dir.normalize();
+  controls.target.lerpVectors(frameTw.fromT, frameTw.toT, k);
+  camera.position.copy(controls.target).addScaledVector(dir, THREE.MathUtils.lerp(frameTw.fromD, frameTw.toD, k));
+  if (frameTw.t >= 1) frameTw = null;
+}
+controls.addEventListener('start', () => { frameTw = null; controls.autoRotate = false; });
+
+/* ---------- forest ---------- */
+let forestOn = false; const forest = new THREE.Group(); scene.add(forest); let forestBuilt = false;
+function buildForest() {
+  const rnd = mulberry(2026);
+  const total = small ? 24 : 36;
+  const mix = [['oak', 0.34], ['pine', 0.3], ['bush', 0.2], ['willow', 0.16]];
+  const spots = [];
+  let guard = 0;
+  while (spots.length < total && guard++ < 4000) {
+    const a = rnd() * Math.PI * 2, r = 5.5 + Math.sqrt(rnd()) * 17;
+    const x = Math.cos(a) * r, z = Math.sin(a) * r;
+    if (spots.every(s => Math.hypot(s[0] - x, s[1] - z) > 2.6)) spots.push([x, z]);
+  }
+  let si = 0;
+  for (const [key, frac] of mix) {
+    const P = Object.assign({ baseLen: 0.55 }, PRESETS[key]);
+    const g = generations(P.axiom, P.rules, P.forestIter, small ? 380 : 520);
+    const d = interpret(g.gens[g.gens.length - 1], P, { radial: 4, segCap: small ? 380 : 520, leafCap: small ? 900 : 1400, seed: 3 + si });
+    const n = key === 'willow' ? total - si : Math.round(total * frac);
+    const bm = new THREE.InstancedMesh(d.bark, forBark, n), lm = new THREE.InstancedMesh(d.leaves, P.ever ? forLeafE : forLeafD, n);
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new V3();
+    for (let i = 0; i < n && si < spots.length; i++, si++) {
+      const [x, z] = spots[si];
+      const target = (key === 'bush' ? 1.6 : key === 'pine' ? 5.5 : 4.6) * (0.75 + rnd() * 0.5);
+      const s = target / d.height;
+      q.setFromAxisAngle(new V3(0, 1, 0), rnd() * Math.PI * 2);
+      const y = (Math.sin(x * 0.23) * Math.cos(z * 0.19) * 0.6 + Math.sin(x * 0.07 + z * 0.11) * 1.1) * Math.min(1, Math.max(0, (Math.hypot(x, z) - 3) / 10)) - 0.05;
+      m.compose(new V3(x, y, z), q, sc.set(s, s * (0.9 + rnd() * 0.2), s));
+      bm.setMatrixAt(i, m); lm.setMatrixAt(i, m);
+    }
+    bm.frustumCulled = lm.frustumCulled = false;
+    forest.add(bm, lm);
+  }
+  forestBuilt = true;
+}
+function setForest(on) {
+  forestOn = on;
+  if (on && !forestBuilt) buildForest();
+  forest.visible = on;
+  const b = $('#forest'); b.setAttribute('aria-pressed', on); b.textContent = on ? 'Back to a single tree' : 'Plant a forest around it';
+  $('#forestlbl').textContent = on ? (forest.children.length ? forest.children.filter((_, i) => i % 2 === 0).reduce((a, m) => a + m.count, 0) + 1 : 1) + ' trees' : 'one tree';
+  scene.fog.near = on ? 34 : 22; scene.fog.far = on ? 90 : 60;
+  frame();
+  if (on) toast('Planted a mixed wood of oak, pine, bush and willow');
+}
+
+/* ---------- falling leaves / petals / snow ---------- */
+const FALL_N = reduce ? 40 : (small ? 110 : 180);
+const fallGeo = new THREE.PlaneGeometry(0.16, 0.1);
+const fallMat = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, transparent: true, opacity: 0.95 });
+const fall = new THREE.InstancedMesh(fallGeo, fallMat, FALL_N); fall.frustumCulled = false; scene.add(fall);
+const flakes = [];
+const fRnd = mulberry(99);
+function spawn(f, top) {
+  const area = forestOn ? 20 : Math.max(2.5, heroData ? heroData.radius * 1.2 : 3);
+  const h = forestOn ? 9 : (heroData ? heroData.height : 5);
+  const a = fRnd() * Math.PI * 2, r = Math.sqrt(fRnd()) * area;
+  f.x = Math.cos(a) * r; f.z = Math.sin(a) * r;
+  f.y = top ? h * (0.5 + fRnd() * 0.6) : fRnd() * h;
+  f.vy = 0.5 + fRnd() * 0.5; f.ph = fRnd() * 10; f.rx = fRnd() * 6; f.ry = fRnd() * 6; f.spin = 1 + fRnd() * 2;
+}
+for (let i = 0; i < FALL_N; i++) { const f = {}; flakes.push(f); spawn(f, false); }
+let fallKind = null, fallAmt = 0;
+const fm = new THREE.Matrix4(), fq = new THREE.Quaternion(), fe = new THREE.Euler(), fs = new V3(), fp = new V3(), fc = new THREE.Color();
+function paintFall(kind) {
+  const pal = kind === 'snow' ? ['#ffffff', '#f2f6f8', '#e8eef2'] : kind === 'petal' ? ['#f7c3d1', '#fbd9e2', '#ffffff'] : SEASONS.autumn.leaf;
+  for (let i = 0; i < FALL_N; i++) { fc.set(pal[i % 3]); fall.setColorAt(i, fc); }
+  if (fall.instanceColor) fall.instanceColor.needsUpdate = true;
+}
+function stepFall(dt) {
+  const want = fallKind ? 1 : 0; fallAmt += (want - fallAmt) * Math.min(1, dt * 1.5);
+  const active = Math.round(FALL_N * fallAmt * (fallKind === 'petal' ? 0.35 : 1));
+  fall.count = active; if (!active) return;
+  const snow = fallKind === 'snow', spd = reduce ? 0.4 : 1;
+  for (let i = 0; i < active; i++) {
+    const f = flakes[i];
+    f.y -= f.vy * dt * spd * (snow ? 0.7 : 1);
+    f.ph += dt * f.spin;
+    const wx = (Math.sin(f.ph) * 0.6 + U.uWind.value * 0.8) * dt * spd;
+    f.x += wx; f.z += Math.cos(f.ph * 0.7) * 0.4 * dt * spd;
+    if (f.y < 0.02) spawn(f, true);
+    fe.set(f.rx + f.ph * (snow ? 0 : 1.3), f.ry + f.ph, f.ph * 0.6); fq.setFromEuler(fe);
+    const s = snow ? 0.35 : 1; fs.set(s, s, s);
+    fm.compose(fp.set(f.x, f.y, f.z), fq, fs); fall.setMatrixAt(i, fm);
+  }
+  fall.instanceMatrix.needsUpdate = true;
+}
+
+/* ---------- seasons ---------- */
+let seasonTw = null;
+function setSeason(name, instant) {
+  state.season = name; save();
+  $$('[data-season]').forEach(b => b.setAttribute('aria-pressed', b.dataset.season === name));
+  const S = SEASONS[name];
+  const from = {
+    d: [0, 1, 2].map(i => heroLeafD.userData.u['uC' + (i + 1)].value.clone()),
+    e: [0, 1, 2].map(i => heroLeafE.userData.u['uC' + (i + 1)].value.clone()),
+    leaf: heroLeafD.userData.u.uLeaf.value, ground: groundMat.color.clone(), bg: bg.clone(),
+  };
+  const to = { d: S.leaf.map(c => new THREE.Color(c)), e: S.ever.map(c => new THREE.Color(c)), leaf: S.grow, ground: new THREE.Color(S.ground), bg: new THREE.Color(S.bg) };
+  seasonTw = { t: instant || reduce ? 1 : 0, from, to };
+  applySeason(seasonTw.t);
+  fallKind = S.fall; if (fallKind) paintFall(fallKind);
+}
+function applySeason(t) {
+  const { from, to } = seasonTw; const k = t * t * (3 - 2 * t);
+  for (const key of ['d', 'e']) for (const m of leafMats[key]) for (let i = 0; i < 3; i++) m.userData.u['uC' + (i + 1)].value.copy(from[key][i]).lerp(to[key][i], k);
+  for (const m of leafMats.d) m.userData.u.uLeaf.value = THREE.MathUtils.lerp(from.leaf, to.leaf, k);
+  for (const m of leafMats.e) m.userData.u.uLeaf.value = 1;
+  groundMat.color.copy(from.ground).lerp(to.ground, k);
+  bg.copy(from.bg).lerp(to.bg, k); renderer.setClearColor(bg); scene.fog.color.copy(bg);
+}
+
+/* ---------- grammar editor ---------- */
+const ALLOWED = /^[A-Za-z+\-&^\\/|\[\]!']*$/;
+function balanced(s) { let d = 0; for (const c of s) { if (c === '[') d++; else if (c === ']') { d--; if (d < 0) return false; } } return d === 0; }
+function parseGrammar(axiom, text) {
+  const errors = []; const rules = {};
+  axiom = (axiom || '').replace(/\s+/g, '');
+  if (!axiom) errors.push('The axiom is empty — try X or F.');
+  else if (!ALLOWED.test(axiom)) errors.push('The axiom has a symbol the turtle doesn’t know: ' + esc([...axiom].filter(c => !ALLOWED.test(c)).join(' ')));
+  else if (!balanced(axiom)) errors.push('The axiom’s [ ] brackets don’t balance.');
+  const lines = (text || '').split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'));
+  if (!lines.length) errors.push('Add at least one rule, like X=F[+X]F.');
+  if (lines.length > 8) errors.push('Keep it to 8 rules or fewer.');
+  lines.forEach((l, i) => {
+    const m = l.match(/^([A-Za-z])\s*(?:=|->|→|:)\s*(.*)$/);
+    if (!m) { errors.push(`Line ${i + 1}: write it as one letter, “=”, then its replacement.`); return; }
+    const k = m[1], v = m[2].replace(/\s+/g, '');
+    if (!v) { errors.push(`Line ${i + 1}: ${esc(k)} needs a replacement.`); return; }
+    if (v.length > 80) { errors.push(`Line ${i + 1}: keep a rule under 80 symbols.`); return; }
+    if (!ALLOWED.test(v)) { errors.push(`Line ${i + 1}: unknown symbol ${esc([...v].filter(c => !ALLOWED.test(c))[0])}.`); return; }
+    if (!balanced(v)) { errors.push(`Line ${i + 1}: the [ ] brackets don’t balance.`); return; }
+    if (rules[k] !== undefined) { errors.push(`Line ${i + 1}: ${esc(k)} already has a rule.`); return; }
+    rules[k] = v;
+  });
+  const all = axiom + Object.values(rules).join('');
+  if (!errors.length && !/[FG]/.test(all)) errors.push('Nothing draws: include F somewhere so the turtle leaves a branch.');
+  return { ok: !errors.length, errors, axiom, rules };
+}
+function editorMsg(html, cls) { $('#edmsg').innerHTML = html ? `<p class="${cls}">${html}</p>` : ''; }
+$('#axiom').value = state.custom.axiom; $('#rules').value = state.custom.rules;
+$('#apply').addEventListener('click', () => {
+  const ax = $('#axiom').value, rl = $('#rules').value;
+  const p = parseGrammar(ax, rl);
+  if (!p.ok) { editorMsg(p.errors.join('<br>'), 'err'); return; }
+  state.custom = { axiom: ax, rules: rl };
+  state.params.custom = Object.assign({}, state.params.custom, { gen: 3 });
+  const r = generations(p.axiom, p.rules, 7, SEG_CAP);
+  editorMsg(r.explode ? `Grows fine up to generation ${r.gens.length}; it explodes after that (${r.explode.why}), so I’ve capped it for your device.` : `Looks good — ${r.gens.length} generations available.`, r.explode ? 'err' : 'ok');
+  selectPreset('custom', true);
+});
+$('#example').addEventListener('click', () => { $('#axiom').value = EXAMPLE.axiom; $('#rules').value = EXAMPLE.rules; editorMsg('Example loaded — press “Grow this grammar”.', 'ok'); });
+['#axiom', '#rules'].forEach(s => $(s).addEventListener('input', () => {
+  const p = parseGrammar($('#axiom').value, $('#rules').value);
+  editorMsg(p.ok ? '' : p.errors[0], 'err');
+}));
+
+/* ---------- UI ---------- */
+function renderGens() {
+  const wrap = $('#gens'); wrap.innerHTML = '';
+  const P = currentP(); const shown = Math.min(P.max, maxGen + (explode ? 1 : 0));
+  for (let i = 1; i <= shown; i++) {
+    const b = document.createElement('button'); b.className = 'dot' + (i <= gen ? ' on' : '') + (i === gen ? ' cur' : '');
+    b.textContent = i; b.setAttribute('aria-label', 'Generation ' + i);
+    if (i > maxGen) { b.disabled = true; b.title = 'Too many branches for this device'; }
+    b.addEventListener('click', () => goGen(i, i > gen));
+    wrap.appendChild(b);
+  }
+  $('#genlbl').textContent = `${gen} of ${maxGen}`;
+  const gb = $('#grow'); gb.querySelector('span').textContent = gen >= maxGen ? 'Regrow from seed' : 'Grow a generation';
+}
+function showWarn() {
+  const w = $('#warn');
+  if (explode) { w.hidden = false; w.textContent = `This grammar explodes at generation ${explode.gen} (${explode.why}), so it stops at ${maxGen} to stay smooth on a phone.`; }
+  else w.hidden = true;
+}
+function goGen(n, animate) {
+  const prevD = heroData ? heroData.maxD : 0;
+  gen = Math.max(1, Math.min(maxGen, n));
+  state.params[state.preset] = Object.assign({}, state.params[state.preset], { gen }); save();
+  renderGens();
+  buildHero(animate ? 0 : undefined);
+  if (animate && heroData && prevD) growAnim && (growAnim.from = Math.min(0.85, prevD / heroData.maxD * 0.85));
+}
+$('#grow').addEventListener('click', () => {
+  if (gen >= maxGen) { goGen(1, true); toast('Back to the seed — grow it again'); }
+  else goGen(gen + 1, true);
+});
+$('#seedling').addEventListener('click', () => goGen(1, true));
+function selectPreset(key, keepEditor) {
+  state.preset = key; save();
+  $$('[data-preset]').forEach(b => b.setAttribute('aria-pressed', b.dataset.preset === key));
+  if (key === 'custom' && !keepEditor) $('#edwrap').open = true;
+  syncSliders(); rebuildGrammar(); buildHero(0);
+}
+$$('[data-preset]').forEach(b => b.addEventListener('click', () => selectPreset(b.dataset.preset)));
+$$('[data-season]').forEach(b => b.addEventListener('click', () => { setSeason(b.dataset.season); toast({ spring: 'Spring — new leaves and a little blossom', summer: 'Summer — full, deep green', autumn: 'Autumn — the leaves turn and fall', winter: 'Winter — bare branches, evergreens hold on' }[b.dataset.season]); }));
+$('#forest').addEventListener('click', () => setForest(!forestOn));
+
+const sliders = { angle: v => v + '°', len: v => (+v).toFixed(2) + '×', thick: v => (+v).toFixed(2) + '×' };
+function syncSliders() {
+  const P = currentP();
+  for (const k of Object.keys(sliders)) { $('#' + k).value = P[k]; $('#' + k + 'o').textContent = sliders[k](P[k]); }
+}
+let rebuildQ = false;
+for (const k of Object.keys(sliders)) {
+  $('#' + k).addEventListener('input', e => {
+    state.params[state.preset] = Object.assign({}, state.params[state.preset], { [k]: +e.target.value });
+    $('#' + k + 'o').textContent = sliders[k](e.target.value);
+    if (!rebuildQ) { rebuildQ = true; requestAnimationFrame(() => { rebuildQ = false; buildHero(); }); }
+  });
+  $('#' + k).addEventListener('change', save);
+}
+$('#wind').value = state.wind; $('#windo').textContent = Math.round(state.wind * 100) + '%';
+$('#wind').addEventListener('input', e => { state.wind = +e.target.value; $('#windo').textContent = Math.round(state.wind * 100) + '%'; save(); });
+
+let toastT;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
+
+/* ---------- resize / loop ---------- */
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage); resize();
+
+let running = true; document.addEventListener('visibilitychange', () => { running = !document.hidden; last = performance.now(); });
+let last = performance.now(), slowAcc = 0, slowN = 0;
+function loop(now) {
+  requestAnimationFrame(loop);
+  if (!running) return;
+  const raw = (now - last) / 1000; last = now; const dt = Math.min(raw, 0.05);
+  // adaptive resolution for slow phones
+  if (raw < 3) { slowAcc += raw; if (++slowN >= 12) { const avg = slowAcc / slowN; slowAcc = slowN = 0; if (avg > 0.045 && pr > 0.6) { pr = Math.max(0.6, pr - 0.25); renderer.setPixelRatio(pr); resize(); } } }
+  U.uTime.value += dt;
+  U.uWind.value += ((reduce ? state.wind * 0.3 : state.wind) - U.uWind.value) * Math.min(1, dt * 3);
+  if (growAnim) {
+    growAnim.t = Math.min(1, growAnim.t + Math.min(raw, 0.25) / growAnim.dur);
+    const e = 1 - Math.pow(1 - growAnim.t, 2.2);
+    setGrow(growAnim.from + (1.02 - growAnim.from) * e);
+    if (growAnim.t >= 1) { setGrow(1); growAnim = null; }
+  }
+  if (seasonTw && seasonTw.t < 1) { seasonTw.t = Math.min(1, seasonTw.t + Math.min(raw, 0.25) / 1.4); applySeason(seasonTw.t); }
+  stepFall(dt); stepFrame(Math.min(raw, 0.25)); controls.update();
+  renderer.render(scene, camera);
+}
+
+/* ---------- boot ---------- */
+if (!PRESETS[state.preset]) state.preset = 'oak';
+if (state.preset === 'custom' && !parseGrammar(state.custom.axiom, state.custom.rules).ok) state.custom = { axiom: EXAMPLE.axiom, rules: EXAMPLE.rules };
+$$('[data-preset]').forEach(b => b.setAttribute('aria-pressed', b.dataset.preset === state.preset));
+syncSliders(); rebuildGrammar();
+setSeason(SEASONS[state.season] ? state.season : 'summer', true);
+buildHero(0);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

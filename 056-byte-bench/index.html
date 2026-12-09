@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Byte Bench · Base64, URL, hex, hashes, HMAC and JWT in your browser</title>
+<meta name="description" content="A local-only encoder and hash workbench: UTF-8 correct Base64 and URL-safe Base64, URL encoding, hex, MD5/SHA-1/SHA-2, HMAC-SHA256 and JWT decoding. Nothing leaves your browser.">
+<meta name="theme-color" content="#0b0b17">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0b17'/%3E%3Crect x='10' y='14' width='16' height='16' rx='3' fill='%23ff4f8b'/%3E%3Crect x='30' y='14' width='24' height='16' rx='3' fill='none' stroke='%235ce1ff' stroke-width='3'/%3E%3Crect x='10' y='36' width='24' height='14' rx='3' fill='none' stroke='%235ce1ff' stroke-width='3'/%3E%3Crect x='38' y='36' width='16' height='14' rx='3' fill='%23ffd166'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600;700&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0b17;--bg2:#0f0f1f;--slab:#13132a;--slab2:#181834;--line:#24244a;--line2:#33335f;
+  --tx:#e8e8f6;--tx2:#a3a3c6;--tx3:#6a6a92;--pink:#ff4f8b;--pinkD:#ff4f8b26;--cyan:#5ce1ff;--cyanD:#5ce1ff1f;--amber:#ffd166;--amberD:#ffd16621;--green:#5df2a6;--red:#ff5c6c;--redD:#ff5c6c1f;
+  --sans:'Geologica',system-ui,sans-serif;--mono:'Victor Mono',ui-monospace,Menlo,monospace;--ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 13.5px/1.5 var(--sans);min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:
+ linear-gradient(transparent 0 calc(100% - 1px),#ffffff06 0) 0 0/100% 24px,
+ radial-gradient(700px 360px at 85% -10%,#ff4f8b1c,transparent 70%),radial-gradient(600px 400px at -10% 100%,#5ce1ff12,transparent 70%)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.mono{font-family:var(--mono)}
+/* header */
+.hdr{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--line);background:#0b0b17e6;position:sticky;top:0;z-index:20;backdrop-filter:blur(8px)}
+.brand{display:flex;align-items:center;gap:10px;font:700 17px var(--sans);letter-spacing:-.01em}
+.brand svg{width:28px;height:28px}
+.brand em{font-style:normal;color:var(--pink)}
+.tagl{color:var(--tx3);font-size:12px;border-left:1px solid var(--line2);padding-left:12px}
+.sp{flex:1}
+.badge{display:inline-flex;align-items:center;gap:7px;font:500 11.5px var(--mono);color:var(--green);border:1px solid #5df2a633;background:#5df2a60d;padding:4px 10px;border-radius:6px}
+.badge i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+/* shell */
+.shell{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:calc(100vh - 57px)}
+.rail{border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:3px;background:var(--bg2)}
+.rail .rl{font:600 10.5px var(--mono);color:var(--tx3);letter-spacing:.14em;text-transform:uppercase;padding:4px 10px 8px}
+.tabb{display:flex;align-items:center;gap:10px;border:1px solid transparent;background:transparent;padding:9px 10px;border-radius:8px;text-align:left;color:var(--tx2);font-weight:500;transition:background .2s,color .2s,border-color .2s;position:relative}
+.tabb .n{font:500 11px var(--mono);color:var(--tx3);width:18px}
+.tabb small{display:block;font-size:11px;color:var(--tx3);font-weight:400}
+.tabb:hover{background:var(--slab);color:var(--tx)}
+.tabb.on{background:var(--slab2);color:var(--tx);border-color:var(--line2)}
+.tabb.on:before{content:"";position:absolute;left:-11px;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:var(--pink);box-shadow:0 0 12px var(--pink)}
+.tabb.on .n{color:var(--pink)}
+.railfoot{margin-top:auto;font-size:11.5px;color:var(--tx3);padding:10px;line-height:1.5}
+.railfoot b{color:var(--tx2);font-weight:500}
+main{padding:18px 22px 26px;min-width:0}
+.ph{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.ph h1{font:600 22px var(--sans);margin:0;letter-spacing:-.015em}
+.ph p{margin:2px 0 0;color:var(--tx2);font-size:12.5px;max-width:560px}
+.opts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;background:var(--bg2)}
+.seg button{border:0;background:transparent;padding:6px 11px;font:500 12px var(--mono);color:var(--tx2);transition:background .2s,color .2s}
+.seg button+button{border-left:1px solid var(--line2)}
+.seg button.on{background:var(--cyanD);color:var(--cyan)}
+.seg button:hover:not(.on){color:var(--tx)}
+.og{display:inline-flex;align-items:center;gap:8px;margin-right:6px}
+.olab{font:500 10.5px var(--mono);color:var(--tx3);text-transform:uppercase;letter-spacing:.1em;margin-right:-2px}
+.fld{display:flex;align-items:center;gap:8px;border:1px solid var(--line2);background:var(--bg2);border-radius:8px;padding:0 10px;min-width:0}
+.fld input{background:transparent;border:0;padding:7px 0;font:400 12.5px var(--mono);min-width:0;flex:1;outline:none}
+.fld label{font:500 10.5px var(--mono);color:var(--tx3);text-transform:uppercase;letter-spacing:.1em;white-space:nowrap}
+.fld:focus-within{border-color:var(--cyan)}
+.io{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);gap:0;align-items:stretch}
+.slab{background:var(--slab);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-width:0;min-height:320px;position:relative;transition:border-color .25s,box-shadow .25s}
+.slab.bad{border-color:#ff5c6c88;box-shadow:0 0 0 3px var(--redD)}
+.slab.drag{border-color:var(--pink);box-shadow:0 0 0 3px var(--pinkD)}
+.sh{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 14px;border-bottom:1px solid var(--line);min-height:42px}
+.sh .t{font:600 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--tx3)}
+.sh .t b{color:var(--pink);font-weight:600}
+.cnt{font:400 11px var(--mono);color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ib{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--bg2);border-radius:7px;padding:5px 9px;font:500 11.5px var(--mono);color:var(--tx2);transition:all .2s;white-space:nowrap}
+.ib:hover{color:var(--tx);border-color:var(--tx3)}
+.ib svg{width:14px;height:14px;flex:none}
+.ib.pri{border-color:#ff4f8b66;color:var(--pink);background:var(--pinkD)}
+.ib.pri:hover{background:#ff4f8b3a;color:#fff}
+.ib.ok{color:var(--green);border-color:#5df2a666}
+textarea#in{flex:1;resize:none;border:0;background:transparent;padding:14px;font:400 13.5px/1.6 var(--mono);color:var(--tx);outline:none;min-height:240px;width:100%}
+textarea#in::placeholder{color:var(--tx3)}
+.filecard{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center}
+.filecard .fi{width:62px;height:72px;border:1.5px solid var(--line2);border-radius:8px;display:grid;place-items:center;font:600 11px var(--mono);color:var(--cyan);background:var(--bg2);position:relative;overflow:hidden}
+.filecard .fi img{width:100%;height:100%;object-fit:cover}
+.filecard b{font-weight:600;word-break:break-all}
+.filecard span{color:var(--tx3);font:400 12px var(--mono)}
+.dropn{position:absolute;inset:44px 10px 10px;border:1.5px dashed var(--pink);border-radius:10px;display:none;place-items:center;font:600 13px var(--mono);color:var(--pink);background:#0b0b17d9;pointer-events:none}
+.slab.drag .dropn{display:grid}
+.mid{display:flex;align-items:center;justify-content:center}
+.swap{width:34px;height:34px;border-radius:50%;border:1px solid var(--line2);background:var(--slab2);display:grid;place-items:center;color:var(--cyan);transition:transform .35s var(--ease),border-color .2s,opacity .2s}
+.swap:hover{border-color:var(--cyan);transform:rotate(180deg)}
+.swap:disabled{opacity:.25;pointer-events:none}
+.swap svg{width:16px;height:16px}
+#out{flex:1;overflow:auto;padding:4px 0;max-height:62vh}
+.orow{padding:10px 14px;border-bottom:1px dashed var(--line)}
+.orow:last-child{border-bottom:0}
+.orow .oh{display:flex;align-items:center;gap:8px;margin-bottom:5px;min-height:24px}
+.orow .ol{font:600 11px var(--mono);color:var(--cyan);letter-spacing:.06em}
+.tag{font:600 9.5px var(--mono);text-transform:uppercase;letter-spacing:.08em;padding:2px 6px;border-radius:4px;background:var(--line);color:var(--tx2)}
+.tag.warn{background:var(--amberD);color:var(--amber)}
+.tag.bad{background:var(--redD);color:var(--red)}
+.tag.good{background:#5df2a61c;color:var(--green)}
+.tag.pink{background:var(--pinkD);color:var(--pink)}
+.orow .mc{margin-left:auto;border:0;background:transparent;color:var(--tx3);padding:3px 5px;border-radius:5px;display:grid;place-items:center}
+.orow .mc:hover{color:var(--tx);background:var(--line)}
+.orow .mc svg{width:14px;height:14px}
+.orow pre{margin:0;font:400 13px/1.6 var(--mono);white-space:pre-wrap;word-break:break-all;color:var(--tx)}
+.orow pre.dim{color:var(--tx3);font-style:italic}
+.orow.match{background:#5df2a60d}
+.orow.match pre{color:var(--green)}
+.errbox{margin:12px 14px;padding:10px 12px;border-radius:8px;background:var(--redD);border:1px solid #ff5c6c44;color:#ffb3bb;font:400 12.5px/1.5 var(--mono)}
+.errbox b{color:var(--red)}
+.errbox .ptr{display:block;margin-top:6px;color:var(--tx2);white-space:pre;overflow:auto}
+.errbox .ptr u{color:var(--red);text-decoration:none;background:#ff5c6c33;border-radius:2px}
+.warnbox{margin:10px 14px 4px;padding:9px 12px;border-radius:8px;background:var(--amberD);border:1px solid #ffd16644;color:#ffe3a3;font-size:12.5px;display:flex;gap:9px;align-items:flex-start}
+.warnbox svg{width:16px;height:16px;flex:none;margin-top:2px;color:var(--amber)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font:400 12.5px/1.55 var(--mono)}
+.kv dt{color:var(--tx3)}
+.kv dd{margin:0;word-break:break-all}
+.j-k{color:var(--cyan)}.j-s{color:#ffb4cf}.j-n{color:var(--amber)}.j-b{color:var(--green)}.j-p{color:var(--tx3)}
+.dump{margin-top:14px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.dump .sh{border-bottom-color:var(--line)}
+.dump pre{margin:0;padding:10px 14px;font:400 12px/1.65 var(--mono);color:var(--tx2);overflow:auto;max-height:180px}
+.dump .o{color:var(--tx3)}.dump .h{color:var(--tx)}.dump .h.z{color:var(--tx3)}.dump .h.hi{color:var(--pink)}.dump .a{color:var(--cyan)}
+.toast{position:fixed;right:20px;bottom:20px;background:var(--slab2);border:1px solid var(--line2);color:var(--tx);font:500 12.5px var(--mono);padding:9px 14px;border-radius:8px;transform:translateY(20px);opacity:0;transition:all .3s var(--ease);z-index:50;pointer-events:none;display:flex;gap:8px;align-items:center}
+.toast:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green)}
+.toast.on{transform:none;opacity:1}
+footer{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-top:18px;padding-top:14px;border-top:1px solid var(--line);color:var(--tx3);font:400 11.5px var(--mono)}
+footer b{color:var(--tx2);font-weight:500}
+@media (max-width:980px){.io{grid-template-columns:minmax(0,1fr)}.mid{padding:8px 0}.swap{transform:rotate(90deg)}.swap:hover{transform:rotate(270deg)}.slab{min-height:220px}textarea#in{min-height:150px}}
+@media (max-width:760px){
+  .hdr{padding:12px 14px;gap:10px}.tagl{display:none}.badge{font-size:10.5px;padding:3px 8px}
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .rail{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px 10px;gap:6px;scrollbar-width:none;position:sticky;top:53px;z-index:15}
+  .rail::-webkit-scrollbar{display:none}
+  .rail .rl,.railfoot{display:none}
+  .tabb{flex:none;padding:7px 11px}.tabb small{display:none}
+  .tabb.on:before{left:10px;right:10px;top:auto;bottom:-9px;width:auto;height:3px;border-radius:3px 3px 0 0}
+  main{padding:14px 14px 24px}
+  .ph h1{font-size:19px}
+  .fld{flex:1 1 100%}
+  .sh .ib{padding:5px 7px}#fileBtn svg{display:none}
+  #out{max-height:none}
+}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="brand"><svg viewBox="0 0 28 28"><rect x="3" y="6" width="7" height="7" rx="1.5" fill="#ff4f8b"/><rect x="12" y="6" width="13" height="7" rx="1.5" fill="none" stroke="#5ce1ff" stroke-width="1.6"/><rect x="3" y="15" width="13" height="7" rx="1.5" fill="none" stroke="#5ce1ff" stroke-width="1.6"/><rect x="18" y="15" width="7" height="7" rx="1.5" fill="#ffd166"/></svg>byte<em>/</em>bench</div>
+  <span class="tagl">encode · decode · hash · inspect</span>
+  <span class="sp"></span>
+  <span class="badge" title="All processing happens in this tab. Nothing is uploaded."><i></i>local-only</span>
+</header>
+<div class="shell">
+  <nav class="rail" aria-label="Tools">
+    <div class="rl">Tools</div>
+    <button class="tabb" data-tab="base64"><span class="n">01</span><span>Base64<small>std · url-safe · files</small></span></button>
+    <button class="tabb" data-tab="url"><span class="n">02</span><span>URL<small>component · full URI</small></span></button>
+    <button class="tabb" data-tab="hex"><span class="n">03</span><span>Hex<small>bytes ⇄ text</small></span></button>
+    <button class="tabb" data-tab="hash"><span class="n">04</span><span>Hash<small>MD5 · SHA · HMAC</small></span></button>
+    <button class="tabb" data-tab="jwt"><span class="n">05</span><span>JWT<small>decode · inspect</small></span></button>
+    <div class="railfoot"><b>Shortcuts</b><br>Alt+1…5 switch tool<br>Ctrl+Shift+C copy output<br>Ctrl+Shift+S swap</div>
+  </nav>
+  <main>
+    <div class="ph"><div><h1 id="title"></h1><p id="desc"></p></div></div>
+    <div class="opts" id="opts"></div>
+    <div class="io">
+      <section class="slab" id="inSlab">
+        <div class="sh"><span class="t">Input</span><span class="cnt" id="inCnt"></span><span class="sp"></span>
+          <button class="ib" id="fileBtn" title="Choose a file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg>File</button>
+          <button class="ib" id="sampleBtn" title="Load an example">Example</button>
+          <button class="ib" id="clearBtn" title="Clear input">Clear</button>
+        </div>
+        <textarea id="in" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Input"></textarea>
+        <div class="filecard" id="fileCard" hidden></div>
+        <div class="dropn">Drop file to read its bytes</div>
+        <input type="file" id="file" hidden>
+      </section>
+      <div class="mid"><button class="swap" id="swap" title="Swap: output becomes input, direction flips" aria-label="Swap input and output"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg></button></div>
+      <section class="slab" id="outSlab">
+        <div class="sh"><span class="t" id="outT">Output</span><span class="cnt" id="outCnt"></span><span class="sp"></span>
+          <button class="ib pri" id="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Copy</span></button>
+        </div>
+        <div id="out" aria-live="polite"></div>
+      </section>
+    </div>
+    <section class="dump"><div class="sh"><span class="t">Input bytes <b>·</b> hexdump</span><span class="cnt" id="dumpCnt"></span></div><pre id="dump"></pre></section>
+    <footer><span>byte/bench · runs entirely in your browser via TextEncoder, SubtleCrypto and a pure-JS MD5.</span><span>Concept build · 100 Builds Dare · <b>Build 056 / 100</b></span></footer>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script id="md5">
+function md5(bytes){
+  const K=new Int32Array(64);for(let i=0;i<64;i++)K[i]=Math.floor(Math.abs(Math.sin(i+1))*4294967296)|0;
+  const S=[7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21];
+  const len=bytes.length,nb=((len+8)>>>6)+1,W=new Int32Array(nb*16);
+  for(let i=0;i<len;i++)W[i>>>2]|=bytes[i]<<((i&3)<<3);
+  W[len>>>2]|=0x80<<((len&3)<<3);
+  W[nb*16-2]=(len*8)>>>0;W[nb*16-1]=Math.floor(len/536870912)>>>0;
+  let a0=0x67452301,b0=0xefcdab89|0,c0=0x98badcfe|0,d0=0x10325476;
+  for(let o=0;o<W.length;o+=16){
+    let A=a0,B=b0,C=c0,D=d0;
+    for(let i=0;i<64;i++){
+      let F,g;
+      if(i<16){F=(B&C)|(~B&D);g=i}else if(i<32){F=(D&B)|(~D&C);g=(5*i+1)&15}else if(i<48){F=B^C^D;g=(3*i+5)&15}else{F=C^(B|~D);g=(7*i)&15}
+      F=(F+A+K[i]+W[o+g])|0;A=D;D=C;C=B;B=(B+((F<<S[i])|(F>>>(32-S[i]))))|0;
+    }
+    a0=(a0+A)|0;b0=(b0+B)|0;c0=(c0+C)|0;d0=(d0+D)|0;
+  }
+  const out=new Uint8Array(16);[a0,b0,c0,d0].forEach((v,j)=>{for(let k=0;k<4;k++)out[j*4+k]=(v>>>(k*8))&255});
+  return out;
+}
+</script>
+<script id="codec">
+const enc=new TextEncoder();
+function bytesToB64(b,urlSafe){
+  let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));
+  let r=btoa(s);if(urlSafe)r=r.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');return r;
+}
+function b64ToBytes(str){ // returns {bytes} or {err,pos}
+  const raw=str;let s='',map=[];
+  for(let i=0;i<raw.length;i++){const c=raw[i];if(/\s/.test(c))continue;s+=c;map.push(i)}
+  const bad=s.search(/[^A-Za-z0-9+/\-_=]/);
+  if(bad>=0)return {err:`Invalid character “${s[bad]}” — not part of the Base64 alphabet`,pos:map[bad]};
+  const eq=s.indexOf('=');
+  if(eq>=0&&!/^=+$/.test(s.slice(eq)))return {err:'Padding “=” can only appear at the end',pos:map[eq]};
+  if(/[+/]/.test(s)&&/[-_]/.test(s)){const p=s.search(/[-_]/);return {err:'Mixes standard (+/) and URL-safe (-_) alphabets',pos:map[p]}}
+  let t=s.replace(/=+$/,'').replace(/-/g,'+').replace(/_/g,'/');
+  if(t.length%4===1)return {err:`Length ${t.length} is impossible for Base64 (one character too many or too few)`,pos:map[map.length-1]};
+  if(eq>=0&&s.length%4!==0)return {err:'Wrong amount of padding',pos:map[eq]};
+  t+='='.repeat((4-t.length%4)%4);
+  const bin=atob(t);const b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);
+  return {bytes:b,urlSafe:/[-_]/.test(s)};
+}
+function utf8(b){try{return {text:new TextDecoder('utf-8',{fatal:true}).decode(b)}}catch(e){return {err:true}}}
+function toHex(b,sep,upper){let h=Array.from(b,x=>x.toString(16).padStart(2,'0'));if(upper)h=h.map(x=>x.toUpperCase());return h.join(sep||'')}
+function hexToBytes(str){
+  let s='',map=[];const raw=str.replace(/0x/gi,m=>'  ');
+  for(let i=0;i<raw.length;i++){const c=raw[i];if(/[\s:,\-]/.test(c))continue;s+=c;map.push(i)}
+  const bad=s.search(/[^0-9a-fA-F]/);
+  if(bad>=0)return {err:`“${s[bad]}” is not a hex digit (0-9, a-f)`,pos:map[bad]};
+  if(s.length%2)return {err:`Odd number of hex digits (${s.length}) — every byte needs two`,pos:map[map.length-1]};
+  const b=new Uint8Array(s.length/2);for(let i=0;i<b.length;i++)b[i]=parseInt(s.substr(i*2,2),16);return {bytes:b};
+}
+</script>
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='bytebench-v1';
+const CP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>';
+const WARN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>';
+const SAMPLE_JWT='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1XzE3MjkiLCJuYW1lIjoiS2hhbiIsInJvbGUiOiJidWlsZGVyIiwic2NvcGUiOlsicmVhZCIsIndyaXRlIl0sImlhdCI6MTc2NTIzODQwMCwibmJmIjoxNzY1MjM4NDAwLCJleHAiOjE4MzAwMDAwMDAsImlzcyI6ImJ5dGUtYmVuY2guZGV2In0.SxSsoJdt4TN5AMIeLBJM9fAFRe33XTJ5qO47eLWdLJA';
+const TABS={
+  base64:{t:'Base64',d:'UTF-8 safe: emoji and Devanagari round-trip exactly. Choose URL-safe for tokens and query strings, or drop a file to get its Base64 and data URL.',
+    opts:[['dir','Mode',[['enc','encode'],['dec','decode']]],['variant','Alphabet',[['std','standard'],['url','url-safe']]]],
+    sample:'नमस्ते 👋 Hello, byte/bench! ₹1,299 → ✓',file:true,swap:true},
+  url:{t:'URL encode',d:'Component encoding escapes everything reserved (for a single query value); full-URI keeps :/?#&= intact (for a whole link).',
+    opts:[['dir','Mode',[['enc','encode'],['dec','decode']]],['scope','Scope',[['comp','component'],['full','full URI']]],['plus','Spaces',[['pct','%20'],['plus','+ (form)']]]],
+    sample:'https://example.com/search?q=masala chai&city=बेंगलुरु&sort=new',swap:true},
+  hex:{t:'Hex',d:'Text to its UTF-8 bytes in hex, and back. Decoding ignores spaces, colons, commas and 0x prefixes.',
+    opts:[['dir','Mode',[['enc','text → hex'],['dec','hex → text']]],['sep','Separator',[['none','none'],['space','space'],['colon','colon']]],['case','Case',[['lower','abc'],['upper','ABC']]]],
+    sample:'Hi ₹ 🙂',swap:true},
+  hash:{t:'Hash & HMAC',d:'Digests of the text’s UTF-8 bytes or of a dropped file. SHA family via the browser’s SubtleCrypto; MD5 in pure JS for checksums only.',
+    opts:[['fmt','Output',[['hex','hex'],['b64','base64']]]],sample:'abc',file:true},
+  jwt:{t:'JWT decode',d:'Paste a JSON Web Token to read its header and claims. Times are shown in IST. Decoding only: the signature is never verified here.',opts:[],sample:SAMPLE_JWT}
+};
+let st={tab:'base64',inputs:{},opt:{base64:{dir:'enc',variant:'std'},url:{dir:'enc',scope:'comp',plus:'pct'},hex:{dir:'enc',sep:'space',case:'lower'},hash:{fmt:'hex'},jwt:{}},hmacKey:'',expect:''};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&TABS[s.tab]){st.tab=s.tab;Object.assign(st.inputs,s.inputs||{});for(const k in s.opt)Object.assign(st.opt[k]||{},s.opt[k])}}catch(e){}
+for(const k in TABS)if(st.inputs[k]==null)st.inputs[k]=TABS[k].sample;
+let file=null; // {name,type,size,bytes,url}
+let primary='';let seq=0;
+function persist(){try{const inp=Object.assign({},st.inputs);delete inp.jwt;localStorage.setItem(KEY,JSON.stringify({tab:st.tab,inputs:inp,opt:st.opt}))}catch(e){}}
+
+/* ---------- ui ---------- */
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
+async function copy(text,btn){
+  if(!text){toast('Nothing to copy yet');return}
+  let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch(e){try{const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(_){}}
+  toast(ok?`Copied ${text.length.toLocaleString()} chars`:'Copy blocked — select and copy manually');
+  if(ok&&btn){btn.classList.add('ok');setTimeout(()=>btn.classList.remove('ok'),900)}
+}
+function setTab(t){
+  st.tab=t;file=null;
+  document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('on',b.dataset.tab===t);b.setAttribute('aria-current',b.dataset.tab===t?'page':'false')});
+  const T=TABS[t];$('#title').textContent=T.t;$('#desc').textContent=T.d;
+  $('#fileBtn').hidden=!T.file;$('#swap').disabled=!T.swap;
+  drawOpts();showInput();$('#in').value=st.inputs[t];
+  $('#in').placeholder=t==='jwt'?'Paste a token: eyJhbGciOi…':'Type or paste here'+(T.file?', or drop a file':'');
+  run();persist();
+}
+function drawOpts(){
+  const t=st.tab,T=TABS[t],o=st.opt[t];
+  let h=T.opts.map(([k,l,ch])=>`<span class="og"><span class="olab">${l}</span><span class="seg" role="group" aria-label="${l}">${ch.map(([v,n])=>`<button data-opt="${k}" data-v="${v}" class="${o[k]===v?'on':''}">${n}</button>`).join('')}</span></span>`).join('');
+  if(t==='hash')h+=`<div class="fld" style="flex:1 1 220px"><label for="hkey">HMAC key</label><input id="hkey" placeholder="secret (UTF-8)" value="${esc(st.hmacKey)}" autocomplete="off" spellcheck="false"></div><div class="fld" style="flex:1 1 220px"><label for="expect">Compare</label><input id="expect" placeholder="paste an expected hash" value="${esc(st.expect)}" spellcheck="false"></div>`;
+  if(t==='jwt')h=`<span class="tag warn" style="font-size:10.5px;padding:4px 8px">signature not verified</span><span class="olab" style="text-transform:none;letter-spacing:0">Tokens you paste are not saved.</span>`;
+  $('#opts').innerHTML=h;
+}
+function showInput(){
+  const f=!!file;$('#in').hidden=f;$('#fileCard').hidden=!f;
+  if(f){
+    const img=/^image\//.test(file.type)&&file.size<8e6;
+    $('#fileCard').innerHTML=`<div class="fi">${img?`<img src="${file.url}" alt="">`:esc((file.name.split('.').pop()||'bin').slice(0,4).toUpperCase())}</div><b>${esc(file.name)}</b><span>${fmtSize(file.size)} · ${esc(file.type||'unknown type')}</span><button class="ib" id="dropFile">× back to text</button>`;
+  }
+}
+const fmtSize=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB';
+function row(label,value,o={}){
+  return `<div class="orow${o.match?' match':''}"${o.key?` data-k="${o.key}"`:''}><div class="oh"><span class="ol">${label}</span>${(o.tags||[]).map(([c,t])=>`<span class="tag ${c}">${t}</span>`).join('')}${o.nocopy?'':`<button class="mc" data-copy="${esc(value)}" title="Copy ${label}" aria-label="Copy ${label}">${CP}</button>`}</div>${o.html?o.html:`<pre class="${o.dim?'dim':''}">${esc(value)}</pre>`}</div>`;
+}
+function showErr(msg,src,pos){
+  let ptr='';
+  if(src!=null&&pos!=null&&pos>=0){const a=Math.max(0,pos-24),seg=src.slice(a,pos+24);const rel=pos-a;
+    ptr=`<span class="ptr">${a?'…':''}${esc(seg.slice(0,rel))}<u>${esc(seg[rel]||' ')}</u>${esc(seg.slice(rel+1))}${pos+24<src.length?'…':''}\nat position ${pos}</span>`}
+  $('#out').innerHTML=`<div class="errbox"><b>✗ ${esc(msg)}</b>${ptr}</div>`;
+  $('#outSlab').classList.add('bad');primary='';$('#outCnt').textContent='invalid input';
+}
+function setOut(html,prim,cnt){$('#outSlab').classList.remove('bad');$('#out').innerHTML=html;primary=prim;$('#outCnt').textContent=cnt||(prim?prim.length.toLocaleString()+' chars':'')}
+function inBytes(){return file?file.bytes:enc.encode($('#in').value)}
+function dump(b){
+  const n=Math.min(b.length,160);let out='';
+  for(let o=0;o<n;o+=16){
+    const sl=b.subarray(o,Math.min(o+16,n));
+    let hx='',as='';
+    for(let i=0;i<16;i++){if(i<sl.length){const v=sl[i];hx+=`<span class="h${v===0?' z':v>127?' hi':''}">${v.toString(16).padStart(2,'0')}</span> `;as+=v>=32&&v<127?esc(String.fromCharCode(v)):'·'}else hx+='   ';if(i===7)hx+=' '}
+    out+=`<span class="o">${o.toString(16).padStart(8,'0')}</span>  ${hx} <span class="a">${as}</span>\n`;
+  }
+  $('#dump').innerHTML=out||'<span class="o">(empty — 0 bytes)</span>';
+  $('#dumpCnt').textContent=b.length?`${b.length.toLocaleString()} bytes${b.length>160?' · showing first 160':''} · pink = non-ASCII (UTF-8 multibyte)`:'';
+}
+function counts(){
+  const v=$('#in').value,b=inBytes();
+  $('#inCnt').textContent=file?fmtSize(file.size):`${[...v].length.toLocaleString()} chars · ${b.length.toLocaleString()} bytes`;
+  dump(b);
+}
+
+/* ---------- tools ---------- */
+function run(){
+  if(!file)st.inputs[st.tab]=$('#in').value;
+  counts();
+  const t0=performance.now();
+  try{({base64:runB64,url:runUrl,hex:runHex,hash:runHash,jwt:runJwt})[st.tab]()}catch(e){showErr(e.message||String(e))}
+  $('#inSlab').classList.toggle('bad',$('#outSlab').classList.contains('bad'));
+}
+function runB64(){
+  const o=st.opt.base64,v=$('#in').value;
+  if(file){
+    const b64=bytesToB64(file.bytes,o.variant==='url');
+    const dataUrl='data:'+(file.type||'application/octet-stream')+';base64,'+bytesToB64(file.bytes,false);
+    setOut(row('BASE64'+(o.variant==='url'?' · URL-SAFE':''),b64,{tags:[['',fmtSize(b64.length)]]})+row('DATA URL',dataUrl,{tags:[['pink',esc(file.type||'octet-stream')]]})+(file.size>5e6?`<div class="warnbox">${WARN}Large file: Base64 is 33% bigger than the original. Fine to copy, slow to paste.</div>`:''),b64,`${b64.length.toLocaleString()} chars from ${fmtSize(file.size)}`);
+    return;
+  }
+  if(o.dir==='enc'){
+    const b=enc.encode(v),r=bytesToB64(b,o.variant==='url');
+    setOut(row('BASE64'+(o.variant==='url'?' · URL-SAFE, NO PADDING':''),r)+(v?row('DATA URL',`data:text/plain;charset=utf-8;base64,${bytesToB64(b,false)}`,{tags:[['','text/plain']]}):''),r);
+  }else{
+    if(!v.trim()){setOut('<div class="orow"><pre class="dim">Paste Base64 to decode</pre></div>','');return}
+    let src=v.trim().replace(/^data:[^,]*;base64,/,'');
+    const r=b64ToBytes(src);if(r.err){showErr(r.err,src,r.pos);return}
+    const u=utf8(r.bytes);
+    if(u.err){const hx=toHex(r.bytes,' ');setOut(`<div class="warnbox">${WARN}Decoded ${r.bytes.length} bytes that are not valid UTF-8 text, so they are shown as hex. This is probably binary data.</div>`+row('BYTES (HEX)',hx),hx,r.bytes.length+' bytes (binary)');}
+    else setOut(row('TEXT (UTF-8)',u.text,{tags:[['good',r.urlSafe?'url-safe input':'standard input'],['',r.bytes.length+' bytes']]}),u.text);
+  }
+}
+function runUrl(){
+  const o=st.opt.url,v=$('#in').value;let r;
+  if(o.dir==='enc'){
+    r=o.scope==='comp'?encodeURIComponent(v):encodeURI(v);
+    if(o.plus==='plus')r=r.replace(/%20/g,'+');
+    setOut(row(o.scope==='comp'?'encodeURIComponent':'encodeURI',r)+urlParts(v),r);
+  }else{
+    let s=o.plus==='plus'?v.replace(/\+/g,' '):v;
+    const m=s.search(/%(?![0-9a-fA-F]{2})/);
+    if(m>=0){showErr('“%” must be followed by two hex digits',s,m);return}
+    try{r=o.scope==='comp'?decodeURIComponent(s):decodeURI(s)}catch(e){const p=s.search(/%[89a-fA-F][0-9a-fA-F]/);showErr('Percent-escapes do not form valid UTF-8 (a multibyte character was cut off)',s,p);return}
+    setOut(row(o.scope==='comp'?'decodeURIComponent':'decodeURI',r)+urlParts(r),r);
+  }
+}
+function urlParts(s){
+  let u;try{if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(s.trim()))return '';u=new URL(s.trim())}catch(e){return ''}
+  const ps=[...u.searchParams];
+  return row('URL BREAKDOWN','',{nocopy:1,html:`<dl class="kv"><dt>origin</dt><dd>${esc(u.origin)}</dd><dt>path</dt><dd>${esc(decodeURIComponentSafe(u.pathname))}</dd>${ps.map(([k,v])=>`<dt>?${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}${u.hash?`<dt>hash</dt><dd>${esc(u.hash)}</dd>`:''}</dl>`});
+}
+function decodeURIComponentSafe(s){try{return decodeURIComponent(s)}catch(e){return s}}
+function runHex(){
+  const o=st.opt.hex,v=$('#in').value,sep={none:'',space:' ',colon:':'}[o.sep];
+  if(o.dir==='enc'){const b=enc.encode(v),r=toHex(b,sep,o.case==='upper');setOut(row('HEX · UTF-8 BYTES',r,{tags:[['',b.length+' bytes']]}),r)}
+  else{
+    if(!v.trim()){setOut('<div class="orow"><pre class="dim">Paste hex to decode</pre></div>','');return}
+    const r=hexToBytes(v);if(r.err){showErr(r.err,v,r.pos);return}
+    const u=utf8(r.bytes);
+    if(u.err){const l=Array.from(r.bytes,x=>x>=32&&x<127?String.fromCharCode(x):'·').join('');setOut(`<div class="warnbox">${WARN}These ${r.bytes.length} bytes are not valid UTF-8. Showing a byte-by-byte ASCII view instead.</div>`+row('ASCII VIEW',l)+row('BASE64',bytesToB64(r.bytes)),l)}
+    else setOut(row('TEXT (UTF-8)',u.text,{tags:[['',r.bytes.length+' bytes']]})+row('BASE64',bytesToB64(r.bytes)),u.text);
+  }
+}
+const ALGS=[['MD5','md5',[['bad','insecure · checksums only']]],['SHA-1','SHA-1',[['warn','weak · legacy']]],['SHA-256','SHA-256',[['good','recommended']]],['SHA-384','SHA-384',[]],['SHA-512','SHA-512',[]]];
+async function runHash(){
+  const my=++seq,b=inBytes(),fmt=st.opt.hash.fmt;
+  const F=x=>fmt==='hex'?toHex(x):bytesToB64(x);
+  const res={};
+  res.MD5=F(md5(b));
+  const subtle=window.crypto&&crypto.subtle;
+  for(const [n,a] of ALGS.slice(1)){res[n]=subtle?F(new Uint8Array(await crypto.subtle.digest(a,b))):null}
+  let hm=null;
+  if(st.hmacKey&&subtle){const k=await crypto.subtle.importKey('raw',enc.encode(st.hmacKey),{name:'HMAC',hash:'SHA-256'},false,['sign']);hm=new Uint8Array(await crypto.subtle.sign('HMAC',k,b))}
+  if(my!==seq)return;
+  const exp=st.expect.trim().replace(/\s|:/g,'');let matched=false;
+  const isM=v=>exp&&v&&(fmt==='hex'?v===exp.toLowerCase():v===exp);
+  let h=`<div class="orow" style="padding-bottom:4px"><span class="cnt">${file?'file '+esc(file.name):'UTF-8 text'} · ${b.length.toLocaleString()} bytes</span></div>`;
+  for(const [n,,tags] of ALGS){const v=res[n];const m=isM(v);if(m)matched=true;
+    h+=v==null?row(n,'SubtleCrypto unavailable here (needs https or localhost)',{dim:1,nocopy:1,tags}):row(n,v,{tags:m?[['good','✓ match'],...tags]:tags,match:m,key:n})}
+  if(hm){const hv=F(hm),m=isM(hv);if(m)matched=true;h+=row('HMAC-SHA256',hv,{tags:m?[['good','✓ match'],['pink','key set']]:[['pink','key set']],match:m})}
+  else h+=row('HMAC-SHA256','Enter an HMAC key above to sign this input with SHA-256',{dim:1,nocopy:1});
+  if(exp&&!matched)h+=`<div class="warnbox">${WARN}The pasted hash matches none of the digests above${fmt==='b64'?' (output is base64; switch to hex if your hash is hex)':''}.</div>`;
+  setOut(h,res['SHA-256']||res.MD5,`${ALGS.length+(hm?1:0)} digests · ${fmt}`);
+}
+const IST=new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});
+function rel(sec){
+  const d=sec-Date.now()/1000,a=Math.abs(d);
+  const u=a<60?[a,'second']:a<3600?[a/60,'minute']:a<86400?[a/3600,'hour']:a<86400*45?[a/86400,'day']:a<86400*350?[a/86400/30.44,'month']:[a/86400/365.25,'year'];
+  const n=u[1]==='year'?Math.round(u[0]*10)/10:Math.round(u[0]);const s=`${n} ${u[1]}${n===1?'':'s'}`;return d>=0?'in '+s:s+' ago';
+}
+function hl(json){
+  return esc(JSON.stringify(json,null,2)).replace(/(&quot;(?:[^&]|&(?!quot;))*?&quot;)(\s*:)?|\b(true|false|null)\b|(-?\d+(?:\.\d+)?(?:e[+-]?\d+)?)/gi,(m,s,c,b,n)=>s?(c?`<span class="j-k">${s}</span><span class="j-p">${c}</span>`:`<span class="j-s">${s}</span>`):b?`<span class="j-b">${b}</span>`:`<span class="j-n">${n}</span>`);
+}
+function runJwt(){
+  let v=$('#in').value.trim().replace(/^Bearer\s+/i,'');
+  if(!v){setOut('<div class="orow"><pre class="dim">Paste a JWT (three Base64URL parts separated by dots)</pre></div>','');return}
+  const parts=v.split('.');
+  if(parts.length!==3){showErr(`A JWT has 3 dot-separated parts; this has ${parts.length}`+(parts.length===5?' (looks like an encrypted JWE, which cannot be decoded without the key)':''),v,parts.length>3?v.split('.',3).join('.').length:v.length-1);return}
+  const seg=(i,name)=>{
+    if(/[+/=]/.test(parts[i])){const p=parts[i].search(/[+/=]/);const off=parts.slice(0,i).join('.').length+(i?1:0);return {err:`${name} uses standard Base64 characters; JWTs use URL-safe Base64 without padding`,pos:off+p}}
+    const r=b64ToBytes(parts[i]);const off=parts.slice(0,i).join('.').length+(i?1:0);
+    if(r.err)return {err:name+': '+r.err,pos:off+(r.pos||0)};
+    if(i===2)return {bytes:r.bytes};
+    const u=utf8(r.bytes);if(u.err)return {err:name+' is not UTF-8 text',pos:off};
+    try{return {json:JSON.parse(u.text)}}catch(e){return {err:name+' is not valid JSON: '+e.message,pos:off}}
+  };
+  const H=seg(0,'Header');if(H.err){showErr(H.err,v,H.pos);return}
+  const P=seg(1,'Payload');if(P.err){showErr(P.err,v,P.pos);return}
+  const Sg=seg(2,'Signature');if(Sg.err){showErr(Sg.err,v,Sg.pos);return}
+  const p=P.json,h=H.json,now=Date.now()/1000;
+  const times=['iat','nbf','exp'].filter(k=>typeof p[k]==='number');
+  let status='',stag=['','no exp claim'];
+  if(typeof p.exp==='number'){stag=p.exp<now?['bad','expired '+rel(p.exp)]:['good','valid until '+rel(p.exp).replace('in ','')+' from now']}
+  if(typeof p.nbf==='number'&&p.nbf>now)stag=['warn','not valid yet · starts '+rel(p.nbf)];
+  const names={iat:'issued at',nbf:'not before',exp:'expires'};
+  const claims=`<dl class="kv">${times.map(k=>`<dt>${k}</dt><dd>${IST.format(new Date(p[k]*1000))} IST <span style="color:var(--tx3)">· ${rel(p[k])}</span></dd>`).join('')}${p.iss?`<dt>iss</dt><dd>${esc(p.iss)}</dd>`:''}${p.sub?`<dt>sub</dt><dd>${esc(p.sub)}</dd>`:''}${p.aud?`<dt>aud</dt><dd>${esc(JSON.stringify(p.aud))}</dd>`:''}${!times.length&&!p.iss&&!p.sub?'<dt>—</dt><dd>no registered claims</dd>':''}</dl>`;
+  const payload=JSON.stringify(p,null,2);
+  const alg=String(h.alg||'?');
+  setOut(
+    `<div class="warnbox">${WARN}<span><b>Signature not verified.</b> This only decodes the token. Anyone can create a token that decodes like this; trust it only after your server checks the ${esc(alg)} signature.${alg.toLowerCase()==='none'?' <b>alg is “none”: the token is unsigned.</b>':''}</span></div>`+
+    row('PAYLOAD',payload,{tags:[stag],html:`<pre>${hl(p)}</pre>`})+
+    row('TIMES · IST','',{nocopy:1,html:claims})+
+    row('HEADER',JSON.stringify(h,null,2),{tags:[['pink',esc(alg)],['',esc(h.typ||'')]].filter(x=>x[1]),html:`<pre>${hl(h)}</pre>`})+
+    row('SIGNATURE',parts[2],{tags:[['warn','unverified'],['',Sg.bytes.length+' bytes']]}),
+    payload,`${v.length} chars · ${alg}`);
+}
+
+/* ---------- events ---------- */
+let deb;
+$('#in').addEventListener('input',()=>{if(st.tab==='hash'){counts();clearTimeout(deb);deb=setTimeout(run,120)}else run();clearTimeout(persist.t);persist.t=setTimeout(persist,400)});
+document.addEventListener('click',e=>{
+  const tb=e.target.closest('[data-tab]');if(tb){setTab(tb.dataset.tab);if(matchMedia('(max-width:760px)').matches)tb.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});return}
+  const ob=e.target.closest('[data-opt]');if(ob){st.opt[st.tab][ob.dataset.opt]=ob.dataset.v;drawOpts();run();persist();return}
+  const mc=e.target.closest('[data-copy]');if(mc){copy(mc.dataset.copy,mc);return}
+  if(e.target.closest('#dropFile')){file=null;showInput();run();return}
+});
+$('#copy').addEventListener('click',e=>copy(primary,e.currentTarget));
+function doSwap(){
+  const T=TABS[st.tab];if(!T.swap)return;
+  if(file){toast('Swap works on text input');return}
+  if(!primary){toast('Nothing to swap — output is empty or invalid');return}
+  const o=st.opt[st.tab];o.dir=o.dir==='enc'?'dec':'enc';
+  $('#in').value=primary;drawOpts();run();persist();toast('Swapped · now '+(o.dir==='enc'?'encoding':'decoding'));
+}
+$('#swap').addEventListener('click',doSwap);
+$('#clearBtn').addEventListener('click',()=>{file=null;showInput();$('#in').value='';run();$('#in').focus()});
+$('#sampleBtn').addEventListener('click',()=>{file=null;showInput();const T=TABS[st.tab];$('#in').value=T.sample;
+  if(st.tab!=='jwt'&&st.tab!=='hash'&&st.opt[st.tab].dir==='dec'){st.opt[st.tab].dir='enc';drawOpts()}run();toast('Example loaded')});
+$('#fileBtn').addEventListener('click',()=>$('#file').click());
+$('#file').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)loadFile(f)});
+document.addEventListener('input',e=>{
+  if(e.target.id==='hkey'){st.hmacKey=e.target.value;clearTimeout(deb);deb=setTimeout(run,120)}
+  if(e.target.id==='expect'){st.expect=e.target.value;clearTimeout(deb);deb=setTimeout(run,120)}
+});
+function loadFile(f){
+  if(!TABS[st.tab].file){toast('Files work in the Base64 and Hash tools');return}
+  if(f.size>200*1048576){toast('That file is over 200 MB — too big for an in-browser tool');return}
+  const r=new FileReader();
+  r.onload=()=>{if(file&&file.url)URL.revokeObjectURL(file.url);file={name:f.name,type:f.type,size:f.size,bytes:new Uint8Array(r.result),url:URL.createObjectURL(f)};showInput();run();toast('Read '+fmtSize(f.size))};
+  r.onerror=()=>toast('Could not read that file');
+  r.readAsArrayBuffer(f);
+}
+const slab=$('#inSlab');let dc=0;
+slab.addEventListener('dragenter',e=>{e.preventDefault();dc++;slab.classList.add('drag')});
+slab.addEventListener('dragover',e=>e.preventDefault());
+slab.addEventListener('dragleave',()=>{if(--dc<=0){dc=0;slab.classList.remove('drag')}});
+slab.addEventListener('drop',e=>{e.preventDefault();dc=0;slab.classList.remove('drag');const f=e.dataTransfer.files[0];if(f)loadFile(f)});
+window.addEventListener('dragover',e=>e.preventDefault());window.addEventListener('drop',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{
+  if(e.altKey&&/^[1-5]$/.test(e.key)){e.preventDefault();setTab(Object.keys(TABS)[+e.key-1])}
+  if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='c'){e.preventDefault();copy(primary,$('#copy'))}
+  if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='s'){e.preventDefault();doSwap()}
+});
+setTab(st.tab);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kestrel GT-9 · Atelier Configurator</title>
+<meta name="description" content="Configure the Kestrel GT-9 in a dark 3D showroom: paint, wheels, rim finish, lights and a live price.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307080a'/%3E%3Cpath d='M10 40c6-10 16-15 30-15l14 6v9z' fill='%23ff6a2b'/%3E%3Ccircle cx='20' cy='42' r='6' fill='%23e9e6e1'/%3E%3Ccircle cx='46' cy='42' r='6' fill='%23e9e6e1'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07080a;--panel:#0d0e11;--line:rgba(255,255,255,.07);--ink:#ebe8e3;--mute:#8d8a85;--acc:#ff6a2b;--acc2:#ffb08a;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:Outfit,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.app{display:grid;grid-template-columns:1fr 400px;height:100vh;height:100dvh}
+.stage{position:relative;overflow:hidden;background:radial-gradient(120% 80% at 50% 30%,#16181c 0%,#07080a 70%)}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.brand{position:absolute;left:28px;top:24px;z-index:2;pointer-events:none}
+.brand .w{font-family:Michroma,sans-serif;font-size:15px;letter-spacing:.42em}
+.brand .m{font-size:12px;color:var(--mute);letter-spacing:.22em;text-transform:uppercase;margin-top:6px}
+.brand .m b{color:var(--acc);font-weight:500}
+.tools{position:absolute;right:20px;top:20px;z-index:2;display:flex;gap:8px}
+.ibtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(13,14,17,.7);backdrop-filter:blur(8px);display:grid;place-items:center;transition:border-color .3s,background .3s}
+.ibtn:hover{border-color:rgba(255,106,43,.6);background:rgba(255,106,43,.08)}
+.ibtn svg{width:17px;height:17px;stroke:var(--ink);fill:none;stroke-width:1.6}
+.spec{position:absolute;left:28px;bottom:26px;z-index:2;display:flex;gap:28px;pointer-events:none}
+.spec div{font-size:11px;color:var(--mute);letter-spacing:.16em;text-transform:uppercase}
+.spec b{display:block;font-family:Michroma,sans-serif;font-weight:400;font-size:17px;color:var(--ink);letter-spacing:.04em;margin-top:6px}
+.hint{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:2;font-size:12px;color:var(--mute);letter-spacing:.12em;padding:8px 14px;border:1px solid var(--line);border-radius:30px;background:rgba(7,8,10,.6);transition:opacity .6s;pointer-events:none;white-space:nowrap}
+.hint.gone{opacity:0}
+.loading{position:absolute;inset:0;display:grid;place-items:center;z-index:3;background:var(--bg);transition:opacity .9s var(--ease)}
+.loading span{font-family:Michroma,sans-serif;font-size:11px;letter-spacing:.5em;color:var(--mute)}
+.loading.done{opacity:0;pointer-events:none}
+.panel{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;display:flex;flex-direction:column}
+.ph{padding:30px 28px 8px}
+.ph small{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--acc)}
+.ph h1{font-family:Michroma,sans-serif;font-weight:400;font-size:24px;letter-spacing:.06em;margin:10px 0 8px}
+.ph p{color:var(--mute);font-size:14px;line-height:1.55;font-weight:300}
+.sec{padding:22px 28px;border-bottom:1px solid var(--line)}
+.sec h2{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:var(--mute);margin-bottom:14px}
+.sec h2 em{font-style:normal;color:var(--ink);letter-spacing:.04em;text-transform:none;font-size:14px;font-weight:400}
+.sw{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.swatch{aspect-ratio:1;border-radius:50%;position:relative;transition:transform .35s var(--ease)}
+.swatch::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1.5px solid transparent;transition:border-color .3s}
+.swatch:hover{transform:scale(1.07)}
+.swatch[aria-pressed=true]::after{border-color:var(--acc)}
+.swatch i{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 -6px 10px rgba(0,0,0,.45),inset 0 4px 8px rgba(255,255,255,.28)}
+.meta{display:flex;justify-content:space-between;margin-top:12px;font-size:13px;color:var(--mute)}
+.meta b{color:var(--ink);font-weight:500}
+.rims{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rim{border:1px solid var(--line);border-radius:14px;padding:14px 8px 12px;text-align:center;transition:border-color .3s,background .3s}
+.rim:hover{border-color:rgba(255,255,255,.2)}
+.rim[aria-pressed=true]{border-color:var(--acc);background:rgba(255,106,43,.06)}
+.rim svg{width:46px;height:46px;stroke:var(--ink);fill:none;stroke-width:2}
+.rim span{display:block;font-size:13px;margin-top:8px}
+.rim small{display:block;color:var(--mute);font-size:11.5px;margin-top:3px}
+.fin{display:flex;gap:10px;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:8px;padding:8px 13px 8px 9px;border:1px solid var(--line);border-radius:30px;font-size:13px;transition:border-color .3s}
+.chip i{width:16px;height:16px;border-radius:50%}
+.chip[aria-pressed=true]{border-color:var(--acc)}
+.chip:hover{border-color:rgba(255,255,255,.25)}
+.tg{display:flex;justify-content:space-between;align-items:center;width:100%;padding:11px 0;font-size:14.5px;text-align:left}
+.tg + .tg{border-top:1px solid var(--line)}
+.tg small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.sw-t{width:44px;height:25px;border-radius:20px;background:#23252a;position:relative;flex:none;transition:background .35s var(--ease)}
+.sw-t::after{content:"";position:absolute;left:3px;top:3px;width:19px;height:19px;border-radius:50%;background:#bdb9b3;transition:transform .35s var(--ease),background .35s}
+.tg[aria-checked=true] .sw-t{background:var(--acc)}
+.tg[aria-checked=true] .sw-t::after{transform:translateX(19px);background:#fff}
+.sum{position:sticky;bottom:0;margin-top:auto;background:linear-gradient(180deg,rgba(13,14,17,.85),#0d0e11 30%);backdrop-filter:blur(10px);padding:18px 28px 20px;border-top:1px solid var(--line)}
+.lines{font-size:12.5px;color:var(--mute);display:grid;gap:5px;margin-bottom:12px}
+.lines div{display:flex;justify-content:space-between}
+.tot{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.tot span{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--mute)}
+.tot b{font-family:Michroma,sans-serif;font-weight:400;font-size:23px;letter-spacing:.02em}
+.acts{display:grid;grid-template-columns:1fr auto;gap:10px}
+.cta{background:var(--acc);color:#140904;font-weight:600;padding:14px;border-radius:12px;letter-spacing:.04em;transition:filter .3s,transform .3s var(--ease)}
+.cta:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.ghost{border:1px solid var(--line);border-radius:12px;padding:0 16px;font-size:13.5px;transition:border-color .3s}
+.ghost:hover{border-color:rgba(255,255,255,.25)}
+.foot{font-size:11px;color:#5d5b57;margin-top:14px;display:flex;justify-content:space-between;letter-spacing:.04em}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;background:#1a1c20;border:1px solid var(--line);padding:11px 18px;border-radius:30px;font-size:13.5px;z-index:20;transition:all .4s var(--ease);pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:18px;background:rgba(3,3,5,.7);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .35s}
+.modal.on{opacity:1;pointer-events:auto}
+.card{width:100%;max-width:420px;background:#111215;border:1px solid var(--line);border-radius:20px;padding:28px;transform:translateY(16px);transition:transform .45s var(--ease)}
+.modal.on .card{transform:none}
+.card h3{font-family:Michroma,sans-serif;font-weight:400;font-size:17px;letter-spacing:.06em;margin-bottom:6px}
+.card p{color:var(--mute);font-size:13.5px;line-height:1.5;margin-bottom:18px}
+.f{margin-bottom:14px}
+.f label{display:block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin-bottom:7px}
+.f input,.f select{width:100%;background:#0a0b0d;border:1px solid var(--line);border-radius:10px;padding:12px 13px;color:var(--ink);font:inherit;font-size:15px}
+.f.bad input{border-color:#ff5a5a}
+.f .er{color:#ff7a7a;font-size:12px;margin-top:5px;min-height:14px}
+.row2{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:6px}
+.ok{text-align:center;padding:10px 0}
+.ok .tick{width:58px;height:58px;border-radius:50%;margin:0 auto 16px;display:grid;place-items:center;background:rgba(255,106,43,.12);border:1px solid rgba(255,106,43,.5)}
+.ok code{font-family:Michroma,sans-serif;color:var(--acc);letter-spacing:.1em}
+@media (max-width:860px){
+ .app{display:flex;flex-direction:column}
+ .stage{flex:0 0 48%;z-index:1}
+ .panel{flex:1;min-height:0;border-left:0;position:relative;z-index:2;border-top:1px solid var(--line);border-radius:22px 22px 0 0;margin-top:-18px}
+ .brand{left:18px;top:16px}.brand .w{font-size:13px}
+ .tools{right:14px;top:14px}
+ .spec{left:18px;bottom:30px;gap:18px}.spec b{font-size:14px}
+ .hint{display:none}
+ .ph{padding:24px 20px 4px}.sec{padding:20px}.sum{padding:16px 20px 18px}
+ .ph h1{font-size:20px}
+ .lines{display:none}
+ .sw{gap:8px}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <section class="stage" id="stage" aria-label="3D showroom">
+    <canvas id="c"></canvas>
+    <div class="brand"><div class="w">KESTREL</div><div class="m">GT-9 <b>Atelier</b></div></div>
+    <div class="tools">
+      <button class="ibtn" id="resetView" title="Reset camera" aria-label="Reset camera"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
+      <button class="ibtn" id="shot" title="Save snapshot" aria-label="Save snapshot as image"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg></button>
+    </div>
+    <div class="spec"><div>Power<b>720 hp</b></div><div>0–100<b>2.9 s</b></div><div>V-max<b>338</b></div></div>
+    <div class="hint" id="hint">Drag to orbit · scroll to zoom</div>
+    <div class="loading" id="loading"><span>KESTREL</span></div>
+  </section>
+
+  <aside class="panel" id="panel">
+    <div class="ph">
+      <small>Atelier · Configure</small>
+      <h1>GT-9 Coupé</h1>
+      <p>A mid-engine grand tourer, finished to order. Every choice below is rendered live in the showroom.</p>
+    </div>
+
+    <div class="sec">
+      <h2>Paint <em id="paintName">Obsidian</em></h2>
+      <div class="sw" id="paints" role="group" aria-label="Body colour"></div>
+      <div class="meta"><span id="paintNote">Solid gloss</span><b id="paintPrice">Included</b></div>
+    </div>
+
+    <div class="sec">
+      <h2>Wheels <em id="rimName">Aero 5</em></h2>
+      <div class="rims" id="rims" role="group" aria-label="Rim design"></div>
+    </div>
+
+    <div class="sec">
+      <h2>Rim finish <em id="finName">Silver</em></h2>
+      <div class="fin" id="fins" role="group" aria-label="Rim finish"></div>
+    </div>
+
+    <div class="sec">
+      <h2>Showroom</h2>
+      <button class="tg" role="switch" aria-checked="false" id="tLights">
+        <span>Headlights<small>Matrix LED, on full beam</small></span><i class="sw-t"></i></button>
+      <button class="tg" role="switch" aria-checked="false" id="tSpin">
+        <span>Spin wheels<small>See the rims in motion</small></span><i class="sw-t"></i></button>
+      <button class="tg" role="switch" aria-checked="true" id="tRotate">
+        <span>Auto-rotate<small>Slow turntable</small></span><i class="sw-t"></i></button>
+    </div>
+
+    <div class="sum">
+      <div class="lines" id="lines"></div>
+      <div class="tot"><span>Total</span><b id="total">$0</b></div>
+      <div class="acts">
+        <button class="cta" id="reserve">Reserve this build</button>
+        <button class="ghost" id="copy" title="Copy spec to clipboard">Copy spec</button>
+      </div>
+      <div class="foot"><span>Concept build · 100 Builds Dare</span><span>Build 023 / 100</span></div>
+    </div>
+  </aside>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div class="card" id="mcard">
+    <form id="form" novalidate>
+      <h3 id="mt">Reserve your GT-9</h3>
+      <p id="msum">A refundable $5,000 deposit holds your build slot. An atelier advisor will call within 24 hours.</p>
+      <div class="f"><label for="fn">Full name</label><input id="fn" autocomplete="name"><div class="er"></div></div>
+      <div class="f"><label for="fe">Email</label><input id="fe" type="email" autocomplete="email"><div class="er"></div></div>
+      <div class="f"><label for="fc">Preferred showroom</label><select id="fc"><option>Dubai · Al Quoz</option><option>Bengaluru · UB City</option><option>London · Mayfair</option><option>Milan · Brera</option></select></div>
+      <div class="row2"><button class="cta" type="submit">Confirm reservation</button><button class="ghost" type="button" id="mclose">Cancel</button></div>
+    </form>
+    <div class="ok" id="ok" hidden>
+      <div class="tick"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ff6a2b" stroke-width="2.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h3>Slot reserved</h3>
+      <p id="okt">Reference <code>KST-0000</code></p>
+      <button class="ghost" style="padding:12px 22px" id="okclose">Back to showroom</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const $ = id => document.getElementById(id);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const BASE = 184000;
+const PAINTS = [
+  {id:'obsidian',name:'Obsidian',note:'Solid gloss',hex:'#0c0d10',price:0,metal:.5,rough:.3},
+  {id:'arctic',name:'Arctic Pearl',note:'Tri-coat pearl',hex:'#e9e8e3',price:2400,metal:.25,rough:.25},
+  {id:'papaya',name:'Papaya Signal',note:'Heritage solid',hex:'#ff6a2b',price:3800,metal:.35,rough:.28},
+  {id:'rosso',name:'Rosso Fuoco',note:'Deep metallic',hex:'#a3121a',price:4800,metal:.7,rough:.25},
+  {id:'ultra',name:'Ultramarine',note:'Liquid metallic',hex:'#1d3fa8',price:4800,metal:.75,rough:.22},
+  {id:'verde',name:'Verde Corsa',note:'Racing heritage',hex:'#14402e',price:6200,metal:.6,rough:.26},
+];
+const RIMS = [
+  {id:'aero',name:'Aero 5',note:'Forged',price:0},
+  {id:'mesh',name:'Mesh 10',note:'+$3,200',price:3200},
+  {id:'turbine',name:'Turbine',note:'+$5,600',price:5600},
+];
+const FINS = [
+  {id:'silver',name:'Silver',hex:'#c9ccd1',price:0,rough:.22},
+  {id:'gunmetal',name:'Gunmetal',hex:'#4a4d53',price:900,rough:.3},
+  {id:'gold',name:'Satin Gold',hex:'#c7a256',price:2100,rough:.32},
+  {id:'black',name:'Gloss Black',hex:'#141518',price:900,rough:.18},
+];
+const RIM_SVG = {
+  aero:'<circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="4"/>'+[0,72,144,216,288].map(a=>`<path d="M24 20 L22 6 L26 6 Z" transform="rotate(${a} 24 24)" stroke-linejoin="round"/>`).join(''),
+  mesh:'<circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="3"/>'+[...Array(10)].map((_,i)=>`<path d="M24 21 L21 5 M24 21 L27 5" transform="rotate(${i*36} 24 24)" stroke-width="1.1"/>`).join(''),
+  turbine:'<circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="5"/>'+[...Array(12)].map((_,i)=>`<path d="M24 19 Q30 12 26 5" transform="rotate(${i*30} 24 24)" stroke-width="1.4"/>`).join(''),
+};
+
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem('kestrel-gt9') || '{}') || {}; } catch(e) {}
+const state = {
+  paint: PAINTS.find(p=>p.id===saved.paint) || PAINTS[0],
+  rim: RIMS.find(r=>r.id===saved.rim) || RIMS[0],
+  fin: FINS.find(f=>f.id===saved.fin) || FINS[0],
+  lights: !!saved.lights, spin: saved.spin ?? false, rotate: saved.rotate ?? !reduced,
+};
+const persist = () => { try { localStorage.setItem('kestrel-gt9', JSON.stringify({paint:state.paint.id,rim:state.rim.id,fin:state.fin.id,lights:state.lights,spin:state.spin,rotate:state.rotate})); } catch(e) {} };
+
+/* ---------- renderer / scene ---------- */
+const canvas = $('c'), stage = $('stage');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false; // car is static: re-bake shadows only when it changes
+let dirty = true, shadowDirty = true;
+const markDirty = () => { dirty = true; };
+// software GL (no GPU) → start at a lower resolution
+let dpr = Math.min(devicePixelRatio, 1.5), soft = false;
+try { const gl = renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info');
+  if (ext && /swiftshader|llvmpipe|software/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL))) { dpr = 0.6; soft = true; } } catch (e) {}
+renderer.setPixelRatio(dpr);
+if (soft) { renderer.shadowMap.enabled = false; if (saved.rotate === undefined) state.rotate = false; } // low-power path for software rendering (no GPU)
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#08090b');
+scene.fog = new THREE.Fog('#08090b', 11, 26);
+// image-based reflections on real GPUs; the software-GL fallback uses lights only (much cheaper shaders)
+if (!soft) scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(renderer), 0.04).texture;
+else scene.add(new THREE.AmbientLight('#ffffff', 1.4));
+
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+const HOME = new THREE.Vector3(6.4, 2.3, 6.6);
+camera.position.set(11, 4.5, 11);
+const controls = new OrbitControls(camera, canvas);
+controls.target.set(0, 0.55, 0);
+controls.enableDamping = true; controls.dampingFactor = 0.07;
+controls.enablePan = false;
+controls.minDistance = 4.6; controls.maxDistance = 13;
+controls.maxPolarAngle = Math.PI/2 - 0.04;
+controls.autoRotateSpeed = 0.7;
+
+scene.add(new THREE.HemisphereLight('#b9c2d0', '#0a0a0c', 0.35));
+const key = new THREE.DirectionalLight('#ffffff', 2.2);
+key.position.set(3, 7, 4); key.castShadow = true;
+key.shadow.mapSize.set(1024, 1024);
+Object.assign(key.shadow.camera, {left:-4, right:4, top:4, bottom:-4, near:1, far:16});
+key.shadow.radius = 6; key.shadow.bias = -0.0004;
+scene.add(key);
+const rimL = new THREE.PointLight('#ff8a55', 14, 12, 2); rimL.position.set(-4.5, 2.2, -3.5); scene.add(rimL);
+const rimR = new THREE.PointLight('#9fb6ff', 12, 12, 2); rimR.position.set(4.5, 2.5, -4); scene.add(rimR);
+
+// floor: glossy, semi-transparent over a mirrored car for a soft reflection
+const floorMat = new THREE.MeshStandardMaterial({color:'#0c0d10', roughness:.5, metalness:.35, envMapIntensity:.45, transparent:true, opacity:soft ? 1 : .84});
+const floor = new THREE.Mesh(new THREE.CircleGeometry(16, 72), floorMat);
+floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
+// light pool + ring
+const poolTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(128,128,0,128,128,128); gr.addColorStop(0,'rgba(255,255,255,.22)'); gr.addColorStop(.55,'rgba(255,255,255,.06)'); gr.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0,0,256,256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const pool = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.MeshBasicMaterial({map:poolTex, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending}));
+pool.rotation.x = -Math.PI/2; pool.position.y = 0.004; scene.add(pool);
+const ring = new THREE.Mesh(new THREE.RingGeometry(3.85, 3.88, 128), new THREE.MeshBasicMaterial({color:'#ff6a2b', transparent:true, opacity:.55}));
+ring.rotation.x = -Math.PI/2; ring.position.y = 0.006; scene.add(ring);
+// overhead light bars (emissive) for visible studio rig
+const barMat = new THREE.MeshBasicMaterial({color:'#f4f1ea'});
+for (const z of [-1.2, 0, 1.2]) { const b = new THREE.Mesh(new THREE.BoxGeometry(5.5, .04, .08), barMat); b.position.set(0, 6.2, z); scene.add(b); }
+
+/* ---------- materials ---------- */
+const paint = soft ? new THREE.MeshStandardMaterial({color:state.paint.hex, metalness:.5, roughness:.3})
+  : new THREE.MeshPhysicalMaterial({color:state.paint.hex, metalness:.5, roughness:.3, clearcoat:1, clearcoatRoughness:.04});
+const glass = new THREE.MeshStandardMaterial({color:'#0a0d12', metalness:.85, roughness:.06, transparent:true, opacity:.88});
+const trim = new THREE.MeshStandardMaterial({color:'#0b0b0c', roughness:.55, metalness:.3});
+const tyre = new THREE.MeshStandardMaterial({color:'#121212', roughness:.88, metalness:0});
+const rimMat = new THREE.MeshStandardMaterial({color:state.fin.hex, metalness:1, roughness:state.fin.rough});
+const disc = new THREE.MeshStandardMaterial({color:'#5b5d62', metalness:.9, roughness:.45});
+const caliper = new THREE.MeshStandardMaterial({color:'#ff6a2b', roughness:.4, metalness:.2});
+const headMat = new THREE.MeshStandardMaterial({color:'#dfe7ff', emissive:'#d8e6ff', emissiveIntensity:.08, roughness:.2});
+const tailMat = new THREE.MeshStandardMaterial({color:'#3a0508', emissive:'#ff1d2b', emissiveIntensity:1.8, roughness:.3});
+
+/* ---------- geometry ---------- */
+const WX = 1.38, WY = 0.36, AR = 0.5;
+function bodyShape() {
+  const s = new THREE.Shape();
+  s.moveTo(2.24, 0.3);
+  s.lineTo(WX+AR, 0.2); s.lineTo(WX+AR, WY);
+  s.absarc(WX, WY, AR, 0, Math.PI, false);
+  s.lineTo(WX-AR, 0.2); s.lineTo(-WX+AR, 0.2); s.lineTo(-WX+AR, WY);
+  s.absarc(-WX, WY, AR, 0, Math.PI, false);
+  s.lineTo(-WX-AR, 0.22); s.lineTo(-2.22, 0.3);
+  s.lineTo(-2.3, 0.62); s.lineTo(-2.22, 0.86); s.lineTo(-1.98, 0.93);
+  s.quadraticCurveTo(-1.4, 0.9, -1.2, 0.89);
+  s.lineTo(0.95, 0.84);
+  s.quadraticCurveTo(1.9, 0.74, 2.22, 0.5);
+  s.lineTo(2.28, 0.36);
+  s.closePath();
+  return s;
+}
+function cabinShape() {
+  const s = new THREE.Shape();
+  s.moveTo(-1.55, 0.86);
+  s.quadraticCurveTo(-0.95, 1.2, -0.35, 1.27);
+  s.quadraticCurveTo(0.15, 1.29, 0.45, 1.19);
+  s.lineTo(1.18, 0.85);
+  s.closePath();
+  return s;
+}
+function extrude(shape, width, bevel, seg) {
+  const g = new THREE.ExtrudeGeometry(shape, {depth: width - bevel*2, bevelEnabled:true, bevelThickness:bevel, bevelSize:bevel*.8, bevelSegments:seg, curveSegments:28});
+  g.translate(0, 0, -(width - bevel*2)/2);
+  g.computeVertexNormals();
+  return g;
+}
+const G = {
+  body: extrude(bodyShape(), 1.86, 0.1, 5),
+  cabin: extrude(cabinShape(), 1.46, 0.07, 4),
+  tyre: new THREE.CylinderGeometry(0.36, 0.36, 0.27, 40, 1).rotateX(Math.PI/2),
+  side: new THREE.TorusGeometry(0.3, 0.06, 10, 40),
+  lip: new THREE.TorusGeometry(0.255, 0.022, 8, 48),
+  hub: new THREE.CylinderGeometry(0.055, 0.065, 0.06, 16).rotateX(Math.PI/2),
+  disc: new THREE.CylinderGeometry(0.21, 0.21, 0.025, 32).rotateX(Math.PI/2),
+  face: new THREE.CircleGeometry(0.25, 40),
+};
+
+function makeRim(style) {
+  const g = new THREE.Group();
+  const lip = new THREE.Mesh(G.lip, rimMat); g.add(lip);
+  const hub = new THREE.Mesh(G.hub, rimMat); hub.position.z = 0.01; g.add(hub);
+  if (style === 'aero') {
+    const sp = new THREE.BoxGeometry(0.2, 0.07, 0.035);
+    for (let i = 0; i < 5; i++) { const a = i/5*Math.PI*2, m = new THREE.Mesh(sp, rimMat);
+      m.position.set(Math.cos(a)*0.145, Math.sin(a)*0.145, 0); m.rotation.z = a; g.add(m); }
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.215, 0.26, 40), rimMat); g.add(ring);
+  } else if (style === 'mesh') {
+    const sp = new THREE.BoxGeometry(0.21, 0.018, 0.028);
+    for (let i = 0; i < 10; i++) for (const off of [-0.17, 0.17]) { const a = i/10*Math.PI*2, m = new THREE.Mesh(sp, rimMat);
+      const aa = a + off*0.5; m.position.set(Math.cos(aa)*0.14, Math.sin(aa)*0.14, 0); m.rotation.z = a - off; g.add(m); }
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.235, 0.26, 40), rimMat); g.add(ring);
+  } else {
+    const face = new THREE.Mesh(G.face, trim); face.position.z = -0.012; g.add(face);
+    const bl = new THREE.BoxGeometry(0.17, 0.022, 0.03);
+    for (let i = 0; i < 12; i++) { const a = i/12*Math.PI*2, m = new THREE.Mesh(bl, rimMat);
+      m.position.set(Math.cos(a)*0.15, Math.sin(a)*0.15, 0); m.rotation.z = a + 0.55; g.add(m); }
+    const cap = new THREE.Mesh(new THREE.RingGeometry(0.07, 0.1, 24), rimMat); cap.position.z = 0.014; g.add(cap);
+  }
+  return g;
+}
+
+const wheels = []; // {spin, rimHolder}
+function buildCar(reflect) {
+  const car = new THREE.Group();
+  const body = new THREE.Mesh(G.body, paint); body.castShadow = !reflect; car.add(body);
+  const cab = new THREE.Mesh(G.cabin, glass); cab.castShadow = !reflect; car.add(cab);
+  const box = (w,h,d,mat,x,y,z,rz=0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat); m.position.set(x,y,z); m.rotation.z = rz; car.add(m); return m; };
+  box(2.0, 0.08, 1.9, trim, 0, 0.19, 0);              // side skirts / floor
+  box(0.5, 0.05, 1.7, trim, 2.08, 0.2, 0);             // splitter
+  box(0.06, 0.12, 1.1, trim, 2.3, 0.32, 0, -0.2);    // grille
+  box(0.3, 0.12, 1.4, trim, -2.2, 0.27, 0);            // diffuser
+  box(0.26, 0.03, 1.5, trim, -2.02, 0.99, 0, 0.12);    // ducktail lip
+  for (const z of [-0.56, 0.56]) box(0.2, 0.03, 0.3, headMat, 2.14, 0.62, z, -0.44); // headlights
+  box(0.04, 0.05, 1.55, tailMat, -2.31, 0.73, 0, 0.2); // light bar
+  for (const z of [-0.86, 0.86]) { box(0.16, 0.07, 0.14, paint, 0.62, 1.0, z); box(0.06, 0.06, 0.08, trim, 0.62, 0.96, z*0.94); }
+  box(0.9, 0.012, 0.02, trim, -0.25, 0.55, 0.935); box(0.9, 0.012, 0.02, trim, -0.25, 0.55, -0.935); // door seams
+  for (const x of [WX, -WX]) for (const side of [1, -1]) {
+    const w = new THREE.Group(); w.position.set(x, WY, side*0.8); w.scale.z = side;
+    const spin = new THREE.Group(); w.add(spin);
+    const t = new THREE.Mesh(G.tyre, tyre); t.castShadow = !reflect; spin.add(t);
+    const sw = new THREE.Mesh(G.side, tyre); sw.position.z = 0.1; spin.add(sw);
+    const d = new THREE.Mesh(G.disc, disc); d.position.z = 0.03; spin.add(d);
+    const rimHolder = new THREE.Group(); rimHolder.position.z = 0.12; spin.add(rimHolder);
+    const cal = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.16, 0.06), caliper); cal.position.set(-0.12*Math.sign(x), 0.1, 0.06); w.add(cal);
+    car.add(w); wheels.push({spin, rimHolder});
+  }
+  return car;
+}
+const car = buildCar(false), mirror = buildCar(true);
+mirror.scale.y = -1;
+if (!soft) scene.add(mirror);
+scene.add(car);
+// render mirror beneath the floor first
+mirror.traverse(o => { o.renderOrder = -1; });
+
+const spots = [];
+for (const z of [-0.56, 0.56]) {
+  const s = new THREE.SpotLight('#e6eeff', 0, 14, 0.42, 0.7, 1.6);
+  s.position.set(2.15, 0.66, z); s.target.position.set(7, 0, z*2.2);
+  scene.add(s, s.target); spots.push(s);
+}
+
+/* ---------- apply state ---------- */
+const money = n => '$' + Math.round(n).toLocaleString('en-US');
+let shownTotal = BASE;
+function applyRims() {
+  for (const w of wheels) { w.rimHolder.clear(); w.rimHolder.add(makeRim(state.rim.id)); }
+}
+function applyAll(first) {
+  const p = state.paint;
+  paint.color.set(p.hex); paint.metalness = soft ? p.metal*.3 : p.metal; paint.roughness = p.rough;
+  rimMat.color.set(state.fin.hex); if (soft) rimMat.metalness = .35; rimMat.roughness = state.fin.rough;
+  headMat.emissiveIntensity = state.lights ? 3.2 : 0.08;
+  spots.forEach(s => s.intensity = state.lights ? 60 : 0);
+  controls.autoRotate = state.rotate;
+  $('paintName').textContent = p.name; $('paintNote').textContent = p.note;
+  $('paintPrice').textContent = p.price ? '+' + money(p.price) : 'Included';
+  $('rimName').textContent = state.rim.name; $('finName').textContent = state.fin.name;
+  document.querySelectorAll('#paints .swatch').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === p.id));
+  document.querySelectorAll('#rims .rim').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === state.rim.id));
+  document.querySelectorAll('#fins .chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === state.fin.id));
+  $('tLights').setAttribute('aria-checked', state.lights);
+  $('tSpin').setAttribute('aria-checked', state.spin);
+  $('tRotate').setAttribute('aria-checked', state.rotate);
+  const items = [['GT-9 Coupé', BASE], [p.name + ' paint', p.price], [state.rim.name + ' wheels', state.rim.price], [state.fin.name + ' finish', state.fin.price]];
+  $('lines').innerHTML = items.map(([k,v]) => `<div><span>${k}</span><span>${v ? money(v) : 'Included'}</span></div>`).join('');
+  const total = items.reduce((a,[,v]) => a+v, 0);
+  if (first || reduced) { shownTotal = total; $('total').textContent = money(total); }
+  else countTo(total);
+  persist(); dirty = true; shadowDirty = true;
+}
+let countRaf;
+function countTo(target) {
+  cancelAnimationFrame(countRaf);
+  const from = shownTotal, t0 = performance.now();
+  const step = now => { const k = Math.min(1, (now - t0)/650), e = 1 - Math.pow(1-k, 3);
+    shownTotal = from + (target - from)*e; $('total').textContent = money(shownTotal);
+    if (k < 1) countRaf = requestAnimationFrame(step); };
+  countRaf = requestAnimationFrame(step);
+}
+
+/* ---------- UI ---------- */
+$('paints').innerHTML = PAINTS.map(p => `<button class="swatch" data-id="${p.id}" style="background:${p.hex}" aria-label="${p.name}${p.price ? ', plus ' + money(p.price) : ''}" title="${p.name}"><i></i></button>`).join('');
+$('rims').innerHTML = RIMS.map(r => `<button class="rim" data-id="${r.id}"><svg viewBox="0 0 48 48">${RIM_SVG[r.id]}</svg><span>${r.name}</span><small>${r.note}</small></button>`).join('');
+$('fins').innerHTML = FINS.map(f => `<button class="chip" data-id="${f.id}"><i style="background:${f.hex}"></i>${f.name}</button>`).join('');
+$('paints').addEventListener('click', e => { const b = e.target.closest('.swatch'); if (!b) return; state.paint = PAINTS.find(p => p.id === b.dataset.id); applyAll(); });
+$('rims').addEventListener('click', e => { const b = e.target.closest('.rim'); if (!b) return; state.rim = RIMS.find(r => r.id === b.dataset.id); applyRims(); applyAll(); });
+$('fins').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; state.fin = FINS.find(f => f.id === b.dataset.id); applyAll(); });
+$('tLights').onclick = () => { state.lights = !state.lights; applyAll(); };
+$('tSpin').onclick = () => { state.spin = !state.spin; applyAll(); };
+$('tRotate').onclick = () => { state.rotate = !state.rotate; applyAll(); };
+
+const toast = msg => { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2200); };
+const specText = () => `Kestrel GT-9 Coupé — ${state.paint.name} paint, ${state.rim.name} wheels in ${state.fin.name}. Total ${$('total').textContent}.`;
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(specText()); toast('Spec copied to clipboard'); }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = specText(); document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('Spec copied to clipboard'); } catch (_) { toast(specText()); } ta.remove(); }
+};
+$('shot').onclick = () => {
+  renderer.render(scene, camera);
+  const a = document.createElement('a'); a.download = `kestrel-gt9-${state.paint.id}.png`; a.href = canvas.toDataURL('image/png'); a.click();
+  toast('Snapshot saved');
+};
+let camAnim = null;
+$('resetView').onclick = () => { camAnim = {from: camera.position.clone(), t0: performance.now()}; };
+
+// reserve modal
+const modal = $('modal');
+const openModal = () => { $('form').hidden = false; $('ok').hidden = true;
+  $('msum').textContent = `${state.paint.name} · ${state.rim.name} in ${state.fin.name} · ${$('total').textContent}. A refundable $5,000 deposit holds your slot; an advisor calls within 24 hours.`;
+  modal.classList.add('on'); setTimeout(() => $('fn').focus(), 80); };
+const closeModal = () => modal.classList.remove('on');
+$('reserve').onclick = openModal; $('mclose').onclick = closeModal; $('okclose').onclick = closeModal;
+modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const checks = [[$('fn'), v => v.trim().length >= 2, 'Please enter your name'], [$('fe'), v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v), 'Enter a valid email']];
+  let ok = true;
+  for (const [el, fn, msg] of checks) { const f = el.closest('.f'), good = fn(el.value); f.classList.toggle('bad', !good); f.querySelector('.er').textContent = good ? '' : msg; if (!good && ok) { el.focus(); ok = false; } }
+  if (!ok) return;
+  const ref = 'KST-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+  try { const list = JSON.parse(localStorage.getItem('kestrel-reservations') || '[]'); list.push({ref, name:$('fn').value, email:$('fe').value, showroom:$('fc').value, spec:specText(), at:Date.now()}); localStorage.setItem('kestrel-reservations', JSON.stringify(list)); } catch (_) {}
+  $('okt').innerHTML = `Reference <code>${ref}</code><br>See you at ${$('fc').value}.`;
+  $('form').hidden = true; $('ok').hidden = false;
+});
+
+/* ---------- loop ---------- */
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w/h; dirty = true;
+  camera.fov = w < 600 ? 35 : 32; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage); resize();
+
+const hint = $('hint');
+controls.addEventListener('change', markDirty);
+controls.addEventListener('start', () => { hint.classList.add('gone'); camAnim = null; intro = null; });
+let intro = (reduced || soft) ? null : {from: camera.position.clone(), t0: performance.now()};
+if (reduced || soft) camera.position.copy(HOME);
+const clock = new THREE.Clock();
+const perf = []; let lastR = 0;
+const ease = k => 1 - Math.pow(1-k, 4);
+function frame() {
+  const dt = Math.min(clock.getDelta(), 0.05), now = performance.now();
+  if (intro) { const k = Math.min(1, (now - intro.t0)/2200); camera.position.lerpVectors(intro.from, HOME, ease(k)); if (k >= 1) intro = null; }
+  if (camAnim) { const k = Math.min(1, (now - camAnim.t0)/1100); camera.position.lerpVectors(camAnim.from, HOME, ease(k)); if (k >= 1) camAnim = null; }
+  if (state.spin) for (const w of wheels) w.spin.rotation.z -= dt * (reduced ? 2 : 9);
+  const moving = controls.update();
+  if (intro || camAnim || state.spin || state.rotate || moving) dirty = true;
+  if (!dirty) return;
+  if (soft && now - lastR < 400) return; // software GL: leave the main thread free between frames
+  dirty = false;
+  if (shadowDirty) { renderer.shadowMap.needsUpdate = true; shadowDirty = false; }
+  renderer.render(scene, camera);
+  // adaptive resolution for slow GPUs (measured over consecutive rendered frames)
+  if (lastR && now - lastR < 1000) perf.push(now - lastR);
+  lastR = now;
+  if (perf.length >= 20) { const avg = perf.reduce((a,b)=>a+b,0)/perf.length; perf.length = 0;
+    if (avg > 40 && dpr > 0.6) { dpr = Math.max(0.6, dpr - 0.25); renderer.setPixelRatio(dpr); resize(); } }
+}
+applyRims(); applyAll(true);
+// compile shaders off the main thread where supported, then start the loop
+try { await renderer.compileAsync(scene, camera); } catch (e) {}
+renderer.setAnimationLoop(frame);
+document.addEventListener('visibilitychange', () => { renderer.setAnimationLoop(document.hidden ? null : frame); clock.getDelta(); });
+requestAnimationFrame(() => $('loading').classList.add('done'));
+</script>
+</body>
+</html>

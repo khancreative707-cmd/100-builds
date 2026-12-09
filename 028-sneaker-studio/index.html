@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sneaker Studio · Build 028</title>
+<meta name="description" content="Design a procedural 3D sneaker: colour every part, pick leather, suede, mesh or patent, then share it as a code.">
+<meta name="theme-color" content="#ecebe5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232b3dff'/%3E%3Cpath d='M8 42c0-6 4-9 10-10l10-10c4 6 10 9 18 10 7 1 10 4 10 10z' fill='%23f4f1ea'/%3E%3Cpath d='M8 42h48v6H8z' fill='%23d4ff3a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ecebe5;--card:#fbfaf6;--ink:#121212;--mute:#77756e;--line:rgba(18,18,18,.1);--blue:#2b3dff;--volt:#d4ff3a;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font-family:'Inter Tight',system-ui,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.bgtype{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;overflow:hidden}
+.bgtype span{font-family:'Dela Gothic One',sans-serif;font-size:min(34vw,420px);line-height:.8;color:transparent;-webkit-text-stroke:1.5px rgba(18,18,18,.07);letter-spacing:-.04em;white-space:nowrap;transform:translateY(-6%)}
+.grid{position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:64px 64px;opacity:.35;-webkit-mask-image:radial-gradient(circle at 50% 45%,#000 10%,transparent 70%);mask-image:radial-gradient(circle at 50% 45%,#000 10%,transparent 70%)}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#c:active{cursor:grabbing}
+header{position:fixed;left:28px;right:28px;top:22px;display:flex;justify-content:space-between;align-items:flex-start;z-index:3;pointer-events:none}
+header>*{pointer-events:auto}
+.logo{font-family:'Dela Gothic One',sans-serif;font-size:20px;line-height:.95;letter-spacing:-.01em}
+.logo em{font-style:normal;background:var(--volt);padding:0 5px;margin-left:2px}
+.logo small{display:block;font-family:'Inter Tight';font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-top:9px}
+.acts{display:flex;gap:8px}
+.btn{height:40px;padding:0 16px;border-radius:99px;border:1.5px solid var(--ink);display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:13px;background:var(--card);transition:transform .3s var(--ease),background .3s,color .3s,box-shadow .3s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 4px 0 var(--ink)}
+.btn:active{transform:translateY(0);box-shadow:none}
+.btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.dark:hover{box-shadow:0 4px 0 var(--blue)}
+.btn[aria-pressed=true]{background:var(--volt)}
+.design{position:fixed;left:28px;top:112px;z-index:3;width:220px}
+.design .k{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.design h2{font-family:'Dela Gothic One',sans-serif;font-weight:400;font-size:30px;line-height:1;margin:6px 0 4px;transition:opacity .3s}
+.design .fin{font-size:13px;color:var(--mute)}
+.presets{margin-top:26px;display:flex;flex-direction:column;gap:6px}
+.pr{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 8px;border-radius:12px;border:1.5px solid transparent;text-align:left;font-weight:600;font-size:13px;transition:background .3s,border-color .3s}
+.pr:hover{background:rgba(255,255,255,.6)}
+.pr[aria-pressed=true]{background:var(--card);border-color:var(--ink)}
+.dots{display:flex}
+.dots i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--bg);margin-left:-5px;box-shadow:0 0 0 .5px rgba(0,0,0,.15)}
+.dots i:first-child{margin-left:0}
+.dock{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);width:min(780px,calc(100% - 40px));z-index:3;background:var(--card);border:1.5px solid var(--ink);border-radius:22px;padding:14px 16px 14px;box-shadow:0 6px 0 var(--ink)}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;padding:8px 13px;border-radius:99px;font-weight:600;font-size:13px;color:var(--mute);display:inline-flex;align-items:center;gap:7px;transition:background .3s,color .3s}
+.tab i{width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected=true]{background:var(--ink);color:#fff}
+.sw{display:flex;gap:8px;margin:12px 0 12px;overflow-x:auto;scrollbar-width:none;padding:4px 2px}
+.sw::-webkit-scrollbar{display:none}
+.s{flex:none;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);position:relative;transition:transform .25s var(--ease)}
+.s:hover{transform:scale(1.12)}
+.s[aria-checked=true]::after{content:'';position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--ink)}
+.s.custom{background:conic-gradient(#ff5a1f,#ffc83d,#d4ff3a,#2bb673,#2b3dff,#7b4dff,#ff8ac2,#ff5a1f);overflow:hidden}
+.s.custom input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.row2{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:12px}
+.row2 .l{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+.seg{display:flex;gap:3px;background:var(--bg);border-radius:99px;padding:3px}
+.seg button{padding:6px 13px;border-radius:99px;font-weight:600;font-size:12.5px;color:var(--mute);transition:background .3s,color .3s}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.hint{position:fixed;right:28px;top:50%;transform:translateY(-50%) rotate(90deg);transform-origin:right center;z-index:2;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+.sig{position:fixed;right:28px;bottom:26px;z-index:2;font-size:11px;color:var(--mute);text-align:right;line-height:1.5}
+.toast{position:fixed;left:50%;top:24px;z-index:9;transform:translate(-50%,-16px);opacity:0;background:var(--ink);color:#fff;font-weight:600;padding:10px 16px;border-radius:99px;transition:all .45s var(--ease);pointer-events:none;font-size:13px}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:rgba(18,18,18,.35);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .35s var(--ease);padding:20px}
+.modal.on{opacity:1;pointer-events:auto}
+.sheet{width:min(440px,100%);background:var(--card);border:1.5px solid var(--ink);border-radius:22px;box-shadow:0 8px 0 var(--ink);padding:22px;transform:translateY(14px);transition:transform .45s var(--ease)}
+.modal.on .sheet{transform:none}
+.sheet h3{font-family:'Dela Gothic One',sans-serif;font-weight:400;font-size:22px}
+.sheet p{color:var(--mute);margin:6px 0 16px;font-size:13px;line-height:1.5}
+.code{display:flex;gap:8px}
+.code input{flex:1;min-width:0;height:44px;border:1.5px solid var(--ink);border-radius:12px;padding:0 12px;font-family:ui-monospace,Menlo,monospace;font-size:13px;background:#fff}
+.code input.bad{border-color:#d4331b;background:#fff3f0}
+.sheet .lab{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:18px 0 8px}
+.msg{font-size:12.5px;margin-top:8px;min-height:18px}
+.msg.err{color:#c72d16}.msg.ok{color:#1f8a4c}
+.x{float:right;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;margin:-6px -6px 0 0}
+.x:hover{background:var(--bg)}
+@media (max-width:760px){
+  header{left:16px;right:16px;top:16px}
+  .logo{font-size:16px}.logo small{font-size:9.5px;margin-top:7px}
+  .btn{height:38px;padding:0 12px}.btn .lbl{display:none}
+  .acts{gap:6px}
+  .design{left:16px;right:16px;top:76px;width:auto}
+  .design h2{font-size:22px}
+  .design .k,.design .fin{display:none}
+  .design .top{display:flex;align-items:baseline;gap:10px}
+  .presets{flex-direction:row;overflow-x:auto;margin:10px -16px 0;padding:2px 16px;scrollbar-width:none}
+  .presets::-webkit-scrollbar{display:none}
+  .pr{flex:none;background:rgba(255,255,255,.5);border-color:var(--line)}
+  .dock{bottom:calc(12px + env(safe-area-inset-bottom));width:calc(100% - 20px);padding:12px;border-radius:18px;box-shadow:0 5px 0 var(--ink)}
+  .row2{flex-direction:column;align-items:stretch;gap:8px}
+  .seg{justify-content:space-between}.seg button{flex:1;padding:7px 0}
+  .hint{display:none}
+  .sig{right:16px;bottom:auto;top:60px;font-size:10px}
+  .bgtype span{font-size:46vw;transform:translateY(-14%) rotate(-90deg)}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="bgtype" aria-hidden="true"><span>SS·028</span></div>
+<div class="grid" aria-hidden="true"></div>
+<canvas id="c" aria-label="3D sneaker preview. Drag to rotate, scroll or pinch to zoom, tap a part to select it."></canvas>
+
+<header>
+  <div class="logo">SNEAKER<em>STUDIO</em><small>Procedural · Made in three.js</small></div>
+  <div class="acts">
+    <button class="btn" id="rnd" title="Randomize (R)"><svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span class="lbl">Randomize</span></button>
+    <button class="btn" id="spin" aria-pressed="false" title="Auto-rotate"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span class="lbl">Rotate</span></button>
+    <button class="btn dark" id="share" title="Share code"><svg viewBox="0 0 24 24"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></svg><span class="lbl">Share</span></button>
+  </div>
+</header>
+
+<section class="design" aria-label="Design and presets">
+  <div class="top"><div class="k">Current design</div><h2 id="dName">Chalkline</h2><div class="fin" id="dFin">Full-grain leather</div></div>
+  <div class="presets" id="presets" role="group" aria-label="Presets"></div>
+</section>
+
+<div class="dock" role="region" aria-label="Customise parts">
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="sw" id="sw" role="radiogroup" aria-label="Colour"></div>
+  <div class="row2"><span class="l">Upper finish</span><div class="seg" id="fin"></div></div>
+</div>
+
+<div class="hint">Drag to rotate · tap a part</div>
+<div class="sig">Concept build · 100 Builds Dare<br><b>Build 028 / 100</b></div>
+<div class="toast" id="toast" role="status"></div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mT">
+  <div class="sheet">
+    <button class="x" id="mX" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <h3 id="mT">Share this pair</h3>
+    <p>Your whole design lives in this short code. Send it to a friend, or paste one below to load it.</p>
+    <div class="code"><input id="myCode" readonly aria-label="Your design code"><button class="btn dark" id="copy">Copy</button></div>
+    <div class="code" style="margin-top:8px"><button class="btn" id="copyLink" style="flex:1;justify-content:center">Copy link instead</button></div>
+    <div class="lab">Load a code</div>
+    <div class="code"><input id="inCode" placeholder="SS28-…" aria-label="Paste a design code" autocomplete="off" spellcheck="false"><button class="btn" id="load">Load</button></div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+  </div>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const $ = id => document.getElementById(id);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mobile = matchMedia('(max-width:760px)').matches;
+
+/* ================= data ================= */
+const PARTS = [
+  { k: 'upper', l: 'Upper' }, { k: 'accent', l: 'Blade' }, { k: 'laces', l: 'Laces' },
+  { k: 'heel', l: 'Heel & collar' }, { k: 'sole', l: 'Midsole' }, { k: 'outsole', l: 'Outsole' },
+];
+const FIN = [
+  { k: 'leather', l: 'Leather', d: 'Full-grain leather' }, { k: 'suede', l: 'Suede', d: 'Brushed suede' },
+  { k: 'mesh', l: 'Mesh', d: 'Engineered mesh' }, { k: 'patent', l: 'Patent', d: 'High-gloss patent' },
+];
+const SW = ['#f4f1ea','#ffffff','#121212','#3b3b3b','#9aa0a6','#e8dcc4','#c89b5f','#6b4f2a','#b3261e','#ff5a1f','#ffc83d','#d4ff3a','#2bb673','#1f7a7a','#2b3dff','#8fb8ff','#7b4dff','#ff8ac2'];
+const PRESETS = [
+  { n: 'Chalkline',   upper: '#f4f1ea', accent: '#121212', laces: '#f4f1ea', heel: '#121212', sole: '#ffffff', outsole: '#3b3b3b', finish: 'leather' },
+  { n: 'Volt Sprint', upper: '#1e2023', accent: '#d4ff3a', laces: '#d4ff3a', heel: '#d4ff3a', sole: '#f2f2ee', outsole: '#1e2023', finish: 'mesh' },
+  { n: 'Ember Court', upper: '#b3261e', accent: '#f4f1ea', laces: '#f4f1ea', heel: '#121212', sole: '#f4f1ea', outsole: '#121212', finish: 'leather' },
+  { n: 'Sail & Gum',  upper: '#e8dcc4', accent: '#6b4f2a', laces: '#f4f1ea', heel: '#6b4f2a', sole: '#f6efe0', outsole: '#c89b5f', finish: 'suede' },
+  { n: 'Cobalt Haze', upper: '#2b3dff', accent: '#f4f1ea', laces: '#f4f1ea', heel: '#ff8ac2', sole: '#f4f1ea', outsole: '#2b3dff', finish: 'suede' },
+  { n: 'Night Gloss', upper: '#121212', accent: '#3b3b3b', laces: '#121212', heel: '#c89b5f', sole: '#121212', outsole: '#121212', finish: 'patent' },
+];
+const KEY = 's028-sneaker';
+let st = null;
+try { st = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+if (!st || !st.upper) st = { ...PRESETS[0], part: 'upper', rotate: null };
+let part = st.part || 'upper';
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...st, part })); } catch (e) {} };
+
+/* ================= share code ================= */
+const hexB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+function encode(s) {
+  const b = [1, FIN.findIndex(f => f.k === s.finish)];
+  for (const p of PARTS) b.push(...hexB(s[p.k]));
+  b.push(b.reduce((a, v) => (a + v) % 256, 0));
+  return 'SS28-' + btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function decode(code) {
+  code = (code || '').trim().replace(/^.*#d=/, '');
+  if (!/^SS28-[A-Za-z0-9_-]{26,30}$/.test(code)) return null;
+  let raw; try { raw = atob(code.slice(5).replace(/-/g, '+').replace(/_/g, '/')); } catch (e) { return null; }
+  const b = [...raw].map(c => c.charCodeAt(0));
+  if (b.length !== 21 || b[0] !== 1 || b[1] > 3) return null;
+  if (b.slice(0, 20).reduce((a, v) => (a + v) % 256, 0) !== b[20]) return null;
+  const o = { finish: FIN[b[1]].k };
+  PARTS.forEach((p, i) => { o[p.k] = '#' + b.slice(2 + i * 3, 5 + i * 3).map(v => v.toString(16).padStart(2, '0')).join(''); });
+  return o;
+}
+const fromHash = decode(location.hash);
+if (fromHash) Object.assign(st, fromHash, { n: null });
+
+/* ================= renderer ================= */
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+let soft = false;
+try { const gl = renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info');
+  if (ext && /swiftshader|llvmpipe|software/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL))) soft = true; } catch (e) {}
+renderer.setPixelRatio(soft ? 0.6 : Math.min(devicePixelRatio, 1.5));
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .92;
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+scene.add(new THREE.HemisphereLight('#ffffff', '#cfc8b8', .6));
+const key = new THREE.DirectionalLight('#fff6ea', 1.6); key.position.set(3, 6, 4); scene.add(key);
+const rim = new THREE.DirectionalLight('#dfe6ff', .8); rim.position.set(-4, 3, -3); scene.add(rim);
+
+const camera = new THREE.PerspectiveCamera(30, 1, .1, 60);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = .08; controls.enablePan = false;
+controls.minDistance = 4; controls.maxDistance = 13; controls.maxPolarAngle = Math.PI * .56;
+controls.autoRotateSpeed = 1.6;
+controls.target.set(0, .45, 0);
+let dirty = true; controls.addEventListener('change', () => dirty = true);
+
+/* ================= procedural textures ================= */
+function tex(draw, n = 256) { const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); draw(g, n);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; }
+const rnd = Math.random;
+const T = {
+  leather: tex((g, n) => { g.fillStyle = '#808080'; g.fillRect(0, 0, n, n);
+    for (let i = 0; i < 2600; i++) { const v = 90 + rnd() * 90 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.beginPath(); g.arc(rnd() * n, rnd() * n, 1 + rnd() * 3, 0, 7); g.fill(); } }),
+  suede: tex((g, n) => { const d = g.createImageData(n, n); for (let i = 0; i < d.data.length; i += 4) { const v = 100 + rnd() * 60; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); }),
+  mesh: tex((g, n) => { g.fillStyle = '#d0d0d0'; g.fillRect(0, 0, n, n); g.fillStyle = '#202020'; const s = n / 16;
+    for (let y = 0; y < 17; y++) for (let x = 0; x < 17; x++) { g.beginPath(); g.arc(x * s + (y % 2 ? s / 2 : 0), y * s, s * .32, 0, 7); g.fill(); } }),
+};
+const labelTex = tex((g, n) => { g.fillStyle = '#fff'; g.fillRect(0, 0, n, n); g.fillStyle = '#111'; g.font = `${n * .36}px "Dela Gothic One", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('S/S', n / 2, n / 2 + 4); g.fillRect(n * .2, n * .78, n * .6, n * .04); });
+labelTex.wrapS = labelTex.wrapT = THREE.ClampToEdgeWrapping;
+
+/* ================= materials ================= */
+const M = {
+  upper: new THREE.MeshPhysicalMaterial({ roughness: .5 }),
+  tongue: new THREE.MeshPhysicalMaterial({ roughness: .6, side: THREE.DoubleSide }),
+  accent: new THREE.MeshPhysicalMaterial({ roughness: .35, clearcoat: .3, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
+  laces: new THREE.MeshStandardMaterial({ roughness: .85 }),
+  heel: new THREE.MeshPhysicalMaterial({ roughness: .45, clearcoat: .2, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
+  sole: new THREE.MeshStandardMaterial({ roughness: .55 }),
+  outsole: new THREE.MeshStandardMaterial({ roughness: .9 }),
+  lining: new THREE.MeshStandardMaterial({ color: '#e7e2d6', roughness: .95, side: THREE.BackSide }),
+  metal: new THREE.MeshStandardMaterial({ color: '#c9c9c4', metalness: .9, roughness: .28 }),
+  label: new THREE.MeshStandardMaterial({ map: labelTex, roughness: .6, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }),
+};
+const PART_MATS = { upper: [M.upper, M.tongue], accent: [M.accent, M.label], laces: [M.laces], heel: [M.heel], sole: [M.sole], outsole: [M.outsole] };
+
+function applyFinish() {
+  for (const m of [M.upper, M.tongue]) {
+    m.bumpMap = null; m.sheen = 0; m.clearcoat = 0; m.metalness = 0;
+    if (st.finish === 'leather') { m.roughness = .42; m.bumpMap = T.leather; m.bumpScale = 1.2; m.clearcoat = .25; m.clearcoatRoughness = .5; }
+    if (st.finish === 'suede') { m.roughness = 1; m.bumpMap = T.suede; m.bumpScale = 1.5; m.sheen = 1; m.sheenRoughness = .6; m.sheenColor = new THREE.Color(st.upper).lerp(new THREE.Color('#fff'), .45); }
+    if (st.finish === 'mesh') { m.roughness = .78; m.bumpMap = T.mesh; m.bumpScale = 4; }
+    if (st.finish === 'patent') { m.roughness = .08; m.clearcoat = 1; m.clearcoatRoughness = .04; }
+    m.needsUpdate = true;
+  }
+}
+function applyColors() {
+  for (const p of PARTS) for (const m of PART_MATS[p.k]) if (m !== M.label) m.color.set(st[p.k]);
+  M.label.color.set(st.accent);
+  M.lining.color.set(st.heel).lerp(new THREE.Color('#8a857a'), .5);
+  applyFinish(); dirty = true;
+}
+
+/* ================= shoe geometry ================= */
+const LEN = 3, BASE = .31, RES = soft ? [84, 34] : [140, 56];
+const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const spring = x => .16 * Math.pow(sstep(.35, 1.6, x), 2) + .03 * sstep(-1, -1.6, x);   // toe spring + slight heel rocker
+const hw = u => Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(u, 1.25))), .42) * (.49 + .12 * u);
+const HK = [[0, .76], [.1, .86], [.3, .84], [.45, .76], [.6, .66], [.75, .5], [.88, .38], [1, .2]];
+function H(u) {   // Catmull-Rom through height keys
+  let i = 0; while (i < HK.length - 2 && u > HK[i + 1][0]) i++;
+  const p0 = HK[Math.max(0, i - 1)][1], p1 = HK[i][1], p2 = HK[i + 1][1], p3 = HK[Math.min(HK.length - 1, i + 2)][1];
+  const t = (u - HK[i][0]) / (HK[i + 1][0] - HK[i][0]);
+  return .5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t * t * t);
+}
+const xOf = u => -LEN / 2 + u * LEN;
+function surf(u, th, out = new THREE.Vector3()) {
+  u = Math.min(1, Math.max(0, u));
+  const w = hw(u), h = H(u), x0 = xOf(u), s = Math.max(0, Math.sin(th)), c = Math.cos(th);
+  const k = x0 > 0 ? .25 : .06;
+  const x = x0 * (1 - k * Math.pow(s, 1.4));
+  return out.set(x, BASE + h * Math.pow(s, .75) + spring(x), w * Math.sign(c) * Math.pow(Math.abs(c), .8));
+}
+function normalAt(u, th) {
+  const e = 1e-3, a = surf(Math.min(1, u + e), th), b = surf(Math.max(0, u - e), th), c = surf(u, th + e), d = surf(u, th - e);
+  const n = new THREE.Vector3().subVectors(a, b).cross(new THREE.Vector3().subVectors(c, d)).normalize();
+  return n;
+}
+const UOPEN = .42;
+const cutH = u => (H(0) * .985) + (.5 - H(0) * .985) * Math.pow(Math.min(1, u / UOPEN), .9);
+const thetaB = u => Math.asin(Math.min(1, Math.pow(Math.min(1, cutH(u) / H(u)), 1 / .75)));
+const isCut = (u, th) => u < UOPEN && H(u) * Math.pow(Math.max(0, Math.sin(th)), .75) > cutH(u);
+
+function gridGeo(nu, nv, fn, keep) {   // fn(a,b) -> [Vector3, uvx, uvy]; keep(a,b) for face centres
+  const pos = [], uv = [], idx = [];
+  for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const [p, x, y] = fn(i / nu, j / nv); pos.push(p.x, p.y, p.z); uv.push(x, y); }
+  for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
+    if (keep && !keep((i + .5) / nu, (j + .5) / nv)) continue;
+    const a = i * (nv + 1) + j, b = (i + 1) * (nv + 1) + j, c = a + 1, d = b + 1; idx.push(a, b, c, b, d, c);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+const shoe = new THREE.Group(); scene.add(shoe);
+const add = (geo, mat, partKey) => { const m = new THREE.Mesh(geo, mat); m.userData.part = partKey; shoe.add(m); return m; };
+
+// upper shell + lining
+const upperGeo = gridGeo(RES[0], RES[1], (a, b) => [surf(a, b * Math.PI), a * 5, b * 2.2], (a, b) => !isCut(a, b * Math.PI));
+add(upperGeo, M.upper, 'upper'); add(upperGeo, M.lining, 'upper');
+
+// sole: midsole + outsole extruded from the footprint
+function footprint(grow) {
+  const sh = new THREE.Shape(), N = 90, pts = [];
+  for (let i = 0; i <= N; i++) { const u = i / N; pts.push([xOf(u) * (1 + grow * .35), hw(u) * (1 + grow) + grow * .5]); }
+  sh.moveTo(pts[0][0] - grow * .4, 0);
+  for (const [x, y] of pts) sh.lineTo(x, y);
+  for (let i = pts.length - 1; i >= 0; i--) sh.lineTo(pts[i][0], -pts[i][1]);
+  return sh;
+}
+function soleGeo(grow, depth, y0, bevel) {
+  const g = new THREE.ExtrudeGeometry(footprint(grow), { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 3, curveSegments: 8, steps: 1 });
+  g.rotateX(-Math.PI / 2); g.translate(0, y0 + bevel, 0);
+  const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + spring(p.getX(i)));
+  g.computeVertexNormals(); return g;
+}
+add(soleGeo(.06, .17, .07, .03), M.sole, 'sole');
+add(soleGeo(.065, .03, 0, .02), M.outsole, 'outsole');
+
+// collar padding along the ankle opening
+const collarPts = [];
+for (let i = 0; i <= 30; i++) { const u = UOPEN * (1 - i / 30); collarPts.push(surf(u, thetaB(u))); }
+for (let i = 1; i <= 30; i++) { const u = UOPEN * (i / 30); collarPts.push(surf(u, Math.PI - thetaB(u))); }
+add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(collarPts), 140, .06, 10, false), M.heel, 'heel');
+
+// heel counter overlay (both sides)
+for (const side of [0, 1]) {
+  const g = gridGeo(20, 14, (a, b) => {
+    const u = a * (.15 - .05 * b); const tb = thetaB(u) - .1; const th = .1 + b * Math.max(0, tb - .1) * (.7 + .3 * (1 - a));
+    const t = side ? Math.PI - th : th;
+    return [surf(u, t).addScaledVector(normalAt(Math.max(u, .004), t), .007), a, b];
+  });
+  add(g, M.heel, 'heel');
+}
+// heel pull tab
+{ const s = new THREE.Shape(), w = .1, h = .26, r = .05;
+  s.moveTo(-w + r, 0); s.lineTo(w - r, 0); s.quadraticCurveTo(w, 0, w, r); s.lineTo(w, h - r); s.quadraticCurveTo(w, h, w - r, h); s.lineTo(-w + r, h); s.quadraticCurveTo(-w, h, -w, h - r); s.lineTo(-w, r); s.quadraticCurveTo(-w, 0, -w + r, 0);
+  const hole = new THREE.Path(); hole.absellipse(0, h - .08, .045, .03, 0, Math.PI * 2, true); s.holes.push(hole);
+  const g = new THREE.ExtrudeGeometry(s, { depth: .03, bevelEnabled: true, bevelThickness: .01, bevelSize: .01, bevelSegments: 2 });
+  const top = surf(0, Math.PI / 2); const m = add(g, M.heel, 'heel');
+  m.rotation.y = -Math.PI / 2; m.rotation.x = 0; m.position.set(top.x - .035, top.y - .14, 0); m.rotateX(.12); }
+
+// tongue
+const lift = (u, th, d) => surf(u, th).addScaledVector(normalAt(u, th), d);
+const tA = lift(.52, Math.PI / 2, .01), tB = lift(UOPEN, Math.PI / 2, .03);
+const spine = new THREE.CatmullRomCurve3([tA, tB, tB.clone().add(new THREE.Vector3(-.12, .16, 0)), tB.clone().add(new THREE.Vector3(-.19, .27, 0))]);
+const tongueW = t => (.19 + .02 * t) * (t > .86 ? Math.sqrt(Math.max(0, 1 - Math.pow((t - .86) / .14, 2))) : 1);
+add(gridGeo(30, 12, (a, b) => { const s = b * 2 - 1, p = spine.getPoint(a); return [new THREE.Vector3(p.x - .02 * s * s * (1 - a), p.y - .03 * s * s, tongueW(a) * s), a, b]; }), M.tongue, 'upper');
+// tongue label
+{ const t = .78, p = spine.getPoint(t), tg = spine.getTangent(t), n = new THREE.Vector3(0, 0, 1).cross(tg).normalize();
+  if (n.x > 0) n.negate();
+  const m = add(new THREE.PlaneGeometry(.2, .14), M.label, 'accent');
+  m.position.copy(p).addScaledVector(n, .006); m.lookAt(p.clone().add(n)); }
+
+// eyelets + laces
+const EYE = [];
+for (let i = 0; i < 6; i++) { const u = .47 + i * .05, off = .34 - .07 * (i / 5);
+  for (const sgn of [-1, 1]) { const th = Math.PI / 2 + sgn * off, p = surf(u, th), n = normalAt(u, th);
+    const e = new THREE.Mesh(new THREE.TorusGeometry(.03, .011, 6, 14), M.metal); e.position.copy(p).addScaledVector(n, .006); e.lookAt(p.clone().add(n)); shoe.add(e);
+    EYE.push({ u, th, p: p.clone().addScaledVector(n, .02), n }); } }
+const eye = (i, side) => EYE[i * 2 + side];
+const laceSeg = (A, B) => { const um = (A.u + B.u) / 2, mid = lift(um, Math.PI / 2, .055);
+  add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([A.p, A.p.clone().lerp(mid, .5).addScaledVector(A.n, .015), mid, B.p.clone().lerp(mid, .5).addScaledVector(B.n, .015), B.p]), 22, .017, 6, false), M.laces, 'laces'); };
+laceSeg(eye(5, 0), eye(5, 1));
+for (let i = 5; i > 0; i--) { laceSeg(eye(i, 0), eye(i - 1, 1)); laceSeg(eye(i, 1), eye(i - 1, 0)); }
+// bow
+{ const K = lift(.45, Math.PI / 2, .07), V = (x, y, z) => K.clone().add(new THREE.Vector3(x, y, z));
+  const loops = [[K, V(-.06, .1, .12), V(.04, .14, .26), V(.09, .05, .16), K], [K, V(-.06, .1, -.12), V(.04, .14, -.26), V(.09, .05, -.16), K]];
+  const ends = [[K, V(.03, -.02, .16), V(.02, -.16, .3), V(.05, -.32, .34)], [K, V(.03, -.02, -.14), V(-.02, -.18, -.27), V(.02, -.34, -.3)]];
+  for (const l of loops) add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(l), 30, .016, 6, false), M.laces, 'laces');
+  for (const l of ends) add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(l), 20, .016, 6, false), M.laces, 'laces');
+  const knot = new THREE.Mesh(new THREE.SphereGeometry(.035, 12, 10), M.laces); knot.position.copy(K); knot.userData.part = 'laces'; shoe.add(knot);
+  for (const l of ends) { const tip = new THREE.Mesh(new THREE.CylinderGeometry(.014, .014, .07, 8), M.metal); const a = l[3], b = l[2]; tip.position.copy(a); tip.lookAt(b); tip.rotateX(Math.PI / 2); shoe.add(tip); } }
+
+// accent "blade" + pinstripe (both sides)
+for (const side of [0, 1]) {
+  const mir = th => side ? Math.PI - th : th;
+  const blade = gridGeo(60, 6, (t, b) => {
+    const u = .19 + .53 * t, c = .25 + .55 * Math.pow(t, 1.6), w = (.15 * Math.pow(1 - t, .9) + .01) * (.45 + .55 * sstep(0, .1, t));
+    const th = mir(c + (b * 2 - 1) * w); return [surf(u, th).addScaledVector(normalAt(u, th), .006), t, b]; });
+  add(blade, M.accent, 'accent');
+  const pin = gridGeo(40, 2, (t, b) => {
+    const u = .21 + .4 * t, c = .25 + .55 * Math.pow(t, 1.6) - (.15 * Math.pow(1 - t, .9) + .01) - .065, w = .016 * (1 - t) + .004;
+    const th = mir(c + (b * 2 - 1) * w); return [surf(u, th).addScaledVector(normalAt(u, th), .006), t, b]; });
+  add(pin, M.accent, 'accent');
+}
+shoe.position.x = .05;
+
+// contact shadow
+const shadowTex = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(128, 64, 4, 128, 64, 128); gr.addColorStop(0, 'rgba(20,18,14,.55)'); gr.addColorStop(.5, 'rgba(20,18,14,.18)'); gr.addColorStop(1, 'rgba(20,18,14,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 128); return new THREE.CanvasTexture(c); })();
+const shadow = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 2.2), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
+shadow.rotation.x = -Math.PI / 2; shadow.position.y = -.005; scene.add(shadow);
+
+/* ================= UI ================= */
+const tabs = $('tabs'), swEl = $('sw'), finEl = $('fin');
+for (const p of PARTS) { const b = document.createElement('button'); b.className = 'tab'; b.role = 'tab'; b.dataset.k = p.k; b.innerHTML = `<i></i>${p.l}`; b.onclick = () => selectPart(p.k); tabs.appendChild(b); }
+for (const c of SW) { const b = document.createElement('button'); b.className = 's'; b.role = 'radio'; b.dataset.c = c; b.style.background = c; b.title = c; b.setAttribute('aria-label', 'Colour ' + c); b.onclick = () => setColor(c); swEl.appendChild(b); }
+{ const l = document.createElement('label'); l.className = 's custom'; l.title = 'Custom colour'; l.innerHTML = '<input type="color" id="cust" aria-label="Custom colour">'; swEl.appendChild(l); }
+$('cust').addEventListener('input', e => setColor(e.target.value));
+for (const f of FIN) { const b = document.createElement('button'); b.dataset.k = f.k; b.textContent = f.l; b.onclick = () => { st.finish = f.k; st.n = null; applyFinish(); sync(); dirty = true; }; finEl.appendChild(b); }
+const prEl = $('presets');
+PRESETS.forEach((p, i) => { const b = document.createElement('button'); b.className = 'pr'; b.dataset.i = i;
+  b.innerHTML = `<span class="dots">${['upper', 'accent', 'sole', 'outsole'].map(k => `<i style="background:${p[k]}"></i>`).join('')}</span>${p.n}`;
+  b.onclick = () => { Object.assign(st, p); applyColors(); sync(); flash(); toast(p.n + ' loaded'); }; prEl.appendChild(b); });
+
+function selectPart(k) { part = k; sync(); pulse(k); save(); }
+function setColor(c) { st[part] = c; st.n = null; applyColors(); sync(); }
+function sync() {
+  tabs.querySelectorAll('.tab').forEach(b => { b.setAttribute('aria-selected', b.dataset.k === part); b.querySelector('i').style.background = st[b.dataset.k]; });
+  swEl.querySelectorAll('.s[data-c]').forEach(b => b.setAttribute('aria-checked', b.dataset.c.toLowerCase() === st[part].toLowerCase()));
+  $('cust').value = st[part];
+  finEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === st.finish));
+  const match = PRESETS.find(p => PARTS.every(q => p[q.k] === st[q.k]) && p.finish === st.finish);
+  st.n = match ? match.n : null;
+  prEl.querySelectorAll('.pr').forEach(b => b.setAttribute('aria-pressed', match === PRESETS[b.dataset.i]));
+  $('dName').textContent = st.n || 'Custom pair'; $('dFin').textContent = FIN.find(f => f.k === st.finish).d;
+  $('spin').setAttribute('aria-pressed', controls.autoRotate);
+  save();
+}
+let pulseT = null;
+function pulse(k) { pulseT = { k, t0: performance.now() }; }
+function flash() { shoe.scale.setScalar(.96); bump = performance.now(); }
+let bump = 0;
+
+function randomize() {
+  const pick = a => a[(Math.random() * a.length) | 0];
+  const base = pick(SW), neutrals = ['#f4f1ea', '#ffffff', '#121212', '#e8dcc4', '#3b3b3b'], pops = SW.filter(c => c !== base);
+  const pop = pick(pops);
+  Object.assign(st, { upper: base, accent: pop, laces: Math.random() < .5 ? pick(neutrals) : pop, heel: Math.random() < .5 ? pop : pick(neutrals),
+    sole: pick(['#ffffff', '#f4f1ea', '#f6efe0', '#121212', base]), outsole: pick(['#c89b5f', '#121212', '#3b3b3b', pop, base]), finish: pick(FIN).k, n: null });
+  applyColors(); sync(); flash(); toast('Fresh pair generated');
+}
+$('rnd').onclick = randomize;
+$('spin').onclick = () => { controls.autoRotate = !controls.autoRotate; st.rotate = controls.autoRotate; sync(); };
+
+/* share modal */
+const modal = $('modal'); let lastFocus;
+function openModal() { lastFocus = document.activeElement; $('myCode').value = encode(st); $('msg').textContent = ''; $('inCode').classList.remove('bad'); modal.classList.add('on'); setTimeout(() => $('copy').focus(), 50); }
+function closeModal() { modal.classList.remove('on'); lastFocus && lastFocus.focus(); }
+$('share').onclick = openModal; $('mX').onclick = closeModal;
+modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+async function copyText(t, okMsg) {
+  try { await navigator.clipboard.writeText(t); } catch (e) { const i = $('myCode'); const old = i.value; i.value = t; i.select(); try { document.execCommand('copy'); } catch (_) {} i.value = old; }
+  const m = $('msg'); m.className = 'msg ok'; m.textContent = okMsg;
+}
+$('copy').onclick = () => copyText($('myCode').value, 'Code copied. Paste it anywhere.');
+$('copyLink').onclick = () => copyText(location.href.split('#')[0] + '#d=' + $('myCode').value, 'Link copied. Opening it loads this pair.');
+function loadCode() {
+  const d = decode($('inCode').value), m = $('msg');
+  if (!d) { $('inCode').classList.add('bad'); m.className = 'msg err'; m.textContent = $('inCode').value.trim() ? 'That code doesn’t look right. Check for missing characters.' : 'Paste a code first.'; return; }
+  $('inCode').classList.remove('bad'); Object.assign(st, d); applyColors(); sync(); flash();
+  $('myCode').value = encode(st); m.className = 'msg ok'; m.textContent = 'Loaded. Close this to see your pair.';
+}
+$('load').onclick = loadCode; $('inCode').addEventListener('keydown', e => { if (e.key === 'Enter') loadCode(); });
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' && modal.classList.contains('on')) closeModal();
+  if (e.target.tagName === 'INPUT' || modal.classList.contains('on')) return;
+  if (e.key === 'r' || e.key === 'R') randomize();
+});
+
+let tt; function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1500); }
+
+/* tap a part on the shoe to select it */
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null;
+canvas.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
+canvas.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+  const r = canvas.getBoundingClientRect(); ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(ptr, camera); const hit = ray.intersectObjects(shoe.children, false).find(h => h.object.userData.part);
+  if (hit) { selectPart(hit.object.userData.part); toast(PARTS.find(p => p.k === hit.object.userData.part).l + ' selected'); }
+});
+
+/* ================= layout + loop ================= */
+function resize() {
+  const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
+  const portrait = w < h; camera.fov = portrait ? 40 : 30;
+  // keep the shoe clear of the dock: shift the view up a little
+  camera.setViewOffset(w, h, 0, portrait ? h * .07 : h * .06, w, h);
+  camera.updateProjectionMatrix(); dirty = true;
+}
+addEventListener('resize', resize);
+const dist = innerWidth < innerHeight ? 12.2 : 8;
+camera.position.set(dist * .55, dist * .32, dist * .78);
+resize();
+controls.autoRotate = st.rotate ?? !(reduced || soft);
+applyColors(); sync();
+
+const clock = new THREE.Clock(); let time = 0;
+function frame() {
+  const dt = Math.min(clock.getDelta(), .05); time += dt;
+  if (!reduced && !soft) { shoe.position.y = Math.sin(time * 1.2) * .025; shadow.scale.setScalar(1 - shoe.position.y * 1.5); dirty = true; }
+  if (bump) { const k = Math.min(1, (performance.now() - bump) / 450); shoe.scale.setScalar(.96 + .04 * (1 - Math.pow(1 - k, 3))); if (k >= 1) bump = 0; dirty = true; }
+  if (pulseT) { const k = (performance.now() - pulseT.t0) / 700, e = k < 1 ? Math.sin(k * Math.PI) * .35 : 0;
+    for (const m of PART_MATS[pulseT.k]) m.emissive.setRGB(e * .25, e * .3, e); if (k >= 1) pulseT = null; dirty = true; }
+  if (controls.update()) dirty = true;
+  if (controls.autoRotate) dirty = true;
+  if (dirty) { renderer.render(scene, camera); dirty = false; }
+}
+renderer.setAnimationLoop(frame);
+
+document.addEventListener('visibilitychange', () => { renderer.setAnimationLoop(document.hidden ? null : frame); clock.getDelta(); });
+</script>
+</body>
+</html>

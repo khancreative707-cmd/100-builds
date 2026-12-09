@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The ₹100 that grew — a story about compound interest</title>
+<meta name="description" content="An illustrated, interactive explainer on compound interest: simple vs compound, the rule of 72, compounding frequency, starting early, and inflation.">
+<meta name="theme-color" content="#fbf7ef">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316213a'/%3E%3Cpath d='M12 50 C30 48 40 40 52 14' stroke='%23e2492f' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='52' cy='14' r='5' fill='%23f2b632'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,600&family=Manrope:wght@400;500;600;700&family=Azeret+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fbf7ef;--paper2:#f3ecdf;--card:#fffdf8;--ink:#16213a;--ink2:#47506a;--mute:#8a8a90;--rule:#ddd3c1;
+  --ver:#e2492f;--simple:#8f95a3;--saf:#f2b632;--teal:#127566;--plum:#7a3f9e;--rose:#c25a7c;
+  --serif:'Newsreader',Georgia,serif;--sans:'Manrope',system-ui,sans-serif;--mono:'Azeret Mono',ui-monospace,monospace;
+  --ease:cubic-bezier(.65,0,.35,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.65 var(--sans);overflow-x:hidden}
+::selection{background:var(--saf);color:var(--ink)}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ver);outline-offset:3px;border-radius:4px}
+.mono{font-family:var(--mono);font-feature-settings:"tnum"}
+/* ---------- masthead ---------- */
+.bar{position:sticky;top:0;z-index:50;background:rgba(251,247,239,.9);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.bar-in{max-width:1180px;margin:auto;display:flex;align-items:center;gap:16px;padding:10px 20px;height:52px}
+.brand{font:700 18px/1 var(--serif);letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
+.brand i{color:var(--ver);font-weight:600}
+.toc{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.toc::-webkit-scrollbar{display:none}
+.toc a{font:600 12px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;color:var(--ink2);padding:8px 10px;border-radius:999px;white-space:nowrap;transition:background .25s,color .25s}
+.toc a:hover{background:var(--paper2);color:var(--ink)}
+.toc a.on{background:var(--ink);color:var(--paper)}
+.prog{position:absolute;left:0;bottom:-1px;height:2px;background:var(--ver);width:0;transition:width .1s linear}
+@media(max-width:720px){.toc a .full{display:none}.toc a{padding:8px 9px}.brand{font-size:16px}}
+/* ---------- hero ---------- */
+.hero{max-width:1180px;margin:auto;padding:56px 20px 40px;display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:end;border-bottom:1px solid var(--ink)}
+.kicker{font:600 12px/1.2 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--ver);margin:0 0 18px;display:flex;gap:10px;align-items:center}
+.kicker::before{content:"";width:28px;height:1px;background:currentColor}
+h1{font:400 clamp(48px,8.4vw,112px)/.92 var(--serif);letter-spacing:-.035em;margin:0}
+h1 em{font-style:italic;color:var(--ver)}
+.dek{font:400 clamp(19px,2vw,23px)/1.45 var(--serif);color:var(--ink2);max-width:34ch;margin:24px 0 0}
+.byline{margin-top:22px;font-size:13px;color:var(--mute);letter-spacing:.02em}
+.coin{background:var(--ink);color:var(--paper);border-radius:6px;padding:26px 26px 18px;position:relative;overflow:hidden}
+.coin .lab{font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#aab2c8}
+.coin .big{font:600 clamp(52px,7vw,84px)/1 var(--mono);letter-spacing:-.04em;margin:12px 0 2px;color:#fff}
+.coin .yr{font:500 13px/1 var(--mono);color:var(--saf)}
+.coin svg{display:block;width:100%;height:auto;max-height:200px;margin-top:14px}
+.coin button{position:absolute;top:18px;right:18px;background:transparent;border:1px solid #3a4562;color:#d9def0;border-radius:999px;padding:6px 12px;font-size:12px;cursor:pointer;transition:background .2s,border-color .2s}
+.coin button:hover{background:#24304f;border-color:#58648a}
+/* ---------- body copy ---------- */
+.chapter{max-width:1180px;margin:auto;padding:84px 20px 20px}
+.ch-head{display:grid;grid-template-columns:120px 1fr;gap:24px;align-items:start;border-top:1px solid var(--ink);padding-top:20px;max-width:900px}
+.ch-num{font:400 64px/.8 var(--serif);font-style:italic;color:var(--ver)}
+.ch-head h2{font:400 clamp(34px,4.6vw,56px)/1 var(--serif);letter-spacing:-.025em;margin:0}
+.ch-head p{font:400 20px/1.5 var(--serif);color:var(--ink2);margin:14px 0 0;max-width:54ch}
+@media(max-width:720px){.ch-head{grid-template-columns:1fr;gap:6px}.ch-num{font-size:44px}}
+.lede::first-letter{font:600 3.6em/.8 var(--serif);float:left;margin:.08em .08em 0 0;color:var(--ink)}
+/* ---------- scrolly ---------- */
+.scrolly{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:44px;margin-top:36px;position:relative}
+.fig{position:sticky;top:72px;height:calc(100vh - 96px);max-height:640px;min-height:420px;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:16px 16px 12px;box-shadow:0 1px 0 var(--rule),0 18px 40px -28px rgba(22,33,58,.35)}
+.fig-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.fig-title{font:600 12px/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--ink2)}
+.legend span{display:inline-flex;align-items:center;gap:6px;transition:opacity .4s}
+.legend i{width:14px;height:3px;border-radius:2px;display:inline-block}
+.chart{flex:1;min-height:0;position:relative}
+.chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.readout{font:500 13px/1.4 var(--mono);color:var(--ink2);min-height:1.4em;margin-top:4px}
+.readout b{color:var(--ink);font-weight:600}
+.steps{padding:12vh 0 30vh}
+.step{min-height:72vh;display:flex;align-items:center}
+.step .card{background:var(--card);border:1px solid var(--rule);border-left:3px solid var(--rule);border-radius:4px;padding:22px 24px;font:400 19px/1.55 var(--serif);transition:border-color .4s,opacity .4s,transform .5s var(--ease);opacity:.45}
+.step.on .card{opacity:1;border-left-color:var(--ver);transform:translateX(-4px)}
+.step .card p{margin:0 0 .7em}.step .card p:last-child{margin:0}
+.step .card strong{font-weight:600}
+.n{font-family:var(--mono);font-size:.86em;font-weight:500;background:var(--paper2);padding:1px 5px;border-radius:3px;white-space:nowrap}
+.n.v{color:var(--ver)}.n.t{color:var(--teal)}.n.p{color:var(--plum)}
+/* controls */
+.ctrls{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 14px;border-top:1px dashed var(--rule);padding-top:10px;margin-top:6px}
+.ctrl{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ctrl label{display:flex;justify-content:space-between;font:600 11px/1.2 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.ctrl label output{font:600 12px/1.2 var(--mono);letter-spacing:0;text-transform:none;color:var(--ink)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:linear-gradient(90deg,var(--ink) var(--p,50%),var(--rule) var(--p,50%));border-radius:2px}
+input[type=range]::-moz-range-track{height:3px;background:var(--rule);border-radius:2px}
+input[type=range]::-moz-range-progress{height:3px;background:var(--ink)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--paper);border:2px solid var(--ink);margin-top:-7.5px;transition:transform .15s,background .15s}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--paper);border:2px solid var(--ink)}
+input[type=range]:hover::-webkit-slider-thumb,input[type=range]:focus-visible::-webkit-slider-thumb{transform:scale(1.15);background:var(--saf)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{border:1px solid var(--rule);background:var(--paper);border-radius:999px;padding:6px 12px;font:600 13px/1 var(--mono);cursor:pointer;transition:all .2s}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+/* bars */
+.bars{flex:1;display:flex;align-items:flex-end;gap:10px;padding:26px 4px 0;min-height:0;position:relative}
+.bars .b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.bars .col{width:100%;max-width:84px;background:var(--simple);border-radius:3px 3px 0 0;transition:height .8s var(--ease),background .4s,opacity .4s;position:relative}
+.bars .b.hi .col{background:var(--ver)}
+.bars .b.dim .col{opacity:.3}
+.bars .val{font:600 12px/1.2 var(--mono);margin-bottom:6px;white-space:nowrap;transition:opacity .4s}
+.bars .nm{font:600 11px/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin-top:8px;text-align:center}
+.bars .base{position:absolute;left:0;right:0;border-top:1px dashed var(--ink2);font:500 11px var(--mono);color:var(--ink2);transition:bottom .8s var(--ease)}
+.bars .base{z-index:2}.bars .base span{position:absolute;right:0;top:-18px;background:var(--card);padding:0 4px}
+/* table */
+table.r72{width:100%;border-collapse:collapse;font:500 13px/1.3 var(--mono);margin-top:6px}
+table.r72 th{font:600 10px/1.2 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);text-align:right;padding:4px 6px;border-bottom:1px solid var(--ink)}
+table.r72 td{text-align:right;padding:4px 6px;border-bottom:1px solid var(--rule)}
+table.r72 th:first-child,table.r72 td:first-child{text-align:left}
+table.r72 tr.sel td{background:#fdeee0;color:var(--ver)}
+/* pull quote */
+.pull{max-width:880px;margin:80px auto 0;padding:0 20px;text-align:center}
+.pull blockquote{margin:0;font:400 italic clamp(28px,4vw,44px)/1.15 var(--serif);letter-spacing:-.015em}
+.pull blockquote::before{content:"“";display:block;font-size:2.2em;line-height:.6;color:var(--ver)}
+.pull cite{display:block;margin-top:14px;font:600 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;font-style:normal;color:var(--mute)}
+/* playground */
+.play{max-width:1180px;margin:90px auto 0;padding:0 20px}
+.play-in{background:var(--ink);color:var(--paper);border-radius:8px;padding:34px clamp(18px,3vw,40px) 30px;display:grid;grid-template-columns:330px 1fr;gap:36px}
+.play h2{font:400 clamp(36px,4.6vw,56px)/1 var(--serif);letter-spacing:-.025em;margin:0 0 8px}
+.play h2 em{color:var(--saf)}
+.play .sub{color:#b9c0d4;font:400 18px/1.5 var(--serif);margin:0 0 20px}
+.play .ctrl label{color:#aab2c8}.play .ctrl label output{color:#fff}
+.play .ctrl{margin-bottom:10px}
+.play input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--saf) var(--p,50%),#36415f var(--p,50%))}
+.play input[type=range]::-webkit-slider-thumb{background:var(--ink);border-color:var(--saf)}
+.play input[type=range]::-moz-range-track{background:#36415f}.play input[type=range]::-moz-range-progress{background:var(--saf)}
+.play select{width:100%;background:#1f2b48;border:1px solid #36415f;border-radius:4px;padding:8px 10px;color:#fff;margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#2c3757;border:1px solid #2c3757;border-radius:4px;overflow:hidden}
+.stat{background:var(--ink);padding:14px 14px 12px;min-width:0}
+.stat .k{font:600 10px/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#aab2c8}
+.stat .v{font:600 clamp(18px,2.2vw,26px)/1.2 var(--mono);margin-top:6px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat .v.y{color:var(--saf)}.stat .v.r{color:#f3a3b8}
+.pchart{height:330px;position:relative;margin-top:16px}
+.pchart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.play .legend{color:#c6cce0;margin-top:12px}
+.verdict{font:400 19px/1.5 var(--serif);color:#e4e7f1;margin:16px 0 0;min-height:3em}
+.verdict b{color:var(--saf);font-weight:600}
+.pbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{border:1px solid #4a5677;background:transparent;color:#fff;border-radius:999px;padding:9px 16px;font:600 13px/1 var(--sans);cursor:pointer;transition:background .2s,border-color .2s}
+.btn:hover{background:#25314f;border-color:#7884a8}
+.btn.pri{background:var(--saf);color:var(--ink);border-color:var(--saf)}
+.btn.pri:hover{background:#ffc94f}
+.toast{font:500 13px/1 var(--sans);color:var(--saf);opacity:0;transition:opacity .3s;align-self:center}
+.toast.show{opacity:1}
+/* glossary + footer */
+.notes{max-width:1180px;margin:70px auto 0;padding:0 20px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.notes h3{font:600 12px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;margin:0 0 8px;color:var(--ver)}
+.notes p{margin:0;font:400 17px/1.55 var(--serif);color:var(--ink2)}
+footer{max-width:1180px;margin:70px auto 0;padding:22px 20px 40px;border-top:1px solid var(--ink);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+footer p{margin:0;max-width:70ch}
+footer .sig{font-family:var(--mono);color:var(--ink2)}
+.top{background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;color:var(--ink2);font-size:13px}
+/* chart svg styling */
+.gl{stroke:var(--rule);stroke-width:1}
+.ax{font:500 11px var(--mono);fill:var(--mute)}
+.axt{font:600 10px var(--sans);letter-spacing:.1em;fill:var(--ink2);text-transform:uppercase}
+.endl{font:600 12px var(--mono)}
+.play .gl{stroke:#2c3757}.play .ax{fill:#8f98b4}.play .axt{fill:#aab2c8}
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr;gap:28px;padding-top:36px}
+  .scrolly{grid-template-columns:minmax(0,1fr);gap:0}
+  .bars{gap:4px}.bars .val{font-size:10px}.bars .nm{font-size:9px;letter-spacing:.02em;word-break:break-word}
+  .coin .lab{padding-right:92px;line-height:1.4}
+  .fig{top:60px;height:56vh;min-height:330px;max-height:none;z-index:2;padding:12px 12px 8px}
+  .steps{padding:0 0 62vh;position:relative;z-index:3}
+  .step{min-height:80vh;align-items:flex-end;padding-bottom:6vh}
+  .step .card{opacity:1;font-size:18px;box-shadow:0 10px 30px -14px rgba(22,33,58,.35)}
+  .step.on .card{transform:none}
+  .ctrls{gap:4px 10px}
+  .play-in{grid-template-columns:1fr}
+  table.r72{display:none}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .notes{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="#top">The ₹100 <i>that grew</i></a>
+    <nav class="toc" aria-label="Chapters">
+      <a href="#ch1">I<span class="full">&nbsp;· Two kinds</span></a>
+      <a href="#ch2">II<span class="full">&nbsp;· 72</span></a>
+      <a href="#ch3">III<span class="full">&nbsp;· How often</span></a>
+      <a href="#ch4">IV<span class="full">&nbsp;· Aisha &amp; Rahul</span></a>
+      <a href="#ch5">V<span class="full">&nbsp;· Inflation</span></a>
+      <a href="#play">Try<span class="full">&nbsp;it yourself</span></a>
+    </nav>
+  </div>
+  <div class="prog" id="prog"></div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div>
+    <p class="kicker">Money, explained · Issue 081</p>
+    <h1>The ₹100<br>that <em>grew</em></h1>
+    <p class="dek">One small note, thirty years, and the quiet maths that turns patience into money. A five-chapter story about compound interest.</p>
+    <p class="byline">About 8 minutes · Every figure is illustrative and computed live in your browser</p>
+  </div>
+  <figure class="coin" style="margin:0" aria-label="₹100 growing at 10% a year for 30 years">
+    <div class="lab">₹100 at 10% a year, compounded</div>
+    <div class="big" id="heroBig">₹100</div>
+    <div class="yr" id="heroYr">Year 0</div>
+    <svg id="heroSpark" viewBox="0 0 300 120" aria-hidden="true"></svg>
+    <button type="button" id="replay">Replay ↺</button>
+  </figure>
+</section>
+
+<!-- I -->
+<section class="chapter" id="ch1">
+  <div class="ch-head"><div class="ch-num">I.</div><div>
+    <h2>Two ways to earn interest</h2>
+    <p class="lede">Put ₹100 somewhere that pays 10% a year. What happens next depends on one small question: does the interest earn interest too?</p>
+  </div></div>
+  <div class="scrolly" data-chart="c1">
+    <div class="fig">
+      <div class="fig-top"><div class="fig-title">Value of your money over time</div>
+        <div class="legend"><span data-k="simple"><i style="background:var(--simple)"></i>Simple</span><span data-k="comp"><i style="background:var(--ver)"></i>Compound</span></div></div>
+      <div class="chart" id="c1"></div>
+      <div class="readout" id="c1r"></div>
+      <div class="ctrls">
+        <div class="ctrl"><label for="amount">Amount <output id="amountO">₹100</output></label><input type="range" id="amount" min="100" max="100000" step="100" value="100"></div>
+        <div class="ctrl"><label for="rate">Rate <output id="rateO">10%</output></label><input type="range" id="rate" min="1" max="20" step="0.5" value="10"></div>
+        <div class="ctrl"><label for="years">Years <output id="yearsO">30</output></label><input type="range" id="years" min="1" max="50" step="1" value="30"></div>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step" data-s="0"><div class="card"><p><strong>Simple interest</strong> pays you on the original ₹100 only. At 10%, that's ₹10 every year, like clockwork.</p><p>After one year you have <span class="n">₹110</span>; after two, <span class="n">₹120</span>; after three, <span class="n">₹130</span>. A straight line.</p></div></div>
+      <div class="step" data-s="1"><div class="card"><p><strong>Compound interest</strong> pays 10% on whatever is there now, including last year's interest.</p><p>Year one is identical: <span class="n v">₹110</span>. Year two pays 10% of ₹110, so you reach <span class="n v">₹121</span>. Year three, <span class="n v">₹133.10</span>. The gap is a rupee. Then three.</p></div></div>
+      <div class="step" data-s="2"><div class="card"><p>Give it time and the line bends upward. By year 10 it's <span class="n">₹200</span> versus <span class="n v">₹259</span>. By year 20, <span class="n">₹300</span> versus <span class="n v">₹673</span>.</p></div></div>
+      <div class="step" data-s="3"><div class="card"><p>At year 30, simple interest has turned ₹100 into <span class="n">₹400</span>. Compounding has made it <span class="n v">₹1,745</span>, more than four times as much from the same rate.</p><p>Now it's yours: drag <strong>rate</strong>, <strong>years</strong> or <strong>amount</strong> under the chart. Watch which slider bends the curve most. (Hint: it isn't the amount.)</p></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="pull"><blockquote>The rate decides the slope. Time decides the shape.</blockquote><cite>The one-line summary of Chapter I</cite></div>
+
+<!-- II -->
+<section class="chapter" id="ch2">
+  <div class="ch-head"><div class="ch-num">II.</div><div>
+    <h2>The rule of 72</h2>
+    <p>A shortcut you can do in your head: divide 72 by the yearly rate, and you get roughly how many years your money takes to double.</p>
+  </div></div>
+  <div class="scrolly" data-chart="c2">
+    <div class="fig">
+      <div class="fig-top"><div class="fig-title">₹100, doubling and doubling again</div>
+        <div class="legend"><span><i style="background:var(--ver)"></i>Value</span><span><i style="background:var(--saf)"></i>Each doubling</span></div></div>
+      <div class="chart" id="c2"></div>
+      <div class="readout" id="c2r"></div>
+      <div class="chips" role="group" aria-label="Pick a rate" id="r72chips"></div>
+      <table class="r72" id="r72t" aria-label="Rule of 72 versus exact doubling time"></table>
+    </div>
+    <div class="steps">
+      <div class="step" data-s="0"><div class="card"><p>At <strong>8%</strong> a year, 72 ÷ 8 = <span class="n v">9 years</span>. The exact answer is <span class="n">9.01</span>. Close enough to plan a life around.</p></div></div>
+      <div class="step" data-s="1"><div class="card"><p>Doubling doesn't stop. ₹100 becomes about ₹200 by year 9, <span class="n">₹400</span> by year 18, <span class="n">₹800</span> by year 27. Each doubling is the same number of years, but a bigger number of rupees.</p></div></div>
+      <div class="step" data-s="2"><div class="card"><p>At <strong>12%</strong>, 72 ÷ 12 = <span class="n v">6 years</span> (exactly <span class="n">6.12</span>). Four extra points of return means two extra doublings in 36 years: ₹100 grows to <span class="n v">₹5,914</span> instead of <span class="n">₹1,597</span>. Nearly four times as much.</p></div></div>
+      <div class="step" data-s="3"><div class="card"><p>The shortcut is best between 6% and 10%, and drifts a little at the extremes. Tap any rate below the chart to compare the rule with the exact figure.</p><p>It also works in reverse: at 6% inflation, prices double in about <span class="n">12 years</span>.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- III -->
+<section class="chapter" id="ch3">
+  <div class="ch-head"><div class="ch-num">III.</div><div>
+    <h2>How often it compounds</h2>
+    <p>Same 12% yearly rate, same ₹1,00,000, same 10 years. The only change is how often interest is added to the pile.</p>
+  </div></div>
+  <div class="scrolly" data-chart="c3">
+    <div class="fig">
+      <div class="fig-top"><div class="fig-title">₹1,00,000 at 12% for 10 years</div><div class="legend"><span><i style="background:var(--ver)"></i>Highlighted</span><span><i style="background:var(--simple)"></i>Others</span></div></div>
+      <div class="bars" id="c3"></div>
+      <div class="readout" id="c3r"></div>
+    </div>
+    <div class="steps">
+      <div class="step" data-s="0"><div class="card"><p><strong>Once a year:</strong> 12% is added at each anniversary. After 10 years you hold <span class="n v">₹3,10,585</span>.</p></div></div>
+      <div class="step" data-s="1"><div class="card"><p><strong>Quarterly</strong>, 3% four times a year, gives <span class="n v">₹3,26,204</span>. Interest starts earning interest sooner, so you gain about ₹15,600 for doing nothing.</p></div></div>
+      <div class="step" data-s="2"><div class="card"><p><strong>Monthly</strong> (1% a month): <span class="n v">₹3,30,039</span>. <strong>Daily</strong>: <span class="n v">₹3,31,946</span>. The gains are shrinking.</p></div></div>
+      <div class="step" data-s="3"><div class="card"><p>Even compounding every instant (<em>continuous</em>, the e<sup>rt</sup> limit) only reaches <span class="n v">₹3,32,012</span>. Frequency helps, but it has a ceiling. The rate and the years matter far more.</p><p>This is also why loans quoting a "monthly rate" cost more than the yearly number suggests.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- IV -->
+<section class="chapter" id="ch4">
+  <div class="ch-head"><div class="ch-num">IV.</div><div>
+    <h2>Aisha started at 20. Rahul started at 30.</h2>
+    <p>Two friends, the same ₹5,000 a month, the same 10% a year (monthly compounding). One of them stops after ten years. Guess who ends up ahead.</p>
+  </div></div>
+  <div class="scrolly" data-chart="c4">
+    <div class="fig">
+      <div class="fig-top"><div class="fig-title">Portfolio value by age</div>
+        <div class="legend"><span data-k="aisha"><i style="background:var(--teal)"></i>Aisha</span><span data-k="rahul"><i style="background:var(--plum)"></i>Rahul</span></div></div>
+      <div class="chart" id="c4"></div>
+      <div class="readout" id="c4r"></div>
+      <div class="chips" role="group" aria-label="Assumed return" id="c4chips"></div>
+    </div>
+    <div class="steps">
+      <div class="step" data-s="0"><div class="card"><p><strong>Aisha</strong> starts at 20. ₹5,000 a month for ten years, <span class="n">₹6,00,000</span> in total. At 30 her pot is worth <span class="n t">₹10.33 L</span>.</p></div></div>
+      <div class="step" data-s="1"><div class="card"><p>Then she stops. Not another rupee, ever. She just leaves it alone for thirty years.</p></div></div>
+      <div class="step" data-s="2"><div class="card"><p><strong>Rahul</strong> starts at 30, the year Aisha stopped, and never misses a month for thirty years: <span class="n">₹18,00,000</span> in total, three times what Aisha put in.</p></div></div>
+      <div class="step" data-s="3"><div class="card"><p>At 60, Rahul has <span class="n p">₹1.14 Cr</span>. Aisha has <span class="n t">₹2.05 Cr</span>, about 1.8× more, from a third of the money.</p><p>Her secret wasn't a better fund. It was ten extra years of compounding. Try the other return chips: the gap grows as returns rise.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="pull"><blockquote>The best time to start was ten years ago. The second best is this month.</blockquote><cite>Adapted from an old proverb about planting trees</cite></div>
+
+<!-- V -->
+<section class="chapter" id="ch5">
+  <div class="ch-head"><div class="ch-num">V.</div><div>
+    <h2>Inflation eats returns</h2>
+    <p>A rupee in twenty years won't buy what it buys today. To know whether you actually got richer, subtract rising prices.</p>
+  </div></div>
+  <div class="scrolly" data-chart="c5">
+    <div class="fig">
+      <div class="fig-top"><div class="fig-title">₹1,00,000 over 30 years</div>
+        <div class="legend"><span data-k="nom"><i style="background:var(--ver)"></i>Nominal</span><span data-k="real"><i style="background:var(--teal)"></i>Real (today's ₹)</span><span data-k="cash"><i style="background:var(--rose)"></i>Cash, uninvested</span></div></div>
+      <div class="chart" id="c5"></div>
+      <div class="readout" id="c5r"></div>
+      <div class="ctrls" style="grid-template-columns:1fr 1fr">
+        <div class="ctrl"><label for="nomr">Return <output id="nomrO">10%</output></label><input type="range" id="nomr" min="2" max="16" step="0.5" value="10"></div>
+        <div class="ctrl"><label for="infl">Inflation <output id="inflO">6%</output></label><input type="range" id="infl" min="0" max="12" step="0.5" value="6"></div>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step" data-s="0"><div class="card"><p>Invest ₹1,00,000 at 10%. After 20 years the statement says <span class="n v">₹6,72,750</span>. That's the <strong>nominal</strong> figure: the number of rupees.</p></div></div>
+      <div class="step" data-s="1"><div class="card"><p>But with prices rising 6% a year, a basket that costs ₹100 today costs <span class="n">₹321</span> in 20 years. Your real return is (1.10 ÷ 1.06) − 1 = <span class="n t">3.77%</span>, not 10%.</p><p>In today's money, the ₹6.73 L is worth about <span class="n t">₹2.10 L</span>. Still double, but a very different story.</p></div></div>
+      <div class="step" data-s="2"><div class="card"><p>And the cash you never invested? Inflation compounds too, against you. ₹1 L kept under the mattress buys what about <span class="n" style="color:var(--rose)">₹31,180</span> buys today after 20 years.</p><p>Push the inflation slider above the return slider and watch the real line sink below where it started.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- Playground -->
+<section class="play" id="play">
+  <div class="play-in">
+    <div>
+      <h2>Your <em>turn</em></h2>
+      <p class="sub">Mix a lump sum with a monthly habit and see the whole story at once. Your settings are saved on this device.</p>
+      <div class="ctrl"><label for="pLump">Starting amount <output id="pLumpO"></output></label><input type="range" id="pLump" min="0" max="1000000" step="5000" value="100000"></div>
+      <div class="ctrl"><label for="pSip">Every month <output id="pSipO"></output></label><input type="range" id="pSip" min="0" max="50000" step="500" value="5000"></div>
+      <div class="ctrl"><label for="pRate">Return per year <output id="pRateO"></output></label><input type="range" id="pRate" min="1" max="18" step="0.5" value="10"></div>
+      <div class="ctrl"><label for="pYears">Years <output id="pYearsO"></output></label><input type="range" id="pYears" min="1" max="45" step="1" value="20"></div>
+      <div class="ctrl"><label for="pInfl">Inflation <output id="pInflO"></output></label><input type="range" id="pInfl" min="0" max="12" step="0.5" value="6"></div>
+      <div class="ctrl"><label for="pFreq">Compounding</label><select id="pFreq"><option value="1">Yearly</option><option value="4">Quarterly</option><option value="12" selected>Monthly</option><option value="365">Daily</option></select></div>
+      <div class="pbtns"><button class="btn" type="button" id="pReset">Reset</button><button class="btn pri" type="button" id="pCopy">Copy summary</button><span class="toast" id="toast" role="status"></span></div>
+    </div>
+    <div>
+      <div class="stats">
+        <div class="stat"><div class="k">You put in</div><div class="v" id="sIn">–</div></div>
+        <div class="stat"><div class="k">Final value</div><div class="v y" id="sOut">–</div></div>
+        <div class="stat"><div class="k">Growth earned</div><div class="v" id="sGain">–</div></div>
+        <div class="stat"><div class="k">In today's ₹</div><div class="v r" id="sReal">–</div></div>
+      </div>
+      <div class="pchart" id="pc"></div>
+      <div class="legend"><span><i style="background:#6f7a99"></i>Money put in</span><span><i style="background:var(--saf)"></i>Nominal value</span><span><i style="background:#f3a3b8"></i>Real value (today's ₹)</span></div>
+      <p class="verdict" id="verdict" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section class="notes" aria-label="Notes">
+  <div><h3>Simple vs compound</h3><p>Simple: P × (1 + r·t). Compound: P × (1 + r/n)<sup>n·t</sup>, where n is how many times a year interest is added.</p></div>
+  <div><h3>Real return</h3><p>(1 + return) ÷ (1 + inflation) − 1. Subtracting inflation directly (10% − 6% = 4%) is a close but slightly generous shortcut.</p></div>
+  <div><h3>Monthly investing</h3><p>The SIP figures here assume each instalment goes in at the start of the month, at a steady return. Real markets do not move in straight lines.</p></div>
+</section>
+</main>
+
+<footer>
+  <p><strong style="color:var(--ink)">Illustrative only, not financial advice.</strong> Returns are assumed constant and before tax and fees; actual investments can lose value. Figures are rounded. Concept build · 100 Builds Dare.</p>
+  <div><span class="sig">Build 081 / 100</span> · <button class="top" type="button" id="toTop">Back to top ↑</button></div>
+</footer>
+
+<script>
+/* ================= MATHS (verified by verify_figures.py / verify.js) ================= */
+const M={
+  simple:(P,r,t)=>P*(1+r*t),
+  comp:(P,r,t,n=1)=>P*Math.pow(1+r/n,n*t),
+  cont:(P,r,t)=>P*Math.exp(r*t),
+  dbl:r=>Math.log(2)/Math.log(1+r),
+  realRate:(nom,inf)=>(1+nom)/(1+inf)-1,
+  // monthly deposits at start of month; monthly effective rate from yearly rate r compounded n times a year
+  sip:(m,r,months,n=12)=>{const i=Math.pow(1+r/n,n/12)-1;let v=0;for(let k=0;k<months;k++)v=(v+m)*(1+i);return v},
+  grow:(v,r,months,n=12)=>v*Math.pow(1+r/n,n*months/12),
+};
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const SVGNS='http://www.w3.org/2000/svg';
+function inr(v,dec){v=Math.round(v*(dec?100:1))/(dec?100:1);return '₹'+v.toLocaleString('en-IN',{minimumFractionDigits:dec||0,maximumFractionDigits:dec||0})}
+function compact(v){const a=Math.abs(v);if(a>=1e7)return '₹'+(v/1e7).toFixed(a>=1e9?0:2)+' Cr';if(a>=1e5)return '₹'+(v/1e5).toFixed(2)+' L';return inr(v)}
+function axisFmt(v){const a=Math.abs(v);if(a>=1e7)return (v/1e7).toFixed(v%1e7?1:0)+'Cr';if(a>=1e5)return (v/1e5).toFixed(v%1e5?1:0)+'L';if(a>=1e3)return (v/1e3).toFixed(v%1e3?1:0)+'k';return String(Math.round(v))}
+function nice(max){if(max<=0)return 1;const e=Math.pow(10,Math.floor(Math.log10(max)));for(const m of[1,1.2,1.5,2,2.5,3,4,5,6,8,10])if(m*e>=max)return m*e;return 10*e}
+function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent&&parent.appendChild(e);return e}
+function setP(inp){inp.style.setProperty('--p',((inp.value-inp.min)/(inp.max-inp.min)*100)+'%')}
+const N=81;
+function sample(f,x0,x1){const a=[];for(let i=0;i<N;i++){const x=x0+(x1-x0)*i/(N-1);a.push([x,f(x)])}return a}
+
+/* ================= tweening line chart ================= */
+class LineChart{
+  constructor(host,o={}){this.host=host;this.o=Object.assign({xLabel:'Years',pad:{l:46,r:64,t:14,b:30},dark:false},o);
+    this.svg=el('svg',{role:'img'},host);this.cur=null;this.raf=0;
+    this.ro=new ResizeObserver(()=>this.cur&&this.draw(this.cur));this.ro.observe(host)}
+  set(target,label){if(label)this.svg.setAttribute('aria-label',label);
+    if(!this.cur||RM){this.cur=target;this.draw(target);return}
+    const from=this.cur,t0=performance.now(),D=750;cancelAnimationFrame(this.raf);
+    const fm={};from.series.forEach(s=>fm[s.key]=s);
+    const step=now=>{const k=ease(Math.min(1,(now-t0)/D));
+      const lerp=(a,b)=>a+(b-a)*k;
+      const st={...target,x0:lerp(from.x0,target.x0),x1:lerp(from.x1,target.x1),y1:lerp(from.y1,target.y1),
+        series:target.series.map(s=>{const f=fm[s.key];if(!f)return{...s,op:(s.op??1)*k};
+          return{...s,op:lerp(f.op??1,s.op??1),pts:s.pts.map((p,i)=>[lerp(f.pts[i][0],p[0]),lerp(f.pts[i][1],p[1])])}}),
+        marks:k<1?(target.marks||[]).map(m=>({...m,op:k})):target.marks};
+      // fade out removed series
+      from.series.forEach(s=>{if(!target.series.find(t=>t.key===s.key))st.series.push({...s,op:(s.op??1)*(1-k)})});
+      this.cur=st;this.draw(st);
+      if(k<1)this.raf=requestAnimationFrame(step);else{this.cur=target;this.draw(target)}};
+    this.raf=requestAnimationFrame(step)}
+  draw(s){const W=this.host.clientWidth,H=this.host.clientHeight;if(!W||!H)return;const sv=this.svg;sv.innerHTML='';
+    sv.setAttribute('viewBox',`0 0 ${W} ${H}`);const p=this.o.pad,iw=W-p.l-p.r,ih=H-p.t-p.b;
+    const X=x=>p.l+(x-s.x0)/(s.x1-s.x0)*iw,Y=y=>p.t+ih-(y-(s.y0||0))/(s.y1-(s.y0||0))*ih;
+    const yStep=nice(s.y1/4);
+    for(let v=0;v<=s.y1+1e-9;v+=yStep){const y=Y(v);if(y<p.t-2)break;el('line',{x1:p.l,x2:p.l+iw,y1:y,y2:y,class:'gl'},sv);
+      el('text',{x:p.l-8,y:y+4,'text-anchor':'end',class:'ax'},sv).textContent=axisFmt(v)}
+    const span=s.x1-s.x0,xs=nice(span/(W<480?4:7));
+    for(let v=Math.ceil(s.x0/xs)*xs;v<=s.x1+1e-9;v+=xs){el('text',{x:X(v),y:p.t+ih+18,'text-anchor':'middle',class:'ax'},sv).textContent=Math.round(v)}
+    el('text',{x:p.l+iw,y:p.t+ih+30,'text-anchor':'end',class:'axt',dy:-1},sv).textContent='';
+    el('line',{x1:p.l,x2:p.l+iw,y1:p.t+ih,y2:p.t+ih,stroke:this.o.dark?'#5a6688':'#16213a','stroke-width':1},sv);
+    const clip='cl'+Math.random().toString(36).slice(2,7);const cp=el('clipPath',{id:clip},el('defs',{},sv));el('rect',{x:p.l-2,y:p.t-30,width:iw+4,height:ih+31},cp);
+    const g=el('g',{'clip-path':`url(#${clip})`},sv);
+    const labels=[];
+    s.series.forEach(se=>{if((se.op??1)<=0.01)return;const d=se.pts.map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+','+Y(q[1]).toFixed(1)).join('');
+      if(se.area){const a=d+`L${X(se.pts[N-1][0]).toFixed(1)},${Y(0)}L${X(se.pts[0][0]).toFixed(1)},${Y(0)}Z`;el('path',{d:a,fill:se.color,opacity:(se.op??1)*(se.areaOp||.1)},g)}
+      el('path',{d,fill:'none',stroke:se.color,'stroke-width':se.w||2.5,'stroke-dasharray':se.dash||'','stroke-linejoin':'round','stroke-linecap':'round',opacity:se.op??1},g);
+      const last=se.pts[N-1];if(se.label!==false)labels.push({y:Y(last[1]),x:X(last[0]),c:se.color,t:se.endText||compact(last[1]),op:se.op??1})});
+    // end labels with simple collision avoidance
+    labels.sort((a,b)=>a.y-b.y);for(let i=1;i<labels.length;i++)if(labels[i].y-labels[i-1].y<15)labels[i].y=labels[i-1].y+15;
+    labels.forEach(l=>{el('circle',{cx:l.x,cy:Math.min(l.y,p.t+ih),r:3.5,fill:l.c,opacity:l.op},sv);
+      const tx=el('text',{x:Math.min(l.x+7,W-2),y:Math.max(p.t+4,Math.min(l.y,p.t+ih))+4,class:'endl',fill:l.c,opacity:l.op,'text-anchor':l.x+7+60>W?'end':'start'},sv);tx.textContent=l.t;
+      if(l.x+7+60>W){tx.setAttribute('x',l.x-7);tx.setAttribute('y',Math.max(p.t+4,l.y)-8)}});
+    (s.marks||[]).forEach(m=>{const x=X(m.x),y=Y(m.y),op=m.op??1;
+      if(m.v)el('line',{x1:x,x2:x,y1:y,y2:p.t+ih,stroke:m.c,'stroke-dasharray':'3 3',opacity:op},sv);
+      if(m.h)el('line',{x1:p.l,x2:x,y1:y,y2:y,stroke:m.c,'stroke-dasharray':'3 3',opacity:op*.7},sv);
+      el('circle',{cx:x,cy:y,r:m.r||4,fill:m.fill||'#fffdf8',stroke:m.c,'stroke-width':2,opacity:op},sv);
+      if(m.t){const t=el('text',{x:x+(m.dx||0),y:y+(m.dy??-10),'text-anchor':m.a||'middle',class:'endl',fill:m.c,opacity:op},sv);t.textContent=m.t}});
+  }
+}
+
+/* ================= HERO ================= */
+(function hero(){const big=$('#heroBig'),yr=$('#heroYr'),sp=$('#heroSpark');let raf;
+  const pts=[];for(let y=0;y<=30;y++)pts.push([y,M.comp(100,.1,y)]);
+  const X=y=>y/30*300,Y=v=>116-(v-100)/(1745-100)*106;
+  sp.innerHTML='';const simple=el('path',{d:'M'+pts.map(p=>X(p[0])+','+Y(M.simple(100,.1,p[0]))).join('L'),fill:'none',stroke:'#5b6788','stroke-width':1.5,'stroke-dasharray':'4 4',},sp);
+  const path=el('path',{d:'M'+pts.map(p=>X(p[0])+','+Y(p[1])).join('L'),fill:'none',stroke:'#e2492f','stroke-width':3,'stroke-linecap':'round'},sp);
+  function run(){cancelAnimationFrame(raf);const L=path.getTotalLength();path.style.strokeDasharray=L;
+    if(RM){path.style.strokeDashoffset=0;big.textContent=inr(M.comp(100,.1,30));yr.textContent='Year 30 · simple interest would give ₹400';return}
+    const t0=performance.now(),D=3200;
+    const f=now=>{const k=Math.min(1,(now-t0)/D),e=k<1?1-Math.pow(1-k,2):1,y=e*30;
+      path.style.strokeDashoffset=L*(1-e);big.textContent=inr(M.comp(100,.1,y));yr.textContent='Year '+Math.floor(y+1e-9)+(k>=1?' · simple interest would give ₹400':'');
+      if(k<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+  $('#replay').onclick=run;setTimeout(run,300)})();
+
+/* ================= CH1 ================= */
+const c1=new LineChart($('#c1'));let c1s=0;
+const amt=$('#amount'),rate=$('#rate'),yrs=$('#years');
+function ch1(){const P=+amt.value,r=rate.value/100,T=+yrs.value;
+  $('#amountO').textContent=inr(P);$('#rateO').textContent=rate.value+'%';$('#yearsO').textContent=T;[amt,rate,yrs].forEach(setP);
+  const showT=c1s===0?Math.min(T,3):c1s===1?Math.min(T,3):T;
+  const yTop=c1s<=1?M.comp(P,r,showT)*1.15:Math.max(M.comp(P,r,showT),M.simple(P,r,showT))*1.08;
+  const series=[{key:'s',color:'#8f95a3',dash:'6 5',pts:sample(t=>M.simple(P,r,t),0,showT)}];
+  if(c1s>=1)series.push({key:'c',color:'#e2492f',w:3,pts:sample(t=>M.comp(P,r,t),0,showT),area:c1s>=3,areaOp:.08});
+  const marks=[];if(c1s<=1)for(let y=1;y<=showT;y++){marks.push({x:y,y:M.simple(P,r,y),c:'#8f95a3',r:3});if(c1s===1)marks.push({x:y,y:M.comp(P,r,y),c:'#e2492f',r:3})}
+  c1.set({x0:0,x1:showT,y0:0,y1:nice(yTop),series,marks},`Simple versus compound growth of ${inr(P)} at ${rate.value}% over ${showT} years`);
+  document.querySelectorAll('#ch1 .legend span').forEach(s=>s.style.opacity=(s.dataset.k==='comp'&&c1s<1)?.3:1);
+  const s=M.simple(P,r,showT),c=M.comp(P,r,showT);
+  $('#c1r').innerHTML=c1s<1?`Year ${showT}: simple <b>${inr(s)}</b>`:`Year ${showT}: simple <b>${inr(s)}</b> · compound <b style="color:var(--ver)">${inr(c,c<1000?2:0)}</b> · ${(c/s).toFixed(2)}×`}
+[amt,rate,yrs].forEach(i=>i.addEventListener('input',()=>{if(c1s<3)c1s=3;ch1()}));
+
+/* ================= CH2 ================= */
+const c2=new LineChart($('#c2'));let r72=8;const R72S=[4,6,8,9,12,18];
+function ch2(){const r=r72/100,T=36,d=M.dbl(r);
+  const marks=[];for(let k=1;k*d<=T+1e-9;k++)marks.push({x:k*d,y:100*Math.pow(2,k),c:'#f2b632',fill:'#f2b632',r:4,v:true,t:'₹'+(100*Math.pow(2,k)).toLocaleString('en-IN'),dy:-10,a:k*d>T-4?'end':'middle'});
+  const top=M.comp(100,r,T);
+  c2.set({x0:0,x1:T,y0:0,y1:nice(top*1.1),series:[{key:'v',color:'#e2492f',w:3,pts:sample(t=>M.comp(100,r,t),0,T)}],marks:marks.map((m,i)=>i<marks.length-3?{...m,t:''}:{...m,a:'end',dx:-8,dy:-6})},`₹100 at ${r72}% over 36 years`);
+  $('#c2r').innerHTML=`At <b>${r72}%</b>: rule says <b>${(72/r72).toFixed(2)}</b> yrs · exact <b>${d.toFixed(2)}</b> yrs · after 36 yrs <b style="color:var(--ver)">${inr(top)}</b>`;
+  document.querySelectorAll('#r72chips .chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===r72));
+  document.querySelectorAll('#r72t tr[data-r]').forEach(tr=>tr.classList.toggle('sel',+tr.dataset.r===r72))}
+(function(){const c=$('#r72chips');R72S.forEach(r=>{const b=document.createElement('button');b.className='chip';b.type='button';b.dataset.r=r;b.textContent=r+'%';b.onclick=()=>{r72=r;ch2()};c.appendChild(b)});
+  let h='<tr><th>Rate</th><th>72 ÷ rate</th><th>Exact</th><th>Error</th></tr>';
+  R72S.forEach(r=>{const e=M.dbl(r/100);h+=`<tr data-r="${r}"><td>${r}%</td><td>${(72/r).toFixed(2)}</td><td>${e.toFixed(2)}</td><td>${(72/r-e>=0?'+':'')+(72/r-e).toFixed(2)}</td></tr>`});$('#r72t').innerHTML=h})();
+
+/* ================= CH3 ================= */
+const FREQ=[['Yearly',1],['Half-yr',2],['Qtrly',4],['Monthly',12],['Daily',365],['Contin&shy;uous',0]];
+let c3s=0;
+(function(){const c=$('#c3');c.innerHTML='<div class="base" id="c3base"><span>₹1,00,000 invested</span></div>'+FREQ.map((f,i)=>`<div class="b" data-i="${i}"><div class="val"></div><div class="col"></div><div class="nm">${f[0]}</div></div>`).join('')})();
+function ch3(){const P=1e5,r=.12,t=10,vals=FREQ.map(f=>f[1]?M.comp(P,r,t,f[1]):M.cont(P,r,t));
+  const lo=0,hi=nice(Math.max(...vals)*1.05),hiSet={0:[0],1:[0,2],2:[3,4],3:[5]}[c3s];
+  const bars=document.querySelectorAll('#c3 .b');const box=$('#c3');const usable=box.clientHeight-26-28;
+  bars.forEach((b,i)=>{const h=(vals[i]-lo)/(hi-lo)*usable;b.querySelector('.col').style.height=Math.max(2,h)+'px';
+    b.querySelector('.val').textContent=compact(vals[i]);b.classList.toggle('hi',hiSet.includes(i));b.classList.toggle('dim',!hiSet.includes(i)&&c3s<3&&i>Math.max(...hiSet))});
+  $('#c3base').style.bottom=(28+P/hi*usable)+'px';
+  const a=hiSet.map(i=>`${FREQ[i][0]} <b style="color:var(--ver)">${inr(vals[i])}</b>`).join(' · ');
+  $('#c3r').innerHTML=a+(c3s>0?` · vs yearly +${inr(vals[hiSet[hiSet.length-1]]-vals[0])}`:'')}
+new ResizeObserver(()=>ch3()).observe($('#c3'));
+
+/* ================= CH4 ================= */
+const c4=new LineChart($('#c4'),{xLabel:'Age'});let c4s=0,c4r=10;
+function aisha(age,r){if(age<=20)return 0;const mo=Math.round((age-20)*12);return mo<=120?M.sip(5000,r,mo):M.grow(M.sip(5000,r,120),r,mo-120)}
+function rahul(age,r){if(age<=30)return 0;return M.sip(5000,r,Math.round((age-30)*12))}
+function ch4(){const r=c4r/100;const x1=c4s===0?30:60;const series=[];
+  const aEnd=c4s===0?30:60;series.push({key:'a',color:'#127566',w:3,pts:sample(a=>aisha(a,r),20,aEnd),area:true,areaOp:.1});
+  if(c4s>=2)series.push({key:'r',color:'#7a3f9e',w:3,pts:sample(a=>rahul(a,r),30,c4s===2?60:60)});
+  const top=Math.max(aisha(x1,r),c4s>=2?rahul(60,r):0);
+  const marks=[];if(c4s>=1)marks.push({x:30,y:aisha(30,r),c:'#127566',t:'Aisha stops',dy:-26,a:'end',dx:-4});
+  if(c4s>=2)marks.push({x:30,y:0,c:'#7a3f9e',t:'Rahul starts',dy:-10,a:'start',dx:6});
+  c4.set({x0:20,x1,y0:0,y1:nice(top*1.08),series,marks},'Aisha versus Rahul by age');
+  document.querySelectorAll('#ch4 .legend span[data-k=rahul]').forEach(s=>s.style.opacity=c4s>=2?1:.3);
+  const A=aisha(x1,r);let t=`Aisha at ${x1}: <b style="color:var(--teal)">${compact(A)}</b> from ${compact(5000*120)}`;
+  if(c4s>=2)t+=` · Rahul at 60: <b style="color:var(--plum)">${compact(rahul(60,r))}</b> from ${compact(5000*360)}`;
+  $('#c4r').innerHTML=t;document.querySelectorAll('#c4chips .chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===c4r))}
+(function(){const c=$('#c4chips');[8,10,12].forEach(r=>{const b=document.createElement('button');b.className='chip';b.type='button';b.dataset.r=r;b.textContent=r+'% return';b.onclick=()=>{c4r=r;ch4()};c.appendChild(b)})})();
+
+/* ================= CH5 ================= */
+const c5=new LineChart($('#c5'));let c5s=0;const nomr=$('#nomr'),infl=$('#infl');
+function ch5(){const n=nomr.value/100,i=infl.value/100,T=30,P=1e5;[nomr,infl].forEach(setP);
+  $('#nomrO').textContent=nomr.value+'%';$('#inflO').textContent=infl.value+'%';const rr=M.realRate(n,i);
+  const series=[{key:'n',color:'#e2492f',w:3,pts:sample(t=>M.comp(P,n,t),0,T)}];
+  if(c5s>=1)series.push({key:'r',color:'#127566',w:3,pts:sample(t=>M.comp(P,rr,t),0,T),area:true,areaOp:.08});
+  if(c5s>=2)series.push({key:'c',color:'#c25a7c',w:2.5,dash:'6 4',pts:sample(t=>P/Math.pow(1+i,t),0,T)});
+  const top=Math.max(M.comp(P,n,T),P);
+  c5.set({x0:0,x1:T,y0:0,y1:nice(top*1.08),series,marks:[{x:20,y:M.comp(P,n,20),c:'#e2492f',t:'year 20',dy:-4,dx:-9,a:'end',v:true}]},'Nominal versus real value');
+  document.querySelectorAll('#ch5 .legend span').forEach(s=>s.style.opacity=({nom:0,real:1,cash:2}[s.dataset.k]<=c5s)?1:.3);
+  $('#c5r').innerHTML=`Real return <b style="color:var(--teal)">${(rr*100).toFixed(2)}%</b> · Year 20: <b style="color:var(--ver)">${compact(M.comp(P,n,20))}</b> nominal = <b style="color:var(--teal)">${compact(M.comp(P,rr,20))}</b> today`}
+[nomr,infl].forEach(x=>x.addEventListener('input',()=>{if(c5s<2)c5s=2;ch5()}));
+
+/* ================= SCROLL STEPS ================= */
+const handlers={c1:s=>{c1s=s;ch1()},c2:s=>{r72=[8,8,12,r72][s]??r72;if(s===3&&![4,6,8,9,12,18].includes(r72))r72=9;ch2()},c3:s=>{c3s=s;ch3()},c4:s=>{c4s=s;ch4()},c5:s=>{c5s=s;ch5()}};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const st=e.target,sc=st.closest('.scrolly');
+  sc.querySelectorAll('.step').forEach(x=>x.classList.toggle('on',x===st));handlers[sc.dataset.chart](+st.dataset.s)}),{rootMargin:'-45% 0px -45% 0px'});
+document.querySelectorAll('.step').forEach(s=>io.observe(s));
+document.querySelectorAll('.scrolly').forEach(sc=>sc.querySelector('.step').classList.add('on'));
+ch1();ch2();ch3();ch4();ch5();
+
+/* ================= PLAYGROUND ================= */
+const pc=new LineChart($('#pc'),{dark:true,pad:{l:46,r:70,t:14,b:30}});
+const P_IDS=['pLump','pSip','pRate','pYears','pInfl','pFreq'],DEF={pLump:100000,pSip:5000,pRate:10,pYears:20,pInfl:6,pFreq:12};
+const KEY='b081-playground';
+function loadP(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)P_IDS.forEach(k=>{if(s[k]!=null)$('#'+k).value=s[k]})}catch(e){}}
+function play(save=true){const g={};P_IDS.forEach(k=>g[k]=+$('#'+k).value);
+  $('#pLumpO').textContent=inr(g.pLump);$('#pSipO').textContent=inr(g.pSip);$('#pRateO').textContent=g.pRate+'%';$('#pYearsO').textContent=g.pYears+(g.pYears===1?' yr':' yrs');$('#pInflO').textContent=g.pInfl+'%';
+  P_IDS.slice(0,5).forEach(k=>setP($('#'+k)));
+  const r=g.pRate/100,n=g.pFreq,T=g.pYears,inf=g.pInfl/100;
+  const val=t=>M.grow(g.pLump,r,Math.round(t*12),n)+M.sip(g.pSip,r,Math.round(t*12),n);
+  const put=t=>g.pLump+g.pSip*Math.round(t*12);const real=t=>val(t)/Math.pow(1+inf,t);
+  const F=val(T),I=put(T),R=real(T);
+  $('#sIn').textContent=compact(I);$('#sOut').textContent=compact(F);$('#sGain').textContent=compact(F-I);$('#sReal').textContent=compact(R);
+  pc.set({x0:0,x1:T,y0:0,y1:nice(Math.max(F,I,1)*1.08),series:[
+    {key:'i',color:'#6f7a99',w:2,pts:sample(put,0,T),area:true,areaOp:.25},
+    {key:'v',color:'#f2b632',w:3,pts:sample(val,0,T),area:true,areaOp:.1},
+    {key:'r',color:'#f3a3b8',w:2,dash:'5 4',pts:sample(real,0,T)}]},'Your projection');
+  const mult=I>0?F/I:0,d=M.dbl(Math.pow(1+r/n,n)-1);
+  $('#verdict').innerHTML=I<=0?'Add a starting amount or a monthly amount to see your story.':
+    `Every rupee you put in becomes about <b>₹${mult.toFixed(2)}</b> on paper${inf>0?`, or <b>₹${(R/I).toFixed(2)}</b> in today's money`:''}. At this rate money doubles roughly every <b>${d.toFixed(1)} years</b>${F-I>I?', and growth has overtaken what you put in':''}.`;
+  if(save)try{localStorage.setItem(KEY,JSON.stringify(g))}catch(e){}
+  return{g,F,I,R}}
+P_IDS.forEach(k=>$('#'+k).addEventListener('input',()=>play()));
+$('#pReset').onclick=()=>{P_IDS.forEach(k=>$('#'+k).value=DEF[k]);play();toast('Reset to defaults')};
+$('#pCopy').onclick=async()=>{const{g,F,I,R}=play(false);const txt=`${inr(g.pLump)} now + ${inr(g.pSip)}/month at ${g.pRate}% for ${g.pYears} years → ${compact(F)} (put in ${compact(I)}; about ${compact(R)} in today's money at ${g.pInfl}% inflation). Illustrative only — The ₹100 that grew.`;
+  try{await navigator.clipboard.writeText(txt);toast('Copied to clipboard')}catch(e){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('Copied')}catch(_){toast('Copy not allowed here')}t.remove()}};
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1800)}
+loadP();play(false);
+
+/* ================= NAV / PROGRESS ================= */
+const links=[...document.querySelectorAll('.toc a')];const secs=links.map(a=>$(a.getAttribute('href')));
+let tick=false;addEventListener('scroll',()=>{if(tick)return;tick=true;requestAnimationFrame(()=>{tick=false;
+  const h=document.documentElement,p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);$('#prog').style.width=(p*100)+'%';
+  let on=-1;secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.4)on=i});links.forEach((a,i)=>a.classList.toggle('on',i===on))})},{passive:true});
+$('#toTop').onclick=()=>scrollTo({top:0,behavior:RM?'auto':'smooth'});
+</script>
+</body>
+</html>

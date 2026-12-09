@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Palette Lab — Harmonious Colour Generator</title>
+<meta name="description" content="Generate harmonious 5-colour palettes, lock and tweak swatches, check WCAG contrast and export CSS, Tailwind or JSON.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='20' height='100' fill='%23ff4d2e'/%3E%3Crect x='20' width='20' height='100' fill='%23ffb000'/%3E%3Crect x='40' width='20' height='100' fill='%23111'/%3E%3Crect x='60' width='20' height='100' fill='%230a7cff'/%3E%3Crect x='80' width='20' height='100' fill='%23f2efe6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0e0e0e;--paper:#f2efe6;--line:#0e0e0e;--accent:#ff4d2e;--mono:'Space Mono',ui-monospace,monospace;--sans:'Archivo',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+/* top bar */
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--paper);border-bottom:3px solid var(--line)}
+.logo{font-weight:900;font-size:20px;letter-spacing:-.03em;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.logo i{display:inline-grid;grid-template-columns:repeat(5,5px);height:18px;border:2px solid var(--ink)}
+.logo i b{display:block}
+.nav{display:flex;gap:4px;margin-left:auto}
+.nav a{font-family:var(--mono);font-size:12px;text-decoration:none;color:var(--ink);padding:6px 10px;border:2px solid transparent;text-transform:uppercase}
+.nav a:hover{border-color:var(--ink)}
+/* palette */
+.stage{display:flex;height:calc(100vh - 118px);min-height:420px;border-bottom:3px solid var(--line)}
+.col{flex:1;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:18px 16px;transition:background-color .55s cubic-bezier(.2,.8,.2,1),flex .4s cubic-bezier(.2,.8,.2,1);border-right:3px solid var(--line);min-width:0}
+.col:last-child{border-right:0}
+.col:hover{flex:1.25}
+.col .hex{font-weight:900;font-size:clamp(22px,2.6vw,38px);letter-spacing:-.02em;text-transform:uppercase;background:none;border:0;text-align:left;padding:0}
+.col .name{font-family:var(--mono);font-size:11px;opacity:.75;text-transform:uppercase;margin:4px 0 12px;letter-spacing:.04em}
+.col .vals{font-family:var(--mono);font-size:11px;line-height:1.7;opacity:.85}
+.col .vals span{cursor:pointer;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.col .vals span:hover{text-decoration:underline}
+.tools{position:absolute;top:16px;left:16px;right:16px;display:flex;gap:6px;flex-wrap:wrap}
+.tb{width:38px;height:38px;border:2px solid currentColor;background:transparent;display:grid;place-items:center;border-radius:0;transition:transform .15s,background .2s}
+.tb:hover{transform:translate(-2px,-2px);box-shadow:2px 2px 0 currentColor}
+.tb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2}
+.tb.on{background:currentColor}
+.tb.on svg{stroke:var(--bgc)}
+.tb input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.col.pop{animation:pop .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{transform:translateY(10px);opacity:.6}to{transform:none;opacity:1}}
+/* control tray */
+.tray{display:flex;align-items:stretch;gap:0;border-bottom:3px solid var(--line);background:var(--paper)}
+.tray > *{border-right:3px solid var(--line)}
+.modes{display:flex;flex-wrap:wrap;flex:1}
+.modes button{background:none;border:0;padding:0 16px;height:60px;font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.04em;position:relative}
+.modes button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.modes button:hover:not([aria-pressed=true]){background:#e3dfd2}
+.gen{background:var(--accent);color:var(--accent-fg,#0e0e0e);border:0;padding:0 26px;font-weight:900;font-size:18px;letter-spacing:-.01em;display:flex;align-items:center;gap:12px;text-transform:uppercase;min-height:60px}
+.gen kbd{font-family:var(--mono);font-size:11px;border:2px solid currentColor;padding:2px 6px;font-weight:400}
+.gen:active{transform:translateY(2px)}
+.save{background:none;border:0;padding:0 18px;font-family:var(--mono);font-size:12px;text-transform:uppercase}
+.save:hover{background:#e3dfd2}
+.tray > *:last-child{border-right:0}
+/* sections */
+section{padding:56px 20px;border-bottom:3px solid var(--line);max-width:1280px;margin:0 auto}
+.wrap{border-bottom:3px solid var(--line)}
+.wrap section{border:0}
+h2{font-weight:900;font-size:clamp(34px,6vw,72px);letter-spacing:-.04em;line-height:.9;text-transform:uppercase}
+h2 small{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.06em;font-weight:400;margin-bottom:12px;color:#555}
+.lede{font-family:var(--mono);font-size:13px;max-width:560px;margin:14px 0 28px;line-height:1.6;color:#333}
+/* matrix */
+.mx{overflow-x:auto;border:3px solid var(--line);-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th,td{border:2px solid var(--line);text-align:center;padding:0}
+th{font-family:var(--mono);font-size:11px;padding:10px 6px;background:var(--paper);font-weight:700}
+th .sw{display:inline-block;width:14px;height:14px;border:2px solid var(--ink);vertical-align:-3px;margin-right:6px}
+td .cell{padding:12px 6px;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+td .aa{font-weight:900;font-size:22px;letter-spacing:-.02em}
+td .ratio{font-family:var(--mono);font-size:11px}
+td .badge{font-family:var(--mono);font-size:10px;padding:1px 5px;border:1.5px solid currentColor}
+td.same .cell{opacity:.35}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;margin-top:14px;color:#333}
+/* export */
+.ex-tabs{display:flex;border:3px solid var(--line);border-bottom:0;flex-wrap:wrap}
+.ex-tabs button{flex:1;background:none;border:0;border-right:2px solid var(--line);padding:14px 10px;font-family:var(--mono);font-size:12px;text-transform:uppercase;min-width:90px}
+.ex-tabs button:last-child{border-right:0}
+.ex-tabs button[aria-selected=true]{background:var(--ink);color:var(--paper)}
+pre{border:3px solid var(--line);background:#141414;color:#f2efe6;font-family:var(--mono);font-size:12.5px;line-height:1.65;padding:20px;overflow:auto;max-height:360px;position:relative;white-space:pre}
+.copybtn{margin-top:12px;background:var(--ink);color:var(--paper);border:0;padding:14px 22px;font-weight:700;text-transform:uppercase;font-size:14px;box-shadow:4px 4px 0 var(--accent);transition:transform .15s,box-shadow .15s}
+.copybtn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--accent)}
+.copybtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--accent)}
+/* library */
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.card{border:3px solid var(--line);background:#fff;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--ink)}
+.card .strip{display:flex;height:90px;border-bottom:3px solid var(--line)}
+.card .strip i{flex:1}
+.card .meta{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;font-family:var(--mono);font-size:11px;gap:6px}
+.card .meta div{display:flex;gap:6px}
+.card button{background:none;border:2px solid var(--ink);padding:5px 8px;font-family:var(--mono);font-size:10px;text-transform:uppercase}
+.card button:hover{background:var(--ink);color:#fff}
+.empty{border:3px dashed var(--line);padding:42px 20px;text-align:center;font-family:var(--mono);font-size:13px;color:#444;grid-column:1/-1}
+.empty b{display:block;font-family:var(--sans);font-size:24px;font-weight:900;color:var(--ink);margin-bottom:6px;text-transform:uppercase}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:20px;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);background:var(--ink);color:var(--paper);padding:12px 18px;font-family:var(--mono);font-size:12px;z-index:50;transition:transform .35s cubic-bezier(.2,.8,.2,1);border:2px solid var(--paper);box-shadow:4px 4px 0 var(--accent);white-space:nowrap}
+.toast.show{transform:translate(-50%,0)}
+@media (max-width:760px){
+  .nav{display:none}
+  .stage{flex-direction:column;height:auto;min-height:0}
+  .col{flex:none;height:94px;border-right:0;border-bottom:3px solid var(--line);flex-direction:row;align-items:center;justify-content:space-between;padding:10px 14px}
+  .col:last-child{border-bottom:0}
+  .col:hover{flex:none}
+  .col .info{min-width:0}
+  .col .hex{font-size:24px}
+  .col .name{margin:2px 0 0}
+  .col .vals{display:none}
+  .tools{position:static;flex-wrap:nowrap;gap:5px}
+  .tb{width:36px;height:36px}
+  .tray{flex-wrap:wrap}
+  .modes{flex-basis:100%;border-right:0;border-bottom:3px solid var(--line)}
+  .modes button{flex:1 1 33%;height:46px;padding:0 6px;font-size:11px;border-bottom:1px solid #0002}
+  .gen{flex:1;justify-content:center;font-size:16px}
+  .gen kbd{display:none}
+  section{padding:44px 16px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="logo"><i aria-hidden="true"><b style="background:#ff4d2e"></b><b style="background:#ffb000"></b><b style="background:#111"></b><b style="background:#0a7cff"></b><b style="background:#f2efe6"></b></i>PALETTE LAB</div>
+  <nav class="nav"><a href="#contrast">Contrast</a><a href="#export">Export</a><a href="#library">Library</a></nav>
+</header>
+
+<main>
+<div class="stage" id="stage" aria-label="Current palette"></div>
+<div class="tray">
+  <div class="modes" role="group" aria-label="Harmony mode" id="modes"></div>
+  <button class="save" id="saveBtn" title="Save to library (S)">♥ Save</button>
+  <button class="gen" id="genBtn">Generate <kbd>SPACE</kbd></button>
+</div>
+
+<div class="wrap"><section id="contrast">
+  <h2><small>01 / WCAG 2.2</small>Contrast matrix</h2>
+  <p class="lede">Each cell sets the row colour as text on the column colour. AA needs 4.5:1 for body text (3:1 large), AAA needs 7:1.</p>
+  <div class="mx"><table id="matrix"></table></div>
+  <div class="legend"><span>AAA ≥ 7.0</span><span>AA ≥ 4.5</span><span>AA LARGE ≥ 3.0</span><span>FAIL &lt; 3.0</span></div>
+</section></div>
+
+<div class="wrap"><section id="export">
+  <h2><small>02 / Ship it</small>Export</h2>
+  <p class="lede">Copy the palette straight into your stylesheet, Tailwind config or design tokens.</p>
+  <div class="ex-tabs" role="tablist" id="exTabs">
+    <button role="tab" data-f="css" aria-selected="true">CSS vars</button>
+    <button role="tab" data-f="tw" aria-selected="false">Tailwind</button>
+    <button role="tab" data-f="json" aria-selected="false">JSON</button>
+  </div>
+  <pre id="code"></pre>
+  <button class="copybtn" id="copyCode">Copy code</button>
+</section></div>
+
+<div class="wrap"><section id="library">
+  <h2><small>03 / Saved on this device</small>Library</h2>
+  <p class="lede">Palettes you save live in this browser. Load one back to keep tweaking.</p>
+  <div class="lib" id="lib"></div>
+</section></div>
+</main>
+<footer><span>Palette Lab · Tool · Concept build · 100 Builds Dare</span><span>Build 043 / 100</span></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const MODES=['analogous','complementary','triadic','monochrome','random'];
+const LS='paletteLab.library.v1', LSS='paletteLab.state.v1';
+let mode='analogous', exFmt='css';
+let cols=[]; // {h,s,l,locked}
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const wrapH=h=>((h%360)+360)%360;
+
+function hsl2rgb(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return[Math.round(f(0)*255),Math.round(f(8)*255),Math.round(f(4)*255)]}
+function rgb2hsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0,s=0,l=(mx+mn)/2;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return[Math.round(h),Math.round(s*100),Math.round(l*100)]}
+const toHex=([r,g,b])=>'#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
+const fromHex=h=>{h=h.replace('#','');return[0,2,4].map(i=>parseInt(h.substr(i,2),16))};
+const hexOf=c=>toHex(hsl2rgb(c.h,c.s,c.l));
+function lum([r,g,b]){const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(r)+.7152*f(g)+.0722*f(b)}
+function contrast(a,b){const A=lum(fromHex(a)),B=lum(fromHex(b));return(Math.max(A,B)+.05)/(Math.min(A,B)+.05)}
+const textOn=hex=>contrast(hex,'#0E0E0E')>=contrast(hex,'#FFFFFF')?'#0E0E0E':'#FFFFFF';
+
+// rough colour names by hue + lightness
+function nameOf(c){
+  if(c.s<10)return c.l>85?'Bone':c.l>60?'Ash':c.l>30?'Graphite':'Ink';
+  const names=[[15,'Vermilion'],[35,'Ember'],[50,'Amber'],[65,'Citrine'],[85,'Chartreuse'],[140,'Jade'],[170,'Teal'],[195,'Lagoon'],[215,'Azure'],[240,'Cobalt'],[265,'Indigo'],[290,'Violet'],[320,'Orchid'],[345,'Rose'],[361,'Crimson']];
+  let n=names.find(([h])=>c.h<h)[1];
+  const pre=c.l>78?'Pale ':c.l<25?'Deep ':c.s<35?'Dusty ':'';
+  return pre+n;
+}
+
+function harmony(m){
+  const base=rnd(0,360), s=rnd(55,90);
+  let out=[];
+  if(m==='analogous'){const step=rnd(18,32);out=[-2,-1,0,1,2].map((k,i)=>({h:wrapH(base+k*step),s:clamp(s+rnd(-12,8),25,95),l:[22,40,55,70,88][i]+rnd(-5,5)}))}
+  else if(m==='complementary'){const c=wrapH(base+180);out=[{h:base,s:s,l:rnd(14,24)},{h:base,s:s,l:rnd(40,52)},{h:base,s:s*.5,l:rnd(86,94)},{h:c,s:s,l:rnd(48,60)},{h:c,s:s*.8,l:rnd(72,82)}]}
+  else if(m==='triadic'){const hs=[base,wrapH(base+120),wrapH(base+240)];out=[{h:hs[0],s:s,l:rnd(18,28)},{h:hs[0],s:s,l:rnd(48,58)},{h:hs[1],s:s,l:rnd(50,62)},{h:hs[2],s:s,l:rnd(52,64)},{h:hs[1],s:s*.35,l:rnd(88,95)}]}
+  else if(m==='monochrome'){out=[12,30,48,68,90].map(l=>({h:base,s:clamp(s+rnd(-15,5),20,90),l:l+rnd(-4,4)}))}
+  else out=Array.from({length:5},()=>({h:rnd(0,360),s:rnd(30,95),l:rnd(15,90)}));
+  return out.map(c=>({h:Math.round(wrapH(c.h)),s:Math.round(clamp(c.s,0,100)),l:Math.round(clamp(c.l,4,97))}));
+}
+
+function generate(){
+  const fresh=harmony(mode);
+  cols=fresh.map((c,i)=>cols[i]&&cols[i].locked?cols[i]:{...c,locked:false,pop:true});
+  render();
+}
+
+const ICON={lock:'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',unlock:'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>',edit:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',copy:'<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12"/><path d="M4 16V4h12"/></svg>',left:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>'};
+
+const stage=$('#stage');
+function render(){
+  stage.innerHTML='';
+  cols.forEach((c,i)=>{
+    const hex=hexOf(c),rgb=hsl2rgb(c.h,c.s,c.l),fg=textOn(hex);
+    const el=document.createElement('div');
+    el.className='col'+(c.pop?' pop':'');c.pop=false;
+    el.style.background=hex;el.style.color=fg;el.style.setProperty('--bgc',hex);
+    el.innerHTML=`<div class="tools">
+      <button class="tb lockb ${c.locked?'on':''}" aria-pressed="${c.locked}" aria-label="${c.locked?'Unlock':'Lock'} colour ${i+1}" title="Lock">${c.locked?ICON.lock:ICON.unlock}</button>
+      <label class="tb" title="Edit colour" aria-label="Edit colour ${i+1}">${ICON.edit}<input type="color" value="${hex.toLowerCase()}"></label>
+      <button class="tb copyb" aria-label="Copy ${hex}" title="Copy hex">${ICON.copy}</button>
+      ${i>0?`<button class="tb moveb" aria-label="Move colour left" title="Move left">${ICON.left}</button>`:''}
+    </div>
+    <div class="info"><button class="hex" title="Copy hex">${hex}</button><div class="name">${nameOf(c)}${c.locked?' · locked':''}</div>
+    <div class="vals"><span data-copy="rgb(${rgb.join(', ')})">RGB ${rgb.join(', ')}</span><span data-copy="hsl(${c.h}, ${c.s}%, ${c.l}%)">HSL ${c.h}° ${c.s}% ${c.l}%</span></div></div>`;
+    el.querySelector('.lockb').onclick=()=>{c.locked=!c.locked;render();toast(c.locked?`Locked ${hex}`:`Unlocked ${hex}`)};
+    const inp=el.querySelector('input');
+    el.querySelector('label').onclick=e=>{if(e.target!==inp){e.preventDefault();inp.click()}};
+    inp.oninput=e=>{const [h,s,l]=rgb2hsl(...fromHex(e.target.value));Object.assign(c,{h,s,l,locked:true});render()};
+    el.querySelector('.copyb').onclick=()=>copy(hex);
+    el.querySelector('.hex').onclick=()=>copy(hex);
+    el.querySelectorAll('[data-copy]').forEach(s=>s.onclick=()=>copy(s.dataset.copy));
+    const mv=el.querySelector('.moveb');if(mv)mv.onclick=()=>{[cols[i-1],cols[i]]=[cols[i],cols[i-1]];render()};
+    stage.appendChild(el);
+  });
+  renderMatrix();renderCode();
+  localStorage.setItem(LSS,JSON.stringify({mode,cols:cols.map(({h,s,l,locked})=>({h,s,l,locked}))}));
+  const ac=hexOf([...cols].sort((a,b)=>b.s-a.s)[0]);document.documentElement.style.setProperty('--accent',ac);document.documentElement.style.setProperty('--accent-fg',textOn(ac));
+}
+
+function renderMatrix(){
+  const hexes=cols.map(hexOf);
+  let h='<thead><tr><th>Text ↓ / Bg →</th>'+hexes.map(x=>`<th><span class="sw" style="background:${x}"></span>${x}</th>`).join('')+'</tr></thead><tbody>';
+  hexes.forEach(fg=>{
+    h+=`<tr><th><span class="sw" style="background:${fg}"></span>${fg}</th>`;
+    hexes.forEach(bg=>{
+      if(fg===bg){h+=`<td class="same" style="background:${bg}"><div class="cell" style="color:${textOn(bg)}"><span class="ratio">—</span></div></td>`;return}
+      const r=contrast(fg,bg);
+      const lab=r>=7?'AAA':r>=4.5?'AA':r>=3?'AA Large':'Fail';
+      h+=`<td style="background:${bg}"><div class="cell" style="color:${fg}" title="${fg} on ${bg}: ${r.toFixed(2)}:1"><span class="aa">Aa</span><span class="ratio">${r.toFixed(2)}:1</span><span class="badge">${lab}</span></div></td>`;
+    });
+    h+='</tr>';
+  });
+  $('#matrix').innerHTML=h+'</tbody>';
+}
+
+const slug=c=>nameOf(c).toLowerCase().replace(/\s+/g,'-');
+function code(){
+  const hexes=cols.map(hexOf);
+  if(exFmt==='css')return':root {\n'+cols.map((c,i)=>`  --color-${i+1}: ${hexes[i]}; /* ${nameOf(c)} */`).join('\n')+'\n'+cols.map((c,i)=>`  --color-${i+1}-rgb: ${hsl2rgb(c.h,c.s,c.l).join(' ')};`).join('\n')+'\n}';
+  if(exFmt==='tw'){const seen={};return'// tailwind.config.js\nmodule.exports = {\n  theme: {\n    extend: {\n      colors: {\n        palette: {\n'+cols.map((c,i)=>{let k=slug(c);seen[k]=(seen[k]||0)+1;if(seen[k]>1)k+='-'+seen[k];return`          '${k}': '${hexes[i]}',`}).join('\n')+'\n        },\n      },\n    },\n  },\n};'}
+  return JSON.stringify({mode,colors:cols.map((c,i)=>({name:nameOf(c),hex:hexes[i],rgb:hsl2rgb(c.h,c.s,c.l),hsl:[c.h,c.s,c.l]}))},null,2);
+}
+function renderCode(){$('#code').textContent=code()}
+
+// modes
+const modesEl=$('#modes');
+MODES.forEach(m=>{const b=document.createElement('button');b.textContent=m;b.dataset.m=m;b.onclick=()=>{mode=m;syncModes();generate()};modesEl.appendChild(b)});
+function syncModes(){modesEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode))}
+
+$('#exTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;exFmt=b.dataset.f;$('#exTabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));renderCode()});
+$('#copyCode').onclick=()=>copy(code(),'Copied '+({css:'CSS variables',tw:'Tailwind config',json:'JSON'})[exFmt]);
+
+// library
+const lib=()=>{try{return JSON.parse(localStorage.getItem(LS))||[]}catch(e){return[]}};
+function renderLib(){
+  const L=lib(),el=$('#lib');
+  if(!L.length){el.innerHTML='<div class="empty"><b>Nothing saved yet</b>Hit ♥ Save (or press S) on a palette you love.</div>';return}
+  el.innerHTML='';
+  L.forEach((p,idx)=>{
+    const d=document.createElement('div');d.className='card';
+    d.innerHTML=`<div class="strip">${p.hexes.map(x=>`<i style="background:${x}" title="${x}"></i>`).join('')}</div><div class="meta"><span>${p.mode.toUpperCase()} · ${new Date(p.t).toLocaleDateString(undefined,{day:'numeric',month:'short'})}</span><div><button class="ld">Load</button><button class="dl" aria-label="Delete palette">✕</button></div></div>`;
+    d.querySelector('.ld').onclick=()=>{mode=p.mode;syncModes();cols=p.hexes.map(x=>{const[h,s,l]=rgb2hsl(...fromHex(x));return{h,s,l,locked:false,pop:true}});render();window.scrollTo({top:0,behavior:'smooth'});toast('Palette loaded')};
+    d.querySelector('.dl').onclick=()=>{const L2=lib();L2.splice(idx,1);localStorage.setItem(LS,JSON.stringify(L2));renderLib();toast('Deleted')};
+    el.appendChild(d);
+  });
+}
+function save(){
+  const L=lib(),hexes=cols.map(hexOf);
+  if(L.some(p=>p.hexes.join()===hexes.join())){toast('Already in your library');return}
+  L.unshift({hexes,mode,t:Date.now()});localStorage.setItem(LS,JSON.stringify(L.slice(0,60)));renderLib();toast('Saved to library ♥');
+}
+$('#saveBtn').onclick=save;
+$('#genBtn').onclick=generate;
+
+let tt;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1600)}
+function copy(txt,msg){
+  const done=()=>toast(msg||('Copied '+txt));
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(txt).then(done,()=>fallback(txt,done));else fallback(txt,done);
+}
+function fallback(txt,done){const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();done()}
+
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,textarea,select'))return;
+  if(e.code==='Space'){e.preventDefault();generate()}
+  else if(e.key==='s'||e.key==='S')save();
+  else if(/^[1-5]$/.test(e.key)){const c=cols[+e.key-1];c.locked=!c.locked;render()}
+});
+
+// init
+try{const st=JSON.parse(localStorage.getItem(LSS));if(st&&st.cols&&st.cols.length===5){mode=MODES.includes(st.mode)?st.mode:mode;cols=st.cols}}catch(e){}
+syncModes();
+if(!cols.length)generate();else render();
+renderLib();
+})();
+</script>
+</body>
+</html>

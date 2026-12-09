@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Galaxy Generator · Build 027</title>
+<meta name="description" content="Grow a particle spiral galaxy in your browser: arms, spin, scatter, colours, presets and PNG snapshots.">
+<meta name="theme-color" content="#05060c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2305060c'/%3E%3Cpath d='M32 32c0-8 10-12 16-6M32 32c0 8-10 12-16 6M32 32c8 0 12 10 6 16M32 32c-8 0-12-10-6-16' stroke='%23e8c98a' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23fff3d6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700;800&family=Martian+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05060c;--glass:rgba(12,14,26,.62);--line:rgba(190,200,255,.09);--line2:rgba(190,200,255,.18);--ink:#dfe2f4;--mute:#7c809c;--acc:#e8c98a;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:'Martian Mono',ui-monospace,monospace;font-size:11px;-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+:focus-visible{outline:1px solid var(--acc);outline-offset:3px}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#c:active{cursor:grabbing}
+.vign{position:fixed;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 50%,transparent 55%,rgba(2,2,6,.75) 100%)}
+.brand{position:fixed;left:28px;top:24px;z-index:3;pointer-events:none}
+.brand h1{font-family:Syne,sans-serif;font-weight:800;font-size:22px;letter-spacing:.02em;line-height:1}
+.brand h1 span{color:var(--acc)}
+.brand p{color:var(--mute);letter-spacing:.18em;text-transform:uppercase;font-size:9.5px;margin-top:8px}
+.top{position:fixed;right:24px;top:22px;z-index:3;display:flex;gap:8px}
+.ib{height:36px;padding:0 14px;border:1px solid var(--line2);border-radius:99px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:inline-flex;align-items:center;gap:8px;letter-spacing:.06em;transition:border-color .35s var(--ease),background .35s var(--ease),transform .35s var(--ease)}
+.ib:hover{border-color:rgba(232,201,138,.55);background:rgba(232,201,138,.08)}
+.ib:active{transform:scale(.96)}
+.ib svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5}
+.ib.pri{background:var(--acc);color:#16120a;border-color:var(--acc);font-weight:500}
+.ib.pri:hover{background:#f3dba8}
+.panel{position:fixed;left:24px;top:96px;bottom:70px;width:296px;z-index:3;background:var(--glass);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:flex;flex-direction:column;overflow:hidden;transition:transform .6s var(--ease),opacity .6s var(--ease)}
+.panel.hide{transform:translateX(-120%);opacity:0;pointer-events:none}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 10px}
+.ph b{font-family:Syne,sans-serif;font-size:13px;font-weight:700;letter-spacing:.04em}
+.ph button{color:var(--mute);letter-spacing:.1em;font-size:9.5px;text-transform:uppercase}
+.ph button:hover{color:var(--ink)}
+.scroll{overflow:auto;padding:0 18px 18px;scrollbar-width:thin;scrollbar-color:#2a2d44 transparent}
+.lab{color:var(--mute);letter-spacing:.16em;text-transform:uppercase;font-size:9px;margin:16px 0 9px}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.chip{border:1px solid var(--line2);border-radius:10px;padding:9px 10px;text-align:left;transition:border-color .3s,background .3s;line-height:1.35}
+.chip small{display:block;color:var(--mute);font-size:8.5px;letter-spacing:.05em}
+.chip:hover{border-color:rgba(232,201,138,.45)}
+.chip[aria-pressed=true]{border-color:var(--acc);background:rgba(232,201,138,.09)}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line2);border-radius:10px;padding:3px;gap:3px}
+.seg button{padding:7px 0;border-radius:7px;color:var(--mute);transition:background .3s,color .3s}
+.seg button[aria-pressed=true]{background:rgba(223,226,244,.1);color:var(--ink)}
+.row{margin:13px 0 0}
+.row .t{display:flex;justify-content:space-between;margin-bottom:7px}
+.row .t span:first-child{color:#aeb2cc}
+.row .t output{color:var(--acc)}
+.row.dis{opacity:.32;pointer-events:none}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:18px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:2px;border-radius:2px;background:linear-gradient(90deg,var(--acc) var(--p,50%),#272a40 var(--p,50%))}
+input[type=range]::-moz-range-track{height:2px;background:#272a40}
+input[type=range]::-moz-range-progress{height:2px;background:var(--acc)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:#fff3d6;margin-top:-5.5px;box-shadow:0 0 0 4px rgba(232,201,138,.15),0 0 14px rgba(232,201,138,.6);transition:transform .2s}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.25)}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;border:0;border-radius:50%;background:#fff3d6}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cp{position:relative;display:flex;align-items:center;gap:9px;border:1px solid var(--line2);border-radius:10px;padding:7px 9px;cursor:pointer;transition:border-color .3s}
+.cp:hover{border-color:rgba(232,201,138,.45)}
+.cp i{width:20px;height:20px;border-radius:50%;box-shadow:0 0 12px currentColor;flex:none}
+.cp span{line-height:1.3}.cp small{display:block;color:var(--mute);font-size:8.5px}
+.cp input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.grad{height:4px;border-radius:4px;margin-top:9px}
+.bar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:3;display:flex;gap:18px;align-items:center;color:var(--mute);letter-spacing:.1em;font-size:9.5px;white-space:nowrap}
+.bar b{color:var(--ink);font-weight:400}
+.sig{position:fixed;right:24px;bottom:22px;z-index:3;color:#4c5070;font-size:9px;letter-spacing:.14em;text-transform:uppercase}
+.toast{position:fixed;left:50%;top:26px;transform:translate(-50%,-14px);opacity:0;z-index:5;background:var(--acc);color:#16120a;padding:9px 16px;border-radius:99px;transition:all .5s var(--ease);pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.fab{display:none}
+@media (max-width:760px){
+  .brand{left:18px;top:20px}.brand h1{font-size:15px}.brand p{font-size:8.5px}
+  .top{right:14px;top:16px;gap:6px}.top .lbl{display:none}.top .ib{padding:0 11px}
+  .panel{left:0;right:0;top:auto;bottom:0;width:auto;max-height:62vh;border-radius:20px 20px 0 0;border-bottom:0}
+  .panel.hide{transform:translateY(105%)}
+  .toast{top:74px}
+  body.po .bar{opacity:0;pointer-events:none}.bar{transition:opacity .4s}
+  .grip{cursor:pointer}
+  .fab{display:inline-flex;position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4}
+  .bar{bottom:70px;font-size:8.5px;gap:12px}
+  .sig{right:auto;left:18px;bottom:auto;top:62px}
+  .grip{width:38px;height:4px;border-radius:4px;background:#2c2f46;margin:8px auto 0}
+}
+@media (min-width:761px){.grip{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Interactive 3D galaxy. Drag to orbit, scroll or pinch to zoom."></canvas>
+<div class="vign"></div>
+<header class="brand"><h1>Galaxy<span>/</span>Generator</h1><p>Particle cosmos · three.js</p></header>
+<div class="top">
+  <button class="ib" id="tglPanel" aria-expanded="true" title="Show / hide controls"><svg viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h12"/><circle cx="5" cy="4" r="1.6" fill="#05060c"/><circle cx="11" cy="8" r="1.6" fill="#05060c"/><circle cx="7" cy="12" r="1.6" fill="#05060c"/></svg><span class="lbl">Tune</span></button>
+  <button class="ib" id="rnd" title="Randomize (R)"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="3"/><circle cx="5.5" cy="5.5" r=".8" fill="currentColor"/><circle cx="10.5" cy="10.5" r=".8" fill="currentColor"/><circle cx="8" cy="8" r=".8" fill="currentColor"/></svg><span class="lbl">Randomize</span></button>
+  <button class="ib pri" id="snap" title="Export PNG snapshot (S)"><svg viewBox="0 0 16 16"><path d="M2 5h3l1.5-2h3L11 5h3v8H2z"/><circle cx="8" cy="9" r="2.4"/></svg><span class="lbl">Snapshot</span></button>
+</div>
+
+<aside class="panel" id="panel" aria-label="Galaxy controls">
+  <div class="grip" id="grip" title="Close"></div>
+  <div class="ph"><b>Shape the cosmos</b><button id="resetView">Reset view</button></div>
+  <div class="scroll">
+    <div class="lab">Presets</div>
+    <div class="presets" id="presets"></div>
+    <div class="lab">Morphology</div>
+    <div class="seg" id="type"><button data-v="spiral" aria-pressed="true">Spiral</button><button data-v="elliptical" aria-pressed="false">Elliptical</button></div>
+    <div id="sliders"></div>
+    <div class="lab">Colour</div>
+    <div class="cols">
+      <label class="cp"><i id="swIn"></i><span>Core<small id="hxIn">#ffffff</small></span><input type="color" id="cIn" aria-label="Inner colour"></label>
+      <label class="cp"><i id="swOut"></i><span>Rim<small id="hxOut">#ffffff</small></span><input type="color" id="cOut" aria-label="Outer colour"></label>
+    </div>
+    <div class="grad" id="grad"></div>
+  </div>
+</aside>
+<button class="ib fab" id="fab" aria-label="Open controls"><svg viewBox="0 0 16 16"><path d="M4 10l4-4 4 4"/></svg>Tune galaxy</button>
+
+<div class="bar" aria-live="polite"><span><b id="stCount">0</b> stars</span><span>seed <b id="stSeed">0</b></span><span id="stQ">quality <b>high</b></span></div>
+<div class="sig">Build 027 / 100 · Concept build · 100 Builds Dare</div>
+<div class="toast" id="toast"></div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+let bgMat;
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const $ = id => document.getElementById(id);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mobile = matchMedia('(max-width:760px)').matches || matchMedia('(pointer:coarse)').matches;
+
+/* ---------- renderer + quality detection ---------- */
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+let soft = false;
+try { const gl = renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info');
+  if (ext && /swiftshader|llvmpipe|software/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL))) soft = true; } catch (e) {}
+const DPR = soft ? 0.75 : Math.min(devicePixelRatio, 1.5);
+renderer.setPixelRatio(DPR);
+const MAX = soft ? 30000 : mobile ? 80000 : 220000;   // particle cap per device class
+$('stQ').innerHTML = 'quality <b>' + (soft ? 'lite' : mobile ? 'mobile' : 'high') + '</b>';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#05060c');
+const camera = new THREE.PerspectiveCamera(55, 1, 0.05, 200);
+const HOME = new THREE.Vector3(0, 6.2, 9.4);
+camera.position.copy(HOME);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.06;
+controls.enablePan = false; controls.minDistance = 2.5; controls.maxDistance = 30;
+controls.rotateSpeed = 0.6;
+
+/* ---------- state ---------- */
+const PRESETS = {
+  milky:     { name: 'Milky Way', sub: '4 arms · gold core', type: 'spiral', count: 60000, arms: 4, spin: 1.1, rand: .32, power: 3, radius: 6, thick: .25, bar: .25, speed: .12, size: 1, cIn: '#ffcf8a', cOut: '#4a6bff' },
+  andromeda: { name: 'Andromeda', sub: 'tight 2-arm disc', type: 'spiral', count: 70000, arms: 2, spin: 2.2, rand: .45, power: 3.4, radius: 7, thick: .2, bar: 0, speed: .08, size: .9, cIn: '#fff0d8', cOut: '#8a6cff' },
+  barred:    { name: 'Barred', sub: 'bar + trailing arms', type: 'spiral', count: 55000, arms: 2, spin: 1.5, rand: .28, power: 2.6, radius: 6.5, thick: .22, bar: .8, speed: .14, size: 1, cIn: '#ff9d5c', cOut: '#2fd2ff' },
+  elliptical:{ name: 'Elliptical', sub: 'old red giant swarm', type: 'elliptical', count: 50000, arms: 3, spin: .4, rand: .9, power: 1.6, radius: 5, thick: .7, bar: 0, speed: .05, size: 1.1, cIn: '#ffe2b8', cOut: '#c2532f' },
+};
+const SL = [
+  { k: 'count', l: 'Stars', min: 2000, max: MAX, step: 1000, f: v => Math.round(v).toLocaleString('en-IN') },
+  { k: 'arms', l: 'Arms', min: 1, max: 8, step: 1, f: v => v, sp: 1 },
+  { k: 'spin', l: 'Spin', min: -4, max: 4, step: .05, f: v => (+v).toFixed(2), sp: 1 },
+  { k: 'rand', l: 'Randomness', min: 0, max: 1.5, step: .01, f: v => (+v).toFixed(2) },
+  { k: 'power', l: 'Concentration', min: 1, max: 6, step: .1, f: v => (+v).toFixed(1) },
+  { k: 'radius', l: 'Radius', min: 2, max: 10, step: .1, f: v => (+v).toFixed(1) + ' kpc' },
+  { k: 'thick', l: 'Thickness', min: .02, max: 1, step: .01, f: v => (+v).toFixed(2) },
+  { k: 'bar', l: 'Central bar', min: 0, max: 1, step: .01, f: v => Math.round(v * 100) + '%', sp: 1 },
+  { k: 'size', l: 'Star size', min: .3, max: 2.5, step: .05, f: v => (+v).toFixed(2) + '×' },
+  { k: 'speed', l: 'Rotation speed', min: -1, max: 1, step: .01, f: v => (+v).toFixed(2), live: 1 },
+];
+const KEY = 'g027-galaxy';
+let st;
+try { st = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+if (!st || typeof st.count !== 'number') st = { ...PRESETS.milky, preset: 'milky', seed: 2718 };
+if (soft && !localStorage.getItem(KEY)) st.count = 16000;     // headless / software GL: start light
+else if (mobile && st.count > 45000 && !localStorage.getItem(KEY)) st.count = 40000;
+st.count = Math.min(st.count, MAX);
+if (reduced && !localStorage.getItem(KEY)) st.speed = 0;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+
+/* ---------- seeded rng ---------- */
+const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+
+/* ---------- star material (soft glowing discs, additive) ---------- */
+const mat = new THREE.ShaderMaterial({
+  uniforms: { uSize: { value: 26 }, uPR: { value: DPR }, uTime: { value: 0 } },
+  vertexShader: `
+    uniform float uSize; uniform float uPR; uniform float uTime;
+    attribute float aScale; attribute float aTw;
+    varying vec3 vColor; varying float vA;
+    void main(){
+      vec4 mv = modelViewMatrix * vec4(position,1.0);
+      gl_Position = projectionMatrix * mv;
+      float tw = 0.75 + 0.25*sin(uTime*1.7 + aTw*40.0);
+      gl_PointSize = clamp(uSize * aScale * uPR * tw / -mv.z, 1.0, 64.0);
+      vColor = color; vA = tw;
+    }`,
+  fragmentShader: `
+    varying vec3 vColor; varying float vA;
+    void main(){
+      float d = length(gl_PointCoord - 0.5);
+      float a = pow(max(0.0, 1.0 - d*2.0), 2.4);
+      if (a < 0.01) discard;
+      gl_FragColor = vec4(vColor * a * vA, 1.0);
+    }`,
+  vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+});
+
+let points = null;
+const galaxy = new THREE.Group(); scene.add(galaxy);
+
+/* core glow sprite */
+const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.2, 'rgba(255,255,255,.35)'); gr.addColorStop(.5, 'rgba(255,255,255,.07)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .55 }));
+galaxy.add(core);
+
+/* static background star field */
+(() => { const n = soft ? 900 : 2500, p = new Float32Array(n * 3), c = new Float32Array(n * 3), s = new Float32Array(n), tw = new Float32Array(n), r = mulberry(99);
+  for (let i = 0; i < n; i++) { const u = r() * 2 - 1, th = r() * Math.PI * 2, R = 60 + r() * 40, q = Math.sqrt(1 - u * u);
+    p.set([R * q * Math.cos(th), R * u, R * q * Math.sin(th)], i * 3); const b = .35 + r() * .5; c.set([b * .85, b * .9, b], i * 3); s[i] = .8 + r() * 2.2; tw[i] = r(); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  g.setAttribute('aScale', new THREE.BufferAttribute(s, 1)); g.setAttribute('aTw', new THREE.BufferAttribute(tw, 1));
+  const m = mat.clone(); m.uniforms.uSize.value = 140; scene.add(new THREE.Points(g, m)); bgMat = m; })();
+
+/* ---------- generator ---------- */
+function generate() {
+  const r = mulberry(st.seed), N = Math.round(st.count);
+  const pos = new Float32Array(N * 3), col = new Float32Array(N * 3), sc = new Float32Array(N), tw = new Float32Array(N);
+  const cIn = new THREE.Color(st.cIn), cOut = new THREE.Color(st.cOut), tmp = new THREE.Color(), white = new THREE.Color('#ffffff');
+  const R = st.radius, arms = Math.max(1, st.arms | 0), barLen = st.bar * R * .32;
+  const sgn = () => (r() < .5 ? 1 : -1);
+  const gauss = () => { let u = 0; for (let k = 0; k < 3; k++) u += r(); return (u / 3 - .5) * 2; };
+  for (let i = 0; i < N; i++) {
+    let x, y, z, t;
+    if (st.type === 'elliptical') {
+      // triaxial de Vaucouleurs-ish swarm: dense core, soft falloff
+      const rr = R * Math.pow(r(), st.power * .55 + .6);
+      const u = r() * 2 - 1, th = r() * Math.PI * 2, q = Math.sqrt(1 - u * u);
+      x = rr * q * Math.cos(th); z = rr * q * Math.sin(th) * (1 - st.rand * .25); y = rr * u * (.35 + st.thick * .6);
+      const a = st.spin * .15 * rr; const cx = Math.cos(a), sx = Math.sin(a); [x, z] = [x * cx - z * sx, x * sx + z * cx];
+      t = rr / R;
+    } else {
+      const roll = r();
+      if (roll < .12) {                        // bulge
+        const rr = R * .16 * Math.pow(r(), 1.4); const u = r() * 2 - 1, th = r() * Math.PI * 2, q = Math.sqrt(1 - u * u);
+        x = rr * q * Math.cos(th); z = rr * q * Math.sin(th); y = rr * u * .7; t = rr / R * .5;
+      } else if (roll < .12 + st.bar * .16) {   // bar
+        const l = gauss() * barLen; x = l; z = gauss() * R * .045 * (1 + st.rand); y = gauss() * R * .03 * (1 + st.thick); t = Math.abs(l) / R * .6;
+      } else {                                 // arms
+        const rr = barLen * .9 + (R - barLen * .9) * Math.pow(r(), 1.25);
+        const branch = (i % arms) / arms * Math.PI * 2;
+        const spinA = (rr - barLen * .9) * st.spin / (R * .25);
+        const jitter = st.rand * rr * .5;
+        const rx = Math.pow(r(), st.power) * sgn() * jitter;
+        const ry = Math.pow(r(), st.power) * sgn() * jitter * st.thick * .7;
+        const rz = Math.pow(r(), st.power) * sgn() * jitter;
+        x = Math.cos(branch + spinA) * rr + rx; z = Math.sin(branch + spinA) * rr + rz;
+        y = ry + gauss() * st.thick * .25 * (1 - rr / R * .7);
+        t = rr / R;
+      }
+    }
+    pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z;
+    tmp.copy(cIn).lerp(cOut, Math.min(1, Math.pow(t, .8)));
+    const hot = r(); if (hot > .985) tmp.lerp(white, .7); else if (hot < .04) tmp.multiplyScalar(.35);   // occasional blue-white giants + dust-dimmed stars
+    col[i * 3] = tmp.r; col[i * 3 + 1] = tmp.g; col[i * 3 + 2] = tmp.b;
+    sc[i] = (.35 + Math.pow(r(), 6) * 2.6) * st.size; tw[i] = r();
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.setAttribute('aScale', new THREE.BufferAttribute(sc, 1)); g.setAttribute('aTw', new THREE.BufferAttribute(tw, 1));
+  if (points) { points.geometry.dispose(); galaxy.remove(points); }
+  // keep apparent brightness steady as density changes
+  mat.uniforms.uSize.value = 30 * Math.sqrt(40000 / Math.max(N, 4000)) * (R / 6);
+  points = new THREE.Points(g, mat); galaxy.add(points);
+  core.material.color.set(st.cIn); core.scale.setScalar(R * (st.type === 'elliptical' ? 1.4 : .9));
+  $('stCount').textContent = N.toLocaleString('en-IN'); $('stSeed').textContent = st.seed;
+}
+let genQ = false;
+const queueGen = () => { if (genQ) return; genQ = true; requestAnimationFrame(() => { genQ = false; generate(); save(); }); };
+
+/* ---------- UI ---------- */
+const pre = $('presets');
+for (const [id, p] of Object.entries(PRESETS)) {
+  const b = document.createElement('button'); b.className = 'chip'; b.dataset.id = id; b.innerHTML = `${p.name}<small>${p.sub}</small>`;
+  b.onclick = () => { const { name, sub, ...vals } = p; Object.assign(st, vals, { preset: id }); st.count = Math.min(st.count, soft ? 24000 : MAX); syncUI(); queueGen(); toast(p.name + ' loaded'); };
+  pre.appendChild(b);
+}
+const sw = $('sliders');
+for (const s of SL) {
+  const d = document.createElement('div'); d.className = 'row'; d.dataset.k = s.k;
+  d.innerHTML = `<div class="t"><span>${s.l}</span><output></output></div><input type="range" min="${s.min}" max="${s.max}" step="${s.step}" aria-label="${s.l}">`;
+  const inp = d.querySelector('input'), out = d.querySelector('output');
+  s.set = v => { inp.value = v; out.textContent = s.f(v); inp.style.setProperty('--p', ((v - s.min) / (s.max - s.min) * 100) + '%'); };
+  inp.addEventListener('input', () => { st[s.k] = +inp.value; s.set(st[s.k]); st.preset = null; markPresets(); if (!s.live) queueGen(); else save(); });
+  sw.appendChild(d);
+}
+document.querySelectorAll('#type button').forEach(b => b.onclick = () => { st.type = b.dataset.v; st.preset = null; syncUI(); queueGen(); });
+const cIn = $('cIn'), cOut = $('cOut');
+cIn.oninput = () => { st.cIn = cIn.value; st.preset = null; syncUI(); queueGen(); };
+cOut.oninput = () => { st.cOut = cOut.value; st.preset = null; syncUI(); queueGen(); };
+function markPresets() { pre.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === st.preset)); }
+function syncUI() {
+  for (const s of SL) { s.set(st[s.k]); sw.querySelector(`[data-k=${s.k}]`).classList.toggle('dis', !!s.sp && st.type === 'elliptical' && s.k !== 'spin'); }
+  document.querySelectorAll('#type button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === st.type));
+  cIn.value = st.cIn; cOut.value = st.cOut; $('hxIn').textContent = st.cIn; $('hxOut').textContent = st.cOut;
+  $('swIn').style.cssText = `background:${st.cIn};color:${st.cIn}`; $('swOut').style.cssText = `background:${st.cOut};color:${st.cOut}`;
+  $('grad').style.background = `linear-gradient(90deg,${st.cIn},${st.cOut})`;
+  markPresets();
+}
+function randomize() {
+  const r = Math.random, hsl = (h, s, l) => '#' + new THREE.Color().setHSL(h, s, l).getHexString();
+  const h = r();
+  Object.assign(st, {
+    seed: (r() * 1e6) | 0, preset: null, type: r() < .12 ? 'elliptical' : 'spiral',
+    arms: 2 + ((r() * 5) | 0), spin: +((r() < .5 ? -1 : 1) * (.8 + r() * 1.8)).toFixed(2), rand: +(.12 + r() * .6).toFixed(2), power: +(1.8 + r() * 2.6).toFixed(1),
+    radius: +(4.5 + r() * 3).toFixed(1), thick: +(.1 + r() * .4).toFixed(2), bar: r() < .35 ? +(.4 + r() * .5).toFixed(2) : 0,
+    cIn: hsl(h, .7 + r() * .3, .7), cOut: hsl((h + .35 + r() * .4) % 1, .8, .45 + r() * .1),
+  });
+  syncUI(); queueGen(); toast('Seed ' + st.seed);
+}
+$('rnd').onclick = randomize;
+
+let tt; function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1600); }
+
+let sheetUp = false;
+const panel = $('panel');
+function setPanel(open) { panel.classList.toggle('hide', !open); $('tglPanel').setAttribute('aria-expanded', open); document.body.classList.toggle('po', open); sheetUp = open && mobile; applyOffset(); $('fab').style.display = (!open && mobile) ? '' : (mobile ? 'none' : ''); }
+$('tglPanel').onclick = () => setPanel(panel.classList.contains('hide'));
+$('fab').onclick = () => setPanel(true);
+$('grip').onclick = () => setPanel(false);
+if (mobile) setPanel(false); else $('fab').style.display = 'none';
+
+/* camera tween */
+let tween = null;
+$('resetView').onclick = () => { tween = { from: camera.position.clone(), t0: performance.now() }; if (mobile) setPanel(false); };
+
+/* snapshot */
+$('snap').onclick = () => {
+  renderer.render(scene, camera);
+  const src = renderer.domElement, w = src.width, h = src.height;
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  g.drawImage(src, 0, 0);
+  const fs = Math.max(10, Math.round(h / 60)); g.font = `500 ${fs}px "Martian Mono", monospace`; g.fillStyle = 'rgba(223,226,244,.6)';
+  g.fillText(`GALAXY GENERATOR · SEED ${st.seed} · ${Math.round(st.count).toLocaleString('en-IN')} STARS`, fs * 1.6, h - fs * 1.6);
+  c.toBlob(b => { if (!b) return toast('Snapshot failed'); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `galaxy-${st.seed}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Snapshot saved'); }, 'image/png');
+};
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (e.key === 'r' || e.key === 'R') randomize(); if (e.key === 's' || e.key === 'S') $('snap').click(); });
+
+/* ---------- loop ---------- */
+function applyOffset() { const w = innerWidth, h = innerHeight; if (sheetUp) camera.setViewOffset(w, h, 0, h * .27, w, h); else camera.clearViewOffset(); camera.updateProjectionMatrix(); }
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
+  camera.fov = w < h ? 70 : 55; applyOffset(); }
+addEventListener('resize', resize); resize();
+syncUI(); generate();
+
+const clock = new THREE.Clock(); let time = 0;
+const ease = t => 1 - Math.pow(1 - t, 3);
+function frame() {
+  const dt = Math.min(clock.getDelta(), .05); time += dt;
+  galaxy.rotation.y += dt * st.speed * (reduced ? .3 : 1);
+  mat.uniforms.uTime.value = reduced ? 0 : time; bgMat.uniforms.uTime.value = reduced ? 0 : time;
+  if (tween) { const k = Math.min(1, (performance.now() - tween.t0) / 1100); camera.position.lerpVectors(tween.from, HOME, ease(k)); if (k >= 1) tween = null; }
+  controls.update(); renderer.render(scene, camera);
+}
+renderer.setAnimationLoop(frame);
+document.addEventListener('visibilitychange', () => { renderer.setAnimationLoop(document.hidden ? null : frame); clock.getDelta(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ledgerly — Close your books in hours, not weeks</title>
+<meta name="description" content="Ledgerly reconciles bank feeds, UPI and card spend automatically, forecasts cash and routes approvals, so Indian finance teams close the month in hours. Calculate your ROI.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235b4cf0'/%3E%3Cpath d='M20 16v32h24' fill='none' stroke='white' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='42' cy='22' r='5' fill='%23b6f2d9'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700;800&family=Red+Hat+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff;--soft:#f6f6fb;--soft2:#efeff7;--line:#e7e6f0;--line2:#d7d5e6;
+  --ink:#0f0e1a;--ink2:#3c3a52;--mute:#77748f;
+  --vi:#5b4cf0;--vi2:#4636d8;--vi-soft:#efedff;--mint:#12a27a;--mint-soft:#e3f7ef;--rose:#e0475e;--rose-soft:#fdecef;--amber:#f2a93b;
+  --r:18px;--sh:0 1px 2px rgba(15,14,26,.05),0 10px 30px -12px rgba(40,30,120,.18);
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --sans:'Albert Sans',system-ui,sans-serif;--mono:'Red Hat Mono',ui-monospace,monospace;
+  --pad:clamp(18px,4vw,48px);--max:1200px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);color:var(--ink);background:var(--bg);line-height:1.55;font-size:16px;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--vi);outline-offset:3px;border-radius:6px}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--pad)}
+.num{font-family:var(--mono);font-feature-settings:"tnum";letter-spacing:-.01em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 20px;border-radius:12px;font-weight:600;font-size:15px;transition:transform .25s var(--ease),background .25s,box-shadow .25s,color .25s;white-space:nowrap}
+.btn.pri{background:var(--vi);color:#fff;box-shadow:0 6px 18px -6px rgba(91,76,240,.6)}
+.btn.pri:hover{background:var(--vi2);transform:translateY(-1px)}
+.btn.sec{background:#fff;border:1px solid var(--line2)}
+.btn.sec:hover{border-color:var(--ink)}
+.btn.sm{height:38px;padding:0 14px;font-size:14px;border-radius:10px}
+.tag{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border-radius:30px;background:var(--vi-soft);color:var(--vi2);font-size:13px;font-weight:600}
+.tag b{background:var(--vi);color:#fff;border-radius:20px;padding:1px 8px;font-size:11px}
+h1,h2,h3{letter-spacing:-.03em;line-height:1.05;font-weight:700}
+h2{font-size:clamp(32px,4.4vw,54px)}
+.kicker{font-family:var(--mono);font-size:12.5px;color:var(--vi);text-transform:uppercase;letter-spacing:.1em;font-weight:500;margin-bottom:14px}
+.lead{color:var(--ink2);font-size:clamp(16px,1.3vw,18.5px);max-width:56ch}
+section{padding:clamp(72px,10vw,130px) 0}
+.sh{text-align:center;margin:0 auto 54px;max-width:720px}
+.sh .lead{margin:16px auto 0}
+
+/* nav */
+header{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.82);backdrop-filter:saturate(1.6) blur(12px);-webkit-backdrop-filter:saturate(1.6) blur(12px);border-bottom:1px solid transparent;transition:border-color .3s}
+header.sc{border-color:var(--line)}
+.nav{display:flex;align-items:center;gap:22px;height:68px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:20px;letter-spacing:-.03em}
+.brand svg{flex:0 0 auto}
+.links{display:flex;gap:24px;margin-left:18px}
+.links a{font-size:15px;color:var(--ink2);font-weight:500;transition:color .2s}
+.links a:hover{color:var(--ink)}
+.nav .sp{flex:1}
+.cur{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.cur button{padding:5px 9px;border-radius:7px;font-size:13px;font-weight:600;color:var(--mute);font-family:var(--mono);transition:all .2s}
+.cur button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+
+/* hero */
+.hero{padding:clamp(40px,6vw,80px) 0 clamp(70px,9vw,110px);position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-20% -10% auto;height:620px;background:radial-gradient(600px 300px at 75% 30%,rgba(91,76,240,.12),transparent 70%),radial-gradient(500px 260px at 15% 10%,rgba(18,162,122,.08),transparent 70%);pointer-events:none}
+.hgrid{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(30px,5vw,64px);align-items:center;position:relative}
+.hero h1{font-size:clamp(40px,5.6vw,72px);margin:20px 0 20px;letter-spacing:-.045em}
+.hero h1 em{font-style:normal;background:linear-gradient(100deg,var(--vi),#8b5cf6 60%,var(--mint));-webkit-background-clip:text;background-clip:text;color:transparent}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.trust{display:flex;gap:22px;margin-top:30px;flex-wrap:wrap;color:var(--mute);font-size:14px}
+.trust span{display:flex;align-items:center;gap:7px}
+.trust svg{color:var(--mint)}
+
+/* dashboard */
+.dash{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 40px 80px -30px rgba(40,30,120,.28),0 2px 6px rgba(15,14,26,.04);padding:16px;position:relative}
+.dbar{display:flex;align-items:center;gap:10px;padding:2px 4px 14px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line2)}
+.dbar .t{font-weight:600;font-size:14px}
+.dbar .live{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mint);font-weight:600}
+.dbar .live i{width:7px;height:7px;border-radius:50%;background:var(--mint);animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(18,162,122,.5)}100%{box-shadow:0 0 0 8px rgba(18,162,122,0)}}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpi{background:var(--soft);border-radius:14px;padding:12px 13px}
+.kpi small{display:block;color:var(--mute);font-size:12px;font-weight:500}
+.kpi b{display:block;font-size:clamp(17px,1.7vw,22px);margin:3px 0 2px;font-weight:600}
+.kpi .d{font-size:12px;font-weight:600}
+.up{color:var(--mint)}.dn{color:var(--rose)}
+.dgrid{display:grid;grid-template-columns:1.6fr 1fr;gap:10px;margin-top:10px}
+.card{border:1px solid var(--line);border-radius:14px;padding:12px 13px;min-width:0}
+.card h4{font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.card h4 span{color:var(--mute);font-weight:500;font-size:12px}
+#area{width:100%;height:132px;display:block;margin-top:8px}
+#area .ln{stroke-dasharray:var(--len);stroke-dashoffset:var(--len)}
+.dash.go #area .ln{animation:draw 1.8s var(--ease) forwards}
+#area .fl{opacity:0;transition:opacity 1s .8s}
+.dash.go #area .fl{opacity:1}
+@keyframes draw{to{stroke-dashoffset:0}}
+.donut{display:flex;align-items:center;gap:12px;margin-top:8px}
+.donut svg{width:64px;height:64px;flex:0 0 64px;transform:rotate(-90deg)}
+.donut circle.s{transition:stroke-dasharray 1.4s var(--ease)}
+.legend{font-size:11.5px;display:grid;gap:4px;min-width:0;flex:1}
+.legend span{display:flex;align-items:center;gap:6px;white-space:nowrap;color:var(--ink2);min-width:0}
+.legend em{font-style:normal;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.legend i{width:8px;height:8px;border-radius:3px;flex:0 0 8px}
+#bars{width:100%;height:84px;display:block;margin-top:6px}
+#bars rect{transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);transition:transform .9s var(--ease)}
+.dash.go #bars rect{transform:scaleY(1)}
+.tx{margin-top:10px}
+.tx ul{list-style:none;margin-top:6px}
+.tx li{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:13px;animation:slidein .6s var(--ease)}
+.tx li:first-child{border-top:0}
+@keyframes slidein{from{opacity:0;transform:translateY(-8px)}}
+.tx .ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:700}
+.tx .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx .nm small{display:block;color:var(--mute);font-size:11.5px}
+.tx .am{font-weight:600}
+.match{position:absolute;right:28px;bottom:-26px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh);padding:10px 14px;font-size:13px;display:flex;gap:10px;align-items:center;animation:float 5s ease-in-out infinite}
+.match .ok{width:26px;height:26px;border-radius:50%;background:var(--mint-soft);color:var(--mint);display:grid;place-items:center}
+@keyframes float{50%{transform:translateY(-8px)}}
+
+/* logos */
+.logos{padding:24px 0 10px}
+.logos p{text-align:center;color:var(--mute);font-size:14px;margin-bottom:22px}
+.lrow{display:flex;justify-content:center;flex-wrap:wrap;gap:clamp(24px,5vw,60px);color:#a3a1b8;font-weight:700;font-size:20px;letter-spacing:-.02em}
+.lrow span:nth-child(2){font-family:var(--mono);font-weight:600}
+.lrow span:nth-child(3){font-style:italic;font-weight:800}
+.lrow span:nth-child(5){letter-spacing:.12em;font-size:16px}
+
+/* tabs */
+#product{background:var(--soft)}
+.tabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:28px}
+.tab{padding:11px 18px;border-radius:12px;font-weight:600;font-size:15px;color:var(--ink2);border:1px solid transparent;transition:all .25s;display:flex;gap:8px;align-items:center}
+.tab:hover{background:#fff}
+.tab[aria-selected="true"]{background:#fff;color:var(--ink);border-color:var(--line);box-shadow:var(--sh)}
+.tab svg{color:var(--vi)}
+.panel{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(24px,4vw,56px);align-items:center;background:#fff;border:1px solid var(--line);border-radius:24px;padding:clamp(22px,4vw,48px);animation:pin .5s var(--ease)}
+.panel[hidden]{display:none}
+@keyframes pin{from{opacity:0;transform:translateY(10px)}}
+.panel h3{font-size:clamp(26px,2.8vw,36px)}
+.panel p{color:var(--ink2);margin:14px 0 18px}
+.panel ul{list-style:none;display:grid;gap:10px}
+.panel li{display:flex;gap:10px;font-size:15px}
+.panel li::before{content:"";flex:0 0 18px;height:18px;border-radius:50%;background:var(--mint-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.5l2.5 2.5L13 6.5' fill='none' stroke='%2312a27a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");margin-top:2px}
+.viz{background:var(--soft);border-radius:18px;padding:18px;min-height:280px;display:flex;flex-direction:column;gap:10px;justify-content:center}
+.vrow{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 13px;display:flex;align-items:center;gap:10px;font-size:14px}
+.vrow .pill{margin-left:auto;font-size:12px;font-weight:600;padding:3px 9px;border-radius:20px}
+.pill.g{background:var(--mint-soft);color:var(--mint)}.pill.v{background:var(--vi-soft);color:var(--vi2)}.pill.a{background:#fff3df;color:#a86a08}.pill.r{background:var(--rose-soft);color:var(--rose)}
+.limit{height:8px;background:var(--soft2);border-radius:10px;overflow:hidden;margin-top:6px}
+.limit i{display:block;height:100%;background:linear-gradient(90deg,var(--vi),#8b5cf6);border-radius:10px;transition:width 1s var(--ease)}
+
+/* ROI */
+.roi{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:stretch}
+.inputs{border:1px solid var(--line);border-radius:24px;padding:clamp(20px,3vw,34px);display:grid;gap:26px}
+.rng label{display:flex;justify-content:space-between;align-items:baseline;font-weight:600;font-size:15px;margin-bottom:12px;gap:10px}
+.rng output{font-family:var(--mono);font-weight:600;color:var(--vi2);background:var(--vi-soft);padding:3px 10px;border-radius:8px;font-size:14px;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;cursor:pointer;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--vi) var(--p),var(--soft2) var(--p))}
+input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--vi) var(--p),var(--soft2) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--vi);margin-top:-9px;box-shadow:0 2px 8px rgba(91,76,240,.35);transition:transform .2s}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--vi)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
+.rng .ends{display:flex;justify-content:space-between;color:var(--mute);font-size:12px;font-family:var(--mono);margin-top:2px}
+.results{background:var(--ink);color:#fff;border-radius:24px;padding:clamp(20px,3vw,34px);display:flex;flex-direction:column;position:relative;overflow:hidden}
+.results::after{content:"";position:absolute;right:-80px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(91,76,240,.55),transparent 70%)}
+.results small{color:#a9a6c4;font-size:13px;font-weight:500}
+.big{font-size:clamp(40px,5.2vw,64px);font-weight:600;letter-spacing:-.04em;line-height:1.05;margin:6px 0 4px;position:relative;z-index:1}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(255,255,255,.1);border-radius:14px;overflow:hidden;margin:22px 0;position:relative;z-index:1}
+.rgrid div{background:#1a1928;padding:14px}
+.rgrid b{display:block;font-size:22px;font-weight:600;margin-top:2px}
+.planline{font-size:14px;color:#c9c6e0;margin-top:auto;position:relative;z-index:1}
+.planline b{color:#fff}
+.results .btn{margin-top:16px;position:relative;z-index:1;align-self:flex-start}
+.mini{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:13px;color:#a9a6c4}
+.mini .tg{display:inline-flex;background:rgba(255,255,255,.08);border-radius:8px;padding:3px}
+.mini .tg button{padding:4px 10px;border-radius:6px;font-size:12px;font-weight:600;color:#a9a6c4}
+.mini .tg button[aria-pressed="true"]{background:#fff;color:var(--ink)}
+
+/* pricing */
+#pricing{background:linear-gradient(180deg,#fff,var(--soft))}
+.bill{display:flex;align-items:center;justify-content:center;gap:14px;margin:-24px 0 44px;font-weight:600;font-size:15px}
+.bill span{color:var(--mute);transition:color .2s;cursor:pointer}
+.bill span.on{color:var(--ink)}
+#billing{width:58px;height:32px;border-radius:30px;background:var(--line2);position:relative;transition:background .3s}
+#billing::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);transition:transform .35s var(--ease)}
+#billing[aria-checked="true"]{background:var(--vi)}
+#billing[aria-checked="true"]::after{transform:translateX(26px)}
+.save{background:var(--mint-soft);color:var(--mint);padding:3px 10px;border-radius:20px;font-size:12.5px}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch}
+.plan{background:#fff;border:1px solid var(--line);border-radius:24px;padding:28px;display:flex;flex-direction:column;transition:transform .3s var(--ease),box-shadow .3s}
+.plan:hover{transform:translateY(-4px);box-shadow:var(--sh)}
+.plan.hot{border:2px solid var(--vi);position:relative;box-shadow:0 30px 60px -30px rgba(91,76,240,.45)}
+.plan.hot::before{content:"Most popular";position:absolute;top:-13px;left:28px;background:var(--vi);color:#fff;font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px}
+.plan h3{font-size:22px}
+.plan .for{color:var(--mute);font-size:14px;margin-top:4px;min-height:42px}
+.price{display:flex;align-items:baseline;gap:6px;margin:20px 0 2px}
+.price b{font-size:44px;font-weight:600;letter-spacing:-.04em;transition:opacity .2s}
+.price span{color:var(--mute);font-size:14px}
+.billed{color:var(--mute);font-size:13px;min-height:20px}
+.plan ul{list-style:none;display:grid;gap:10px;margin:22px 0 26px;font-size:14.5px;color:var(--ink2)}
+.plan li{display:flex;gap:9px}
+.plan li::before{content:"✓";color:var(--vi);font-weight:700}
+.plan .btn{margin-top:auto;width:100%}
+.price.flip b{animation:flip .4s var(--ease)}
+@keyframes flip{from{opacity:0;transform:translateY(8px)}}
+
+/* testimonials */
+.tst{display:grid;grid-template-columns:1fr 1.4fr;gap:clamp(24px,5vw,70px);align-items:center}
+.qcard{background:var(--soft);border-radius:26px;padding:clamp(24px,4vw,44px);position:relative;min-height:300px;display:flex;flex-direction:column}
+.qcard blockquote{font-size:clamp(20px,2.1vw,27px);line-height:1.35;letter-spacing:-.015em;font-weight:500;animation:pin .5s var(--ease)}
+.who{display:flex;align-items:center;gap:12px;margin-top:auto;padding-top:24px}
+.av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700}
+.who small{display:block;color:var(--mute);font-size:13.5px}
+.qnav{display:flex;align-items:center;gap:10px;margin-top:26px}
+.qnav button.ar{width:44px;height:44px;border-radius:12px;border:1px solid var(--line2);display:grid;place-items:center;transition:all .2s}
+.qnav button.ar:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.qdots{display:flex;gap:6px;margin-left:8px}
+.qdots button{width:8px;height:8px;border-radius:8px;background:var(--line2);transition:all .3s}
+.qdots button[aria-current="true"]{width:24px;background:var(--vi)}
+.metric{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:28px}
+.metric div{border:1px solid var(--line);border-radius:16px;padding:16px}
+.metric b{font-size:clamp(24px,2.4vw,30px);white-space:nowrap;font-weight:600;letter-spacing:-.03em;display:block}
+.metric span{color:var(--mute);font-size:13.5px}
+
+/* faq */
+#faq{background:var(--soft)}
+.faq{max-width:820px;margin:0 auto;display:grid;gap:10px}
+.qa{background:#fff;border:1px solid var(--line);border-radius:16px;transition:border-color .2s}
+.qa.open{border-color:var(--line2)}
+.qa h3{font-size:inherit;letter-spacing:normal;line-height:inherit}
+.qa button{width:100%;text-align:left;padding:20px 22px;font-weight:600;font-size:16.5px;display:flex;justify-content:space-between;gap:16px;align-items:center}
+.qa .pm{flex:0 0 28px;height:28px;border-radius:8px;background:var(--soft);position:relative;transition:background .3s}
+.qa .pm::before,.qa .pm::after{content:"";position:absolute;left:8px;right:8px;top:13px;height:2px;background:var(--ink);border-radius:2px;transition:transform .35s var(--ease)}
+.qa .pm::after{transform:rotate(90deg)}
+.qa.open .pm{background:var(--vi-soft)}
+.qa.open .pm::after{transform:rotate(0)}
+.qa .ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--ease)}
+.qa.open .ans{grid-template-rows:1fr}
+.qa .ans>div{overflow:hidden}
+.qa .ans p{padding:0 22px 20px;color:var(--ink2);max-width:68ch}
+
+/* cta + footer */
+.band{background:var(--ink);color:#fff;border-radius:30px;padding:clamp(34px,6vw,70px);display:grid;grid-template-columns:1.4fr 1fr;gap:30px;align-items:center;position:relative;overflow:hidden}
+.band::before{content:"";position:absolute;inset:0;background:radial-gradient(500px 240px at 90% 0%,rgba(91,76,240,.5),transparent 70%),radial-gradient(400px 200px at 0% 100%,rgba(18,162,122,.3),transparent 70%)}
+.band>*{position:relative}
+.band p{color:#c9c6e0;margin-top:12px}
+.band form{display:flex;gap:8px;flex-wrap:wrap}
+.band input{flex:1;min-width:180px;height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;padding:0 14px;font:inherit}
+.band input::placeholder{color:#8d8aa8}
+.band .err{width:100%;color:#ff9aa9;font-size:13px;min-height:18px}
+footer{padding:60px 0 40px;color:var(--mute);font-size:14px}
+.fgrid{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:30px}
+footer h5{color:var(--ink);font-size:14px;margin-bottom:12px}
+footer ul{list-style:none;display:grid;gap:8px}
+footer a:hover,footer button:hover{color:var(--ink)}
+footer button{color:var(--mute);font-size:14px;text-align:left}
+.legal{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;border-top:1px solid var(--line);margin-top:40px;padding-top:22px;font-size:13px}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:18px;background:rgba(15,14,26,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.modal.open{opacity:1;visibility:visible}
+.mbox{background:#fff;border-radius:24px;width:min(460px,100%);padding:28px;transform:translateY(16px) scale(.98);transition:transform .35s var(--ease);position:relative;max-height:92vh;overflow:auto}
+.modal.open .mbox{transform:none}
+.mbox h3{font-size:26px}
+.mbox>p{color:var(--ink2);margin:8px 0 20px;font-size:15px}
+.x{position:absolute;right:14px;top:14px;width:36px;height:36px;border-radius:10px;display:grid;place-items:center}
+.x:hover{background:var(--soft)}
+.fld{margin-bottom:14px}
+.fld label{display:block;font-size:13.5px;font-weight:600;margin-bottom:6px}
+.fld input,.fld select{width:100%;height:46px;border:1px solid var(--line2);border-radius:12px;padding:0 13px;font:inherit;background:#fff;transition:border-color .2s,box-shadow .2s}
+.fld input:focus,.fld select:focus{outline:none;border-color:var(--vi);box-shadow:0 0 0 4px var(--vi-soft)}
+.fld.bad input,.fld.bad select{border-color:var(--rose)}
+.fld .err{color:var(--rose);font-size:12.5px;min-height:16px;margin-top:4px}
+.done{text-align:center;padding:10px 0}
+.done .ok{width:64px;height:64px;border-radius:50%;background:var(--mint-soft);color:var(--mint);display:grid;place-items:center;margin:0 auto 16px}
+.done p{color:var(--ink2);margin:8px 0 20px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;opacity:0;transition:all .35s var(--ease);z-index:99;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+
+@media (max-width:980px){
+  .links{display:none}
+  .hgrid,.roi,.tst,.band{grid-template-columns:1fr}
+  .panel{grid-template-columns:1fr}
+  .plans{grid-template-columns:1fr;max-width:480px;margin:0 auto}
+  .fgrid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:560px){
+  .nav{gap:10px}
+  .nav .btn.pri{display:none}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpis .kpi:last-child{display:none}
+  .dgrid{grid-template-columns:1fr}
+  .dgrid .card.don{display:none}
+  .tabs{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;margin:0 calc(var(--pad)*-1) 22px;padding:2px var(--pad) 6px;scrollbar-width:none}
+  .tab{flex:0 0 auto}
+  .rgrid b{font-size:19px}
+  .match{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  .reveal{opacity:1;transform:none}
+  #area .ln{stroke-dasharray:none}
+}
+</style>
+</head>
+<body>
+<header id="hdr">
+  <div class="wrap nav">
+    <a href="#top" class="brand" aria-label="Ledgerly home"><svg width="28" height="28" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#5b4cf0"/><path d="M20 16v32h24" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="42" cy="22" r="5" fill="#b6f2d9"/></svg>Ledgerly</a>
+    <nav class="links" aria-label="Main"><a href="#product">Product</a><a href="#roi">ROI</a><a href="#pricing">Pricing</a><a href="#customers">Customers</a><a href="#faq">FAQ</a></nav>
+    <span class="sp"></span>
+    <div class="cur" role="group" aria-label="Currency" id="cur">
+      <button data-c="INR" aria-pressed="true">₹ INR</button><button data-c="USD" aria-pressed="false">$ USD</button><button data-c="EUR" aria-pressed="false">€ EUR</button>
+    </div>
+    <button class="btn pri sm" data-open="trial">Start free</button>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero" style="padding-top:clamp(40px,6vw,80px)">
+  <div class="wrap hgrid">
+    <div>
+      <span class="tag"><b>New</b> UPI auto-matching is live for all plans</span>
+      <h1>Close your books in <em>hours</em>, not weeks.</h1>
+      <p class="lead">Ledgerly pulls every bank feed, UPI collection and card swipe into one ledger, matches 92% of it on its own, and tells you how many months of runway you really have.</p>
+      <div class="cta"><button class="btn pri" data-open="trial">Start 14-day free trial</button><a class="btn sec" href="#roi">Calculate your ROI →</a></div>
+      <div class="trust">
+        <span><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8.5l3 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>No card needed</span>
+        <span><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8.5l3 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>GST-ready exports</span>
+        <span><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8.5l3 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Data stored in India</span>
+      </div>
+    </div>
+    <div class="dash" id="dash" aria-label="Example Ledgerly dashboard with fictional data">
+      <div class="dbar"><span class="dots"><i></i><i></i><i></i></span><span class="t">Kaveri Foods Pvt Ltd · Overview</span><span class="live"><i></i>Live</span></div>
+      <div class="kpis">
+        <div class="kpi"><small>Cash balance</small><b class="num" data-m="48650000">—</b><span class="d up">▲ 6.2% vs Oct</span></div>
+        <div class="kpi"><small>Net burn / month</small><b class="num" data-m="3920000">—</b><span class="d dn">▲ 2.1%</span></div>
+        <div class="kpi"><small>Runway</small><b class="num" data-n="12.4" data-suf=" mo">—</b><span class="d up">+0.8 mo</span></div>
+      </div>
+      <div class="dgrid">
+        <div class="card"><h4>Cash flow <span>Jan – Dec 2026</span></h4><svg id="area" viewBox="0 0 400 132" preserveAspectRatio="none"></svg></div>
+        <div class="card don"><h4>Spend mix</h4><div class="donut"><svg viewBox="0 0 42 42" id="donut"></svg><div class="legend" id="legend"></div></div></div>
+      </div>
+      <div class="dgrid">
+        <div class="card tx"><h4>Latest transactions <span id="matched">auto-matched</span></h4><ul id="txl"></ul></div>
+        <div class="card"><h4>In vs out <span>6 mo</span></h4><svg id="bars" viewBox="0 0 200 84" preserveAspectRatio="none"></svg></div>
+      </div>
+      <div class="match"><span class="ok"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M3 8.5l3 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><div><b id="mcount">1,284</b> entries reconciled<br><small style="color:var(--mute)">this month, zero by hand</small></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="logos wrap"><p>Finance teams at 2,400+ Indian companies close faster with Ledgerly</p>
+  <div class="lrow" aria-label="Customer logos (fictional)"><span>Kaveri Foods</span><span>tessellate</span><span>Monsoon&amp;Co</span><span>Brightwell</span><span>ORBITA</span><span>Neelgiri Labs</span></div></div>
+
+<section id="product">
+  <div class="wrap">
+    <div class="sh reveal"><div class="kicker">Product</div><h2>One ledger. Four jobs you never do by hand again.</h2></div>
+    <div class="tabs" role="tablist" aria-label="Features" id="tabs"></div>
+    <div id="panels"></div>
+  </div>
+</section>
+
+<section id="roi">
+  <div class="wrap">
+    <div class="sh reveal"><div class="kicker">ROI calculator</div><h2>See what manual reconciliation is costing you.</h2><p class="lead">Move the sliders to match your team. We assume Ledgerly automates 72% of manual matching, the median across our customers in 2026.</p></div>
+    <div class="roi">
+      <div class="inputs">
+        <div class="rng"><label for="r-tx">Monthly transactions <output id="o-tx"></output></label><input type="range" id="r-tx" min="500" max="50000" step="500" value="8000"><div class="ends"><span>500</span><span>50,000</span></div></div>
+        <div class="rng"><label for="r-team">People in finance <output id="o-team"></output></label><input type="range" id="r-team" min="1" max="30" step="1" value="4"><div class="ends"><span>1</span><span>30</span></div></div>
+        <div class="rng"><label for="r-hours">Hours each spends matching / month <output id="o-hours"></output></label><input type="range" id="r-hours" min="5" max="120" step="5" value="45"><div class="ends"><span>5 h</span><span>120 h</span></div></div>
+        <div class="rng"><label for="r-cost">Cost per hour, fully loaded <output id="o-cost"></output></label><input type="range" id="r-cost" min="300" max="3000" step="50" value="900"><div class="ends"><span id="e-c1"></span><span id="e-c2"></span></div></div>
+      </div>
+      <div class="results" aria-live="polite">
+        <small>Net saving per year</small>
+        <div class="big num" id="res-net">—</div>
+        <div class="mini">Plan billed <span class="tg"><button data-b="m" aria-pressed="false">Monthly</button><button data-b="a" aria-pressed="true">Annually</button></span></div>
+        <div class="rgrid">
+          <div><small>Hours saved / month</small><b class="num" id="res-h">—</b></div>
+          <div><small>Payback</small><b class="num" id="res-pb">—</b></div>
+          <div><small>Return on spend</small><b class="num" id="res-roi">—</b></div>
+          <div><small>Mismatches caught / mo</small><b class="num" id="res-err">—</b></div>
+        </div>
+        <p class="planline">Recommended: <b id="res-plan">Growth</b> at <b id="res-price">—</b></p>
+        <button class="btn pri" data-open="trial" id="roiCta">Start with this plan</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <div class="sh reveal"><div class="kicker">Pricing</div><h2>Simple plans. Unlimited users on every one.</h2></div>
+    <div class="bill"><span id="lblM">Monthly</span><button id="billing" role="switch" aria-checked="true" aria-label="Bill annually"></button><span id="lblA" class="on">Annually</span><span class="save">Save 20%</span></div>
+    <div class="plans" id="plans"></div>
+    <p style="text-align:center;color:var(--mute);font-size:13.5px;margin-top:24px" id="fxnote">Prices exclude 18% GST.</p>
+  </div>
+</section>
+
+<section id="customers">
+  <div class="wrap tst">
+    <div class="reveal">
+      <div class="kicker">Customers</div>
+      <h2>Finance teams who got their evenings back.</h2>
+      <div class="metric"><div><b class="num">4.2 days</b><span>median month-end close, down from 11</span></div><div><b class="num">92%</b><span>of entries matched with no human touch</span></div></div>
+    </div>
+    <div>
+      <div class="qcard" id="qcard"></div>
+      <div class="qnav"><button class="ar" id="qprev" aria-label="Previous testimonial">←</button><button class="ar" id="qnext" aria-label="Next testimonial">→</button><div class="qdots" id="qdots"></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="sh reveal"><div class="kicker">FAQ</div><h2>Questions finance leads ask us.</h2></div>
+    <div class="faq" id="faqList"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="band">
+      <div><h2 style="font-size:clamp(30px,3.8vw,46px)">Your next close could be your fastest.</h2><p>Connect your banks in ten minutes. We’ll import the last 90 days and show you what is already matched.</p></div>
+      <form id="bandForm" novalidate><input type="email" id="bandEmail" placeholder="you@company.com" aria-label="Work email"><button class="btn pri" type="submit">Get started</button><div class="err" id="bandErr" role="alert"></div></form>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div><a href="#top" class="brand" style="color:var(--ink)"><svg width="26" height="26" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#5b4cf0"/><path d="M20 16v32h24" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>Ledgerly</a><p style="margin-top:12px;max-width:30ch">Autonomous bookkeeping for Indian businesses. Bengaluru · Mumbai.</p></div>
+      <div><h5>Product</h5><ul><li><a href="#product">Reconciliation</a></li><li><a href="#product" data-tab="1">Spend controls</a></li><li><a href="#product" data-tab="2">Forecasting</a></li><li><a href="#roi">ROI calculator</a></li></ul></div>
+      <div><h5>Company</h5><ul><li><a href="#customers">Customers</a></li><li><a href="#pricing">Pricing</a></li><li><button data-open="demo">Talk to sales</button></li></ul></div>
+      <div><h5>Help</h5><ul><li><a href="#faq">FAQ</a></li><li><a href="mailto:help@ledgerly.example">help@ledgerly.example</a></li><li><button id="copyStatus">Status: all systems normal</button></li></ul></div>
+    </div>
+    <div class="legal"><span>© 2026 Ledgerly Technologies Pvt Ltd. Fictional company and data.</span><span>Concept build · 100 Builds Dare · Build 010 / 100</span></div>
+  </div>
+</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="mbox">
+    <button class="x" id="mClose" aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    <div id="mForm">
+      <h3 id="mTitle">Start your free trial</h3>
+      <p id="mSub">14 days on any plan. No card needed.</p>
+      <form id="trialForm" novalidate>
+        <div class="fld"><label for="tName">Full name</label><input id="tName" autocomplete="name"><div class="err"></div></div>
+        <div class="fld"><label for="tEmail">Work email</label><input id="tEmail" type="email" autocomplete="email"><div class="err"></div></div>
+        <div class="fld"><label for="tCo">Company</label><input id="tCo" autocomplete="organization"><div class="err"></div></div>
+        <div class="fld"><label for="tPlan">Plan</label><select id="tPlan"><option value="starter">Starter</option><option value="growth">Growth</option><option value="scale">Scale</option></select><div class="err"></div></div>
+        <button class="btn pri" style="width:100%" type="submit" id="tSubmit">Create my workspace</button>
+      </form>
+    </div>
+    <div class="done" id="mDone" hidden>
+      <div class="ok"><svg width="28" height="28" viewBox="0 0 16 16"><path d="M3 8.5l3 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+      <h3 id="dTitle">You’re in.</h3><p id="dText"></p><button class="btn sec" id="dClose">Back to the site</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(()=>{
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+/* ---------- currency ---------- */
+const FX={INR:1,USD:1/84,EUR:1/91};const SYM={INR:'₹',USD:'$',EUR:'€'};
+let CUR='INR';try{const c=localStorage.getItem('ledgerly-cur');if(FX[c])CUR=c}catch(_){}
+function money(inr,{compact=false,dec}={}){
+  const v=inr*FX[CUR],s=SYM[CUR],neg=v<0?'−':'',a=Math.abs(v);
+  if(compact){
+    if(CUR==='INR'){if(a>=1e7)return neg+s+(a/1e7).toFixed(2)+' Cr';if(a>=1e5)return neg+s+(a/1e5).toFixed(1)+' L';}
+    else{if(a>=1e6)return neg+s+(a/1e6).toFixed(2)+'M';if(a>=1e4)return neg+s+(a/1e3).toFixed(1)+'K';}
+  }
+  return neg+s+a.toLocaleString(CUR==='INR'?'en-IN':CUR==='EUR'?'de-DE':'en-US',{maximumFractionDigits:dec??0});
+}
+const PRICES={starter:{INR:2499,USD:29,EUR:27},growth:{INR:7999,USD:95,EUR:88},scale:{INR:24999,USD:299,EUR:275}};
+function priceIn(plan,annual){const m=PRICES[plan][CUR];return annual?Math.round(m*.8):m}
+function fmtLocal(v){return SYM[CUR]+v.toLocaleString(CUR==='INR'?'en-IN':CUR==='EUR'?'de-DE':'en-US')}
+/* ---------- count up ---------- */
+function countTo(el,to,fmt,dur=1400){
+  if(RM){el.textContent=fmt(to);el._v=to;return}
+  const from=el._v??0,t0=performance.now();cancelAnimationFrame(el._raf);
+  const f=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3),v=from+(to-from)*e;el.textContent=fmt(v);if(k<1)el._raf=requestAnimationFrame(f);else el._v=to};
+  el._raf=requestAnimationFrame(f);
+}
+/* ---------- dashboard ---------- */
+const dash=$('#dash');
+const flow=[31.2,33.8,32.1,36.5,35.2,38.9,40.1,39.4,42.8,44.0,45.8,48.65];
+function drawArea(){
+  const W=400,H=132,mx=52,mn=26,pts=flow.map((v,i)=>[i*W/(flow.length-1),H-8-(v-mn)/(mx-mn)*(H-24)]);
+  let d=`M${pts[0][0]} ${pts[0][1]}`;for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i],cx=(x0+x1)/2;d+=` C${cx} ${y0} ${cx} ${y1} ${x1} ${y1}`}
+  let grid='';for(let i=1;i<4;i++)grid+=`<line x1="0" x2="${W}" y1="${i*H/4}" y2="${i*H/4}" stroke="#e7e6f0" stroke-dasharray="3 4"/>`;
+  const last=pts[pts.length-1];
+  $('#area').innerHTML=`<defs><linearGradient id="ag" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#5b4cf0" stop-opacity=".22"/><stop offset="1" stop-color="#5b4cf0" stop-opacity="0"/></linearGradient></defs>${grid}
+   <path class="fl" d="${d} L${W} ${H} L0 ${H}Z" fill="url(#ag)"/><path class="ln" d="${d}" fill="none" stroke="#5b4cf0" stroke-width="2.4" vector-effect="non-scaling-stroke" stroke-linecap="round"/>
+   <circle class="fl" cx="${last[0]-3}" cy="${last[1]}" r="4" fill="#fff" stroke="#5b4cf0" stroke-width="2"/>`;
+  const ln=$('#area .ln');const L=ln.getTotalLength?ln.getTotalLength():800;ln.style.setProperty('--len',Math.ceil(L)+2);
+}
+function drawBars(){
+  const ins=[62,58,71,66,78,84],outs=[44,47,45,52,50,55],mx=90;let s='';
+  ins.forEach((v,i)=>{const x=i*33+4;s+=`<rect x="${x}" y="${84-v/mx*80}" width="11" height="${v/mx*80}" rx="2.5" fill="#5b4cf0" style="transition-delay:${i*70}ms"/><rect x="${x+13}" y="${84-outs[i]/mx*80}" width="11" height="${outs[i]/mx*80}" rx="2.5" fill="#c9c3fb" style="transition-delay:${i*70+40}ms"/>`});
+  $('#bars').innerHTML=s;
+}
+const MIX=[['Payroll',46,'#5b4cf0'],['Vendors',24,'#8b5cf6'],['Cloud & SaaS',14,'#12a27a'],['Travel',9,'#f2a93b'],['Other',7,'#d7d5e6']];
+function drawDonut(go){
+  let off=0,s=`<circle cx="21" cy="21" r="15.9" fill="none" stroke="#f6f6fb" stroke-width="6"/>`;
+  MIX.forEach(([n,v,c])=>{s+=`<circle class="s" cx="21" cy="21" r="15.9" fill="none" stroke="${c}" stroke-width="6" stroke-dasharray="${go?v-.8:0} ${100}" stroke-dashoffset="${-off}" pathLength="100"/>`;off+=v});
+  $('#donut').innerHTML=s;$('#legend').innerHTML=MIX.slice(0,4).map(([n,v,c])=>`<span><i style="background:${c}"></i><em>${n}</em><b class="num" style="margin-left:auto;padding-left:6px">${v}%</b></span>`).join('');
+}
+const TXPOOL=[['Swiggy Instamart','UPI · Office pantry',-2840,'#fdecef','#e0475e','SI'],['Razorpay settlement','Collections · 214 orders',842300,'#e3f7ef','#12a27a','RZ'],['AWS India','Card ··4821 · Cloud',-118450,'#fff3df','#a86a08','AW'],['Payroll · Nov','HDFC · 38 employees',-2915000,'#efedff','#4636d8','PY'],['Zepto Wholesale','NEFT · Inventory',-64200,'#fdecef','#e0475e','ZW'],['GST refund','Govt · Q2',212870,'#e3f7ef','#12a27a','GS'],['IndiGo','Card ··7710 · Travel',-18640,'#fff3df','#a86a08','6E'],['Bigbasket B2B','UPI collection',156400,'#e3f7ef','#12a27a','BB']];
+let txi=0,txList=[];
+function txRow(t){const [n,s,a,bg,fg,ic]=t;return `<li><span class="ic" style="background:${bg};color:${fg}">${ic}</span><span class="nm">${n}<small>${s}</small></span><span class="am num ${a>0?'up':''}">${a>0?'+':'−'}${money(Math.abs(a),{compact:Math.abs(a)>=1e5})}</span></li>`}
+function renderTx(){$('#txl').innerHTML=txList.map(txRow).join('')}
+for(let i=0;i<3;i++)txList.push(TXPOOL[txi++]);
+let mcount=1284;
+function tick(){if(document.hidden||RM)return;txList.unshift(TXPOOL[txi++%TXPOOL.length]);txList=txList.slice(0,3);renderTx();mcount+=Math.ceil(Math.random()*4);$('#mcount').textContent=mcount.toLocaleString('en-IN')}
+function kpis(){
+  $$('.kpi b[data-m]').forEach(el=>countTo(el,+el.dataset.m,v=>money(v,{compact:true})));
+  $$('.kpi b[data-n]').forEach(el=>countTo(el,+el.dataset.n,v=>v.toFixed(1)+el.dataset.suf));
+}
+drawArea();drawBars();drawDonut(false);renderTx();
+let dashStarted=false;
+function startDash(){if(dashStarted)return;dashStarted=true;dash.classList.add('go');drawDonut(true);kpis();if(!RM)setInterval(tick,3200)}
+new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){startDash();o.disconnect()}},{threshold:.2}).observe(dash);
+
+/* ---------- tabs ---------- */
+const TABS=[
+ {k:'Reconciliation',ic:'<path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/>',h:'Every rupee matched, every morning.',p:'Ledgerly reads HDFC, ICICI, Axis and 40 other bank feeds plus Razorpay, Cashfree and UPI collections, then matches them to invoices and bills while you sleep.',li:['Fuzzy matching across UTR, narration and amount','Splits and partial payments handled','Exceptions queue with one-tap fixes'],
+  viz:()=>`<div class="vrow">UTR 4581…921 ↔ INV-2291 <span class="pill g">Matched</span></div><div class="vrow">Razorpay batch · 214 orders <span class="pill g">Matched</span></div><div class="vrow">NEFT ${money(64200)} ↔ PO-883 <span class="pill v">Split 2/2</span></div><div class="vrow">Card ··7710 · IndiGo <span class="pill a">Needs receipt</span></div>`},
+ {k:'Spend controls',ic:'<rect x="2" y="4" width="12" height="9" rx="2" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M2 7h12" stroke="currentColor" stroke-width="1.8"/>',h:'Cards with limits that enforce themselves.',p:'Issue virtual cards per vendor or per person. Set monthly caps, merchant locks and auto-expiry, and watch every swipe land in the right ledger line.',li:['Per-vendor virtual cards','Real-time limits and merchant locks','Receipts chased automatically on WhatsApp'],
+  viz:()=>`<div class="vrow" style="display:block"><div style="display:flex;justify-content:space-between"><b>Marketing · Meta Ads</b><span class="num">${money(184000)} / ${money(250000)}</span></div><div class="limit"><i style="width:74%"></i></div></div><div class="vrow" style="display:block"><div style="display:flex;justify-content:space-between"><b>Engineering · AWS</b><span class="num">${money(118450)} / ${money(150000)}</span></div><div class="limit"><i style="width:79%"></i></div></div><div class="vrow" style="display:block"><div style="display:flex;justify-content:space-between"><b>Travel · Team</b><span class="num">${money(41200)} / ${money(120000)}</span></div><div class="limit"><i style="width:34%"></i></div></div>`},
+ {k:'Forecasting',ic:'<path d="M2 12l4-4 3 3 5-6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/>',h:'Runway you can actually trust.',p:'Forecasts build themselves from your real recurring payments, payroll and collections. Change a hire date or a price and see runway move instantly.',li:['13-week rolling cash forecast','Scenario planning for hires and price changes','Board-ready PDF in one click'],
+  viz:()=>`<svg viewBox="0 0 300 150" style="width:100%;height:auto;background:#fff;border-radius:12px;border:1px solid var(--line)"><path d="M10 120 C60 110 90 90 130 85 S200 60 290 40" fill="none" stroke="#5b4cf0" stroke-width="2.5"/><path d="M130 85 C180 82 230 75 290 70" fill="none" stroke="#12a27a" stroke-width="2.5" stroke-dasharray="5 5"/><path d="M130 85 C180 95 230 110 290 125" fill="none" stroke="#e0475e" stroke-width="2.5" stroke-dasharray="5 5"/><line x1="130" x2="130" y1="15" y2="140" stroke="#d7d5e6"/><text x="136" y="24" font-size="10" fill="#77748f" font-family="Red Hat Mono">TODAY</text></svg><div class="vrow">Base case <span class="pill v">12.4 mo runway</span></div><div class="vrow">Hire 6 engineers in Feb <span class="pill r">9.1 mo</span></div>`},
+ {k:'Approvals',ic:'<circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M5.5 8l2 2 3-3.5" stroke="currentColor" stroke-width="1.8" fill="none"/>',h:'Approvals that don’t live in email threads.',p:'Route bills by amount, department or vendor. Approvers tap once on Slack or WhatsApp, and Ledgerly schedules the payout on the due date.',li:['Multi-step rules by amount and team','Approve from Slack, WhatsApp or email','Scheduled payouts with full audit trail'],
+  viz:()=>`<div class="vrow">Bill · Zepto Wholesale · ${money(64200)} <span class="pill g">Approved</span></div><div class="vrow">Bill · Studio rent · ${money(380000)} <span class="pill a">Awaiting CFO</span></div><div class="vrow">Reimb · Priya S · ${money(18640)} <span class="pill v">Auto-approved</span></div><div class="vrow">Bill · Unknown vendor · ${money(912000)} <span class="pill r">Flagged</span></div>`}
+];
+let tabI=0;
+$('#tabs').innerHTML=TABS.map((t,i)=>`<button class="tab" role="tab" id="tab${i}" aria-controls="pn${i}" aria-selected="${i===0}" tabindex="${i?-1:0}"><svg width="16" height="16" viewBox="0 0 16 16">${t.ic}</svg>${t.k}</button>`).join('');
+function renderPanels(){$('#panels').innerHTML=TABS.map((t,i)=>`<div class="panel" role="tabpanel" id="pn${i}" aria-labelledby="tab${i}" ${i!==tabI?'hidden':''}><div><h3>${t.h}</h3><p>${t.p}</p><ul>${t.li.map(l=>`<li>${l}</li>`).join('')}</ul></div><div class="viz">${t.viz()}</div></div>`).join('')}
+function setTab(i,focus){tabI=(i+TABS.length)%TABS.length;$$('.tab').forEach((b,j)=>{b.setAttribute('aria-selected',j===tabI);b.tabIndex=j===tabI?0:-1});$$('.panel').forEach((p,j)=>p.hidden=j!==tabI);if(focus)$('#tab'+tabI).focus()}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)setTab(+b.id.slice(3))});
+$('#tabs').addEventListener('keydown',e=>{if(e.key==='ArrowRight'){setTab(tabI+1,true);e.preventDefault()}if(e.key==='ArrowLeft'){setTab(tabI-1,true);e.preventDefault()}});
+$$('[data-tab]').forEach(a=>a.addEventListener('click',()=>setTab(+a.dataset.tab)));
+renderPanels();
+
+/* ---------- ROI ---------- */
+const R={tx:$('#r-tx'),team:$('#r-team'),hours:$('#r-hours'),cost:$('#r-cost')};
+let roiAnnual=true;
+try{const s=JSON.parse(localStorage.getItem('ledgerly-roi')||'null');if(s)Object.keys(R).forEach(k=>{if(s[k])R[k].value=s[k]})}catch(_){}
+function fill(el){el.style.setProperty('--p',((el.value-el.min)/(el.max-el.min)*100)+'%')}
+function planFor(tx){return tx<=5000?'starter':tx<=25000?'growth':'scale'}
+const PN={starter:'Starter',growth:'Growth',scale:'Scale'};
+function calc(){
+  const tx=+R.tx.value,team=+R.team.value,hrs=+R.hours.value,cost=+R.cost.value;
+  Object.values(R).forEach(fill);
+  $('#o-tx').textContent=tx.toLocaleString('en-IN');$('#o-team').textContent=team+(team>1?' people':' person');$('#o-hours').textContent=hrs+' h';$('#o-cost').textContent=money(cost)+'/h';
+  $('#e-c1').textContent=money(300);$('#e-c2').textContent=money(3000);
+  const saveH=team*hrs*.72,saveMonthINR=saveH*cost;
+  const plan=planFor(tx);const pLocal=priceIn(plan,roiAnnual);const pINR=pLocal/FX[CUR];
+  const net=(saveMonthINR-pINR)*12,roi=(saveMonthINR-pINR)/pINR*100,payDays=pINR/(saveMonthINR/30);
+  countTo($('#res-net'),net,v=>money(v,{compact:true}),700);
+  countTo($('#res-h'),saveH,v=>Math.round(v)+' h',700);
+  countTo($('#res-roi'),roi,v=>(v>=0?'':'−')+Math.round(Math.abs(v)).toLocaleString('en-IN')+'%',700);
+  countTo($('#res-err'),tx*.012,v=>Math.round(v).toLocaleString('en-IN'),700);
+  $('#res-pb').textContent=payDays<1?'< 1 day':payDays>365?'> 1 year':Math.ceil(payDays)+' days';
+  $('#res-plan').textContent=PN[plan];$('#res-price').textContent=fmtLocal(pLocal)+'/mo'+(roiAnnual?', billed yearly':'');
+  $('#roiCta').dataset.plan=plan;
+  try{localStorage.setItem('ledgerly-roi',JSON.stringify({tx,team,hours:hrs,cost}))}catch(_){}
+}
+Object.values(R).forEach(el=>el.addEventListener('input',calc));
+$$('.mini .tg button').forEach(b=>b.onclick=()=>setBilling(b.dataset.b==='a'));
+
+/* ---------- pricing ---------- */
+const PLANS=[
+ {id:'starter',n:'Starter',f:'For founders doing the books themselves',li:['Up to 5,000 transactions / mo','3 bank & UPI connections','Auto-reconciliation','GST-ready exports','Email support'],cta:'Start free trial'},
+ {id:'growth',n:'Growth',f:'For finance teams of 2–10',li:['Up to 25,000 transactions / mo','Unlimited connections','Virtual cards & spend limits','13-week cash forecast','Approvals on Slack & WhatsApp'],cta:'Start free trial',hot:1},
+ {id:'scale',n:'Scale',f:'For multi-entity groups and high volume',li:['Unlimited transactions','Multi-entity consolidation','Custom approval chains','Dedicated CA success manager','SSO, audit log & SLA'],cta:'Talk to sales'}
+];
+let annual=true;try{const b=localStorage.getItem('ledgerly-billing');if(b)annual=b==='a'}catch(_){}
+function renderPlans(flip){
+  $('#plans').innerHTML=PLANS.map(p=>{const v=priceIn(p.id,annual),m=PRICES[p.id][CUR];
+    return `<div class="plan${p.hot?' hot':''}"><h3>${p.n}</h3><p class="for">${p.f}</p>
+    <div class="price${flip?' flip':''}"><b class="num">${fmtLocal(v)}</b><span>/ month</span></div>
+    <div class="billed">${annual?`${fmtLocal(v*12)} billed yearly · <s>${fmtLocal(m)}</s>`:'Billed monthly, cancel anytime'}</div>
+    <ul>${p.li.map(l=>`<li>${l}</li>`).join('')}</ul>
+    <button class="btn ${p.hot?'pri':'sec'}" data-open="${p.id==='scale'?'demo':'trial'}" data-plan="${p.id}">${p.cta}</button></div>`}).join('');
+  $('#fxnote').textContent=CUR==='INR'?'Prices exclude 18% GST.':`Prices in ${CUR} for international billing, excluding local taxes. Converted figures elsewhere use indicative rates (₹84/$, ₹91/€).`;
+}
+function setBilling(a){
+  annual=a;roiAnnual=a;const b=$('#billing');b.setAttribute('aria-checked',a);b.setAttribute('aria-label',a?'Bill annually (on)':'Bill annually (off)');
+  $('#lblA').classList.toggle('on',a);$('#lblM').classList.toggle('on',!a);
+  $$('.mini .tg button').forEach(x=>x.setAttribute('aria-pressed',(x.dataset.b==='a')===a));
+  try{localStorage.setItem('ledgerly-billing',a?'a':'m')}catch(_){}
+  renderPlans(true);calc();
+}
+$('#billing').onclick=()=>setBilling(!annual);
+$('#lblM').onclick=()=>setBilling(false);$('#lblA').onclick=()=>setBilling(true);
+
+/* ---------- currency switch ---------- */
+function setCur(c){CUR=c;$$('#cur button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c));try{localStorage.setItem('ledgerly-cur',c)}catch(_){}
+  if(dashStarted){$$('.kpi b[data-m]').forEach(el=>{el._v=+el.dataset.m;el.textContent=money(+el.dataset.m,{compact:true})})}
+  renderTx();renderPanels();renderPlans(true);Object.values(R).forEach(()=>{});['#res-net'].forEach(s=>$(s)._v=undefined);calc();}
+$('#cur').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.c!==CUR){setCur(b.dataset.c);toast('Showing amounts in '+b.dataset.c)}});
+
+/* ---------- testimonials ---------- */
+const Q=[
+ ['We used to close on the 12th. Now the books are final by the 4th, and I haven’t opened a bank statement PDF since March.','Ananya Iyer','Head of Finance, Kaveri Foods','#5b4cf0','AI'],
+ ['The UPI matching alone paid for Growth in the first week. Thousands of ₹200 collections, all reconciled without anyone touching them.','Rahul Menon','Co-founder & CFO, tessellate','#12a27a','RM'],
+ ['Our board asks about runway every meeting. I now send them the forecast link instead of rebuilding a spreadsheet every quarter.','Sana Qureshi','Finance Controller, Monsoon&Co','#f2a93b','SQ'],
+ ['Virtual cards with hard limits ended the month-end hunt for receipts. People actually upload them on WhatsApp.','Vikram Shetty','VP Operations, Brightwell','#e0475e','VS']
+];
+let qi=0,qtimer;
+$('#qdots').innerHTML=Q.map((q,i)=>`<button aria-label="Testimonial ${i+1}"></button>`).join('');
+function showQ(i){qi=(i+Q.length)%Q.length;const [t,n,r,c,ini]=Q[qi];
+  $('#qcard').innerHTML=`<svg width="34" height="26" viewBox="0 0 34 26" fill="#c9c3fb" aria-hidden="true"><path d="M0 26V15C0 6 5 1 13 0l1 4c-5 1-7 4-7 9h6v13zm20 0V15c0-9 5-14 13-15l1 4c-5 1-7 4-7 9h6v13z"/></svg><blockquote style="margin-top:16px">“${t}”</blockquote><div class="who"><span class="av" style="background:${c}">${ini}</span><div><b>${n}</b><small>${r}</small></div></div>`;
+  $$('#qdots button').forEach((b,j)=>b.setAttribute('aria-current',j===qi));
+}
+function autoQ(){clearInterval(qtimer);if(!RM)qtimer=setInterval(()=>{if(!document.hidden)showQ(qi+1)},8000)}
+$('#qprev').onclick=()=>{showQ(qi-1);autoQ()};$('#qnext').onclick=()=>{showQ(qi+1);autoQ()};
+$('#qdots').addEventListener('click',e=>{const b=e.target.closest('button');if(b){showQ($$('#qdots button').indexOf(b));autoQ()}});
+let qx=null;$('#qcard').addEventListener('touchstart',e=>qx=e.touches[0].clientX,{passive:true});
+$('#qcard').addEventListener('touchend',e=>{if(qx===null)return;const dx=e.changedTouches[0].clientX-qx;if(Math.abs(dx)>40){showQ(qi+(dx<0?1:-1));autoQ()}qx=null});
+showQ(0);autoQ();
+
+/* ---------- FAQ ---------- */
+const FAQ=[
+ ['Which banks and payment apps does Ledgerly connect to?','HDFC, ICICI, Axis, Kotak, SBI, Yes Bank and 38 others through account aggregator feeds, plus Razorpay, Cashfree, PayU, Stripe and UPI collections via your PSP. Anything else can come in as a CSV or MT940 upload.'],
+ ['Is my financial data stored in India?','Yes. All customer data is stored and processed in AWS Mumbai with encryption at rest and in transit. We are SOC 2 Type II and ISO 27001 certified (fictional, for this concept).'],
+ ['Does it work with Tally or Zoho Books?','Ledgerly syncs matched entries both ways with Tally Prime, Zoho Books and QuickBooks, so your CA keeps working in the tool they know.'],
+ ['What happens after the 14-day trial?','Nothing is charged automatically because we never ask for a card upfront. Pick a plan when you are ready, or your workspace stays read-only for 60 days so you can export everything.'],
+ ['How is the 72% automation figure in the ROI calculator measured?','It is the median share of manual matching hours customers report saving in their first 90 days, across 2026 cohorts. Your result depends on data quality, so treat the calculator as an estimate.'],
+ ['Can I switch between monthly and annual billing?','Any time. Moving to annual applies the 20% discount from your next cycle; moving to monthly takes effect when your annual term ends.']
+];
+$('#faqList').innerHTML=FAQ.map(([q,a],i)=>`<div class="qa"><h3><button aria-expanded="false" aria-controls="ans${i}" id="q${i}">${q}<span class="pm" aria-hidden="true"></span></button></h3><div class="ans" id="ans${i}" role="region" aria-labelledby="q${i}"><div><p>${a}</p></div></div></div>`).join('');
+$('#faqList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const qa=b.closest('.qa'),o=!qa.classList.contains('open');
+  $$('.qa.open').forEach(x=>{x.classList.remove('open');$('button',x).setAttribute('aria-expanded','false')});
+  if(o){qa.classList.add('open');b.setAttribute('aria-expanded','true')}});
+
+/* ---------- modal ---------- */
+const modal=$('#modal');let lastFocus=null,mode='trial';
+function openModal(m,plan){mode=m;lastFocus=document.activeElement;$('#mForm').hidden=false;$('#mDone').hidden=true;
+  $('#mTitle').textContent=m==='demo'?'Talk to sales':'Start your free trial';
+  $('#mSub').textContent=m==='demo'?'A finance specialist will walk you through Scale with your own data.':'14 days on any plan. No card needed.';
+  $('#tSubmit').textContent=m==='demo'?'Request a call':'Create my workspace';
+  if(plan)$('#tPlan').value=plan;else if(m==='demo')$('#tPlan').value='scale';
+  modal.classList.add('open');setTimeout(()=>$('#tName').focus(),60);document.body.style.overflow='hidden'}
+function closeModal(){modal.classList.remove('open');document.body.style.overflow='';lastFocus&&lastFocus.focus&&lastFocus.focus()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b){e.preventDefault();openModal(b.dataset.open,b.dataset.plan)}});
+$('#mClose').onclick=closeModal;$('#dClose').onclick=closeModal;
+modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
+document.addEventListener('keydown',e=>{if(!modal.classList.contains('open'))return;if(e.key==='Escape')closeModal();
+  if(e.key==='Tab'){const f=$$('button,input,select',modal).filter(x=>x.offsetParent);const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){z.focus();e.preventDefault()}else if(!e.shiftKey&&document.activeElement===z){a.focus();e.preventDefault()}}});
+const emailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
+const FREE=/@(gmail|yahoo|hotmail|outlook|rediffmail)\./i;
+function vf(el,msg){const f=el.closest('.fld');f.classList.toggle('bad',!!msg);$('.err',f).textContent=msg||'';el.setAttribute('aria-invalid',!!msg);return !msg}
+$('#trialForm').addEventListener('submit',e=>{e.preventDefault();
+  const n=$('#tName'),em=$('#tEmail'),co=$('#tCo');
+  const ok=[vf(n,n.value.trim().length<2?'Enter your full name.':''),vf(em,!emailOk(em.value)?'Enter a valid email.':FREE.test(em.value)?'Please use your work email.':''),vf(co,co.value.trim().length<2?'Enter your company name.':'')].every(Boolean);
+  if(!ok){$('.fld.bad input',modal).focus();return}
+  const rec={name:n.value.trim(),email:em.value.trim(),company:co.value.trim(),plan:$('#tPlan').value,mode,currency:CUR,annual,at:new Date().toISOString()};
+  try{const all=JSON.parse(localStorage.getItem('ledgerly-signups')||'[]');all.push(rec);localStorage.setItem('ledgerly-signups',JSON.stringify(all))}catch(_){}
+  $('#mForm').hidden=true;$('#mDone').hidden=false;
+  $('#dTitle').textContent=mode==='demo'?'Call requested.':'Workspace created.';
+  $('#dText').textContent=mode==='demo'?`Thanks ${rec.name.split(' ')[0]}. We’ll email ${rec.email} within one business day to book a time.`:`Welcome, ${rec.name.split(' ')[0]}. ${rec.company} is on the ${PN[rec.plan]} trial until day 14. We sent a sign-in link to ${rec.email}.`;
+  $('#trialForm').reset();$('#dClose').focus();
+});
+$$('#trialForm input').forEach(i=>i.addEventListener('input',()=>{const f=i.closest('.fld');if(f.classList.contains('bad')){f.classList.remove('bad');$('.err',f).textContent=''}}));
+$('#bandForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#bandEmail').value;
+  if(!emailOk(v)){$('#bandErr').textContent='Enter a valid work email to continue.';$('#bandEmail').focus();return}
+  $('#bandErr').textContent='';openModal('trial');$('#tEmail').value=v.trim();$('#bandEmail').value=''});
+
+/* ---------- misc ---------- */
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2000)}
+$('#copyStatus').onclick=()=>toast('All systems normal · 99.98% uptime over 90 days');
+addEventListener('scroll',()=>$('#hdr').classList.toggle('sc',scrollY>8),{passive:true});
+if('IntersectionObserver' in window&&!RM){const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}}),{threshold:.15});$$('.reveal').forEach(r=>io.observe(r))}else $$('.reveal').forEach(r=>r.classList.add('in'));
+
+setCur(CUR);setBilling(annual);
+})();
+</script>
+</body>
+</html>

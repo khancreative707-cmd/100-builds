@@ -1,0 +1,815 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mehendi by Zara · Bridal &amp; festive henna in Bengaluru</title>
+<meta name="description" content="Mehendi by Zara: organic, hand-mixed henna for brides, parties and Eid in Bengaluru. Browse designs, see packages and enquire on WhatsApp.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23f6ecdf'/%3E%3Cg fill='none' stroke='%236b2f17' stroke-width='3'%3E%3Ccircle cx='32' cy='32' r='22'/%3E%3Cpath d='M32 14c6 6 6 12 0 18c-6-6-6-12 0-18zM32 50c6-6 6-12 0-18c-6 6-6 12 0 18zM14 32c6-6 12-6 18 0c-6 6-12 6-18 0zM50 32c-6-6-12-6-18 0c6 6 12 6 18 0z'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='3' fill='%23c4706f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prata&family=Pinyon+Script&family=Mulish:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#f6ecdf;--paper:#fbf5ec;--sand:#eedfcc;--henna:#6b2f17;--henna2:#8a4325;--deep:#3a1a0d;--stain:#a8512c;
+  --rose:#c4706f;--blush:#ecc9c0;--gold:#b88a4d;--ink:#3a1a0d;--mute:#7d5d4d;--line:#e2cdb6;
+  --serif:'Prata',Georgia,serif;--script:'Pinyon Script',cursive;--sans:'Mulish',system-ui,sans-serif;
+  --ease:cubic-bezier(.22,.8,.24,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{background:var(--cream);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body.lock{overflow:hidden}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--rose);outline-offset:3px;border-radius:10px}
+.wrap{width:min(1160px,100% - 40px);margin-inline:auto}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.1;color:var(--deep)}
+h2{font-size:clamp(2rem,5vw,3.1rem)}
+.script{font-family:var(--script);color:var(--rose);font-weight:400}
+.kicker{display:flex;align-items:center;gap:12px;font-size:.74rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--stain)}
+.kicker::before{content:"";width:28px;height:1px;background:currentColor}
+.lede{color:var(--mute);max-width:54ch;font-size:1.04rem}
+.sec{padding:96px 0}
+.sec-head{display:grid;gap:14px;margin-bottom:44px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 24px;border-radius:999px;font-weight:700;font-size:.93rem;text-decoration:none;transition:transform .3s var(--ease),background .3s,box-shadow .3s,color .3s}
+.btn-p{background:var(--henna);color:var(--cream);box-shadow:0 10px 24px -12px rgba(107,47,23,.7)}
+.btn-p:hover{background:var(--deep);transform:translateY(-2px)}
+.btn-g{border:1px solid var(--henna);color:var(--henna)}
+.btn-g:hover{background:var(--henna);color:var(--cream)}
+
+/* header */
+header{position:fixed;inset:0 0 auto;z-index:40;transition:background .4s,box-shadow .4s}
+header.solid{background:rgba(246,236,223,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 1px 0 var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:70px}
+.logo{display:flex;align-items:baseline;gap:6px;text-decoration:none}
+.logo .script{font-size:1.55rem;line-height:1}
+.logo b{font-family:var(--serif);font-weight:400;font-size:1.3rem;color:var(--deep);letter-spacing:.02em}
+.links{display:flex;gap:28px;align-items:center}
+.links a{text-decoration:none;font-size:.9rem;font-weight:600;color:var(--mute);transition:color .25s}
+.links a:hover{color:var(--henna)}
+.links .btn{padding:10px 18px;color:var(--cream)}
+.menu-btn{display:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);align-items:center;justify-content:center}
+.menu-btn span{display:block;width:16px;height:1.5px;background:var(--henna);position:relative;transition:.3s}
+.menu-btn span::before,.menu-btn span::after{content:"";position:absolute;left:0;width:16px;height:1.5px;background:var(--henna);transition:.3s}
+.menu-btn span::before{top:-5px}.menu-btn span::after{top:5px}
+.menu-btn[aria-expanded=true] span{background:transparent}
+.menu-btn[aria-expanded=true] span::before{top:0;transform:rotate(45deg)}
+.menu-btn[aria-expanded=true] span::after{top:0;transform:rotate(-45deg)}
+
+/* hero */
+.hero{position:relative;padding:120px 0 70px;overflow:hidden;background:radial-gradient(900px 520px at 78% 40%,#f3d9cf 0%,transparent 60%),radial-gradient(600px 400px at 0% 100%,#efdcc6 0%,transparent 70%)}
+.hero-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center}
+.hero h1{font-size:clamp(3rem,7.4vw,5.6rem);letter-spacing:-.01em}
+.hero h1 .script{display:block;font-size:.62em;margin-bottom:-.12em;margin-left:.06em}
+.hero p.lede{margin:22px 0 30px}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px}
+.stats{display:flex;gap:30px;margin-top:42px;padding-top:24px;border-top:1px solid var(--line);flex-wrap:wrap}
+.stats div b{display:block;font-family:var(--serif);font-weight:400;font-size:1.65rem;color:var(--henna)}
+.stats div span{font-size:.8rem;color:var(--mute)}
+.art{position:relative;aspect-ratio:1;max-width:540px;width:100%;margin-inline:auto}
+.art::before{content:"";position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle,#fbf3ea 0%,#f4e1d2 62%,#ecccbd 100%);box-shadow:0 40px 80px -40px rgba(107,47,23,.45),inset 0 0 0 1px rgba(184,138,77,.25)}
+.art svg{position:relative;width:100%;height:100%}
+.redraw{position:absolute;right:4%;bottom:4%;display:flex;align-items:center;gap:8px;font-size:.78rem;font-weight:700;color:var(--henna);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:8px 14px;transition:background .3s}
+.redraw svg{width:14px;height:14px;flex-shrink:0}
+.redraw:hover{background:var(--blush)}
+.henna path,.henna circle,.henna ellipse,.henna line{vector-effect:none}
+.henna .s{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.henna .f{fill:currentColor;stroke:none}
+.anim .s{stroke-dasharray:1 1;stroke-dashoffset:1;animation:draw var(--t,1.3s) cubic-bezier(.55,.1,.3,1) forwards;animation-delay:var(--d,0s)}
+.anim .f{opacity:0;animation:pop .6s var(--ease) forwards;animation-delay:var(--d,0s)}
+#lbArt .anim .s{animation-delay:calc(var(--d,0s)*.55);animation-duration:calc(var(--t,1.3s)*.75)}
+#lbArt .anim .f{animation-delay:calc(var(--d,0s)*.55)}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{to{opacity:1}}
+
+/* marquee band */
+.band{background:var(--henna);color:var(--cream);overflow:hidden;padding:16px 0}
+.band-track{display:flex;gap:40px;white-space:nowrap;width:max-content;animation:slide 40s linear infinite;font-family:var(--serif);font-size:1.05rem}
+.band-track span::after{content:"\2740";margin-left:40px;color:var(--blush);font-size:.8em}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* gallery */
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.g-item{position:relative;border-radius:22px;overflow:hidden;background:var(--paper);border:1px solid var(--line);aspect-ratio:1;display:block;width:100%;text-align:left;transition:transform .45s var(--ease),box-shadow .45s}
+.g-item svg{width:100%;height:100%;display:block;color:var(--henna);transition:transform .8s var(--ease)}
+.g-item:hover{transform:translateY(-4px);box-shadow:0 26px 50px -30px rgba(58,26,13,.55)}
+.g-item:hover svg{transform:scale(1.05) rotate(2deg)}
+.g-item.dark{background:var(--deep);border-color:var(--deep)}
+.g-item.dark svg{color:#f3d9b8}
+.g-item.rose{background:#f2d6cd}
+.g-cap{position:absolute;left:12px;right:12px;bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 14px;border-radius:14px;background:rgba(251,245,236,.9);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-size:.84rem;font-weight:700;color:var(--deep);transform:translateY(6px);opacity:.92;transition:.35s var(--ease)}
+.g-cap small{font-weight:600;color:var(--mute);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase}
+.g-item:hover .g-cap{transform:none;opacity:1}
+
+/* lightbox */
+.lb{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(36,16,8,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s;padding:20px;touch-action:pan-y}
+.lb.open{opacity:1;visibility:visible}
+.lb-card{width:min(620px,100%);background:var(--paper);border-radius:26px;overflow:hidden;transform:scale(.96);transition:transform .45s var(--ease);box-shadow:0 40px 90px -30px #000}
+.lb.open .lb-card{transform:none}
+.lb-art{aspect-ratio:1;max-height:62vh;width:100%;display:grid;place-items:center;background:var(--paper)}
+.lb-art.dark{background:var(--deep)}.lb-art.rose{background:#f2d6cd}
+.lb-art svg{height:100%;width:100%;color:var(--henna)}
+.lb-art.dark svg{color:#f3d9b8}
+.lb-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-top:1px solid var(--line)}
+.lb-foot h3{font-size:1.25rem}
+.lb-foot p{font-size:.82rem;color:var(--mute)}
+.lb-ctrl{display:flex;gap:8px;align-items:center;flex-shrink:0}
+.lb-ctrl .count{font-size:.78rem;color:var(--mute);min-width:40px;text-align:center;font-variant-numeric:tabular-nums}
+.icon-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--henna);transition:background .25s,color .25s}
+.icon-btn:hover{background:var(--henna);color:var(--cream)}
+.lb-close{position:absolute;top:16px;right:16px;background:var(--paper);border:0}
+.lb-hint{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:.74rem;color:#e9cdb7;opacity:.8}
+
+/* packages */
+.pk-sec{background:var(--paper);border-block:1px solid var(--line)}
+.packages{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch}
+.pk{position:relative;display:flex;flex-direction:column;border-radius:26px;padding:30px 26px;background:var(--cream);border:1px solid var(--line);transition:transform .4s var(--ease),box-shadow .4s}
+.pk:hover{transform:translateY(-4px);box-shadow:0 30px 60px -40px rgba(58,26,13,.6)}
+.pk.feat{background:var(--deep);color:#f4e4d2;border-color:var(--deep)}
+.pk.feat h3,.pk.feat .price{color:#fbefe0}
+.pk.feat li{color:#e8cfbb}
+.pk.feat li::before{background:var(--blush)}
+.pk .tag{position:absolute;top:20px;right:20px;font-size:.68rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;background:var(--rose);color:#fff;padding:5px 10px;border-radius:999px}
+.pk .script{font-size:1.6rem;line-height:1}
+.pk h3{font-size:1.7rem;margin:2px 0 12px}
+.price{font-family:var(--serif);font-size:2.3rem;color:var(--henna);line-height:1}
+.price small{font-family:var(--sans);font-size:.8rem;color:inherit;opacity:.7;margin-left:4px}
+.pk ul{list-style:none;margin:22px 0 26px;display:grid;gap:10px;flex:1}
+.pk li{position:relative;padding-left:20px;font-size:.92rem;color:var(--mute)}
+.pk li::before{content:"";position:absolute;left:0;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--rose)}
+.pk .btn{justify-content:center}
+.pk.feat .btn-p{background:var(--blush);color:var(--deep)}
+.pk.feat .btn-p:hover{background:#fff}
+.addons{margin-top:26px;display:flex;flex-wrap:wrap;gap:10px;font-size:.86rem;color:var(--mute)}
+.addons span{padding:8px 14px;border-radius:999px;border:1px dashed var(--gold)}
+
+/* enquiry chat */
+.enq-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:56px;align-items:start}
+.enq-aside{position:sticky;top:96px}
+.enq-aside .lede{margin:16px 0 26px}
+.est{border-radius:20px;background:var(--paper);border:1px solid var(--line);padding:22px}
+.est small{font-size:.72rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--stain)}
+.est b{display:block;font-family:var(--serif);font-weight:400;font-size:2rem;color:var(--henna);margin:4px 0}
+.est p{font-size:.84rem;color:var(--mute)}
+.phone{border-radius:28px;overflow:hidden;background:#efe3d3;border:1px solid var(--line);box-shadow:0 40px 80px -50px rgba(58,26,13,.7)}
+.ph-top{display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--henna);color:var(--cream)}
+.avatar{width:42px;height:42px;border-radius:50%;background:var(--blush);display:grid;place-items:center;flex-shrink:0;color:var(--henna)}
+.ph-top b{display:block;font-size:.98rem}
+.ph-top span{font-size:.75rem;opacity:.8}
+.online{width:8px;height:8px;border-radius:50%;background:#9bd18a;display:inline-block;margin-right:6px}
+.thread{padding:20px 16px 10px;display:grid;gap:10px;background-image:radial-gradient(circle at 1px 1px,rgba(107,47,23,.08) 1px,transparent 0);background-size:16px 16px}
+.day{justify-self:center;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);background:#f7efe4;padding:4px 12px;border-radius:999px}
+.b{max-width:86%;padding:10px 14px;border-radius:16px;font-size:.92rem;line-height:1.45;position:relative;box-shadow:0 1px 1px rgba(58,26,13,.08)}
+.b.z{background:#fffaf3;border-top-left-radius:4px;justify-self:start}
+.b.u{background:#f3d6c6;border-top-right-radius:4px;justify-self:end;width:min(86%,460px)}
+.b .t{display:block;text-align:right;font-size:.66rem;color:var(--mute);margin-top:4px}
+.b.u label.q{display:block;font-size:.72rem;font-weight:700;color:var(--stain);margin-bottom:6px;letter-spacing:.04em}
+.fld{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #e2bba6;background:#fffaf5;outline:none;transition:border-color .25s,box-shadow .25s;font-size:.95rem}
+.fld:focus{border-color:var(--henna);box-shadow:0 0 0 3px rgba(196,112,111,.22)}
+.fld.bad{border-color:#b3261e;background:#fff3f1}
+textarea.fld{resize:vertical;min-height:64px}
+.row2{display:grid;grid-template-columns:1.3fr 1fr;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip span{display:inline-block;padding:8px 14px;border-radius:999px;border:1px solid #dcae95;background:#fffaf5;font-size:.86rem;font-weight:600;cursor:pointer;transition:.25s}
+.chip input:checked+span{background:var(--henna);border-color:var(--henna);color:var(--cream)}
+.chip input:focus-visible+span{outline:2px solid var(--rose);outline-offset:2px}
+.cov{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cov label{cursor:pointer}
+.cov input{position:absolute;opacity:0;pointer-events:none}
+.cov .cv{display:grid;justify-items:center;gap:2px;padding:8px 4px 8px;border-radius:12px;border:1px solid #dcae95;background:#fffaf5;transition:.25s;text-align:center}
+.cov svg{width:100%;max-width:58px;height:66px;color:var(--henna)}
+.cov b{font-size:.72rem;line-height:1.2}
+.cov em{font-style:normal;font-size:.64rem;color:var(--mute)}
+.cov input:checked+.cv{border-color:var(--henna);background:#fbe9df;box-shadow:inset 0 0 0 1px var(--henna)}
+.cov input:focus-visible+.cv{outline:2px solid var(--rose);outline-offset:2px}
+.checks{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:.84rem}
+.checks label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.checks input{accent-color:var(--henna);width:16px;height:16px}
+.stepper{display:inline-flex;align-items:center;border:1px solid #dcae95;border-radius:999px;background:#fffaf5}
+.stepper button{width:40px;height:40px;font-size:1.2rem;color:var(--henna);border-radius:50%}
+.stepper button:hover{background:var(--blush)}
+.stepper output{min-width:34px;text-align:center;font-weight:700}
+.err{display:none;font-size:.76rem;color:#a3231b;margin-top:6px;font-weight:600}
+.err.on{display:block}
+.composer{display:flex;align-items:center;gap:12px;padding:12px 14px;background:#f7efe4;border-top:1px solid var(--line)}
+.composer .sum{flex:1;font-size:.8rem;color:var(--mute);line-height:1.35;min-width:0}
+.composer .sum b{color:var(--henna);font-size:.95rem}
+#send{white-space:nowrap;flex-shrink:0;display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:999px;background:var(--henna);color:var(--cream);font-weight:700;transition:background .25s,transform .25s}
+#send:hover{background:var(--deep);transform:translateY(-1px)}
+.result{display:grid;gap:10px}
+.result .b.u{white-space:pre-wrap;font-size:.86rem}
+.ticks{color:#4f8fc0}
+.wa-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.wa{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:#1f7a4d;color:#fff;font-weight:700;font-size:.88rem;text-decoration:none;transition:background .25s}
+.wa:hover{background:#155c39}
+.copy{padding:10px 16px;border-radius:999px;border:1px solid var(--henna);color:var(--henna);font-weight:700;font-size:.88rem}
+.copy:hover{background:var(--henna);color:var(--cream)}
+.note{font-size:.74rem;color:var(--mute);margin-top:8px}
+.b.warn{background:#fff1ec;border:1px solid #f0c1b2}
+
+/* aftercare */
+.care-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.acc{border-top:1px solid var(--line)}
+.acc-item{border-bottom:1px solid var(--line)}
+.acc-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 2px;text-align:left;font-family:var(--serif);font-size:1.15rem;color:var(--deep)}
+.acc-btn .n{font-family:var(--script);color:var(--rose);font-size:1.5rem;width:34px;flex-shrink:0}
+.acc-btn .lbl{flex:1}
+.acc-btn .pm{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);position:relative;flex-shrink:0;transition:background .3s}
+.acc-btn .pm::before,.acc-btn .pm::after{content:"";position:absolute;left:50%;top:50%;width:11px;height:1.5px;background:var(--henna);transform:translate(-50%,-50%);transition:transform .35s var(--ease)}
+.acc-btn .pm::after{transform:translate(-50%,-50%) rotate(90deg)}
+.acc-btn[aria-expanded=true] .pm{background:var(--blush)}
+.acc-btn[aria-expanded=true] .pm::after{transform:translate(-50%,-50%) rotate(0)}
+.acc-panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}
+.acc-panel>div{overflow:hidden}
+.acc-panel p{padding:0 8px 20px 36px;color:var(--mute);font-size:.95rem}
+.acc-btn[aria-expanded=true]+.acc-panel{grid-template-rows:1fr}
+.stain{margin-top:30px;border-radius:22px;background:var(--paper);border:1px solid var(--line);padding:22px}
+.stain h3{font-size:1.2rem;margin-bottom:4px}
+.stain>p{font-size:.86rem;color:var(--mute)}
+.swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:16px}
+.sw{display:grid;gap:6px;text-align:center;font-size:.72rem;color:var(--mute)}
+.sw i{display:block;height:58px;border-radius:14px}
+.sw b{color:var(--deep);font-size:.78rem}
+.sw-active i{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--henna)}
+.sw button{display:grid;gap:6px;border-radius:14px;padding:0}
+
+/* faq */
+.faq-sec{background:var(--deep);color:#f1dfcc}
+.faq-sec h2{color:#fbefe0}
+.faq-sec .kicker{color:var(--blush)}
+.faq-sec .acc,.faq-sec .acc-item{border-color:rgba(236,201,192,.2)}
+.faq-sec .acc-btn{color:#fbefe0}
+.faq-sec .acc-btn .pm{border-color:rgba(236,201,192,.3)}
+.faq-sec .acc-btn .pm::before,.faq-sec .acc-btn .pm::after{background:var(--blush)}
+.faq-sec .acc-btn[aria-expanded=true] .pm{background:rgba(236,201,192,.15)}
+.faq-sec .acc-panel p{color:#d9bfae}
+.faq-wrap{max-width:820px}
+
+footer{background:var(--deep);color:#c9ab97;border-top:1px solid rgba(236,201,192,.15);padding:40px 0 30px;font-size:.84rem}
+.foot{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:center}
+.foot .logo b{color:#fbefe0}
+.foot a{color:#f1dfcc}
+.foot-base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:26px;padding-top:18px;border-top:1px solid rgba(236,201,192,.12);font-size:.76rem;opacity:.85}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:var(--deep);color:var(--cream);padding:12px 20px;border-radius:999px;font-size:.88rem;font-weight:600;opacity:0;transition:.4s var(--ease);z-index:90;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+.rv{opacity:0;transform:translateY(24px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.rv.in{opacity:1;transform:none}
+
+@media (max-width:920px){
+  .hero-grid,.enq-grid,.care-grid{grid-template-columns:1fr}
+  .enq-aside{position:static}
+  .hero-grid .art{order:-1;max-width:400px}
+  .packages{grid-template-columns:1fr}
+  .gallery{grid-template-columns:repeat(2,1fr)}
+  .links{position:absolute;top:70px;left:16px;right:16px;flex-direction:column;align-items:stretch;gap:0;background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:10px;box-shadow:0 30px 60px -30px rgba(58,26,13,.5);opacity:0;visibility:hidden;transform:translateY(-8px);transition:.3s var(--ease)}
+  .links.open{opacity:1;visibility:visible;transform:none}
+  .links a{padding:12px 14px;border-radius:12px}
+  .links a:hover{background:var(--cream)}
+  .links .btn{justify-content:center;margin-top:6px}
+  .menu-btn{display:inline-flex}
+  .enq-grid{gap:30px}
+  .care-grid{gap:20px}
+}
+@media (max-width:520px){
+  .sec{padding:72px 0}
+  .wrap{width:calc(100% - 32px)}
+  .hero{padding-top:96px}
+  .gallery{gap:10px}
+  .g-item{border-radius:16px}
+  .g-cap{left:6px;right:6px;bottom:6px;padding:6px 10px;font-size:.74rem;border-radius:10px}
+  .g-cap small{display:none}
+  .thread{padding:16px 10px 8px}
+  .b{max-width:94%}
+  .b.u{width:94%}
+  .cov{grid-template-columns:repeat(2,1fr)}
+  .row2{grid-template-columns:1fr}
+  .stats{gap:22px}
+  .swatches{grid-template-columns:repeat(5,1fr);gap:5px}
+  .sw i{height:44px}
+  .lb-foot{flex-wrap:wrap}
+  .composer{flex-wrap:wrap}
+  #send{flex:1;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){
+  *{scroll-behavior:auto!important}
+  .band-track{animation:none}
+  .rv{opacity:1;transform:none;transition:none}
+  .g-item,.g-item svg,.pk{transition:none}
+}
+</style>
+</head>
+<body>
+<header id="top-h">
+  <nav class="wrap nav" aria-label="Main">
+    <a class="logo" href="#top"><span class="script">Mehendi by</span><b>Zara</b></a>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="links" aria-label="Open menu"><span></span></button>
+    <div class="links" id="links">
+      <a href="#designs">Designs</a>
+      <a href="#packages">Packages</a>
+      <a href="#care">Aftercare</a>
+      <a href="#faq">FAQ</a>
+      <a class="btn btn-p" href="#enquire">Enquire</a>
+    </div>
+  </nav>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="kicker rv">Organic henna · Bengaluru</div>
+      <h1 class="rv" style="margin-top:14px"><span class="script">Mehendi by</span>Zara</h1>
+      <p class="lede rv">Hand-mixed, chemical-free henna drawn freehand for brides, sangeets, Eid mornings and the quiet joy of a Sunday party. Every line is made for your hands only.</p>
+      <div class="hero-cta rv">
+        <a class="btn btn-p" href="#enquire">Check my date
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-g" href="#designs">See designs</a>
+      </div>
+      <div class="stats rv">
+        <div><b>640+</b><span>brides since 2017</span></div>
+        <div><b>100%</b><span>natural Rajasthani henna</span></div>
+        <div><b>4.9</b><span>average from 380 reviews</span></div>
+      </div>
+    </div>
+    <div class="art">
+      <svg id="heroArt" class="henna" viewBox="-215 -215 430 430" role="img" aria-label="A henna mandala being drawn line by line" style="color:var(--henna)"></svg>
+      <button class="redraw" id="redraw" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Draw again</button>
+    </div>
+  </div>
+</section>
+
+<div class="band" aria-hidden="true"><div class="band-track" id="band"></div></div>
+
+<section class="sec" id="designs">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div class="kicker">The design book</div>
+      <h2>Patterns, <span class="script">drawn fresh</span></h2>
+      <p class="lede">Nine favourites from this season. Tap any design to see it larger, then use the arrows, your keyboard or a swipe to browse.</p>
+    </div>
+    <div class="gallery" id="gallery"></div>
+  </div>
+</section>
+
+<section class="sec pk-sec" id="packages">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div class="kicker">Packages</div>
+      <h2>Simple pricing, <span class="script">no surprises</span></h2>
+      <p class="lede">Prices include organic cones and travel within the Outer Ring Road. Bridal bookings include a trial sitting two weeks before the wedding.</p>
+    </div>
+    <div class="packages">
+      <article class="pk rv">
+        <span class="script">for the gathering</span>
+        <h3>Party</h3>
+        <div class="price">₹1,200<small>/ person</small></div>
+        <ul>
+          <li>Both hands, palm side to the wrist</li>
+          <li>Floral, Arabic or minimal styles</li>
+          <li>About 40 minutes per guest</li>
+          <li>Minimum 4 guests for a home visit</li>
+        </ul>
+        <button class="btn btn-g" data-pkg="party" type="button">Enquire for party</button>
+      </article>
+      <article class="pk feat rv">
+        <span class="tag">Most loved</span>
+        <span class="script">for the bride</span>
+        <h3>Bridal</h3>
+        <div class="price">₹18,000<small>onwards</small></div>
+        <ul>
+          <li>Front &amp; back to the elbows, feet to the ankles</li>
+          <li>Hidden initials, portraits or story motifs</li>
+          <li>Trial sitting and design consultation</li>
+          <li>Aftercare kit with lemon-sugar seal and clove balm</li>
+        </ul>
+        <button class="btn btn-p" data-pkg="bridal" type="button">Enquire for bridal</button>
+      </article>
+      <article class="pk rv">
+        <span class="script">for Eid &amp; festivals</span>
+        <h3>Eid / Festive</h3>
+        <div class="price">₹800<small>/ person</small></div>
+        <ul>
+          <li>Both hands, one side: classic Arabic trails</li>
+          <li>Chand Raat slots from 4 pm to midnight</li>
+          <li>Groups of 5+ at ₹700 each</li>
+          <li>Kids' designs from ₹300</li>
+        </ul>
+        <button class="btn btn-g" data-pkg="eid" type="button">Enquire for Eid</button>
+      </article>
+    </div>
+    <div class="addons rv"><span>+ Feet to ankle · ₹1,500</span><span>+ Back of hands · ₹600</span><span>+ Beyond ORR travel · ₹500</span><span>+ Glitter or white accents · ₹250</span></div>
+  </div>
+</section>
+
+<section class="sec" id="enquire">
+  <div class="wrap enq-grid">
+    <div class="enq-aside rv">
+      <div class="kicker">Enquire</div>
+      <h2 style="margin-top:14px">Say salaam <span class="script">on WhatsApp</span></h2>
+      <p class="lede">Answer a few quick questions and I'll put together a message you can send me on WhatsApp in one tap. Weekends in wedding season fill up fast, so earlier is better.</p>
+      <div class="est" aria-live="polite">
+        <small>Your estimate</small>
+        <b id="estVal">Choose an occasion</b>
+        <p id="estNote">Final quote after we see your design ideas. Nothing is booked until we confirm together.</p>
+      </div>
+    </div>
+    <form class="phone rv" id="enqForm" novalidate>
+      <div class="ph-top">
+        <div class="avatar"><svg width="26" height="26" viewBox="-30 -30 60 60" fill="none" stroke="currentColor" stroke-width="2.4"><circle r="20"/><path d="M0-18c7 7 7 13 0 18c-7-5-7-11 0-18zM0 18c7-7 7-13 0-18c-7 5-7 11 0 18z"/></svg></div>
+        <div><b>Zara · Mehendi</b><span><i class="online"></i>usually replies within an hour</span></div>
+      </div>
+      <div class="thread" id="thread">
+        <div class="day">Today</div>
+        <div class="b z">Salaam and hello! I'm Zara. Tell me a little about your occasion and I'll reply with my availability.<span class="t">10:02</span></div>
+        <div class="b z">First, what's your name?</div>
+        <div class="b u"><label class="q" for="f-name">Your name</label><input class="fld" id="f-name" name="name" autocomplete="name" placeholder="e.g. Ayesha Khan" maxlength="60"><div class="err" id="e-name">Please tell me your name (at least 2 letters).</div></div>
+
+        <div class="b z">Lovely. Which occasion is it for?</div>
+        <div class="b u" role="group" aria-labelledby="q-occ"><span class="q" id="q-occ" style="display:block;font-size:.72rem;font-weight:700;color:var(--stain);margin-bottom:6px">Occasion</span>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="occ" value="bridal"><span>Bridal</span></label>
+            <label class="chip"><input type="radio" name="occ" value="party"><span>Party</span></label>
+            <label class="chip"><input type="radio" name="occ" value="eid"><span>Eid / festive</span></label>
+          </div>
+          <div class="err" id="e-occ">Pick an occasion so I can quote properly.</div></div>
+
+        <div class="b z">When should I come over?</div>
+        <div class="b u"><label class="q" for="f-date">Date &amp; time of day</label>
+          <div class="row2"><input class="fld" type="date" id="f-date" name="date">
+            <select class="fld" id="f-slot" name="slot" aria-label="Time of day"><option>Morning</option><option>Afternoon</option><option selected>Evening</option></select></div>
+          <div class="err" id="e-date">Choose a date from tomorrow onwards.</div></div>
+
+        <div class="b z">How much coverage would you like? Here's a quick guide.</div>
+        <div class="b u" role="group" aria-labelledby="q-cov"><span id="q-cov" style="display:block;font-size:.72rem;font-weight:700;color:var(--stain);margin-bottom:6px">Hand size &amp; coverage</span>
+          <div class="cov" id="cov"></div>
+          <div class="checks">
+            <label><input type="checkbox" id="f-back" name="back"> Back of hands too</label>
+            <label><input type="checkbox" id="f-feet" name="feet"> Feet too</label>
+          </div>
+          <div class="err" id="e-cov">Pick a coverage level.</div></div>
+
+        <div class="b z">How many people, including you?</div>
+        <div class="b u"><span style="display:block;font-size:.72rem;font-weight:700;color:var(--stain);margin-bottom:6px">Guests</span>
+          <div class="stepper"><button type="button" id="minus" aria-label="Fewer people">−</button><output id="ppl" aria-live="polite">1</output><button type="button" id="plus" aria-label="More people">+</button></div></div>
+
+        <div class="b z">And where in Bengaluru?</div>
+        <div class="b u"><label class="q" for="f-area">Area</label><input class="fld" id="f-area" name="area" placeholder="e.g. Frazer Town" maxlength="60"><div class="err" id="e-area">Add your area so I can plan travel.</div></div>
+
+        <div class="b z">Anything else? Design ideas, a theme, names to hide in the pattern?</div>
+        <div class="b u"><label class="q" for="f-note">Notes (optional)</label><textarea class="fld" id="f-note" name="note" maxlength="280" placeholder="e.g. I love fine Arabic trails, no figures please"></textarea></div>
+
+        <div class="result" id="result" aria-live="polite"></div>
+      </div>
+      <div class="composer">
+        <div class="sum" id="sum">Your draft is saved on this device as you type.</div>
+        <button type="submit" id="send">Prepare message
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5 21 12 3 3.5 3 10l12 2-12 2z"/></svg></button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="sec" id="care">
+  <div class="wrap care-grid">
+    <div class="rv">
+      <div class="kicker">Aftercare</div>
+      <h2 style="margin:14px 0 16px">For the <span class="script">deepest</span> colour</h2>
+      <p class="lede">Henna keeps darkening for two days after the paste comes off. A little patience gives you a rich maroon instead of a pale orange.</p>
+      <div class="stain">
+        <h3>How your stain develops</h3>
+        <p id="stainNote">Tap a stage to see what to expect.</p>
+        <div class="swatches" id="swatches"></div>
+      </div>
+    </div>
+    <div class="acc rv" id="care-acc"></div>
+  </div>
+</section>
+
+<section class="sec faq-sec" id="faq">
+  <div class="wrap faq-wrap">
+    <div class="sec-head rv">
+      <div class="kicker">Questions</div>
+      <h2>Good to <span class="script">know</span></h2>
+    </div>
+    <div class="acc rv" id="faq-acc"></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <a class="logo" href="#top"><span class="script">Mehendi by</span><b>Zara</b></a>
+      <span>Home visits across Bengaluru · Studio by appointment in Frazer Town</span>
+      <a href="#enquire">Enquire on WhatsApp</a>
+    </div>
+    <div class="foot-base"><span>© 2026 Mehendi by Zara · Concept build · 100 Builds Dare · Fictional business, placeholder contact details</span><span>Build 015 / 100</span></div>
+  </div>
+</footer>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-labelledby="lbTitle" aria-hidden="true">
+  <button class="icon-btn lb-close" id="lbClose" type="button" aria-label="Close">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div class="lb-card">
+    <div class="lb-art" id="lbArt"></div>
+    <div class="lb-foot">
+      <div><h3 id="lbTitle">Design</h3><p id="lbDesc"></p></div>
+      <div class="lb-ctrl">
+        <button class="icon-btn" id="lbPrev" type="button" aria-label="Previous design"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <span class="count" id="lbCount">1 / 9</span>
+        <button class="icon-btn" id="lbNext" type="button" aria-label="Next design"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <div class="lb-hint">← → to browse · Esc to close · swipe on touch</div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fx=n=>+n.toFixed(2);
+const TAU=Math.PI*2;
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const pick=(r,arr)=>arr[Math.floor(r()*arr.length)];
+
+/* ---------- SVG henna builder ---------- */
+function Pen(sw){this.o=[];this.d=0;this.sw=sw||1.4}
+Pen.prototype.s=function(tag,attrs,delay,dur,w){this.o.push(`<${tag} class="s" pathLength="1" stroke-width="${w||this.sw}" style="--d:${fx(delay??this.d)}s${dur?`;--t:${dur}s`:''}" ${attrs}/>`)};
+Pen.prototype.f=function(tag,attrs,delay){this.o.push(`<${tag} class="f" style="--d:${fx(delay??this.d)}s" ${attrs}/>`)};
+Pen.prototype.raw=function(x){this.o.push(x)};
+Pen.prototype.out=function(){return this.o.join('')};
+
+const circ=(p,r,cx=0,cy=0,w,d)=>p.s('circle',`cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(r)}"`,d,null,w);
+function dotsRing(p,r,n,size,cx=0,cy=0){for(let i=0;i<n;i++){const a=i/n*TAU;p.f('circle',`cx="${fx(cx+r*Math.sin(a))}" cy="${fx(cy-r*Math.cos(a))}" r="${fx(size)}"`,p.d+i/n*.6)}}
+function petals(p,r0,r1,n,wf,off=0,inner=true,cx=0,cy=0){
+  const h=r1-r0, w=Math.min(wf*h, Math.PI*r0/n*1.25+h*.25);
+  const d=`M0 ${-r0}C${fx(w)} ${fx(-(r0+h*.22))} ${fx(w*.75)} ${fx(-(r0+h*.78))} 0 ${-r1}C${fx(-w*.75)} ${fx(-(r0+h*.78))} ${fx(-w)} ${fx(-(r0+h*.22))} 0 ${-r0}Z`;
+  const w2=w*.5, r2=r1-h*.22;
+  const d2=`M0 ${fx(-r0-h*.12)}C${fx(w2)} ${fx(-(r0+h*.3))} ${fx(w2*.7)} ${fx(-(r0+h*.68))} 0 ${fx(-r2)}C${fx(-w2*.7)} ${fx(-(r0+h*.68))} ${fx(-w2)} ${fx(-(r0+h*.3))} 0 ${fx(-r0-h*.12)}`;
+  for(let i=0;i<n;i++){const a=fx((i/n*360)+off),dl=p.d+i/n*.5,tr=`transform="translate(${cx} ${cy}) rotate(${a})"`;
+    p.s('path',`d="${d}" ${tr}`,dl,1.1);
+    if(inner&&h>14)p.s('path',`d="${d2}" ${tr}`,dl+.25,.9,p.sw*.7);
+    else p.s('path',`d="M0 ${fx(-r0-2)}L0 ${fx(-r1+h*.3)}" ${tr}`,dl+.25,.6,p.sw*.7);
+  }
+}
+function scallop(p,r0,r1,n,cx=0,cy=0){let d='';for(let i=0;i<n;i++){const a0=i/n*TAU,a1=(i+1)/n*TAU,am=(a0+a1)/2,rc=r1*1.08;
+  const P=(r,a)=>`${fx(cx+r*Math.sin(a))} ${fx(cy-r*Math.cos(a))}`;
+  d+=(i?'':`M${P(r0,a0)}`)+`Q${P(rc,am)} ${P(r0,a1)}`;}
+  p.s('path',`d="${d}"`,p.d,1.6);
+  // tiny dot inside each scallop
+  for(let i=0;i<n;i++){const a=(i+.5)/n*TAU,r=(r0+r1)/2;p.f('circle',`cx="${fx(cx+r*Math.sin(a))}" cy="${fx(cy-r*Math.cos(a))}" r="${fx(Math.max(.9,(r1-r0)*.11))}"`,p.d+.6+i/n*.4)}
+}
+function zig(p,r0,r1,n,cx=0,cy=0){let d='';for(let i=0;i<=n*2;i++){const a=i/(n*2)*TAU,r=i%2?r1:r0;d+=(i?'L':'M')+`${fx(cx+r*Math.sin(a))} ${fx(cy-r*Math.cos(a))}`}p.s('path',`d="${d}"`,p.d,1.6)}
+const PAISLEY='M0 34C-30 22-32-20-4-31C14-37 27-22 18-12C12-6 4-10 6-17C8-22 14-21 14-17M18-12C28 2 20 24 0 34';
+const PAISLEY_IN='M0 22C-17 14-19-12-3-18C6-21 12-15 9-9M9-9C14 2 10 15 0 22';
+function paisleyAt(p,x,y,rot,sc,dl){const tr=`transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(rot)}) scale(${fx(sc)})"`;
+  p.s('path',`d="${PAISLEY}" ${tr}`,dl,1.3,p.sw/sc);
+  p.s('path',`d="${PAISLEY_IN}" ${tr}`,dl+.3,1,p.sw*.7/sc);
+  p.raw(`<g ${tr}>`);for(let k=0;k<4;k++)p.f('circle',`cx="${fx(-6+k*2.5)}" cy="${fx(-2+k*5)}" r="${fx(1.5/sc*.6)}"`,dl+.8+k*.05);p.raw('</g>');
+}
+function paisleyRing(p,r0,h,cx=0,cy=0){const sc=h/70, rm=r0+h/2; let n=Math.floor(TAU*rm/(64*sc)); n=Math.max(4,Math.min(12,n-(n%2)));
+  for(let i=0;i<n;i++){const a=i/n*TAU;paisleyAt(p,cx+rm*Math.sin(a),cy-rm*Math.cos(a),a*180/Math.PI+(i%2?14:-14),sc,p.d+i/n*.6)}}
+function teardrops(p,r0,h,n,cx=0,cy=0){const w=h*.32;const d=`M0 ${-r0}C${fx(w)} ${fx(-r0-h*.4)} ${fx(w*.4)} ${fx(-r0-h*.85)} 0 ${-r0-h}C${fx(-w*.4)} ${fx(-r0-h*.85)} ${fx(-w)} ${fx(-r0-h*.4)} 0 ${-r0}Z`;
+  for(let i=0;i<n;i++){const tr=`transform="translate(${cx} ${cy}) rotate(${fx(i/n*360)})"`;p.s('path',`d="${d}" ${tr}`,p.d+i/n*.5,.9);
+    const a=i/n*TAU,rr=r0+h+5;p.f('circle',`cx="${fx(cx+rr*Math.sin(a))}" cy="${fx(cy-rr*Math.cos(a))}" r="1.6"`,p.d+.5+i/n*.5)}}
+
+function mandala(p,R,seed,o={}){const r=rng(seed);const s=R/200;const cx=o.cx||0,cy=o.cy||0;const step=o.step??.42;
+  p.f('circle',`cx="${cx}" cy="${cy}" r="${fx(5*s)}"`);dotsRing(p,12*s,8,1.6*Math.max(s,.7),cx,cy);circ(p,19*s,cx,cy);p.d+=step*.7;
+  let rad=19*s, guard=0;const prefer=o.prefer||[];
+  while(rad<R-16*s&&guard++<14){
+    const room=R-8*s-rad;
+    let type=prefer.length?prefer[(guard-1)%prefer.length]:pick(r,['petal','petal','scallop','dots','ring','paisley','zig','tear']);
+    if(type==='paisley'&&(room<34*s||rad<55*s))type='petal';
+    if(type==='tear'&&room<20*s)type='dots';
+    if(type==='petal'){const h=Math.min(room,(16+r()*20)*s);const n=pick(r,[8,10,12,16]);petals(p,rad,rad+h,n,.42+r()*.2,r()<.5?0:180/n,true,cx,cy);rad+=h;p.d+=step;circ(p,rad+2*s,cx,cy);rad+=2*s}
+    else if(type==='scallop'){const h=Math.min(room,(9+r()*7)*s);scallop(p,rad+2*s,rad+h,Math.round(TAU*rad/(14*s)),cx,cy);rad+=h+4*s;p.d+=step;circ(p,rad,cx,cy,p.sw*.8)}
+    else if(type==='dots'){rad+=6*s;dotsRing(p,rad,Math.round(TAU*rad/(8*s)),1.4*Math.max(s,.75),cx,cy);rad+=6*s;p.d+=step*.6}
+    else if(type==='ring'){circ(p,rad+3*s,cx,cy,p.sw*.8);circ(p,rad+7*s,cx,cy);rad+=9*s;p.d+=step*.5}
+    else if(type==='paisley'){const h=Math.min(room,(36+r()*10)*s);paisleyRing(p,rad,h,cx,cy);rad+=h;p.d+=step*1.2;circ(p,rad+2*s,cx,cy);rad+=3*s}
+    else if(type==='zig'){const h=Math.min(room,(8+r()*6)*s);zig(p,rad+1*s,rad+h,Math.round(TAU*rad/(12*s)),cx,cy);rad+=h+2*s;p.d+=step*.6;circ(p,rad,cx,cy,p.sw*.8)}
+    else if(type==='tear'){const h=Math.min(room-6*s,(16+r()*10)*s);teardrops(p,rad+2*s,h,Math.round(TAU*rad/(18*s)),cx,cy);rad+=h+10*s;p.d+=step}
+  }
+  if(!o.noEdge){circ(p,R-5*s,cx,cy,p.sw*.8);dotsRing(p,R,Math.round(TAU*R/(10*s)),1.3*Math.max(s,.75),cx,cy);}
+  return p;
+}
+function star8(p){const R=150;let d='';for(let k=0;k<2;k++){const off=k*45;let pts=[];for(let i=0;i<4;i++){const a=(i*90+off)*Math.PI/180;pts.push(`${fx(R*Math.sin(a))} ${fx(-R*Math.cos(a))}`)}d+='M'+pts.join('L')+'Z'}
+  p.s('path',`d="${d}"`,0,2);p.d=.4;
+  let d2='';for(let k=0;k<2;k++){const off=k*45;let pts=[];for(let i=0;i<4;i++){const a=(i*90+off)*Math.PI/180;pts.push(`${fx(R*.86*Math.sin(a))} ${fx(-R*.86*Math.cos(a))}`)}d2+='M'+pts.join('L')+'Z'}
+  p.s('path',`d="${d2}"`,.3,2,p.sw*.7);
+  mandala(p,92,21,{prefer:['petal','dots','scallop','petal','ring']});
+  p.d+=.2;teardrops(p,152,34,8);
+  for(let i=0;i<8;i++){const a=(i+.5)/8*TAU;paisleyAt(p,128*Math.sin(a),-128*Math.cos(a),a*180/Math.PI,.42,p.d+i*.05)}
+  p.d+=.4;circ(p,200,0,0,p.sw*.8);dotsRing(p,206,64,1.3);return p}
+function jaal(p,id){const R=190,g=30;let d='';for(let k=-14;k<=14;k++){const c=k*g;d+=`M${c-R*1.2} ${-R*1.2}L${c+R*1.2} ${R*1.2}M${c+R*1.2} ${-R*1.2}L${c-R*1.2} ${R*1.2}`}
+  p.raw(`<defs><clipPath id="${id}"><circle r="${R-14}"/></clipPath></defs><g clip-path="url(#${id})">`);
+  p.s('path',`d="${d}"`,0,2.4,p.sw*.75);
+  for(let i=-7;i<=7;i++)for(let j=-7;j<=7;j++){const x=i*g*1.414/2*2/1.414*0+ (i*g/1.414)*1.414/1, y=j*g;}
+  // dots at lattice cell centres
+  for(let i=-8;i<=8;i++)for(let j=-8;j<=8;j++){const x=i*g/2+j*g/2,y=-i*g/2+j*g/2+g/2; if(x*x+y*y<(R-26)**2){const dl=.8+Math.hypot(x,y)/R*1.2;
+      if((i+j)%3===0){const fp=`M${fx(x)} ${fx(y-6)}Q${fx(x+5)} ${fx(y)} ${fx(x)} ${fx(y+6)}Q${fx(x-5)} ${fx(y)} ${fx(x)} ${fx(y-6)}M${fx(x-6)} ${fx(y)}Q${fx(x)} ${fx(y+5)} ${fx(x+6)} ${fx(y)}Q${fx(x)} ${fx(y-5)} ${fx(x-6)} ${fx(y)}`;p.s('path',`d="${fp}"`,dl,.6,p.sw*.8)}
+      else p.f('circle',`cx="${fx(x)}" cy="${fx(y)}" r="2"`,dl)}}
+  p.raw('</g>');p.d=1.6;circ(p,R-14,0,0);scallop(p,R-12,R+4,48);p.d=2.2;dotsRing(p,R+12,60,1.4);
+  p.d=1.2;mandala(p,48,5,{prefer:['petal','dots'],noEdge:true});
+  return p}
+function vine(p){const pts=[[-150,170],[-160,40],[-20,60],[-10,-60],[130,-60],[150,-170]];
+  let d=`M${pts[0]}C${pts[1]} ${pts[2]} ${pts[3]}`.replace(/,/g,' ')+` S${pts[4].join(' ')} ${pts[5].join(' ')}`;
+  p.s('path',`d="${d}"`,0,2.4,p.sw*1.2);
+  const bez=(t,a,b,c,e)=>{const u=1-t;return[u*u*u*a[0]+3*u*u*t*b[0]+3*u*t*t*c[0]+t*t*t*e[0],u*u*u*a[1]+3*u*u*t*b[1]+3*u*t*t*c[1]+t*t*t*e[1]]};
+  const seg2b=[2*pts[3][0]-pts[2][0],2*pts[3][1]-pts[2][1]];
+  const at=t=>t<.5?bez(t*2,pts[0],pts[1],pts[2],pts[3]):bez((t-.5)*2,pts[3],seg2b,pts[4],pts[5]);
+  for(let i=1;i<14;i++){const t=i/14,[x,y]=at(t),[x2,y2]=at(t+.01),ang=Math.atan2(y2-y,x2-x)*180/Math.PI,side=i%2?1:-1;
+    const L=22+(i%3)*5;const leaf=`M0 0C${L*.3} ${-8*side} ${L*.75} ${-9*side} ${L} 0C${L*.7} ${4*side} ${L*.3} ${4*side} 0 0M3 ${-1*side}L${L*.8} ${-1*side}`;
+    p.s('path',`d="${leaf}" transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(ang+side*55)})"`,.3+t*1.8,.8,p.sw*.85)}
+  p.d=1.8;const flowers=[[-150,170,26],[150,-170,26],[-20,20,30]];
+  flowers.forEach(([x,y,r],k)=>{p.d=.4+k*.8;mandala(p,r*1.6,7+k,{cx:x,cy:y,prefer:['petal','dots'],noEdge:true,step:.2})});
+  p.d=1.4;paisleyAt(p,90,80,30,1.1,1.4);paisleyAt(p,-95,-95,-150,.9,1.6);
+  for(let i=0;i<9;i++)p.f('circle',`cx="${fx(60+i*9)}" cy="${fx(130-i*9)}" r="${fx(2.4-i*.18)}"`,2+i*.05);
+  return p}
+function crescent(p){p.s('path',`d="M40 -150A150 150 0 1 0 40 150A120 120 0 1 1 40 -150Z"`,0,2.2,p.sw*1.2);
+  p.s('path',`d="M30 -126A128 128 0 1 0 30 126A110 110 0 1 1 30 -126Z"`,.4,2,p.sw*.6);
+  // inner filling dots along crescent
+  for(let i=0;i<22;i++){const a=Math.PI*.62+i/21*Math.PI*.76;const r=138;p.f('circle',`cx="${fx(10+r*Math.cos(a)*1.0+0)}" cy="${fx(r*Math.sin(a))}" r="1.8"`,.8+i*.03)}
+  p.d=1;mandala(p,64,12,{cx:-70,cy:0,prefer:['petal','dots','scallop'],noEdge:true,step:.25});
+  // star
+  const st=(cx,cy,R,r)=>{let d='';for(let i=0;i<10;i++){const a=i/10*TAU,rr=i%2?r:R;d+=(i?'L':'M')+`${fx(cx+rr*Math.sin(a))} ${fx(cy-rr*Math.cos(a))}`}return d+'Z'};
+  p.s('path',`d="${st(110,-40,44,18)}"`,1.6,1.2);p.s('path',`d="${st(110,-40,30,12)}"`,1.9,1,p.sw*.7);p.f('circle',`cx="110" cy="-40" r="4"`,2.2);
+  p.s('path',`d="${st(140,60,16,7)}"`,2.1,.8);p.f('circle',`cx="90" cy="110" r="3"`,2.3);p.f('circle',`cx="160" cy="-120" r="2.4"`,2.3);
+  for(let i=0;i<5;i++)p.s('path',`d="M${-150+i*14} ${170}q7 -12 14 0"`,2.3+i*.06,.5);
+  return p}
+function hand(p,level,opts={}){ // level: 0 tips,1 palm,2 wrist,3 elbow, -1 = outline only
+  const skin=opts.skin||'#e7c4a5';const fingers=[[-66,-150,30,175],[-31,-178,31,200],[5,-165,31,188],[40,-122,27,150]];
+  const thumb='M-78 30C-108 8-128-30-120-46C-112-60-96-52-86-34C-78-20-66-6-58 4Z';
+  p.raw(`<g fill="${skin}">${fingers.map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${w/2}"/>`).join('')}<path d="${thumb}"/><rect x="-80" y="-30" width="150" height="170" rx="46"/><path d="M-62 120L-58 215L52 215L58 120Z"/></g>`);
+  if(level<0)return p;
+  // fingertips
+  const cap=(x,y,w,dl)=>p.f('path',`d="M${x} ${y+w/2}A${w/2} ${w/2} 0 0 1 ${x+w} ${y+w/2}L${x+w} ${y+w*1.1}L${x} ${y+w*1.1}Z"`,dl);
+  fingers.forEach(([x,y,w],i)=>{cap(x,y,w,i*.1);if(level>=1){const yy=y+w*1.1+10;p.s('path',`d="M${x+3} ${yy}L${x+w-3} ${yy}M${x+3} ${yy+5}L${x+w-3} ${yy+5}"`,.4+i*.1,.5,p.sw*.8);
+      if(level>=1){p.s('path',`d="M${x+w/2} ${yy+14}c7 6 7 12 0 18c-7-6-7-12 0-18z"`,.6+i*.1,.6,p.sw*.8);p.f('circle',`cx="${x+w/2}" cy="${yy+44}" r="2"`,.9)}}});
+  p.f('path',`d="M-118-50A9 9 0 0 1-104-56L-96-40L-112-32Z"`,.4);
+  if(level>=1){p.d=.6;mandala(p,52,31,{cx:-5,cy:60,prefer:['petal','dots','scallop'],noEdge:false,step:.2});}
+  if(level>=2){p.d=1.4;for(let k=0;k<3;k++){const y=150+k*12;p.s('path',`d="M-58 ${y}L54 ${y}"`,1.4+k*.1,.6,p.sw*.8)}
+    for(let i=0;i<8;i++)p.f('circle',`cx="${-50+i*14}" cy="168" r="2.2"`,1.7);}
+  if(level>=3){p.d=1.8;for(let i=0;i<4;i++)paisleyAt(p,-40+i*26,195,i%2?160:20,.32,1.8+i*.1);}
+  return p}
+
+/* ---------- hero ---------- */
+const heroSvg=$('#heroArt');
+function drawHero(){const p=new Pen(1.35);p.d=.1;mandala(p,200,1307,{prefer:['petal','scallop','paisley','dots','petal','ring','tear','zig','dots'],step:.36});
+  heroSvg.classList.remove('anim');heroSvg.innerHTML=p.out();if(!RM){void heroSvg.getBoundingClientRect();heroSvg.classList.add('anim')}}
+drawHero();
+$('#redraw').addEventListener('click',drawHero);
+
+/* ---------- band ---------- */
+const words=['Bridal mehendi','Arabic trails','Chand Raat','Sangeet parties','Organic henna','Feet & ankles','Hidden initials','Mandalas & paisleys'];
+$('#band').innerHTML=[...words,...words].map(w=>`<span>${w}</span>`).join('');
+
+/* ---------- gallery ---------- */
+const designs=[
+  {t:'Noor Mandala',d:'Layered petals and paisleys for the centre of the palm',k:'Bridal',fn:p=>mandala(p,200,77,{prefer:['petal','dots','paisley','scallop','petal','tear']})},
+  {t:'Moroccan Star',d:'Eight-point star with a lotus heart',k:'Festive',fn:p=>star8(p),c:'rose'},
+  {t:'Jaal Lattice',d:'Royal net pattern with tiny four-petal blooms',k:'Bridal',fn:(p,id)=>jaal(p,id)},
+  {t:'Arabic Vine',d:'A flowing diagonal trail with leaves and blossoms',k:'Party',fn:p=>vine(p),c:'dark'},
+  {t:'Eid Crescent',d:'Chand Raat favourite: crescent, stars and a small bloom',k:'Eid',fn:p=>crescent(p)},
+  {t:'Fingertip Minimal',d:'Dipped tips and a single palm medallion',k:'Party',fn:p=>hand(p,1,{skin:'#ecccb2'}),c:'rose'},
+  {t:'Lotus Medallion',d:'Petal-heavy medallion for the back of the hand',k:'Festive',fn:p=>mandala(p,200,4242,{prefer:['petal','petal','ring','petal','scallop','petal','dots']}),c:'dark'},
+  {t:'Bridal Gauntlet',d:'Palm-to-wrist coverage with banded cuffs',k:'Bridal',fn:p=>hand(p,3,{skin:'#e7c4a5'})},
+  {t:'Paisley Crown',d:'Rings of paisleys around a scalloped heart',k:'Party',fn:p=>mandala(p,200,909,{prefer:['scallop','petal','paisley','zig','paisley','dots']})},
+];
+let uid=0;
+function svgFor(i,anim){const p=new Pen(i===2?1.2:1.4);const id='jc'+(uid++);designs[i].fn(p,id);
+  return `<svg class="henna${anim&&!RM?' anim':''}" viewBox="-215 -215 430 430" aria-hidden="true">${p.out()}</svg>`}
+const gal=$('#gallery');
+designs.forEach((g,i)=>{const b=document.createElement('button');b.type='button';b.className='g-item rv'+(g.c?' '+g.c:'');b.dataset.i=i;
+  b.setAttribute('aria-label',`Open design: ${g.t}`);b.innerHTML=svgFor(i,false)+`<span class="g-cap">${g.t}<small>${g.k}</small></span>`;gal.appendChild(b)});
+
+/* ---------- lightbox ---------- */
+const lb=$('#lb'),lbArt=$('#lbArt');let cur=0,lastFocus=null;
+function show(i){cur=(i+designs.length)%designs.length;const g=designs[cur];lbArt.className='lb-art'+(g.c?' '+g.c:'');lbArt.innerHTML=svgFor(cur,true);
+  $('#lbTitle').textContent=g.t;$('#lbDesc').textContent=g.k+' · '+g.d;$('#lbCount').textContent=`${cur+1} / ${designs.length}`}
+function openLb(i){lastFocus=document.activeElement;show(i);lb.classList.add('open');lb.setAttribute('aria-hidden','false');document.body.classList.add('lock');setTimeout(()=>$('#lbClose').focus(),50)}
+function closeLb(){lb.classList.remove('open');lb.setAttribute('aria-hidden','true');document.body.classList.remove('lock');lastFocus&&lastFocus.focus&&lastFocus.focus()}
+gal.addEventListener('click',e=>{const b=e.target.closest('.g-item');if(b)openLb(+b.dataset.i)});
+$('#lbClose').addEventListener('click',closeLb);$('#lbPrev').addEventListener('click',()=>show(cur-1));$('#lbNext').addEventListener('click',()=>show(cur+1));
+lb.addEventListener('click',e=>{if(e.target===lb)closeLb()});
+document.addEventListener('keydown',e=>{if(!lb.classList.contains('open'))return;
+  if(e.key==='Escape')closeLb();else if(e.key==='ArrowRight')show(cur+1);else if(e.key==='ArrowLeft')show(cur-1);
+  else if(e.key==='Tab'){const f=[...lb.querySelectorAll('button')];const ix=f.indexOf(document.activeElement);e.preventDefault();f[(ix+(e.shiftKey?-1:1)+f.length)%f.length].focus()}});
+let sx=null,sy=0;
+lb.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+lb.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))show(cur+(dx<0?1:-1));sx=null},{passive:true});
+
+/* ---------- nav ---------- */
+const hdr=$('#top-h');const onScroll=()=>hdr.classList.toggle('solid',scrollY>30);addEventListener('scroll',onScroll,{passive:true});onScroll();
+const mb=$('#menuBtn'),links=$('#links');
+mb.addEventListener('click',()=>{const o=mb.getAttribute('aria-expanded')!=='true';mb.setAttribute('aria-expanded',o);links.classList.toggle('open',o);mb.setAttribute('aria-label',o?'Close menu':'Open menu')});
+links.addEventListener('click',e=>{if(e.target.closest('a')){mb.setAttribute('aria-expanded','false');links.classList.remove('open')}});
+
+/* ---------- coverage selector ---------- */
+const COV=[{v:'tips',t:'Fingertips',e:'minimal'},{v:'palm',t:'Palm',e:'to the wrist line'},{v:'wrist',t:'To wrist',e:'with cuffs'},{v:'elbow',t:'To elbow',e:'full bridal'}];
+$('#cov').innerHTML=COV.map((c,i)=>{const p=new Pen(3);hand(p,Math.min(i,3));if(i===3){p.raw('')}
+  return `<label><input type="radio" name="cov" value="${c.v}"><span class="cv"><svg class="henna" viewBox="-135 -200 270 420" aria-hidden="true">${p.out()}</svg><b>${c.t}</b><em>${c.e}</em></span></label>`}).join('');
+
+/* ---------- enquiry ---------- */
+const form=$('#enqForm'),KEY='mbz-enquiry-draft';const ppl=$('#ppl');let people=1;
+const NUM='910000000000';
+const today=new Date();const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const tmr=new Date(today);tmr.setDate(tmr.getDate()+1);const maxD=new Date(today);maxD.setMonth(maxD.getMonth()+18);
+$('#f-date').min=iso(tmr);$('#f-date').max=iso(maxD);
+const OCC={bridal:'Bridal',party:'Party',eid:'Eid / festive'};
+const BASE={bridal:{tips:9000,palm:12000,wrist:15000,elbow:18000},party:{tips:600,palm:900,wrist:1200,elbow:2200},eid:{tips:400,palm:600,wrist:800,elbow:1600}};
+const inr=n=>'₹'+n.toLocaleString('en-IN');
+function val(){const fd=new FormData(form);return{name:(fd.get('name')||'').trim(),occ:fd.get('occ')||'',date:fd.get('date')||'',slot:fd.get('slot'),cov:fd.get('cov')||'',back:$('#f-back').checked,feet:$('#f-feet').checked,people,area:(fd.get('area')||'').trim(),note:(fd.get('note')||'').trim()}}
+function estimate(v){if(!v.occ)return null;const cov=v.cov||(v.occ==='bridal'?'elbow':'wrist');let per=BASE[v.occ][cov];
+  if(v.back)per+=v.occ==='bridal'?0:600;if(v.feet)per+=v.occ==='bridal'?0:1500;
+  let others=0;if(v.people>1){let each=BASE[v.occ==='bridal'?'party':v.occ][v.occ==='bridal'?'wrist':cov];if(v.occ==='eid'&&v.people>=5)each-=100;others=each*(v.people-1)}
+  return{total:per+others,per,others}}
+function updateEst(){const v=val();const e=estimate(v);
+  if(!e){$('#estVal').textContent='Choose an occasion';$('#sum').innerHTML='Your draft is saved on this device as you type.';return}
+  $('#estVal').textContent=(v.occ==='bridal'?'from ':'≈ ')+inr(e.total);
+  $('#estNote').textContent=v.occ==='bridal'?`Bride ${inr(e.per)}${e.others?` + ${v.people-1} guest${v.people>2?'s':''} ${inr(e.others)}`:''}. Back of hands and feet are included in bridal.`:`${v.people} × about ${inr(Math.round(e.total/v.people))}${v.occ==='eid'&&v.people>=5?' (group rate applied)':''}. Final quote after we talk designs.`;
+  $('#sum').innerHTML=`<b>${(v.occ==='bridal'?'from ':'≈ ')+inr(e.total)}</b><br>${OCC[v.occ]} · ${v.people} ${v.people>1?'people':'person'}`}
+function save(){const v=val();try{localStorage.setItem(KEY,JSON.stringify(v))}catch(_){}}
+function restore(){let v;try{v=JSON.parse(localStorage.getItem(KEY)||'null')}catch(_){}if(!v)return;
+  form.name.value=v.name||'';form.area.value=v.area||'';form.note.value=v.note||'';if(v.date&&v.date>=iso(tmr))form.date.value=v.date;if(v.slot)form.slot.value=v.slot;
+  if(v.occ){const r=form.querySelector(`input[name=occ][value="${v.occ}"]`);r&&(r.checked=true)}
+  if(v.cov){const r=form.querySelector(`input[name=cov][value="${v.cov}"]`);r&&(r.checked=true)}
+  $('#f-back').checked=!!v.back;$('#f-feet').checked=!!v.feet;people=Math.min(20,Math.max(1,v.people||1));ppl.textContent=people}
+restore();updateEst();
+form.addEventListener('input',e=>{save();updateEst();const id=e.target.name;const map={name:'name',occ:'occ',date:'date',cov:'cov',area:'area'};if(map[id]){const er=$('#e-'+map[id]);er&&er.classList.remove('on');e.target.classList&&e.target.classList.remove('bad')}});
+form.addEventListener('change',()=>{save();updateEst()});
+$('#minus').addEventListener('click',()=>{people=Math.max(1,people-1);ppl.textContent=people;save();updateEst()});
+$('#plus').addEventListener('click',()=>{people=Math.min(20,people+1);ppl.textContent=people;save();updateEst()});
+$$('[data-pkg]').forEach(b=>b.addEventListener('click',()=>{const r=form.querySelector(`input[name=occ][value="${b.dataset.pkg}"]`);r.checked=true;
+  if(b.dataset.pkg==='bridal'){const c=form.querySelector('input[name=cov][value="elbow"]');if(!form.cov.value)c.checked=true}
+  $('#e-occ').classList.remove('on');save();updateEst();$('#enquire').scrollIntoView({behavior:RM?'auto':'smooth'});setTimeout(()=>form.name.focus({preventScroll:true}),RM?0:700)}));
+const fmtDate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'})};
+function buildMsg(v,e){const cov=COV.find(c=>c.v===v.cov);
+  return [`Salaam Zara! I'd like to enquire about mehendi.`,``,`Name: ${v.name}`,`Occasion: ${OCC[v.occ]}`,`Date: ${fmtDate(v.date)} (${v.slot.toLowerCase()})`,
+    `Coverage: ${cov.t} (${cov.e})${v.back?', back of hands':''}${v.feet?', feet':''}`,`People: ${v.people}`,`Area: ${v.area}, Bengaluru`,
+    v.note?`Notes: ${v.note}`:null,``,`Estimate on your site: ${(v.occ==='bridal'?'from ':'about ')+inr(e.total)}`,`Is this date available?`].filter(x=>x!==null).join('\n')}
+form.addEventListener('submit',e=>{e.preventDefault();const v=val();const bad=[];
+  const flag=(k,ok,el)=>{$('#e-'+k).classList.toggle('on',!ok);el&&el.classList.toggle('bad',!ok);if(!ok)bad.push(el||form.querySelector(`input[name=${k}]`))};
+  flag('name',v.name.replace(/[^\p{L}]/gu,'').length>=2,form.name);
+  flag('occ',!!v.occ);
+  flag('date',!!v.date&&v.date>=iso(tmr)&&v.date<=iso(maxD),form.date);
+  flag('cov',!!v.cov);
+  flag('area',v.area.length>=2,form.area);
+  const res=$('#result');
+  if(bad.length){res.innerHTML=`<div class="b z warn">Almost there! I just need ${bad.length===1?'one more detail':bad.length+' more details'} above.</div>`;
+    const first=bad[0];first.scrollIntoView({block:'center',behavior:RM?'auto':'smooth'});setTimeout(()=>first.focus({preventScroll:true}),RM?0:400);return}
+  const est=estimate(v),msg=buildMsg(v,est),url=`https://wa.me/${NUM}?text=${encodeURIComponent(msg)}`;
+  const t=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  res.innerHTML=`<div class="b u"></div><div class="b z">Shukriya, ${v.name.split(' ')[0].replace(/[<>&"]/g,'')}! Your message is ready. Tap below to send it to me on WhatsApp, or copy it.
+    <div class="wa-actions"><a class="wa" id="waLink" target="_blank" rel="noopener noreferrer"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.8-1.1-4.6-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c-.1.1-.2.3-.1.5.2.3.7 1.2 1.6 2 1.1.9 2 1.2 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.1.1.6-.1 1.2z"/></svg>Send on WhatsApp</a><button class="copy" type="button" id="copyMsg">Copy message</button></div>
+    <div class="note">Placeholder number +91 00000 00000. This is a concept build, so the chat won't reach a real person.</div></div>`;
+  const ub=res.querySelector('.b.u');ub.textContent=msg;const tm=document.createElement('span');tm.className='t';tm.innerHTML=`${t} <span class="ticks">✓✓</span>`;ub.appendChild(tm);
+  $('#waLink').href=url;
+  $('#copyMsg').addEventListener('click',()=>copy(msg));
+  ub.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'});toast('Message ready. Nothing was sent yet.')});
+function copy(txt){const done=()=>toast('Message copied');
+  if(navigator.clipboard&&isSecureContext)navigator.clipboard.writeText(txt).then(done,fallback);else fallback();
+  function fallback(){const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(_){toast('Select and copy the message above')}ta.remove()}}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
+
+/* ---------- accordions ---------- */
+function acc(el,items,prefix,num){el.innerHTML=items.map(([q,a],i)=>`<div class="acc-item"><button class="acc-btn" type="button" aria-expanded="${i===0}" aria-controls="${prefix}${i}" id="${prefix}b${i}">${num?`<span class="n">${i+1}</span>`:''}<span class="lbl">${q}</span><span class="pm" aria-hidden="true"></span></button><div class="acc-panel" id="${prefix}${i}" role="region" aria-labelledby="${prefix}b${i}"><div><p>${a}</p></div></div></div>`).join('');
+  el.addEventListener('click',e=>{const b=e.target.closest('.acc-btn');if(!b)return;b.setAttribute('aria-expanded',b.getAttribute('aria-expanded')!=='true')})}
+acc($('#care-acc'),[
+  ['Leave the paste on for 6 to 8 hours','The longer the paste sits, the more dye reaches your skin. Overnight is ideal for brides; wrap loosely in tissue and a cotton glove so it doesn\'t smudge.'],
+  ['Seal it with lemon and sugar','Once the paste is dry to the touch, dab a little lemon-sugar mix on with cotton. It keeps the paste stuck to your skin and moist for longer. Don\'t soak it.'],
+  ['Scrape, never wash','Remove the dried paste with the back of a butter knife or your fingernail. Avoid water for at least 12 hours afterwards, 24 if you can.'],
+  ['Keep your hands warm','Henna darkens with warmth. Hold your palms over the steam of chai or a clove tawa (carefully!) and stay in a warm room the first night.'],
+  ['Balm, not soap','Rub on the clove balm from your kit or a little coconut oil before showers. Skip chlorine, bleach, scrubs and hand sanitiser for the first few days.'],
+  ['Before your appointment','Exfoliate the day before, then skip lotion, oil and wax on the day so the dye can bind to clean skin.']
+],'c',true);
+acc($('#faq-acc'),[
+  ['Is your henna safe for sensitive skin?','Yes. I mix every batch myself from Rajasthani henna powder, lemon, sugar and essential oils. No PPD, no "black henna", no chemical darkeners. If you\'ve reacted to henna before, I can do a small patch test first.'],
+  ['How early should a bride book?','Three to six months for wedding season (November to February), six to eight weeks at other times. A deposit of ₹5,000 holds your date and is adjusted in the final bill.'],
+  ['Do you travel outside Bengaluru?','Within the Outer Ring Road travel is included. For Mysuru, Hosur or destination weddings I charge travel and stay at cost. Ask on WhatsApp with your venue.'],
+  ['How long will the stain last?','Usually 10 to 14 days on hands, a little longer on feet. It peaks 48 hours after the paste comes off, which is why brides do mehendi two days before the wedding.'],
+  ['Can I bring my own design?','Of course. Send screenshots on WhatsApp and I\'ll adapt them to your hand size, or draw something completely new around your story.']
+],'f',false);
+// FAQ: first closed for cleaner initial look except first
+/* stain timeline */
+const ST=[['0 h','#d8893c','Paste just off','Bright orange. Don\'t panic, this is normal.'],['12 h','#b35a28','Warming up','Deepening to a burnt orange-brown.'],['24 h','#8d3a1d','Rich brown','Most of the colour is in. Keep it warm.'],['48 h','#64220f','Peak maroon','The deepest colour: perfect for the wedding day.'],['10 d','#c88b63','Fading','Gently fades as the skin renews.']];
+const sws=$('#swatches');sws.innerHTML=ST.map((s,i)=>`<button type="button" class="sw${i===3?' sw-active':''}" data-i="${i}" aria-pressed="${i===3}"><i style="background:linear-gradient(150deg,${s[1]},color-mix(in srgb,${s[1]} 70%,#000))"></i><b>${s[0]}</b></button>`).join('');
+const setStain=i=>{$$('.sw').forEach((b,j)=>{b.classList.toggle('sw-active',j===i);b.setAttribute('aria-pressed',j===i)});$('#stainNote').innerHTML=`<b style="color:var(--deep)">${ST[i][2]}.</b> ${ST[i][3]}`};
+sws.addEventListener('click',e=>{const b=e.target.closest('.sw');b&&setStain(+b.dataset.i)});setStain(3);
+
+/* ---------- reveal ---------- */
+if('IntersectionObserver'in window&&!RM){const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}}),{rootMargin:'0px 0px -8% 0px'});$$('.rv').forEach(el=>io.observe(el))}
+else $$('.rv').forEach(el=>el.classList.add('in'));
+document.addEventListener('visibilitychange',()=>{document.querySelectorAll('.band-track').forEach(t=>t.style.animationPlayState=document.hidden?'paused':'running')});
+})();
+</script>
+</body>
+</html>

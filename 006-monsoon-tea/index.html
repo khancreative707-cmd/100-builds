@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Monsoon Tea Co. — Single-estate teas from Assam, Darjeeling &amp; the Nilgiris</title>
+<meta name="description" content="Single-estate Indian teas picked through the monsoon. Browse the collection, brew with our guided timer, and subscribe to a seasonal tin.">
+<meta name="theme-color" content="#1b2420">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%231b2420'/%3E%3Cpath d='M32 12C20 24 18 38 32 52C46 38 44 24 32 12Z' fill='%23a9b8a2'/%3E%3Cpath d='M32 18V50' stroke='%231b2420' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#151c19;--deep:#1b2420;--moss:#2d3a33;--leaf:#5f7a63;--sage:#a9b8a2;--fog:#c9cfc4;--mist:#dde1d8;--paper:#ecede6;--cream:#f5f4ee;
+  --ink:#1c2420;--ink2:#4b574f;--mute:#7b8579;--line:rgba(28,36,32,.14);--amber:#b07a35;--amber2:#d39c55;--err:#a3402e;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --disp:'Libre Caslon Display',Georgia,serif;--serif:'Libre Caslon Text',Georgia,serif;--sans:'Hanken Grotesk',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font:400 16px/1.65 var(--sans);overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:4px}
+.wrap{width:min(1160px,100% - 40px);margin-inline:auto}
+.eyebrow{font:600 11px/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--leaf)}
+h1,h2,h3{font-family:var(--disp);font-weight:400;letter-spacing:-.01em;line-height:1.04}
+h2{font-size:clamp(38px,5.6vw,68px);margin:16px 0 18px}
+h2 i,h1 i{font-family:var(--serif);font-style:italic;font-size:.86em;color:var(--leaf)}
+.lede{font:400 18px/1.6 var(--serif);color:var(--ink2);max-width:52ch}
+section{padding:120px 0;position:relative}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:50px;padding:0 26px;border-radius:2px;font:600 13px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;transition:background .35s var(--ease),color .35s,transform .35s var(--ease),border-color .35s}
+.btn-dark{background:var(--deep);color:var(--cream)}
+.btn-dark:hover{background:var(--leaf)}
+.btn-line{border:1px solid currentColor}
+.btn-line:hover{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.btn-light{background:var(--cream);color:var(--deep)}
+.btn-light:hover{background:var(--sage)}
+
+/* nav */
+.nav{position:fixed;inset:0 0 auto;z-index:40;color:var(--cream);transition:background .5s,color .5s,box-shadow .5s}
+.nav.solid{background:rgba(236,237,230,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--ink);box-shadow:0 1px 0 var(--line)}
+.nav .wrap{height:76px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.nav .l{display:flex;gap:28px;font:500 14px var(--sans)}
+.nav .l a{opacity:.82;transition:opacity .2s}.nav .l a:hover{opacity:1}
+.brand{font:400 23px/1 var(--disp);letter-spacing:.01em;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.brand svg{width:22px;height:22px}
+.nav .r{display:flex;justify-content:flex-end;gap:10px;align-items:center}
+.bag{position:relative;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border:1px solid currentColor;border-radius:999px;font:600 12px var(--sans);letter-spacing:.12em;text-transform:uppercase;opacity:.9}
+.bag:hover{opacity:1}
+.bag b{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--amber);color:#fff;font-size:11px;letter-spacing:0;transition:transform .3s var(--ease)}
+.bag b.bump{transform:scale(1.35)}
+.menu-btn{display:none;width:40px;height:40px;border:1px solid currentColor;border-radius:50%;place-items:center}
+.menu-btn svg{width:16px;height:16px}
+
+/* hero */
+.hero{height:100svh;min-height:620px;padding:0;overflow:hidden;background:linear-gradient(180deg,#26312c 0%,#4a5a52 38%,#8c9a90 62%,#b8c2b5 100%);color:var(--cream);isolation:isolate}
+.hero .layer{position:absolute;left:-5%;width:110%;bottom:0;will-change:transform}
+.hero .layer svg{display:block;width:100%;height:max(24vh,18vw)}
+.mistband{position:absolute;left:-30%;width:160%;height:120px;background:radial-gradient(50% 50% at 50% 50%,rgba(235,238,230,.55),transparent 70%);filter:blur(8px);animation:drift 38s linear infinite alternate;pointer-events:none}
+@keyframes drift{from{transform:translateX(-8%)}to{transform:translateX(8%)}}
+#rain{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
+.hero-copy{position:absolute;z-index:6;left:0;right:0;top:50%;transform:translateY(-58%);text-align:center}
+.hero h1{font-size:clamp(50px,9vw,128px);text-shadow:0 2px 40px rgba(20,28,24,.35)}
+.hero h1 i{color:var(--mist)}
+.hero p.eyebrow{font:600 11px/1 var(--sans);font-style:normal;letter-spacing:.24em;margin:0 0 26px;max-width:none}
+.hero p:not(.eyebrow){font:italic 400 clamp(17px,2vw,21px)/1.5 var(--serif);max-width:40ch;margin:22px auto 34px;color:rgba(245,244,238,.88)}
+.hero .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.hero .btn-line{color:var(--cream)}.hero .btn-line:hover{background:var(--cream);color:var(--deep);border-color:var(--cream)}
+.hero-foot{position:absolute;z-index:6;left:0;right:0;bottom:26px;display:flex;justify-content:space-between;font:500 11px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:rgba(245,244,238,.75)}
+.sound{display:inline-flex;align-items:center;gap:8px;letter-spacing:.2em;text-transform:uppercase;font:500 11px var(--sans);color:inherit}
+.sound i{display:inline-flex;gap:2px;align-items:flex-end;height:12px}
+.sound i span{width:2px;background:currentColor;height:4px;transition:height .3s}
+.sound[aria-pressed=true] i span{animation:eq .9s ease-in-out infinite alternate}
+.sound[aria-pressed=true] i span:nth-child(2){animation-delay:.3s}.sound[aria-pressed=true] i span:nth-child(3){animation-delay:.6s}
+@keyframes eq{from{height:3px}to{height:12px}}
+
+/* estates */
+.estates{background:var(--cream);padding:90px 0}
+.est-row{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:0;border-top:1px solid var(--line)}
+.est-row>div{padding:30px 26px 10px;border-right:1px solid var(--line)}
+.est-row>div:last-child{border-right:0}
+.est-row>div:first-child{padding-left:0}
+.est-row h3{font-size:30px;margin:14px 0 6px}
+.est-row .alt{font:italic 400 15px var(--serif);color:var(--mute)}
+.est-row p{font-size:14.5px;color:var(--ink2);margin-top:12px}
+.est-row .intro-q{font:400 clamp(26px,3.2vw,38px)/1.25 var(--disp)}
+
+/* collection */
+.coll-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:46px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:40px;padding:0 18px;border:1px solid var(--line);border-radius:999px;font:500 14px var(--sans);color:var(--ink2);transition:.3s var(--ease);background:transparent}
+.chip:hover{border-color:var(--ink);color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--deep);color:var(--cream);border-color:var(--deep)}
+.chip small{opacity:.6;margin-left:4px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.tea{background:var(--cream);display:flex;flex-direction:column;transition:transform .5s var(--ease),box-shadow .5s,opacity .4s;box-shadow:0 1px 0 var(--line)}
+.tea:hover{transform:translateY(-6px);box-shadow:0 30px 50px -30px rgba(27,36,32,.4)}
+.tea.hide{display:none}
+.tea .art{aspect-ratio:5/4;position:relative;overflow:hidden}
+.tea .art svg{width:100%;height:100%;display:block;transition:transform 1.2s var(--ease)}
+.tea:hover .art svg{transform:scale(1.04)}
+.tea .region{position:absolute;top:16px;left:16px;background:rgba(245,244,238,.9);font:600 10.5px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;padding:8px 10px}
+.tea .body{padding:22px 24px 24px;display:flex;flex-direction:column;flex:1}
+.tea h3{font-size:27px}
+.tea .estate{font:italic 400 14.5px var(--serif);color:var(--mute);margin-top:2px}
+.notes{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 20px}
+.notes span{font:500 12px/1 var(--sans);padding:7px 10px;border-radius:999px;background:var(--mist);color:var(--ink2)}
+.tea .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;padding-top:16px;border-top:1px solid var(--line)}
+.price{font:400 22px var(--disp)}.price small{font:400 13px var(--sans);color:var(--mute)}
+.add{height:40px;padding:0 16px;border:1px solid var(--ink);font:600 11.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;transition:.3s var(--ease)}
+.add:hover{background:var(--ink);color:var(--cream)}
+.add.added{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.brewlink{font:600 11.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--leaf);margin-right:auto;margin-left:14px;border-bottom:1px solid transparent}
+.brewlink:hover{border-color:var(--leaf)}
+.empty{display:none;text-align:center;padding:60px 0;font:italic 18px var(--serif);color:var(--mute)}
+
+/* brew */
+.brew{background:var(--deep);color:var(--cream);overflow:hidden}
+.brew .eyebrow{color:var(--sage)}
+.brew h2 i{color:var(--sage)}
+.brew .lede{color:rgba(245,244,238,.72)}
+.brew-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;margin-top:50px}
+.picker{display:grid;gap:2px}
+.pick{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-left:2px solid transparent;text-align:left;transition:.3s var(--ease);color:rgba(245,244,238,.7)}
+.pick b{font:400 22px var(--disp);color:var(--cream)}
+.pick span{font:500 12px var(--sans);letter-spacing:.14em;text-transform:uppercase}
+.pick:hover{background:rgba(255,255,255,.04)}
+.pick[aria-pressed=true]{border-color:var(--amber2);background:rgba(211,156,85,.1)}
+.pick[aria-pressed=true] span{color:var(--amber2)}
+.params{display:grid;grid-template-columns:repeat(4,1fr);margin-top:32px;border-top:1px solid rgba(245,244,238,.15)}
+.params div{padding:18px 4px 0}
+.params b{display:block;font:400 32px/1 var(--disp);margin-bottom:6px}
+.params span{font:500 11px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--sage)}
+.timer{position:relative;width:min(400px,100%);aspect-ratio:1;margin:0 auto}
+.timer svg.ring{width:100%;height:100%;transform:rotate(-90deg)}
+.timer .tr{fill:none;stroke:rgba(245,244,238,.1);stroke-width:6}
+.timer .pr{fill:none;stroke:var(--amber2);stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset .25s linear}
+.liquor{position:absolute;inset:16%;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 40%,#2a3530,#1a221e)}
+.liquor .fill{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--tc,#b07a35);opacity:.85;transition:height .4s linear,background .6s}
+.liquor .fill::before{content:"";position:absolute;left:-50%;top:-10px;width:200%;height:20px;background:radial-gradient(10px 10px at 10px 10px,var(--tc,#b07a35) 98%,transparent) 0 0/40px 20px repeat-x;animation:wave 3s linear infinite}
+@keyframes wave{to{transform:translateX(40px)}}
+.readout{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:2}
+.readout .time{font:400 clamp(58px,9vw,84px)/1 var(--disp);font-variant-numeric:tabular-nums;text-shadow:0 2px 20px rgba(0,0,0,.35)}
+.readout .st{font:500 11px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--sage);margin-top:10px}
+.steam{position:absolute;left:50%;top:-4%;width:80px;height:70px;transform:translateX(-50%);opacity:0;transition:opacity .8s}
+.timer.running .steam{opacity:1}
+.steam path{fill:none;stroke:rgba(245,244,238,.35);stroke-width:2;stroke-linecap:round;stroke-dasharray:60;animation:steam 2.4s linear infinite}
+.steam path:nth-child(2){animation-delay:.8s}.steam path:nth-child(3){animation-delay:1.6s}
+@keyframes steam{from{stroke-dashoffset:60;opacity:0}40%{opacity:1}to{stroke-dashoffset:-60;opacity:0}}
+.controls{display:flex;gap:10px;justify-content:center;margin-top:26px;flex-wrap:wrap}
+.controls .btn-line{color:var(--cream)}.controls .btn-line:hover{background:var(--cream);color:var(--deep);border-color:var(--cream)}
+.infuse{text-align:center;margin-top:16px;font:italic 15px var(--serif);color:rgba(245,244,238,.6);min-height:24px}
+.timer.done .pr{stroke:var(--sage)}
+
+/* story */
+.story{background:var(--mist);padding:130px 0}
+.story blockquote{font:400 clamp(30px,4.4vw,56px)/1.18 var(--disp);max-width:20ch}
+.story blockquote i{font-family:var(--serif);color:var(--leaf)}
+.story .cols{display:grid;grid-template-columns:1.3fr 1fr;gap:60px;align-items:end}
+.story cite{display:block;margin-top:28px;font:normal 600 11px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.story p{font:400 17px/1.7 var(--serif);color:var(--ink2)}
+.story p+p{margin-top:16px}
+
+/* subscribe */
+.sub-grid{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:start}
+.plans{display:grid;gap:12px;margin-top:34px}
+.plan{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;padding:20px 22px;border:1px solid var(--line);cursor:pointer;transition:.3s var(--ease);background:var(--cream)}
+.plan:hover{border-color:var(--ink2)}
+.plan input{appearance:none;width:20px;height:20px;border:1px solid var(--ink2);border-radius:50%;display:grid;place-items:center}
+.plan input:checked::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--deep)}
+.plan:has(input:checked){border-color:var(--deep);box-shadow:inset 0 0 0 1px var(--deep)}
+.plan b{font:400 21px var(--disp);display:block}
+.plan span{font-size:14px;color:var(--mute)}
+.plan .pp{font:400 22px var(--disp);text-align:right}
+.plan .pp small{display:block;font:400 12px var(--sans);color:var(--mute)}
+form{display:grid;gap:18px;background:var(--cream);padding:38px;box-shadow:0 30px 60px -40px rgba(27,36,32,.35)}
+.f{display:grid;gap:6px}
+.f label{font:600 11px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--ink2)}
+.f input,.f select{height:52px;border:0;border-bottom:1px solid var(--ink2);background:transparent;padding:0 2px;font:400 18px var(--serif);border-radius:0;transition:border-color .3s}
+.f select{appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%234b574f' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 4px center}
+.f input:focus,.f select:focus{outline:none;border-color:var(--amber);border-bottom-width:2px}
+.f .msg{display:none;font-size:13px;color:var(--err)}
+.f.err input,.f.err select{border-color:var(--err)}
+.f.err .msg{display:block}
+.radios{display:flex;gap:8px;flex-wrap:wrap}
+.radios label{font:500 14px var(--sans);letter-spacing:0;text-transform:none;color:var(--ink2);border:1px solid var(--line);padding:9px 14px;border-radius:999px;cursor:pointer;transition:.25s}
+.radios input{position:absolute;opacity:0;pointer-events:none}
+.radios label:has(input:checked){background:var(--deep);color:var(--cream);border-color:var(--deep)}
+.radios label:has(input:focus-visible){outline:2px solid var(--amber);outline-offset:2px}
+.summary{font:italic 15px var(--serif);color:var(--mute)}
+.ok{display:none;background:var(--deep);color:var(--cream);padding:46px 40px;text-align:center}
+.ok.show{display:block;animation:rise .8s var(--ease)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.ok svg{width:64px;height:64px;margin-bottom:16px}
+.ok h3{font-size:36px;margin-bottom:10px}
+.ok p{font:400 16px/1.6 var(--serif);color:rgba(245,244,238,.75)}
+.ok .btn{margin-top:24px}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(21,28,25,.45);z-index:60;opacity:0;pointer-events:none;transition:opacity .4s}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--cream);z-index:61;transform:translateX(100%);transition:transform .5s var(--ease);display:flex;flex-direction:column}
+.cart-open .scrim{opacity:1;pointer-events:auto}.cart-open .drawer{transform:none}
+.drawer header{display:flex;justify-content:space-between;align-items:center;padding:24px 26px;border-bottom:1px solid var(--line)}
+.drawer h3{font-size:28px}
+.x{width:40px;height:40px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center}
+.x:hover{border-color:var(--ink)}
+.items{flex:1;overflow:auto;padding:10px 26px}
+.item{display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.item i{width:44px;height:44px;border-radius:50%;display:block}
+.item b{font:400 18px var(--disp);display:block}
+.item small{color:var(--mute);font-size:13px}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:28px;height:28px;border:1px solid var(--line);border-radius:50%;font-size:15px;line-height:1}
+.qty button:hover{border-color:var(--ink)}
+.drawer .empty-c{text-align:center;padding:60px 10px;font:italic 17px var(--serif);color:var(--mute)}
+.drawer footer{padding:22px 26px 28px;border-top:1px solid var(--line)}
+.tot{display:flex;justify-content:space-between;font:400 22px var(--disp);margin-bottom:16px}
+.drawer footer .btn{width:100%}
+.drawer .note{font-size:12.5px;color:var(--mute);margin-top:10px;text-align:center;min-height:18px}
+
+/* footer */
+footer{background:var(--night);color:rgba(245,244,238,.7);padding:70px 0 30px}
+.ft{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px}
+footer .brand{color:var(--cream);font-size:30px}
+footer p{font:italic 15px var(--serif);margin-top:12px;max-width:34ch}
+footer h4{font:600 11px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--sage);margin-bottom:14px}
+footer ul{list-style:none;display:grid;gap:8px;font-size:15px}
+footer ul a:hover{color:var(--cream)}
+.fb{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:56px;padding-top:22px;border-top:1px solid rgba(245,244,238,.1);font-size:12px;letter-spacing:.06em}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,24px);opacity:0;background:var(--deep);color:var(--cream);padding:14px 22px;font:500 14px var(--sans);z-index:70;transition:.45s var(--ease);pointer-events:none;max-width:calc(100% - 40px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.rv{opacity:0;transform:translateY(24px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+.rv.in{opacity:1;transform:none}
+
+/* mobile sheet */
+.sheet{position:fixed;inset:0;z-index:55;background:var(--deep);color:var(--cream);display:flex;flex-direction:column;justify-content:center;padding:40px;gap:10px;opacity:0;pointer-events:none;transition:opacity .4s}
+.sheet a{font:400 44px/1.2 var(--disp)}
+.sheet .x{position:absolute;top:18px;right:20px;border-color:rgba(245,244,238,.3);color:var(--cream)}
+.menu-open .sheet{opacity:1;pointer-events:auto}
+
+@media (max-width:980px){
+  .nav .l{display:none}.menu-btn{display:inline-grid}
+  .nav .wrap{grid-template-columns:auto 1fr auto}.brand{grid-column:1;font-size:20px}
+  .nav .r{grid-column:3}
+  .grid{grid-template-columns:1fr 1fr}
+  .est-row{grid-template-columns:1fr 1fr}.est-row>div:first-child{grid-column:1/-1;padding:0 0 26px;border-right:0}
+  .est-row>div:nth-child(3){border-right:0}
+  .est-row>div:nth-child(4){grid-column:1/-1;border-top:1px solid var(--line)}
+  .brew-grid,.sub-grid,.story .cols{grid-template-columns:1fr;gap:44px}
+  .ft{grid-template-columns:1fr 1fr}.ft>div:first-child{grid-column:1/-1}
+}
+@media (max-width:600px){
+  section{padding:84px 0}
+  .grid{grid-template-columns:1fr}
+  .est-row>div{padding:22px 14px 6px 0}
+  .est-row>div:nth-child(3){padding-left:14px}
+  .bag span{display:none}
+  .params b{font-size:26px}
+  form{padding:26px 22px}
+  .hero-foot{font-size:10px;letter-spacing:.14em}
+  .plan{grid-template-columns:auto 1fr;}.plan .pp{grid-column:2;text-align:left}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <nav class="l" aria-label="Primary"><a href="#collection">Teas</a><a href="#brew">Brew guide</a><a href="#story">Estates</a><a href="#subscribe">Subscribe</a></nav>
+    <a href="#top" class="brand" aria-label="Monsoon Tea Co. home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6 8 5 15 12 22C19 15 18 8 12 2Z" fill="currentColor" opacity=".85"/><path d="M12 6V20" stroke="var(--deep)" stroke-width="1"/></svg>Monsoon Tea Co.</a>
+    <div class="r">
+      <button class="bag" id="bagBtn" aria-label="Open your tin"><span>Your tin</span><b id="bagN">0</b></button>
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 5h12M2 11h12"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="sheet" id="sheet" role="dialog" aria-label="Menu">
+  <button class="x" id="sheetX" aria-label="Close menu">✕</button>
+  <a href="#collection">Teas</a><a href="#brew">Brew guide</a><a href="#story">Estates</a><a href="#subscribe">Subscribe</a>
+</div>
+
+<main id="top">
+<section class="hero" aria-label="Introduction">
+  <div class="layer" data-d=".08" style="bottom:34%"><svg viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true"><path d="M0 200 C120 120 220 90 330 130 S520 40 660 90 S900 20 1040 80 S1280 60 1440 110 V260 H0Z" fill="#6f7f76" opacity=".55"/></svg></div>
+  <div class="mistband" style="bottom:38%"></div>
+  <div class="layer" data-d=".16" style="bottom:22%"><svg viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true"><path d="M0 170 C160 90 260 140 400 100 S640 160 780 90 S1040 40 1180 120 S1360 90 1440 100 V260 H0Z" fill="#56675e" opacity=".8"/></svg></div>
+  <div class="mistband" style="bottom:22%;animation-duration:30s;animation-direction:alternate-reverse"></div>
+  <div class="layer" data-d=".26" style="bottom:8%"><svg viewBox="0 0 1440 280" preserveAspectRatio="none" aria-hidden="true"><path d="M0 150 C200 60 330 160 520 110 S820 30 980 120 S1250 70 1440 140 V280 H0Z" fill="#3c4a43"/>
+    <g fill="#33413a" opacity=".9"><path d="M80 200 q40 -14 80 0 q40 -14 80 0 q40 -14 80 0 q40 -14 80 0 q40-14 80 0 q40 -14 80 0 q40 -14 80 0 q40 -14 80 0 q40 -14 80 0 q40-14 80 0 q40 -14 80 0 q40-14 80 0 q40 -14 80 0 q40 -14 80 0 q40-14 80 0 q40-14 80 0V280H80Z"/></g></svg></div>
+  <div class="layer" data-d=".4" style="bottom:-2%"><svg viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true"><path d="M0 110 C240 40 420 130 640 80 S1100 30 1440 100 V220 H0Z" fill="#232e29"/>
+    <g stroke="#2e3b34" stroke-width="10" fill="none" stroke-linecap="round" opacity=".9"><path d="M-20 150 Q360 100 720 140 T1460 130"/><path d="M-20 180 Q360 130 720 170 T1460 160"/><path d="M-20 210 Q360 160 720 200 T1460 190"/></g></svg></div>
+  <canvas id="rain" aria-hidden="true"></canvas>
+  <div class="hero-copy wrap">
+    <p class="eyebrow" style="color:var(--mist)">Monsoon flush · 2026 harvest</p>
+    <h1>Picked in the rain.<br><i>Steeped by you.</i></h1>
+    <p>Single-estate teas from Assam, Darjeeling and the Nilgiris — hand-plucked through the wettest months, when the leaf grows slow and sweet.</p>
+    <div class="ctas"><a href="#collection" class="btn btn-light">Explore the teas</a><a href="#brew" class="btn btn-line">Brew guide</a></div>
+  </div>
+  <div class="hero-foot wrap"><span>Est. 2019 · Kolkata</span><button class="sound" id="soundBtn" aria-pressed="false"><i aria-hidden="true"><span></span><span></span><span></span></i>Rain sound</button></div>
+</section>
+
+<section class="estates" id="story-intro">
+  <div class="wrap">
+    <div class="est-row rv">
+      <div><span class="eyebrow">Three gardens</span><p class="intro-q" style="margin-top:14px">We buy from three estates, one season at a time, and print the garden on every tin.</p></div>
+      <div><span class="eyebrow">I</span><h3>Assam</h3><span class="alt">Brahmaputra valley · 80 m</span><p>Malty, brisk, built for milk. Clonal bushes on river silt.</p></div>
+      <div><span class="eyebrow">II</span><h3>Darjeeling</h3><span class="alt">Kurseong ridge · 1,800 m</span><p>Muscatel, floral, thin-air slow. The champagne of Indian tea.</p></div>
+      <div><span class="eyebrow">III</span><h3>Nilgiri</h3><span class="alt">Blue Mountains · 2,000 m</span><p>Bright, fragrant, clean. Frost-kissed winter and monsoon plucks.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="collection">
+  <div class="wrap">
+    <div class="coll-head">
+      <div class="rv"><span class="eyebrow">The collection</span><h2>This season's <i>leaf</i></h2><p class="lede">Nine teas, each from one garden and one flush. Filter by region, add a tin, or jump straight to how to brew it.</p></div>
+      <div class="chips" role="group" aria-label="Filter by region" id="chips"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="empty">Nothing here this season.</p>
+  </div>
+</section>
+
+<section class="brew" id="brew">
+  <div class="wrap">
+    <div class="rv"><span class="eyebrow">Brew guide</span><h2>Steep it <i>right</i></h2><p class="lede">Choose a tea. We'll set the water, the leaf and the time — then the timer chimes when your cup is ready.</p></div>
+    <div class="brew-grid">
+      <div class="rv">
+        <div class="picker" id="picker" role="group" aria-label="Choose a tea to brew"></div>
+        <div class="params" aria-live="polite">
+          <div><b id="pT">90°</b><span>Water</span></div>
+          <div><b id="pG">2.5g</b><span>Leaf</span></div>
+          <div><b id="pM">3:00</b><span>Steep</span></div>
+          <div><b id="pV">200ml</b><span>Cup</span></div>
+        </div>
+      </div>
+      <div class="rv">
+        <div class="timer" id="timer">
+          <svg class="steam" viewBox="0 0 80 70" aria-hidden="true"><path d="M20 68 C10 50 30 40 20 20"/><path d="M40 68 C30 48 50 38 40 10"/><path d="M60 68 C50 50 70 40 60 20"/></svg>
+          <svg class="ring" viewBox="0 0 200 200" aria-hidden="true"><circle class="tr" cx="100" cy="100" r="94"/><circle class="pr" id="prog" cx="100" cy="100" r="94"/></svg>
+          <div class="liquor"><div class="fill" id="fill"></div></div>
+          <div class="readout"><div class="time" id="time" role="timer" aria-live="off">3:00</div><div class="st" id="st">Ready when you are</div></div>
+        </div>
+        <div class="controls">
+          <button class="btn btn-light" id="brewStart">Start steeping</button>
+          <button class="btn btn-line" id="brewReset">Reset</button>
+        </div>
+        <p class="infuse" id="infuse"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="story" id="story">
+  <div class="wrap cols">
+    <div class="rv"><span class="eyebrow">From the gardens</span><blockquote style="margin-top:20px">“The rain does half the work. We just have to be <i>there</i> when the bud opens.”<cite>— Rupa Gurung, head plucker, Kurseong</cite></blockquote></div>
+    <div class="rv"><p>Most estates rest through the monsoon. Ours don't. Second and monsoon flushes are slower, rounder, and wildly underrated — so we pay pluckers a 30% premium to keep picking through the rain.</p><p>Every tin carries the garden, the flush and the pluck date. No blends, no flavourings, no warehouse in between.</p></div>
+  </div>
+</section>
+
+<section id="subscribe">
+  <div class="wrap sub-grid">
+    <div class="rv">
+      <span class="eyebrow">The Monsoon Tin</span>
+      <h2>A new garden, <i>every month</i></h2>
+      <p class="lede">Two or four freshly-packed teas at your door each month, with tasting cards and brew notes. Skip or pause any time.</p>
+      <div class="plans" role="radiogroup" aria-label="Choose a plan">
+        <label class="plan"><input type="radio" name="plan" value="Duet" data-p="649" checked><div><b>The Duet</b><span>2 × 50g teas · ~50 cups</span></div><div class="pp">₹649<small>per month</small></div></label>
+        <label class="plan"><input type="radio" name="plan" value="Estate Explorer" data-p="1199"><div><b>Estate Explorer</b><span>4 × 50g · one from each garden + a rare lot</span></div><div class="pp">₹1,199<small>per month</small></div></label>
+      </div>
+    </div>
+    <div class="rv">
+      <form id="subForm" novalidate>
+        <div class="f"><label for="sn">Your name</label><input id="sn" autocomplete="name" placeholder="Ananya Sen"><span class="msg">Please tell us your name.</span></div>
+        <div class="f"><label for="se">Email</label><input id="se" type="email" autocomplete="email" placeholder="you@example.com"><span class="msg">That email doesn't look right.</span></div>
+        <div class="f"><label for="sp">PIN code</label><input id="sp" inputmode="numeric" maxlength="6" autocomplete="postal-code" placeholder="560001"><span class="msg">Enter a 6-digit Indian PIN code.</span></div>
+        <div class="f"><label>Leaning towards</label><div class="radios"><label><input type="radio" name="lean" value="Bold & malty" checked>Bold &amp; malty</label><label><input type="radio" name="lean" value="Light & floral">Light &amp; floral</label><label><input type="radio" name="lean" value="Surprise me">Surprise me</label></div></div>
+        <p class="summary" id="summary"></p>
+        <button class="btn btn-dark" type="submit">Start my subscription</button>
+      </form>
+      <div class="ok" id="ok" role="status">
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 6C18 20 14 38 32 58C50 38 46 20 32 6Z" stroke="#a9b8a2" stroke-width="1.5"/><path d="M24 34l6 6 11-13" stroke="#d39c55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3>Welcome to the monsoon.</h3>
+        <p id="okMsg">Your first tin ships on the 1st.</p>
+        <button class="btn btn-line" id="okAgain" style="color:var(--cream)">Edit subscription</button>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="ft">
+      <div><a href="#top" class="brand">Monsoon Tea Co.</a><p>Single-estate Indian tea, picked through the rain and packed within a fortnight.</p></div>
+      <div><h4>Shop</h4><ul><li><a href="#collection">All teas</a></li><li><a href="#subscribe">Subscription</a></li><li><a href="#" data-open-cart>Your tin</a></li></ul></div>
+      <div><h4>Learn</h4><ul><li><a href="#brew">Brew guide</a></li><li><a href="#story">Our estates</a></li><li><a href="mailto:hello@monsoontea.example">hello@monsoontea.example</a></li></ul></div>
+    </div>
+    <div class="fb"><span>© 2026 Monsoon Tea Co. · Concept build · 100 Builds Dare</span><span>Build 006 / 100</span></div>
+  </div>
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Your tin" aria-hidden="true">
+  <header><h3>Your tin</h3><button class="x" id="cartX" aria-label="Close">✕</button></header>
+  <div class="items" id="items"></div>
+  <footer><div class="tot"><span>Total</span><span id="tot">₹0</span></div><button class="btn btn-dark" id="checkout">Place order</button><p class="note" id="cnote">Free shipping over ₹999</p></footer>
+</aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const S={get(k,d){try{return JSON.parse(localStorage.getItem('mt:'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('mt:'+k,JSON.stringify(v))}catch(e){}}};
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2600)};
+
+/* data */
+const TEAS=[
+ {id:'halmari',n:'Halmari Gold',e:'Halmari Estate',r:'Assam',notes:['Malt','Honey','Cocoa'],p:540,c:'#9a5a22',leaf:'#6b4a2a',T:95,g:3,s:240,ml:200,inf:1},
+ {id:'mangalam',n:'Mangalam Second Flush',e:'Mangalam Estate',r:'Assam',notes:['Brisk','Raisin','Toast'],p:420,c:'#8a4a1c',leaf:'#4d3a26',T:95,g:2.5,s:210,ml:200,inf:1},
+ {id:'monsoon-cut',n:'Monsoon CTC',e:'Dikom Estate',r:'Assam',notes:['Bold','Brown sugar','Spice-ready'],p:290,c:'#7a3a16',leaf:'#3d2c1e',T:100,g:2,s:180,ml:200,inf:1},
+ {id:'castleton',n:'Castleton Muscatel',e:'Castleton Estate',r:'Darjeeling',notes:['Muscatel','Grape skin','Almond'],p:880,c:'#b8823e',leaf:'#6f6a3e',T:88,g:2.5,s:180,ml:200,inf:2},
+ {id:'giddapahar',n:'Giddapahar Monsoon',e:'Giddapahar Estate',r:'Darjeeling',notes:['Stone fruit','Woody','Rain'],p:690,c:'#a46b2c',leaf:'#5e5838',T:90,g:2.5,s:210,ml:200,inf:2},
+ {id:'singbulli',n:'Singbulli White',e:'Singbulli Estate',r:'Darjeeling',notes:['Melon','Silver needle','Hay'],p:960,c:'#d9b977',leaf:'#a7a684',T:80,g:3,s:240,ml:200,inf:3},
+ {id:'glendale',n:'Glendale Twilight',e:'Glendale Estate',r:'Nilgiri',notes:['Citrus','Eucalyptus','Bright'],p:460,c:'#b06a2a',leaf:'#4f5a44',T:92,g:2.5,s:180,ml:200,inf:2},
+ {id:'kairbetta',n:'Kairbetta Frost Oolong',e:'Kairbetta Estate',r:'Nilgiri',notes:['Orchid','Butter','Cool mint'],p:780,c:'#c99a4e',leaf:'#56664a',T:85,g:3,s:150,ml:200,inf:4},
+ {id:'korakundah',n:'Korakundah Green',e:'Korakundah Estate',r:'Nilgiri',notes:['Sweet pea','Grassy','Umami'],p:520,c:'#a7a85a',leaf:'#5f7a4a',T:78,g:2.5,s:120,ml:200,inf:3},
+];
+const byId=Object.fromEntries(TEAS.map(t=>[t.id,t]));
+const mmss=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
+
+/* nav */
+const nav=$('#nav'),hero=$('.hero');
+const onScroll=()=>{nav.classList.toggle('solid',scrollY>hero.offsetHeight-80)};addEventListener('scroll',onScroll,{passive:true});onScroll();
+$('#menuBtn').onclick=()=>document.body.classList.add('menu-open');
+const closeMenu=()=>document.body.classList.remove('menu-open');
+$('#sheetX').onclick=closeMenu;$$('#sheet a').forEach(a=>a.addEventListener('click',closeMenu));
+
+/* parallax */
+const layers=$$('.hero .layer');let ticking=false;
+addEventListener('scroll',()=>{if(RM||ticking)return;ticking=true;requestAnimationFrame(()=>{const y=scrollY;if(y<innerHeight*1.2)layers.forEach(l=>l.style.transform=`translate3d(0,${y*+l.dataset.d}px,0)`);$('.hero-copy').style.opacity=Math.max(0,1-y/(innerHeight*.6));ticking=false})},{passive:true});
+
+/* rain canvas */
+const cv=$('#rain'),cx=cv.getContext('2d');let W,H,drops=[],splash=[],run=true,raf;const DPR=Math.min(devicePixelRatio||1,1.5);
+function size(){W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);const n=Math.min(170,Math.round(W/7));drops=Array.from({length:n},()=>mk(true))}
+function mk(r){const z=Math.random();return{x:Math.random()*(W+200)-100,y:r?Math.random()*H:-20-Math.random()*100,z,l:8+z*16,v:7+z*10}}
+function frame(){cx.clearRect(0,0,W,H);cx.lineCap='round';
+  for(const d of drops){d.y+=d.v;d.x-=d.v*.18;if(d.y>H*(.86+d.z*.14)){if(d.z>.6&&splash.length<40)splash.push({x:d.x,y:d.y,r:1,a:.5});Object.assign(d,mk(false))}
+    cx.strokeStyle=`rgba(225,232,224,${.12+d.z*.3})`;cx.lineWidth=.6+d.z*.8;cx.beginPath();cx.moveTo(d.x,d.y);cx.lineTo(d.x+d.l*.18,d.y-d.l);cx.stroke()}
+  for(let i=splash.length-1;i>=0;i--){const s=splash[i];s.r+=.6;s.a-=.03;if(s.a<=0){splash.splice(i,1);continue}cx.strokeStyle=`rgba(225,232,224,${s.a})`;cx.lineWidth=.6;cx.beginPath();cx.ellipse(s.x,s.y,s.r*2,s.r*.6,0,0,6.283);cx.stroke()}
+}
+function loop(){frame();if(run)raf=requestAnimationFrame(loop)}
+size();addEventListener('resize',size);
+if(RM){frame()}else{new IntersectionObserver(([e])=>{run=e.isIntersecting&&!document.hidden;cancelAnimationFrame(raf);if(run)raf=requestAnimationFrame(loop)}).observe(hero);
+  document.addEventListener('visibilitychange',()=>{run=!document.hidden;cancelAnimationFrame(raf);if(run)raf=requestAnimationFrame(loop)})}
+
+/* audio */
+let AC=null;const ac=()=>{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C()}if(AC.state==='suspended')AC.resume();return AC};
+let rainNode=null;
+$('#soundBtn').onclick=e=>{const b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true';const a=ac();if(!a){toast('Audio not supported here');return}
+  if(on){const len=a.sampleRate*2,buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);let last=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+.04*w)/1.04;d[i]=last*3.2+w*.04}
+    const src=a.createBufferSource();src.buffer=buf;src.loop=true;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=1400;const g=a.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(.35,a.currentTime+1.2);src.connect(f).connect(g).connect(a.destination);src.start();rainNode={src,g}}
+  else if(rainNode){rainNode.g.gain.linearRampToValueAtTime(0,a.currentTime+.6);const s=rainNode.src;setTimeout(()=>s.stop(),700);rainNode=null}
+  b.setAttribute('aria-pressed',on)};
+function chime(){const a=ac();if(!a)return;const t=a.currentTime;[[1046.5,0],[1318.5,.18],[1568,.36]].forEach(([f,d])=>{const o=a.createOscillator(),o2=a.createOscillator(),g=a.createGain();o.type='sine';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2.76;const g2=a.createGain();g2.gain.value=.12;o2.connect(g2).connect(g);o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.22,t+d+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d+2.2);o.start(t+d);o2.start(t+d);o.stop(t+d+2.3);o2.stop(t+d+2.3)})}
+
+/* collection */
+const art=(t,i)=>`<svg viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="cup${i}" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="${t.c}" stop-opacity=".95"/><stop offset=".75" stop-color="${t.c}"/><stop offset="1" stop-color="#2a1a0c" stop-opacity=".6"/></radialGradient><linearGradient id="bg${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${t.r==='Assam'?'#cfc7b8':t.r==='Darjeeling'?'#cdd3c6':'#c3cdc8'}"/><stop offset="1" stop-color="${t.r==='Assam'?'#b8ad99':t.r==='Darjeeling'?'#b3bcab':'#a8b6b0'}"/></linearGradient></defs>
+<rect width="400" height="320" fill="url(#bg${i})"/>
+<g fill="${t.leaf}" opacity=".75">${[0,1,2,3,4,5].map(k=>{const x=40+((k*97+i*41)%320),y=30+((k*61+i*29)%260),r=(k*53+i*37)%180;return `<path transform="translate(${x} ${y}) rotate(${r})" d="M0 -18 C12 -8 12 8 0 18 C-12 8 -12 -8 0 -18Z"/>`}).join('')}</g>
+<ellipse cx="208" cy="214" rx="120" ry="26" fill="#000" opacity=".12"/>
+<circle cx="200" cy="160" r="96" fill="#f3f1ea"/><circle cx="200" cy="160" r="96" fill="none" stroke="#000" stroke-opacity=".06" stroke-width="2"/>
+<circle cx="200" cy="160" r="76" fill="url(#cup${i})"/>
+<ellipse cx="178" cy="136" rx="30" ry="12" fill="#fff" opacity=".18" transform="rotate(-25 178 136)"/>
+<path d="M296 150 q34 0 34 22 t-34 22" fill="none" stroke="#f3f1ea" stroke-width="12"/></svg>`;
+const REG=['All','Assam','Darjeeling','Nilgiri'];let filter=S.get('filter','All');
+$('#chips').innerHTML=REG.map(r=>`<button class="chip" data-r="${r}" aria-pressed="${r===filter}">${r}<small>${r==='All'?TEAS.length:TEAS.filter(t=>t.r===r).length}</small></button>`).join('');
+$('#grid').innerHTML=TEAS.map((t,i)=>`<article class="tea rv" data-r="${t.r}"><div class="art">${art(t,i)}<span class="region">${t.r}</span></div><div class="body"><h3>${t.n}</h3><span class="estate">${t.e}</span><div class="notes">${t.notes.map(n=>`<span>${n}</span>`).join('')}</div><div class="foot"><span class="price">${inr(t.p)} <small>/ 50g</small></span><button class="brewlink" data-brew="${t.id}">Brew</button><button class="add" data-add="${t.id}">Add</button></div></div></article>`).join('');
+function applyFilter(){$$('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.r===filter));let n=0;$$('.tea').forEach(el=>{const show=filter==='All'||el.dataset.r===filter;el.classList.toggle('hide',!show);if(show){n++;el.classList.add('in')}});$('#empty').style.display=n?'none':'block';S.set('filter',filter)}
+$('#chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;filter=c.dataset.r;applyFilter()});
+
+/* cart */
+let cart=S.get('cart',{});
+const count=()=>Object.values(cart).reduce((a,b)=>a+b,0);
+function renderCart(){const ids=Object.keys(cart).filter(k=>cart[k]>0&&byId[k]);const n=count();const b=$('#bagN');b.textContent=n;b.classList.add('bump');setTimeout(()=>b.classList.remove('bump'),250);
+  $('#items').innerHTML=ids.length?ids.map(id=>{const t=byId[id];return `<div class="item"><i style="background:radial-gradient(circle at 40% 35%,${t.c},#3a2410)"></i><div><b>${t.n}</b><small>${t.r} · ${inr(t.p)} / 50g</small></div><div class="qty"><button data-q="-1" data-id="${id}" aria-label="Remove one ${t.n}">−</button><span>${cart[id]}</span><button data-q="1" data-id="${id}" aria-label="Add one ${t.n}">+</button></div></div>`}).join(''):'<p class="empty-c">Your tin is empty. Add a tea to begin.</p>';
+  const tot=ids.reduce((a,id)=>a+byId[id].p*cart[id],0);$('#tot').textContent=inr(tot);$('#checkout').disabled=!ids.length;$('#checkout').style.opacity=ids.length?1:.4;
+  $('#cnote').textContent=tot>=999?'✓ Free shipping unlocked':`Add ${inr(999-tot)} more for free shipping`;S.set('cart',cart)}
+const openCart=()=>{document.body.classList.add('cart-open');$('#drawer').setAttribute('aria-hidden','false');setTimeout(()=>$('#cartX').focus(),100)};
+const closeCart=()=>{document.body.classList.remove('cart-open');$('#drawer').setAttribute('aria-hidden','true')};
+$('#bagBtn').onclick=openCart;$$('[data-open-cart]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();openCart()}));
+$('#cartX').onclick=closeCart;$('#scrim').onclick=closeCart;addEventListener('keydown',e=>{if(e.key==='Escape'){closeCart();closeMenu()}});
+$('#items').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;cart[b.dataset.id]=Math.max(0,(cart[b.dataset.id]||0)+ +b.dataset.q);if(!cart[b.dataset.id])delete cart[b.dataset.id];renderCart()});
+$('#grid').addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(a){const id=a.dataset.add;cart[id]=(cart[id]||0)+1;renderCart();a.textContent='Added ✓';a.classList.add('added');setTimeout(()=>{a.textContent='Add';a.classList.remove('added')},1400);toast(`${byId[id].n} added to your tin`);return}
+  const br=e.target.closest('[data-brew]');if(br){selectTea(br.dataset.brew);$('#brew').scrollIntoView({behavior:RM?'auto':'smooth'})}});
+$('#checkout').onclick=()=>{if(!count())return;const ref='MT-'+Date.now().toString(36).slice(-5).toUpperCase();const orders=S.get('orders',[]);orders.push({ref,cart,at:Date.now()});S.set('orders',orders);cart={};renderCart();$('#items').innerHTML=`<p class="empty-c">Order ${ref} reserved. We'll email when your tin is packed — usually within 48 hours.</p>`;$('#cnote').textContent='Thank you for drinking slowly.';toast('Order reserved')};
+
+/* brew */
+let cur=S.get('brewTea','castleton'),total=0,left=0,running=false,t0=0,iv=null,inf=1;
+const C=2*Math.PI*94,prog=$('#prog');prog.style.strokeDasharray=C;
+$('#picker').innerHTML=TEAS.map(t=>`<button class="pick" data-t="${t.id}" aria-pressed="false"><b>${t.n}</b><span>${t.r}</span></button>`).join('');
+$('#picker').addEventListener('click',e=>{const p=e.target.closest('.pick');if(p)selectTea(p.dataset.t)});
+function selectTea(id){if(!byId[id])id='castleton';cur=id;S.set('brewTea',id);const t=byId[id];stop();inf=1;
+  $$('.pick').forEach(p=>p.setAttribute('aria-pressed',p.dataset.t===id));
+  $('#pT').textContent=t.T+'°';$('#pG').textContent=t.g+'g';$('#pM').textContent=mmss(t.s);$('#pV').textContent=t.ml+'ml';
+  $('#timer').style.setProperty('--tc',t.c);reset()}
+function draw(){const p=total?1-left/total:0;prog.style.strokeDashoffset=C*(1-p);$('#fill').style.height=(p*100)+'%';$('#fill').style.visibility=p>.04?'visible':'hidden';$('#time').textContent=mmss(Math.ceil(left))}
+function reset(){stop();const t=byId[cur];total=t.s+(inf-1)*Math.round(t.s*.25);left=total;$('#timer').classList.remove('done','running');$('#st').textContent=inf>1?`Infusion ${inf} · a little longer`:`${t.T}°C water · ${t.g}g leaf`;$('#brewStart').textContent='Start steeping';$('#infuse').textContent=t.inf>1?`This leaf gives ${t.inf} good infusions.`:'Best as a single, strong cup.';draw()}
+function stop(){clearInterval(iv);iv=null;running=false;$('#timer').classList.remove('running')}
+function tick(){left=Math.max(0,total-(performance.now()-t0)/1000);draw();if(left<=0){stop();$('#timer').classList.add('done');$('#st').textContent='Your cup is ready';$('#brewStart').textContent=inf<byId[cur].inf?'Next infusion':'Brew again';chime();toast(`${byId[cur].n} is ready — remove the leaf`);document.title='☕ Ready · Monsoon Tea Co.';setTimeout(()=>document.title=TITLE,6000)}}
+const TITLE=document.title;
+$('#brewStart').onclick=()=>{ac();const t=byId[cur];
+  if($('#timer').classList.contains('done')){if(inf<t.inf)inf++;else inf=1;reset()}
+  if(running){stop();$('#brewStart').textContent='Resume';$('#st').textContent='Paused';return}
+  running=true;t0=performance.now()-(total-left)*1000;$('#timer').classList.add('running');$('#st').textContent=`Steeping · ${t.n}`;$('#brewStart').textContent='Pause';iv=setInterval(tick,250);tick()};
+$('#brewReset').onclick=()=>{inf=1;reset()};
+selectTea(cur);
+
+/* subscribe */
+const form=$('#subForm');
+const plan=()=>$('input[name=plan]:checked');
+const sum=()=>{const p=plan();$('#summary').textContent=`${p.value} · ${inr(+p.dataset.p)} a month · first tin ships on the 1st · free shipping`};
+$$('input[name=plan]').forEach(r=>r.addEventListener('change',()=>{sum();S.set('plan',r.value)}));
+const sp=S.get('plan',null);if(sp){const r=$(`input[name=plan][value="${sp}"]`);if(r)r.checked=true}sum();
+const R={sn:v=>v.trim().length>1,se:v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()),sp:v=>/^[1-9]\d{5}$/.test(v.trim())};
+Object.keys(R).forEach(id=>$('#'+id).addEventListener('input',e=>{if(R[id](e.target.value))e.target.parentElement.classList.remove('err')}));
+$('#sp').addEventListener('input',e=>e.target.value=e.target.value.replace(/\D/g,'').slice(0,6));
+form.addEventListener('submit',e=>{e.preventDefault();let first=null;for(const id in R){const el=$('#'+id),ok=R[id](el.value);el.parentElement.classList.toggle('err',!ok);if(!ok&&!first)first=el}
+  if(first){first.focus();return}
+  const d={name:$('#sn').value.trim(),email:$('#se').value.trim(),pin:$('#sp').value,lean:$('input[name=lean]:checked').value,plan:plan().value,at:Date.now()};S.set('subscription',d);
+  const next=new Date();next.setMonth(next.getMonth()+1,1);
+  $('#okMsg').textContent=`${d.name.split(' ')[0]}, your ${d.plan} (${d.lean.toLowerCase()}) ships ${next.toLocaleDateString('en-IN',{day:'numeric',month:'long'})} to PIN ${d.pin}. A confirmation is on its way to ${d.email}.`;
+  form.style.display='none';$('#ok').classList.add('show')});
+$('#okAgain').onclick=()=>{const d=S.get('subscription',{});$('#sn').value=d.name||'';$('#se').value=d.email||'';$('#sp').value=d.pin||'';$('#ok').classList.remove('show');form.style.display='';$('#sn').focus()};
+
+/* reveal */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.1});
+$$('.rv').forEach(el=>io.observe(el));
+applyFilter();renderCart();
+})();
+</script>
+</body>
+</html>

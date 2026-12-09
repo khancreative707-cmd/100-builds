@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Helix — DNA Double Helix Explorer · Build 026</title>
+<meta name="description" content="Type a DNA sequence and watch a 3D double helix build itself: base pairs, hydrogen bonds, complementary strand and an animated replication fork.">
+<meta name="theme-color" content="#f4f6f9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23f4f6f9'/%3E%3Cpath d='M20 8c0 16 24 16 24 24S20 40 20 56' stroke='%231d2b3a' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M44 8c0 16-24 16-24 24s24 8 24 24' stroke='%237c8ba1' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M24 16h16' stroke='%232fa66a' stroke-width='4'/%3E%3Cpath d='M24 48h16' stroke='%233b6fe0' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6f9; --card:#ffffff; --ink:#15212d; --mut:#5d6b7b; --line:#e2e7ee; --soft:#eef2f6;
+  --A:#2fa66a; --T:#e2584d; --G:#e09a12; --C:#3b6fe0; --new:#16a0a0;
+  --ease:cubic-bezier(.22,1,.36,1); --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:'Bricolage Grotesque',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+.mono{font-family:'DM Mono',ui-monospace,monospace}
+.app{display:grid;grid-template-columns:400px 1fr;height:100vh;height:100dvh}
+aside{overflow:auto;padding:26px 26px 18px;border-right:1px solid var(--line);background:linear-gradient(180deg,#fbfcfd,#f4f6f9);display:flex;flex-direction:column;gap:18px}
+.eyebrow{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);display:flex;align-items:center;gap:8px}
+.eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--A);box-shadow:12px 0 0 var(--T),24px 0 0 var(--G),36px 0 0 var(--C);margin-right:38px}
+h1{font-size:clamp(30px,4vw,40px);font-weight:800;letter-spacing:-.03em;line-height:1;margin-top:10px}
+h1 em{font-style:normal;color:var(--C)}
+.lede{color:var(--mut);font-size:15px;line-height:1.5;margin-top:8px;max-width:36ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:0 1px 2px rgba(20,33,45,.04),0 8px 24px -16px rgba(20,33,45,.18)}
+.card h2{font-size:13px;font-weight:600;letter-spacing:.02em;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.card h2 small{font-family:'DM Mono';font-weight:400;font-size:11px;color:var(--mut)}
+.inrow{display:flex;gap:8px}
+#seq{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--soft);border-radius:10px;padding:11px 12px;font-family:'DM Mono',monospace;font-size:15px;letter-spacing:.12em;text-transform:uppercase;transition:border-color .2s,background .2s}
+#seq:focus{outline:none;border-color:var(--C);background:#fff;box-shadow:0 0 0 4px rgba(59,111,224,.12)}
+#seq.bad{border-color:var(--T);background:#fff5f4}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;font-weight:600;font-size:14px;cursor:pointer;transition:transform .15s,background .2s,border-color .2s,box-shadow .2s;white-space:nowrap;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:#c9d2dd;box-shadow:0 4px 14px -8px rgba(20,33,45,.35)}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible,.chip:focus-visible,.strip button:focus-visible{outline:2px solid var(--C);outline-offset:2px}
+.btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.pri:hover{background:#26384a}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.msg{font-size:12.5px;margin-top:8px;min-height:18px;color:var(--mut)}
+.msg.err{color:#c23d33}
+.msg.ok{color:#1f8a55}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{border:1px dashed #c9d2dd;background:transparent;border-radius:999px;padding:5px 10px;font-size:12px;cursor:pointer;font-family:'DM Mono';transition:background .2s,border-color .2s}
+.chip:hover{background:#fff;border-style:solid}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{background:var(--soft);border-radius:10px;padding:9px 10px}
+.stat span{display:block;font-family:'DM Mono';font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.stat b{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
+.strip{font-family:'DM Mono',monospace;font-size:12px;overflow-x:auto;padding-bottom:4px;margin-top:12px}
+.strip .ln{display:flex;align-items:center;gap:1px;white-space:nowrap}
+.strip .end{color:var(--mut);width:24px;flex:none;font-size:11px}
+.strip button{border:0;background:transparent;width:17px;height:20px;border-radius:4px;cursor:pointer;font-weight:500;flex:none;padding:0}
+.strip button:hover,.strip button.on{background:var(--ink);color:#fff!important}
+.b-A{color:var(--A)}.b-T{color:var(--T)}.b-G{color:var(--G)}.b-C{color:var(--C)}
+.strip .bars{display:flex;gap:1px;padding-left:24px;height:10px;align-items:center}
+.strip .bars i{width:17px;flex:none;display:flex;justify-content:center;gap:2px}
+.strip .bars i::before,.strip .bars i::after{content:"";width:1px;height:8px;background:#b7c2cf}
+.strip .bars i.g3{background:linear-gradient(#b7c2cf,#b7c2cf) center/1px 8px no-repeat}
+details{border-top:1px solid var(--line);padding:12px 0}
+details:first-of-type{border-top:0;padding-top:0}
+summary{cursor:pointer;font-weight:600;font-size:15px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-family:'DM Mono';color:var(--mut);transition:transform .3s var(--ease)}
+details[open] summary::after{transform:rotate(45deg)}
+details p,details li{font-size:14px;line-height:1.55;color:#3a4857;margin-top:8px}
+details ul{padding-left:18px}
+.pair{display:inline-flex;gap:3px;align-items:center;font-family:'DM Mono';font-size:12px;padding:1px 6px;border-radius:6px;background:var(--soft)}
+footer{margin-top:auto;font-family:'DM Mono';font-size:11px;color:var(--mut);display:flex;justify-content:space-between;padding-top:8px}
+
+.stage{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 50% 40%,#ffffff 0%,#eef2f7 60%,#e4e9f0 100%)}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#cfd7e2 1px,transparent 1px);background-size:22px 22px;opacity:.45;mask:radial-gradient(80% 70% at 50% 50%,transparent 40%,#000);-webkit-mask:radial-gradient(80% 70% at 50% 50%,transparent 40%,#000)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;z-index:1}
+.ov{position:absolute;z-index:2}
+.legend{top:16px;left:16px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 32px)}
+.legend span{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.85);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 6px;font-size:12px;font-weight:600}
+.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.legend .k{font-style:normal;font-family:'DM Mono';font-weight:400;color:var(--mut)}
+.controls{z-index:4;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:8px;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 16px 40px -20px rgba(20,33,45,.35)}
+.controls .btn{padding:9px 12px}
+.btn.unz{background:linear-gradient(135deg,#15212d,#2a3f56);color:#fff;border-color:#15212d}
+.btn[aria-pressed=true]{background:#e8f0ff;border-color:#b9cdf6;color:#2450b8}
+.caption{z-index:4;top:16px;right:16px;max-width:280px;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45;opacity:0;transform:translateY(-6px);transition:opacity .4s,transform .4s var(--ease);pointer-events:none}
+.caption.on{opacity:1;transform:none}
+.caption b{display:block;font-family:'DM Mono';font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--new);margin-bottom:3px}
+.progress{height:3px;border-radius:3px;background:var(--soft);margin-top:8px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:var(--new);transition:width .15s linear}
+.tip{position:absolute;z-index:3;pointer-events:none;background:var(--ink);color:#fff;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.4;transform:translate(-50%,calc(-100% - 14px));opacity:0;transition:opacity .15s;white-space:nowrap}
+.tip.on{opacity:1}
+.tip .mono{color:#a9b6c6;font-size:11px}
+.tip::after{content:"";position:absolute;left:50%;bottom:-5px;width:10px;height:10px;background:var(--ink);transform:translateX(-50%) rotate(45deg)}
+.endlab{position:absolute;z-index:2;font-family:'DM Mono';font-size:11px;font-weight:500;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.85);border:1px solid var(--line);transform:translate(-50%,-50%);pointer-events:none;transition:opacity .3s}
+.hint{position:absolute;z-index:2;left:16px;bottom:78px;font-family:'DM Mono';font-size:11px;color:var(--mut)}
+
+@media (max-width:900px){
+  .app{display:flex;flex-direction:column;height:auto}
+  .stage{order:1;height:58vh;height:58svh;min-height:380px}
+  aside{order:2;border-right:0;padding:20px 16px 18px;overflow:visible}
+  .top{order:0;padding:18px 16px 4px}
+  .caption{left:10px;right:10px;top:46px;bottom:auto;max-width:none;padding:8px 10px;font-size:12px}
+  .legend .k{display:none}
+  .legend{top:10px;left:10px}
+  .legend span{font-size:11px;padding:3px 8px 3px 5px}
+  .controls{bottom:10px;width:calc(100% - 20px);justify-content:space-between}
+  .controls .btn{flex:1;justify-content:center;padding:9px 6px;font-size:13px}
+  .hint{display:none}
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media (min-width:901px){ .top{display:none} }
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top" id="mtop" aria-hidden="false"></div>
+  <aside>
+    <div id="intro">
+      <div class="eyebrow">Molecular model · B-DNA</div>
+      <h1>The double <em>helix</em>, base by base.</h1>
+      <p class="lede">Write your own DNA. The complementary strand pairs itself, and you can unzip it to watch replication.</p>
+    </div>
+
+    <div class="card">
+      <h2><label for="seq">Your sequence <span style="font-weight:400;color:var(--mut)">5′ → 3′</span></label><small id="count">0 / 60</small></h2>
+      <div class="inrow">
+        <input id="seq" maxlength="80" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. GATTACA" aria-describedby="msg">
+        <button class="btn pri" id="build">Build helix</button>
+      </div>
+      <div class="msg" id="msg" role="status" aria-live="polite">Letters A, C, G, T only · up to 60 bases.</div>
+      <div class="chips" aria-label="Example sequences">
+        <button class="chip" data-s="GATTACA">GATTACA</button>
+        <button class="chip" data-s="TATAAAAGGCGCATGCAT">TATA box</button>
+        <button class="chip" data-s="CGCGCGGCGCCGGCGCGC">GC-rich</button>
+        <button class="chip" data-s="ATATTATAATTTATAATA">AT-rich</button>
+        <button class="chip" data-s="random" id="rnd">Random 24</button>
+      </div>
+      <div class="strip" id="strip" aria-label="Sequence and complement"></div>
+    </div>
+
+    <div class="stats" aria-label="Sequence statistics">
+      <div class="stat"><span>Base pairs</span><b id="sN">0</b></div>
+      <div class="stat"><span>GC content</span><b id="sGC">0%</b></div>
+      <div class="stat"><span>H-bonds</span><b id="sHB">0</b></div>
+      <div class="stat"><span>Helix turns</span><b id="sTurn">0</b></div>
+    </div>
+
+    <div class="card" id="info">
+      <details open>
+        <summary>The four bases</summary>
+        <p><b>Purines</b> (two-ring): <span class="pair"><i class="b-A">●</i>Adenine A</span> <span class="pair"><i class="b-G">●</i>Guanine G</span><br><b>Pyrimidines</b> (one-ring): <span class="pair"><i class="b-T">●</i>Thymine T</span> <span class="pair"><i class="b-C">●</i>Cytosine C</span></p>
+        <p>A purine always pairs with a pyrimidine, which keeps the helix a constant ~2 nm wide. In the model, purine slabs are drawn longer than pyrimidine slabs.</p>
+      </details>
+      <details>
+        <summary>Hydrogen bonds</summary>
+        <p><b>A–T</b> pairs share <b>2</b> hydrogen bonds; <b>G–C</b> pairs share <b>3</b>. The grey dashes between slabs show them.</p>
+        <p>GC-rich DNA is harder to separate (a higher melting temperature). Base stacking between neighbouring pairs contributes even more to that stability than the hydrogen bonds themselves.</p>
+        <p id="tm" class="mono" style="font-size:12.5px"></p>
+      </details>
+      <details>
+        <summary>Backbone & shape</summary>
+        <ul>
+          <li>Each strand's backbone alternates the sugar <b>deoxyribose</b> (white pentagons) with <b>phosphate</b> groups (orange), linked by phosphodiester bonds.</li>
+          <li>The strands are <b>antiparallel</b>: one runs 5′→3′, its partner 3′→5′.</li>
+          <li>B-DNA is right-handed, with about <b>10.5 base pairs per turn</b>, a rise of <b>0.34 nm</b> per pair and a diameter of about <b>2 nm</b>. The uneven spacing of the backbones forms the major and minor grooves.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>Replication (the unzip)</summary>
+        <ul>
+          <li><b>Helicase</b> unwinds the helix by breaking the hydrogen bonds between pairs.</li>
+          <li>Each old strand becomes a <b>template</b>. DNA polymerase adds complementary nucleotides, building new strands only in the <b>5′→3′</b> direction.</li>
+          <li>The result is <b>semiconservative</b>: each daughter helix keeps one old strand and one new one (teal).</li>
+          <li>Simplified here: in cells, one strand is copied continuously (leading) and the other in short Okazaki fragments (lagging), and copying starts while the fork is still opening.</li>
+        </ul>
+      </details>
+    </div>
+    <footer><span>Build 026 / 100</span><span>Helix · Concept build · 100 Builds Dare</span></footer>
+  </aside>
+
+  <main class="stage" id="stage" aria-label="3D DNA model. Drag to rotate, pinch or scroll to zoom, tap a base for details.">
+    <canvas id="gl"></canvas>
+    <div class="ov legend" aria-label="Legend">
+      <span><i style="background:var(--A)"></i>A <em class="k">adenine</em></span>
+      <span><i style="background:var(--T)"></i>T <em class="k">thymine</em></span>
+      <span><i style="background:var(--G)"></i>G <em class="k">guanine</em></span>
+      <span><i style="background:var(--C)"></i>C <em class="k">cytosine</em></span>
+    </div>
+    <div class="ov caption" id="cap" role="status" aria-live="polite"><b id="capT">Helicase</b><span id="capB"></span><div class="progress"><i id="prog"></i></div></div>
+    <div class="ov controls">
+      <button class="btn unz" id="unzip">Unzip &amp; replicate</button>
+      <button class="btn" id="spin" aria-pressed="true">Auto-rotate</button>
+      <button class="btn" id="reset">Reset view</button>
+    </div>
+    <div class="hint">Drag to rotate · scroll to zoom · hover a base</div>
+    <div class="tip" id="tip"></div>
+    <div class="endlab" id="e1">5′</div><div class="endlab" id="e2">3′</div>
+    <div class="endlab" id="e3">3′</div><div class="endlab" id="e4">5′</div>
+  </main>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const $ = id => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// move intro above the stage on mobile
+const mq = matchMedia('(max-width:900px)');
+function placeIntro(){ (mq.matches ? $('mtop') : document.querySelector('aside')).prepend($('intro')); }
+mq.addEventListener('change', placeIntro); placeIntro();
+
+/* ---------- Constants (model units: 1 = 1 nm) ---------- */
+const RISE = 0.34, TW = 2*Math.PI/10.5, RAD = 1.0, RSUG = 0.78, PHI = Math.PI*0.72, SEP = 1.7;
+const COMP = {A:'T',T:'A',G:'C',C:'G'};
+const NAME = {A:'Adenine',T:'Thymine',G:'Guanine',C:'Cytosine'};
+const PUR = {A:true,G:true,T:false,C:false};
+const HEX = {A:0x2fa66a,T:0xe2584d,G:0xe09a12,C:0x3b6fe0};
+
+/* ---------- Renderer ---------- */
+const stage = $('stage'), canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
+camera.position.set(0,0,20);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = .08; controls.enablePan = false;
+controls.minDistance = 3; controls.maxDistance = 60;
+controls.autoRotate = !reduce; controls.autoRotateSpeed = 1.2;
+scene.add(new THREE.HemisphereLight(0xffffff, 0xd6dde8, 1.6));
+const key = new THREE.DirectionalLight(0xffffff, 1.5); key.position.set(4,6,8); scene.add(key);
+const rim = new THREE.DirectionalLight(0xcfe0ff, .8); rim.position.set(-6,-2,-6); scene.add(rim);
+
+const root = new THREE.Group(); scene.add(root);
+
+/* ---------- Shared geometry/materials ---------- */
+const gPhos = new THREE.SphereGeometry(0.125, 14, 10);
+const gSug = new THREE.CylinderGeometry(0.15, 0.15, 0.08, 5); // pentagon-ish
+const gBase = new THREE.BoxGeometry(0.26, 1, 0.075); gBase.translate(0,0.5,0); // grows from 0 → 1 along +y
+const gHB = new THREE.CylinderGeometry(0.018, 0.018, 1, 6);
+const std = (c,o={}) => new THREE.MeshStandardMaterial(Object.assign({color:c, roughness:.42, metalness:.05}, o));
+const M = {
+  phos: std(0xf08a3c), sug: std(0xdde3ea, {roughness:.6}), base: std(0xffffff, {roughness:.35}),
+  hb: std(0x9fb0c3, {roughness:.8}),
+  tube: [std(0x1d2b3a), std(0x7c8ba1)], tubeNew: std(0x16a0a0, {emissive:0x0b5c5c, emissiveIntensity:.25}),
+  baseNew: std(0xffffff, {roughness:.35, transparent:true, opacity:.9}),
+  phosNew: std(0x3cc7b9)
+};
+const hl = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.035, 8, 40), new THREE.MeshBasicMaterial({color:0x15212d, transparent:true, opacity:.55}));
+hl.visible = false; root.add(hl);
+
+/* ---------- Model state ---------- */
+let seq = '', comp = '', N = 0;
+let L = null;           // layers of meshes
+let phase = 'idle', fork = 0, rep = 0;  // fork: unzip progress (pairs), rep: replication progress (pairs)
+let hlIndex = -1;
+
+function inst(geo, mat, count){ const m = new THREE.InstancedMesh(geo, mat, Math.max(1,count)); m.count = count; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); root.add(m); return m; }
+function clearModel(){
+  if(!L) return;
+  for(const k in L){ const v=L[k]; (Array.isArray(v)?v:[v]).forEach(m=>{ if(m&&m.isMesh){ root.remove(m); if(m.isInstancedMesh) m.dispose(); else m.geometry.dispose(); } }); }
+  L = null;
+}
+function hbCount(b){ return (b==='G'||b==='C') ? 3 : 2; }
+
+function buildModel(){
+  clearModel();
+  const totalHB = [...seq].reduce((a,b)=>a+hbCount(b),0);
+  L = {
+    phos:[inst(gPhos,M.phos,N), inst(gPhos,M.phos,N)],
+    sug:[inst(gSug,M.sug,N), inst(gSug,M.sug,N)],
+    base:[inst(gBase,M.base,N), inst(gBase,M.base,N)],
+    hb: inst(gHB,M.hb,totalHB),
+    // daughters: nPhos[d] is a new copy of strand (1-d) sitting on template d
+    nPhos:[inst(gPhos,M.phosNew,N), inst(gPhos,M.phosNew,N)],
+    nSug:[inst(gSug,M.sug,N), inst(gSug,M.sug,N)],
+    nBase:[inst(gBase,M.baseNew,N), inst(gBase,M.baseNew,N)],
+    nHB:[inst(gHB,M.hb,totalHB), inst(gHB,M.hb,totalHB)],
+    tube:[null,null], nTube:[null,null]
+  };
+  const c = new THREE.Color();
+  for(let i=0;i<N;i++){
+    L.base[0].setColorAt(i, c.setHex(HEX[seq[i]]));
+    L.base[1].setColorAt(i, c.setHex(HEX[comp[i]]));
+    L.nBase[0].setColorAt(i, c.setHex(HEX[comp[i]]).lerp(new THREE.Color(0xffffff),.18));
+    L.nBase[1].setColorAt(i, c.setHex(HEX[seq[i]]).lerp(new THREE.Color(0xffffff),.18));
+  }
+  [...L.base, ...L.nBase].forEach(m=>{ if(m.instanceColor) m.instanceColor.needsUpdate = true; });
+  // precompute per-pair geometry
+  G = [];
+  const y0 = (N-1)*RISE/2;
+  for(let i=0;i<N;i++){
+    const y = y0 - i*RISE, t1 = i*TW, t2 = t1 + PHI;
+    const s1 = new THREE.Vector3(RSUG*Math.cos(t1), y, RSUG*Math.sin(t1));
+    const s2 = new THREE.Vector3(RSUG*Math.cos(t2), y, RSUG*Math.sin(t2));
+    const p1 = new THREE.Vector3(RAD*Math.cos(t1-0.32), y+RISE*0.45, RAD*Math.sin(t1-0.32));
+    const p2 = new THREE.Vector3(RAD*Math.cos(t2+0.32), y-RISE*0.45, RAD*Math.sin(t2+0.32));
+    const d = s2.clone().sub(s1); const len = d.length(); d.normalize();
+    const f = PUR[seq[i]] ? 0.56 : 0.44;
+    const mid = s1.clone().addScaledVector(d, len*f);
+    const up = new THREE.Vector3(0,1,0), side = new THREE.Vector3().crossVectors(d, up).normalize();
+    G.push({s:[s1,s2], p:[p1,p2], d, len, f, mid, side, y, t:[t1,t2]});
+  }
+  fitCamera();
+  update(true);
+}
+let G = [];
+
+/* ---------- Per-frame layout ---------- */
+const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(), Y = new THREE.Vector3(0,1,0);
+const ZERO = new THREE.Matrix4().makeScale(0,0,0);
+function sepOf(i){ // 0..1 separation of pair i, fork travels from top (i=0) downwards
+  const x = (fork - i)/3; const k = Math.min(1, Math.max(0, x)); return k*k*(3-2*k);
+}
+function off(s, i, out){ return out.set((s===0?-1:1)*SEP*sepOf(i), 0, 0); }
+function placeSlab(mesh, idx, from, dir, length, side){
+  // box local +y along dir, local z along helix axis (flat slab)
+  const z = new THREE.Vector3().crossVectors(side, dir).normalize();
+  mtx.makeBasis(side, dir, z); mtx.scale(sc.set(1, length, 1)); mtx.setPosition(from);
+  mesh.setMatrixAt(idx, mtx);
+}
+function placeAt(mesh, idx, pos, rotY=0){ mtx.makeRotationY(rotY); mtx.setPosition(pos); mesh.setMatrixAt(idx, mtx); }
+function placeBond(mesh, idx, center, dir, length){ q.setFromUnitVectors(Y, dir); mtx.compose(center, q, sc.set(1,length,1)); mesh.setMatrixAt(idx, mtx); }
+const o0 = new THREE.Vector3(), o1 = new THREE.Vector3(), tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
+
+function strandPart(meshP, meshS, meshB, idx, g, s, offset, scale=1){
+  placeAt(meshP, idx, tmp.copy(g.p[s]).add(offset));
+  placeAt(meshS, idx, tmp.copy(g.s[s]).add(offset), -g.t[s]);
+  const dir = s===0 ? g.d : tmp2.copy(g.d).negate();
+  const length = (s===0 ? g.f : 1-g.f) * g.len * scale;
+  placeSlab(meshB, idx, tmp.copy(g.s[s]).add(offset), dir.clone(), Math.max(0.001,length), g.side);
+}
+function bonds(mesh, start, g, b, offset, scale){
+  const n = hbCount(b), w = n===3 ? 0.075 : 0.06;
+  for(let k=0;k<n;k++){
+    const c = tmp.copy(g.mid).addScaledVector(g.side, (k-(n-1)/2)*w).add(offset);
+    if(scale<=0.01) mesh.setMatrixAt(start+k, ZERO); else placeBond(mesh, start+k, c, g.d, 0.2*scale);
+  }
+  return n;
+}
+function tubeFrom(points, mat, old){
+  if(old){ root.remove(old); old.geometry.dispose(); }
+  if(points.length < 2) return null;
+  const curve = new THREE.CatmullRomCurve3(points, false, 'centripetal');
+  const m = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(8, points.length*5), 0.055, 7, false), mat);
+  root.add(m); return m;
+}
+function extend(pts){ // add a lead-in/out point so short strands still draw
+  if(pts.length===1){ const p=pts[0]; return [p.clone().add(new THREE.Vector3(0,RISE*.6,0)), p, p.clone().add(new THREE.Vector3(0,-RISE*.6,0))]; }
+  return pts;
+}
+let tubesDirty = true;
+function update(force){
+  if(!L) return;
+  let hbI = 0; const nh = [0,0];
+  const pts = [[],[]], npts = [[],[]];
+  for(let i=0;i<N;i++){
+    const g = G[i]; off(0,i,o0); off(1,i,o1);
+    strandPart(L.phos[0], L.sug[0], L.base[0], i, g, 0, o0);
+    strandPart(L.phos[1], L.sug[1], L.base[1], i, g, 1, o1);
+    pts[0].push(g.p[0].clone().add(o0)); pts[1].push(g.p[1].clone().add(o1));
+    const sp = sepOf(i);
+    // original H-bonds: fade as the pair separates
+    hbI += bonds(L.hb, hbI, g, seq[i], tmp2.set(o0.x*0+ (o0.x+o1.x)/2,0,0), 1 - Math.min(1, sp*6));
+    // daughters: template 0 builds new strand bottom→top (its 5'→3'), template 1 top→bottom
+    const k0 = Math.min(1, Math.max(0, rep - (N-1-i))), k1 = Math.min(1, Math.max(0, rep - i));
+    if(k0>0){ strandPart(L.nPhos[0], L.nSug[0], L.nBase[0], i, g, 1, o0, k0); npts[0].push(g.p[1].clone().add(o0)); }
+    else { L.nPhos[0].setMatrixAt(i, ZERO); L.nSug[0].setMatrixAt(i, ZERO); L.nBase[0].setMatrixAt(i, ZERO); }
+    if(k1>0){ strandPart(L.nPhos[1], L.nSug[1], L.nBase[1], i, g, 0, o1, k1); npts[1].push(g.p[0].clone().add(o1)); }
+    else { L.nPhos[1].setMatrixAt(i, ZERO); L.nSug[1].setMatrixAt(i, ZERO); L.nBase[1].setMatrixAt(i, ZERO); }
+    nh[0] += bonds(L.nHB[0], nh[0], g, seq[i], o0, k0>=1 ? 1 : 0);
+    nh[1] += bonds(L.nHB[1], nh[1], g, seq[i], o1, k1>=1 ? 1 : 0);
+  }
+  for(const m of [...L.phos,...L.sug,...L.base,L.hb,...L.nPhos,...L.nSug,...L.nBase,...L.nHB]){ m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); }
+  if(tubesDirty || force){
+    L.tube[0] = tubeFrom(extend(pts[0]), M.tube[0], L.tube[0]);
+    L.tube[1] = tubeFrom(extend(pts[1]), M.tube[1], L.tube[1]);
+    L.nTube[0] = tubeFrom(npts[0], M.tubeNew, L.nTube[0]);
+    L.nTube[1] = tubeFrom(npts[1], M.tubeNew, L.nTube[1]);
+    tubesDirty = false;
+  }
+  if(hlIndex>=0 && hlIndex<N){ const g=G[hlIndex]; hl.visible=true; hl.position.copy(g.mid).add(tmp.set((sepOf(hlIndex)>0.05? -SEP*sepOf(hlIndex):0),0,0)); hl.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1), Y); }
+  else hl.visible = false;
+}
+
+/* ---------- Camera fit / orientation ---------- */
+let horizontal = false;
+function size(){
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix();
+  const hz = w/h > 1.05;
+  if(hz !== horizontal){ horizontal = hz; root.rotation.z = horizontal ? Math.PI/2 : 0; }
+  fitCamera();
+}
+let fitDist = 20;
+function fitCamera(){
+  const len = Math.max(3, N*RISE + 1.6), wid = 2*RAD + 2*SEP + 1.4;
+  const vf = THREE.MathUtils.degToRad(camera.fov)/2, hf = Math.atan(Math.tan(vf)*camera.aspect);
+  const [along, across] = horizontal ? [hf, vf] : [vf, hf];
+  fitDist = Math.max((len/2)/Math.tan(along), (wid/2)/Math.tan(across)) * (horizontal ? 1.12 : 1.3) + RAD;
+  const dir = camera.position.clone().normalize(); if(dir.lengthSq()<0.5) dir.set(0,0,1);
+  camera.position.copy(dir.multiplyScalar(fitDist)); controls.target.set(0,0,0); controls.update();
+}
+new ResizeObserver(size).observe(stage);
+
+/* ---------- Sequence UI ---------- */
+const seqIn = $('seq'), msg = $('msg');
+function clean(s){ return s.toUpperCase().replace(/[\s\-,.0-9]/g,''); }
+function validate(raw){
+  const s = clean(raw);
+  if(!s.length) return {err:'Type at least one base (A, C, G or T).'};
+  const bad = s.search(/[^ACGT]/);
+  if(bad>=0) return {err:`“${s[bad]}” at position ${bad+1} isn't a DNA base. Use A, C, G or T${s[bad]==='U'?' (U is RNA’s version of T)':''}.`};
+  if(s.length>60) return {err:`That's ${s.length} bases; the limit is 60.`};
+  return {s};
+}
+seqIn.addEventListener('input',()=>{
+  const s = clean(seqIn.value); $('count').textContent = `${s.length} / 60`;
+  const r = validate(seqIn.value);
+  seqIn.classList.toggle('bad', !!r.err && s.length>0);
+  if(r.err && s.length>0){ msg.textContent = r.err; msg.className='msg err'; } else { msg.textContent = s.length ? 'Looks good. Press Build helix.' : 'Letters A, C, G, T only · up to 60 bases.'; msg.className='msg'+(s.length?' ok':''); }
+});
+seqIn.addEventListener('keydown', e=>{ if(e.key==='Enter') doBuild(); });
+$('build').onclick = doBuild;
+function doBuild(){
+  const r = validate(seqIn.value);
+  if(r.err){ msg.textContent = r.err; msg.className='msg err'; seqIn.classList.add('bad'); seqIn.focus(); return; }
+  setSequence(r.s); msg.textContent = `Built ${r.s.length} base pairs. The partner strand was generated for you.`; msg.className='msg ok';
+}
+document.querySelectorAll('.chip').forEach(ch=>ch.onclick=()=>{
+  let s = ch.dataset.s;
+  if(s==='random'){ s = Array.from({length:24},()=> 'ACGT'[Math.floor(Math.random()*4)]).join(''); }
+  seqIn.value = s; seqIn.dispatchEvent(new Event('input')); doBuild();
+});
+function setSequence(s){
+  seq = s; comp = [...s].map(b=>COMP[b]).join(''); N = s.length;
+  localStorage.setItem('helix026', s);
+  seqIn.value = s; $('count').textContent = `${N} / 60`; seqIn.classList.remove('bad');
+  phase='idle'; fork=0; rep=0; hlIndex=-1; setUnzipLabel(); showCap(false);
+  tubesDirty = true; buildModel(); renderStrip(); stats();
+}
+function stats(){
+  const gc = [...seq].filter(b=>b==='G'||b==='C').length, at = N-gc;
+  $('sN').textContent = N; $('sGC').textContent = Math.round(gc/N*100)+'%';
+  $('sHB').textContent = at*2 + gc*3; $('sTurn').textContent = (N/10.5).toFixed(1);
+  const tm = N<14 ? 2*at + 4*gc : 64.9 + 41*(gc-16.4)/N;
+  $('tm').textContent = `This sequence: ${at} A–T × 2 + ${gc} G–C × 3 = ${at*2+gc*3} H-bonds · rough melting temp ≈ ${tm.toFixed(0)} °C (${N<14?'Wallace rule':'basic GC formula'}, estimate only).`;
+}
+function renderStrip(){
+  const top = [...seq].map((b,i)=>`<button class="b-${b}" data-i="${i}" aria-label="Position ${i+1}: ${NAME[b]} pairs with ${NAME[COMP[b]]}">${b}</button>`).join('');
+  const bars = [...seq].map(b=>`<i class="${hbCount(b)===3?'g3':''}"></i>`).join('');
+  const bot = [...comp].map((b,i)=>`<button class="b-${b}" data-i="${i}" tabindex="-1" aria-hidden="true">${b}</button>`).join('');
+  $('strip').innerHTML = `<div class="ln"><span class="end">5′</span>${top}<span class="end" style="text-align:right">3′</span></div><div class="bars">${bars}</div><div class="ln"><span class="end">3′</span>${bot}<span class="end" style="text-align:right">5′</span></div>`;
+  $('strip').querySelectorAll('button').forEach(b=>{
+    b.onclick = ()=>{ select(+b.dataset.i, true); };
+    b.onmouseenter = ()=>{ select(+b.dataset.i, false); };
+  });
+}
+function select(i, sticky){
+  hlIndex = i; pinned = sticky ? i : pinned;
+  $('strip').querySelectorAll('button').forEach(b=>b.classList.toggle('on', +b.dataset.i===i));
+  update();
+  if(sticky){ showTipForPair(i); }
+}
+let pinned = -1;
+
+/* ---------- Unzip / replication ---------- */
+const CAP = {
+  unzip:['Helicase at work','Hydrogen bonds break pair by pair as the fork opens from the top. The strands themselves stay intact.'],
+  rep:['DNA polymerase','Each old strand is a template. New nucleotides (teal) are added 5′→3′, so the two new strands grow in opposite directions.'],
+  done:['Two daughter helices','Semiconservative: each copy keeps one original strand and one new strand, with identical base pairs.']
+};
+function showCap(on, key){ $('cap').classList.toggle('on', on); if(key){ $('capT').textContent=CAP[key][0]; $('capB').textContent=CAP[key][1]; } }
+function setUnzipLabel(){
+  const b = $('unzip');
+  b.textContent = phase==='idle' ? 'Unzip & replicate' : phase==='done' ? 'Rezip original' : 'Skip to end';
+}
+$('unzip').onclick = ()=>{
+  if(phase==='idle'){ phase='unzip'; showCap(true,'unzip'); if(reduce){ fork=N+3; rep=N+1; phase='done'; showCap(true,'done'); } }
+  else if(phase==='done'){ phase='idle'; fork=0; rep=0; showCap(false); }
+  else { fork=N+3; rep=N+1; phase='done'; showCap(true,'done'); }
+  tubesDirty = true; setUnzipLabel(); update(true);
+};
+$('spin').onclick = ()=>{ controls.autoRotate = !controls.autoRotate; $('spin').setAttribute('aria-pressed', String(controls.autoRotate)); };
+$('spin').setAttribute('aria-pressed', String(controls.autoRotate));
+$('reset').onclick = ()=>{ camera.position.set(0,0,1); fitCamera(); hlIndex=-1; pinned=-1; hideTip(); $('strip').querySelectorAll('button.on').forEach(b=>b.classList.remove('on')); update(); };
+
+/* ---------- Picking ---------- */
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), tip = $('tip');
+function pick(e){
+  const r = canvas.getBoundingClientRect();
+  ptr.set(((e.clientX-r.left)/r.width)*2-1, -((e.clientY-r.top)/r.height)*2+1);
+  ray.setFromCamera(ptr, camera);
+  const hits = ray.intersectObjects([...L.base, ...L.nBase], false);
+  if(!hits.length) return null;
+  const h = hits[0], i = h.instanceId;
+  const which = L.base.indexOf(h.object), nw = L.nBase.indexOf(h.object);
+  let b, strand, isNew = false;
+  if(which===0){ b=seq[i]; strand=0; } else if(which===1){ b=comp[i]; strand=1; }
+  else { isNew = true; strand = nw===0 ? 1 : 0; b = strand===0 ? seq[i] : comp[i]; }
+  return {i, b, strand, isNew, x:e.clientX-r.left, y:e.clientY-r.top};
+}
+function tipHTML(p){
+  const partner = COMP[p.b], n = hbCount(p.b);
+  return `<b>${NAME[p.b]} (${p.b})</b> · ${PUR[p.b]?'purine':'pyrimidine'}${p.isNew?' · <span style="color:#5fe0d2">new</span>':''}<br>pairs with ${NAME[partner]} (${partner}) · ${n} H-bonds<br><span class="mono">pair ${p.i+1} of ${N} · strand ${p.strand===0?'5′→3′':'3′→5′'}</span>`;
+}
+function showTip(p){ tip.innerHTML = tipHTML(p); tip.style.left = Math.min(Math.max(p.x, 120), stage.clientWidth-120)+'px'; tip.style.top = Math.max(p.y, 80)+'px'; tip.classList.add('on'); }
+function hideTip(){ tip.classList.remove('on'); }
+function showTipForPair(i){
+  const g = G[i]; if(!g) return;
+  const w = g.mid.clone(); root.localToWorld(w); w.project(camera);
+  showTip({i, b:seq[i], strand:0, isNew:false, x:(w.x+1)/2*stage.clientWidth, y:(1-w.y)/2*stage.clientHeight});
+}
+let downAt = null;
+canvas.addEventListener('pointermove', e=>{
+  if(e.pointerType!=='mouse' || !L) return;
+  const p = pick(e);
+  canvas.style.cursor = p ? 'pointer' : 'grab';
+  if(p){ showTip(p); if(hlIndex!==p.i){ hlIndex=p.i; update(); } }
+  else if(pinned<0){ hideTip(); if(hlIndex!==-1){ hlIndex=-1; update(); } }
+  else { hideTip(); }
+});
+canvas.addEventListener('pointerdown', e=>{ downAt=[e.clientX,e.clientY]; });
+canvas.addEventListener('pointerup', e=>{
+  if(!downAt || Math.hypot(e.clientX-downAt[0], e.clientY-downAt[1])>6 || !L) return;
+  const p = pick(e);
+  if(p){ pinned=p.i; select(p.i,false); showTip(p); controls.autoRotate=false; $('spin').setAttribute('aria-pressed','false'); }
+  else { pinned=-1; hlIndex=-1; hideTip(); update(); $('strip').querySelectorAll('button.on').forEach(b=>b.classList.remove('on')); }
+});
+canvas.addEventListener('pointerleave', ()=>{ if(pinned<0){ hideTip(); hlIndex=-1; update(); } });
+
+/* ---------- End labels ---------- */
+const ends = [$('e1'),$('e2'),$('e3'),$('e4')];
+function placeEnds(){
+  if(!G.length) return;
+  const first = G[0], last = G[N-1];
+  const pts = [[first.p[0],0,0],[last.p[0],0,N-1],[first.p[1],1,0],[last.p[1],1,N-1]];
+  pts.forEach(([p,s,i],k)=>{
+    const w = p.clone().add(off(s,i,tmp2)); w.y += (k%2===0?1:-1)*0.45; root.localToWorld(w);
+    w.project(camera);
+    ends[k].style.left = ((w.x+1)/2*stage.clientWidth)+'px'; ends[k].style.top = ((1-w.y)/2*stage.clientHeight)+'px';
+    ends[k].style.opacity = w.z<1 ? 1 : 0;
+  });
+}
+
+/* ---------- Loop ---------- */
+const clock = new THREE.Clock(); let raf = null;
+function loop(){
+  const dt = Math.min(clock.getDelta(), .05);
+  if(phase==='unzip'){ fork += dt*Math.max(6, N/2.2); tubesDirty=true; if(fork>=N+3){ fork=N+3; phase='rep'; showCap(true,'rep'); } update(); }
+  else if(phase==='rep'){ rep += dt*Math.max(5, N/2.6); tubesDirty=true; if(rep>=N+1){ rep=N+1; phase='done'; showCap(true,'done'); setUnzipLabel(); } update(); }
+  const pr = phase==='unzip' ? fork/(N+3)*50 : phase==='rep' ? 50+rep/(N+1)*50 : phase==='done' ? 100 : 0;
+  $('prog').style.width = pr+'%';
+  controls.update(); placeEnds();
+  renderer.render(scene, camera);
+  raf = requestAnimationFrame(loop);
+}
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ cancelAnimationFrame(raf); raf=null; } else if(!raf){ clock.getDelta(); raf=requestAnimationFrame(loop); } });
+
+size();
+const savedSeq = localStorage.getItem('helix026');
+const startSeq = (savedSeq && validate(savedSeq).s) || 'ATGCGTACCGATTGCAGTCAGGCTAAT';
+setSequence(startSeq);
+seqIn.dispatchEvent(new Event('input'));
+raf = requestAnimationFrame(loop);
+</script>
+</body>
+</html>

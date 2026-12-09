@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Orbital Labs — Small satellites, on orbit in 90 days</title>
+<meta name="description" content="Orbital Labs launches small satellites to LEO, SSO and GTO. Estimate your payload cost, browse missions, and subscribe to orbital data.">
+<meta name="theme-color" content="#0a0b26">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0b26'/%3E%3Cellipse cx='32' cy='32' rx='24' ry='9' fill='none' stroke='%23ff6a1a' stroke-width='3' transform='rotate(-25 32 32)'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%23eceaff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Sora:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#07081d;--ink:#0a0b26;--deep:#11133a;--panel:#151848;--line:rgba(150,156,255,.16);--line2:rgba(150,156,255,.3);
+  --text:#eceaff;--mute:#a4a6d6;--dim:#6f72a8;--sig:#ff6a1a;--sig2:#ff9a52;--ok:#5ef2b4;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --disp:'Space Grotesk',system-ui,sans-serif;--body:'Sora',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--void);color:var(--text);font:400 15px/1.6 var(--body);overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--sig);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1180px,100% - 40px);margin-inline:auto}
+.mono{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.tag{display:inline-flex;align-items:center;gap:8px;font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--sig2)}
+.tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--sig);box-shadow:0 0 10px var(--sig)}
+h1,h2,h3{font-family:var(--disp);font-weight:600;letter-spacing:-.02em;line-height:1.02}
+h2{font-size:clamp(32px,5.2vw,58px);margin:14px 0 14px}
+.lede{color:var(--mute);max-width:56ch;font-weight:300}
+section{position:relative;padding:110px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:50px;padding:0 24px;border-radius:999px;font:600 14px/1 var(--disp);letter-spacing:.02em;transition:transform .3s var(--ease),background .3s,box-shadow .3s,color .3s}
+.btn-sig{background:var(--sig);color:#1a0800;box-shadow:0 10px 30px -10px rgba(255,106,26,.7)}
+.btn-sig:hover{transform:translateY(-2px);background:var(--sig2);box-shadow:0 16px 40px -12px rgba(255,106,26,.85)}
+.btn-ghost{border:1px solid var(--line2);color:var(--text)}
+.btn-ghost:hover{border-color:var(--text);background:rgba(255,255,255,.04)}
+.btn svg{width:16px;height:16px}
+
+/* nav */
+.nav{position:fixed;inset:0 0 auto;z-index:50;transition:background .4s,border-color .4s,backdrop-filter .4s;border-bottom:1px solid transparent}
+.nav.scrolled{background:rgba(7,8,29,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:72px}
+.logo{display:flex;align-items:center;gap:10px;font:700 17px/1 var(--disp);letter-spacing:-.01em}
+.logo svg{width:30px;height:30px}
+.links{display:flex;gap:30px;font:500 14px var(--disp);color:var(--mute)}
+.links a{position:relative;transition:color .25s}
+.links a::after{content:"";position:absolute;left:0;right:100%;bottom:-6px;height:1px;background:var(--sig);transition:right .35s var(--ease)}
+.links a:hover{color:var(--text)}.links a:hover::after{right:0}
+.nav .btn{height:40px;padding:0 18px;font-size:13px}
+.burger{display:none;width:42px;height:42px;border:1px solid var(--line2);border-radius:12px;align-items:center;justify-content:center}
+.burger span{display:block;width:16px;height:1.5px;background:var(--text);position:relative;transition:.3s}
+.burger span::before,.burger span::after{content:"";position:absolute;left:0;width:16px;height:1.5px;background:var(--text);transition:.3s var(--ease)}
+.burger span::before{top:-5px}.burger span::after{top:5px}
+.menu-open .burger span{background:transparent}.menu-open .burger span::before{top:0;transform:rotate(45deg)}.menu-open .burger span::after{top:0;transform:rotate(-45deg)}
+.sheet{position:fixed;inset:72px 0 auto;z-index:49;background:rgba(7,8,29,.96);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:18px 20px 26px;display:grid;gap:4px;transform:translateY(-12px);opacity:0;pointer-events:none;transition:.35s var(--ease)}
+.sheet a{font:600 22px var(--disp);padding:10px 0;border-bottom:1px solid var(--line)}
+.sheet .btn{margin-top:14px}
+.menu-open .sheet{opacity:1;transform:none;pointer-events:auto}
+
+/* hero */
+.hero{min-height:100svh;padding:120px 0 60px;display:flex;align-items:center;overflow:hidden;background:radial-gradient(120% 80% at 70% 110%,#2a1a5c 0%,#13154a 35%,var(--void) 70%)}
+#stars{position:absolute;inset:0;width:100%;height:100%;display:block}
+.planet{position:absolute;left:50%;bottom:-78vw;width:150vw;height:100vw;transform:translateX(-50%);border-radius:50%;background:radial-gradient(60% 40% at 50% 0%,rgba(120,130,255,.25),transparent 70%),radial-gradient(circle at 50% 0%,#1d1f5e,#0a0b26 45%);box-shadow:0 -2px 0 rgba(160,170,255,.5),0 -30px 120px -20px rgba(110,120,255,.45);pointer-events:none}
+.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:30px}
+.hero h1{font-size:clamp(44px,7.4vw,96px);margin:20px 0 22px}
+.hero h1 em{font-style:normal;color:var(--sig)}
+.hero p.lede{font-size:17px}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.telemetry{display:grid;grid-template-columns:repeat(3,auto);gap:28px;margin-top:46px;padding-top:22px;border-top:1px solid var(--line);max-width:520px}
+.telemetry b{display:block;font:600 28px/1 var(--disp);margin-bottom:6px}
+.telemetry b small{font-size:15px;color:var(--sig2);margin-left:2px}
+.rocket-stage{position:relative;height:540px;display:flex;justify-content:center}
+.rocket{width:150px;height:auto;animation:float 6s ease-in-out infinite;will-change:transform;filter:drop-shadow(0 20px 40px rgba(255,106,26,.25))}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-16px) rotate(1deg)}}
+.flame{transform-box:fill-box;transform-origin:50% 0;animation:flick .14s infinite alternate}
+@keyframes flick{from{transform:scaleY(1) scaleX(1)}to{transform:scaleY(1.18) scaleX(.9)}}
+.ring{position:absolute;left:50%;top:44%;width:360px;height:360px;margin:-180px 0 0 -180px;border:1px dashed var(--line2);border-radius:50%;animation:spin 60s linear infinite}
+.ring.r2{width:470px;height:470px;margin:-235px 0 0 -235px;border-style:solid;border-color:var(--line);animation-duration:90s;animation-direction:reverse}
+.ring i{position:absolute;top:-5px;left:50%;width:10px;height:10px;border-radius:50%;background:var(--sig);box-shadow:0 0 14px var(--sig)}
+.ring.r2 i{background:var(--text);box-shadow:0 0 12px #fff;width:6px;height:6px;top:-3px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hud{position:absolute;font:500 10.5px/1.5 var(--mono);color:var(--mute);letter-spacing:.08em;border-left:1px solid var(--sig);padding-left:10px}
+.hud b{color:var(--text);font-weight:500}
+.hud.h1{top:60px;right:0}.hud.h2{bottom:70px;left:0}
+.scrollcue{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px}
+.scrollcue span{width:1px;height:34px;background:linear-gradient(var(--sig),transparent);animation:cue 2s var(--ease) infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* logos strip */
+.strip{padding:34px 0;border-block:1px solid var(--line);background:var(--ink)}
+.strip .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 34px}
+.strip .names{display:flex;flex-wrap:wrap;gap:14px 38px;font:600 17px var(--disp);color:var(--dim);letter-spacing:.02em}
+
+/* timeline */
+.timeline{background:var(--ink)}
+.tl-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:40px}
+.arrows{display:flex;gap:10px}
+.arrow{width:50px;height:50px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;transition:.3s var(--ease)}
+.arrow:hover:not(:disabled){border-color:var(--sig);background:rgba(255,106,26,.1);color:var(--sig2)}
+.arrow:disabled{opacity:.3;cursor:default}
+.arrow svg{width:18px;height:18px}
+.track{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 20px 30px;margin:0 -20px;cursor:grab;scrollbar-width:none;scroll-padding-inline:20px;overscroll-behavior-x:contain}
+.track::-webkit-scrollbar{display:none}
+.track.drag{cursor:grabbing;scroll-snap-type:none;user-select:none}
+.track.drag .mcard{pointer-events:none}
+.mcard{flex:0 0 min(330px,82vw);scroll-snap-align:start;border:1px solid var(--line);border-radius:22px;padding:24px;background:linear-gradient(180deg,rgba(30,34,90,.55),rgba(17,19,58,.35));position:relative;transition:border-color .3s,transform .4s var(--ease)}
+.mcard:hover{border-color:var(--line2);transform:translateY(-4px)}
+.mcard .row{display:flex;justify-content:space-between;align-items:center}
+.status{font:500 10.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:7px 10px;border-radius:999px;border:1px solid}
+.status.done{color:var(--ok);border-color:rgba(94,242,180,.35)}
+.status.next{color:var(--sig2);border-color:rgba(255,106,26,.5);background:rgba(255,106,26,.1)}
+.status.plan{color:var(--mute);border-color:var(--line2)}
+.mcard h3{font-size:26px;margin:28px 0 6px}
+.mcard .orbit-art{height:96px;margin:18px 0 10px;border-radius:14px;background:radial-gradient(circle at 50% 120%,rgba(110,120,255,.25),transparent 60%);border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}
+.mcard .orbit-art svg{width:100%;height:100%}
+.specs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.specs div{font:400 12px var(--mono);color:var(--dim)}
+.specs b{display:block;font:500 15px var(--disp);color:var(--text);margin-top:2px}
+.progress{height:2px;background:var(--line);border-radius:2px;margin-top:6px;overflow:hidden}
+.progress i{display:block;height:100%;width:20%;background:var(--sig);transition:width .2s linear}
+
+/* estimator */
+.est{background:radial-gradient(70% 60% at 0% 0%,rgba(255,106,26,.08),transparent 60%),var(--void)}
+.est-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:46px}
+.panel{border:1px solid var(--line);border-radius:26px;background:linear-gradient(180deg,var(--deep),var(--ink));padding:30px}
+.field-label{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px}
+.kg{font:600 54px/1 var(--disp)}
+.kg small{font-size:18px;color:var(--mute);margin-left:4px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--sig) var(--p,20%),rgba(150,156,255,.2) var(--p,20%))}
+input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--sig) var(--p,20%),rgba(150,156,255,.2) var(--p,20%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;background:var(--text);border:5px solid var(--sig);box-shadow:0 0 0 6px rgba(255,106,26,.18)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--text);border:5px solid var(--sig)}
+.ticks{display:flex;justify-content:space-between;font:400 11px var(--mono);color:var(--dim);margin-top:4px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:30px}
+.seg button{border:1px solid var(--line2);border-radius:16px;padding:14px 10px;text-align:left;transition:.3s var(--ease)}
+.seg button b{display:block;font:600 18px var(--disp)}
+.seg button span{font:400 11px var(--mono);color:var(--dim)}
+.seg button:hover{border-color:var(--text)}
+.seg button[aria-pressed=true]{border-color:var(--sig);background:rgba(255,106,26,.12)}
+.seg button[aria-pressed=true] span{color:var(--sig2)}
+.opts{display:flex;flex-direction:column;gap:12px;margin-top:26px}
+.check{display:flex;align-items:center;gap:12px;cursor:pointer;font-size:14px;color:var(--mute)}
+.check input{appearance:none;width:20px;height:20px;border:1px solid var(--line2);border-radius:6px;display:grid;place-items:center;flex:none;transition:.2s}
+.check input:checked{background:var(--sig);border-color:var(--sig)}
+.check input:checked::after{content:"";width:9px;height:5px;border:2px solid #1a0800;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.quote{display:flex;flex-direction:column}
+.quote .price{font:600 clamp(46px,6vw,72px)/1 var(--disp);margin:14px 0 6px;letter-spacing:-.03em}
+.quote .price .cur{color:var(--sig)}
+.breakdown{list-style:none;margin:24px 0;border-top:1px solid var(--line)}
+.breakdown li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}
+.breakdown li b{font:500 14px var(--mono);color:var(--text)}
+.quote .actions{margin-top:auto;display:flex;gap:10px;flex-wrap:wrap}
+.quote .note{font:400 12px var(--mono);color:var(--dim);margin-top:14px;min-height:18px}
+.alt-viz{height:64px;margin-top:6px;position:relative}
+.alt-viz svg{width:100%;height:100%}
+
+/* pricing */
+.pricing{background:var(--ink)}
+.p-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.toggle{display:inline-flex;align-items:center;gap:12px;font:500 14px var(--disp);color:var(--mute)}
+.switch{width:56px;height:30px;border-radius:999px;background:var(--panel);border:1px solid var(--line2);position:relative;transition:.3s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--text);transition:transform .4s var(--ease)}
+.switch[aria-checked=true]{background:var(--sig);border-color:var(--sig)}
+.switch[aria-checked=true]::after{transform:translateX(26px);background:#1a0800}
+.toggle .on{color:var(--text)}
+.save{font:500 10.5px var(--mono);color:var(--ok);border:1px solid rgba(94,242,180,.35);padding:5px 8px;border-radius:999px;letter-spacing:.08em}
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:46px}
+.tier{border:1px solid var(--line);border-radius:24px;padding:30px;display:flex;flex-direction:column;background:var(--void);transition:transform .4s var(--ease),border-color .3s}
+.tier:hover{transform:translateY(-6px);border-color:var(--line2)}
+.tier.feat{background:linear-gradient(180deg,#1f1a52,var(--deep));border-color:rgba(255,106,26,.5);position:relative}
+.tier.feat::before{content:"Most chosen";position:absolute;top:-12px;left:30px;background:var(--sig);color:#1a0800;font:600 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:7px 10px;border-radius:999px}
+.tier h3{font-size:22px}
+.tier .amt{font:600 48px/1 var(--disp);margin:22px 0 4px;letter-spacing:-.03em;transition:opacity .25s}
+.tier .amt small{font-size:15px;color:var(--mute);font-weight:400;letter-spacing:0}
+.tier .per{font:400 12px var(--mono);color:var(--dim);min-height:18px}
+.tier ul{list-style:none;margin:24px 0 28px;display:grid;gap:11px;font-size:14px;color:var(--mute)}
+.tier li{display:flex;gap:10px}
+.tier li::before{content:"";flex:none;width:14px;height:14px;margin-top:4px;border-radius:50%;border:1.5px solid var(--sig);background:radial-gradient(circle,var(--sig) 30%,transparent 35%)}
+.tier .btn{margin-top:auto;width:100%}
+
+/* team */
+.team-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:46px}
+.person{border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--ink);transition:.4s var(--ease)}
+.person:hover{border-color:var(--line2);transform:translateY(-4px)}
+.person .av{aspect-ratio:1/1;position:relative;overflow:hidden}
+.person .av svg{width:100%;height:100%;display:block;transition:transform .8s var(--ease)}
+.person:hover .av svg{transform:scale(1.05)}
+.person .info{padding:18px 20px 20px}
+.person h3{font-size:19px}
+.person p{font-size:13px;color:var(--mute);margin-top:4px}
+.person .mono{font-size:10.5px;margin-top:12px;display:block;color:var(--dim)}
+
+/* contact */
+.contact{background:linear-gradient(180deg,var(--void),#120f3a)}
+.c-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:50px;align-items:start}
+.c-meta{display:grid;gap:18px;margin-top:34px}
+.c-meta div{border-left:1px solid var(--sig);padding-left:14px}
+.c-meta b{display:block;font:500 16px var(--disp)}
+.c-meta a:hover{color:var(--sig2)}
+form{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.f{display:flex;flex-direction:column;gap:7px}
+.f.full{grid-column:1/-1}
+.f label{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.f input,.f select,.f textarea{background:rgba(10,11,38,.7);border:1px solid var(--line2);border-radius:14px;padding:14px 16px;font-size:15px;transition:border-color .25s,box-shadow .25s;width:100%}
+.f select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23a4a6d6' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
+.f select option{background:var(--ink)}
+.f textarea{min-height:120px;resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--sig);box-shadow:0 0 0 4px rgba(255,106,26,.15)}
+.f.err input,.f.err select,.f.err textarea{border-color:#ff5a6e}
+.f .msg{font-size:12px;color:#ff8a98;min-height:0;display:none}
+.f.err .msg{display:block}
+form .btn{grid-column:1/-1;justify-self:start}
+.success{display:none;border:1px solid rgba(94,242,180,.35);border-radius:24px;padding:40px;text-align:left;background:rgba(94,242,180,.05)}
+.success.show{display:block;animation:pop .6s var(--ease)}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)}}
+.success svg{width:54px;height:54px;margin-bottom:18px}
+.success h3{font-size:28px;margin-bottom:10px}
+.success p{color:var(--mute)}
+.success .btn{margin-top:22px}
+
+/* footer */
+footer{border-top:1px solid var(--line);padding:46px 0 30px;background:var(--void)}
+.f-top{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
+.f-links{display:flex;gap:26px;flex-wrap:wrap;font:500 14px var(--disp);color:var(--mute)}
+.f-links a:hover{color:var(--text)}
+.f-bot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:40px;font:400 11px var(--mono);color:var(--dim);letter-spacing:.06em}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;background:var(--text);color:var(--void);font:500 14px var(--disp);padding:13px 20px;border-radius:999px;z-index:60;transition:.4s var(--ease);pointer-events:none;max-width:calc(100% - 40px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+
+@media (max-width:960px){
+  .links,.nav .btn-sig{display:none}.burger{display:inline-flex}
+  .hero .wrap{grid-template-columns:1fr}
+  .rocket-stage{height:300px;order:-1;margin-top:-10px}
+  .rocket{width:96px}
+  .ring{width:240px;height:240px;margin:-120px 0 0 -120px}.ring.r2{width:310px;height:310px;margin:-155px 0 0 -155px}
+  .hud,.scrollcue{display:none}
+  .est-grid,.c-grid{grid-template-columns:1fr}
+  .tiers{grid-template-columns:1fr}
+  .team-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:560px){
+  section{padding:80px 0}
+  .hero{padding-top:90px}
+  .hero h1{font-size:44px}
+  .telemetry{gap:16px;grid-template-columns:repeat(3,1fr)}
+  .telemetry b{font-size:22px}
+  .panel{padding:22px}
+  .seg button{padding:12px 8px}.seg button b{font-size:16px}.seg button span{font-size:9.5px}
+  form{grid-template-columns:1fr}
+  .team-grid{gap:12px}.person .info{padding:14px}.person h3{font-size:16px}.person p{font-size:12px}
+  .cta-row .btn{flex:1 1 auto}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a href="#top" class="logo" aria-label="Orbital Labs home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="13" ry="5" fill="none" stroke="#ff6a1a" stroke-width="1.8" transform="rotate(-25 16 16)"/><circle cx="16" cy="16" r="5" fill="#eceaff"/><circle cx="27" cy="10.5" r="1.8" fill="#ff6a1a"/></svg>
+      Orbital Labs
+    </a>
+    <nav class="links" aria-label="Primary">
+      <a href="#missions">Missions</a><a href="#estimator">Estimator</a><a href="#data">Data</a><a href="#team">Team</a><a href="#contact">Contact</a>
+    </nav>
+    <a href="#estimator" class="btn btn-sig">Get a quote</a>
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="sheet"><span></span></button>
+  </div>
+</header>
+<div class="sheet" id="sheet">
+  <a href="#missions">Missions</a><a href="#estimator">Estimator</a><a href="#data">Data</a><a href="#team">Team</a><a href="#contact">Contact</a>
+  <a href="#estimator" class="btn btn-sig">Get a quote</a>
+</div>
+
+<main id="top">
+<section class="hero" aria-label="Introduction">
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <div class="planet" aria-hidden="true"></div>
+  <div class="wrap">
+    <div>
+      <span class="tag">Manifest open · Q3 2027 rideshare</span>
+      <h1>Your satellite,<br>on orbit in <em id="days">90</em>&nbsp;days.</h1>
+      <p class="lede">Orbital Labs flies small satellites from 1 to 500&nbsp;kg to low Earth, sun-synchronous and geostationary transfer orbits — with one integration team, one fixed quote, and a launch date that doesn't slip.</p>
+      <div class="cta-row">
+        <a href="#estimator" class="btn btn-sig">Estimate your launch <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        <a href="#missions" class="btn btn-ghost">View missions</a>
+      </div>
+      <div class="telemetry">
+        <div><b id="c1">0</b><span class="mono">Missions flown</span></div>
+        <div><b><span id="c2">0</span><small>sats</small></b><span class="mono">Deployed</span></div>
+        <div><b><span id="c3">0</span><small>%</small></b><span class="mono">On-time</span></div>
+      </div>
+    </div>
+    <div class="rocket-stage" aria-hidden="true">
+      <div class="ring"><i></i></div>
+      <div class="ring r2"><i></i></div>
+      <div class="hud h1">T+00:08:42<br>ALT <b id="alt">412.6</b> KM<br>VEL <b id="vel">7.66</b> KM/S</div>
+      <div class="hud h2">VEHICLE · KESTREL-2<br>STAGE <b>2 · NOMINAL</b><br>PAYLOAD <b>14 SATS</b></div>
+      <svg class="rocket" id="rocket" viewBox="0 0 120 380">
+        <defs>
+          <linearGradient id="body" x1="0" x2="1"><stop offset="0" stop-color="#b8baf0"/><stop offset=".45" stop-color="#f4f3ff"/><stop offset="1" stop-color="#8d90d4"/></linearGradient>
+          <linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4d6"/><stop offset=".3" stop-color="#ffb35a"/><stop offset=".7" stop-color="#ff6a1a"/><stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/></linearGradient>
+          <linearGradient id="win" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3f9a"/><stop offset="1" stop-color="#0a0b26"/></linearGradient>
+        </defs>
+        <path d="M60 8C80 34 88 66 88 104V238H32V104C32 66 40 34 60 8Z" fill="url(#body)"/>
+        <path d="M60 8C70 22 77 38 81 56H39C43 38 50 22 60 8Z" fill="#ff6a1a"/>
+        <circle cx="60" cy="104" r="13" fill="url(#win)" stroke="#d9daf8" stroke-width="3"/>
+        <circle cx="56" cy="100" r="4" fill="#fff" opacity=".35"/>
+        <rect x="32" y="150" width="56" height="4" fill="#0a0b26" opacity=".25"/>
+        <text x="60" y="178" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8" fill="#0a0b26" opacity=".5" transform="rotate(-90 60 175)">ORBITAL</text>
+        <path d="M32 190L10 236V258L32 244Z" fill="#ff6a1a"/>
+        <path d="M88 190L110 236V258L88 244Z" fill="#ff6a1a"/>
+        <path d="M52 200h16v58H52z" fill="#c9cbf5"/>
+        <path d="M38 238h44l-6 18H44z" fill="#4a4e9c"/>
+        <g class="flame"><path d="M44 256Q60 380 76 256Z" fill="url(#fl)"/><path d="M51 256Q60 320 69 256Z" fill="#fffbe9" opacity=".85"/></g>
+      </svg>
+    </div>
+  </div>
+  <a href="#missions" class="scrollcue mono" aria-label="Scroll to missions">Scroll<span></span></a>
+</section>
+
+<div class="strip">
+  <div class="wrap">
+    <span class="mono">Flown for</span>
+    <div class="names"><span>AQUASENSE</span><span>VYOMA GEO</span><span>NORTHGRID</span><span>Helio Uni.</span><span>KRAIT DEFENSE</span></div>
+  </div>
+</div>
+
+<section class="timeline" id="missions">
+  <div class="wrap">
+    <div class="tl-head reveal">
+      <div>
+        <span class="tag">Mission log</span>
+        <h2>Seven flights. Zero lost payloads.</h2>
+        <p class="lede">Drag the timeline or use the arrows. Every mission carries rideshare and dedicated slots.</p>
+      </div>
+      <div class="arrows">
+        <button class="arrow" id="prev" aria-label="Previous mission"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13 8H3M7 4L3 8l4 4"/></svg></button>
+        <button class="arrow" id="next" aria-label="Next mission"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+      </div>
+    </div>
+    <div class="track" id="track" tabindex="0" aria-label="Mission timeline"></div>
+    <div class="progress" aria-hidden="true"><i id="tlbar"></i></div>
+  </div>
+</section>
+
+<section class="est" id="estimator">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="tag">Payload estimator</span>
+      <h2>Price your ride to orbit.</h2>
+      <p class="lede">Set your mass, pick an orbit, and get an indicative fixed quote in seconds. Final pricing is confirmed after a 30-minute integration call.</p>
+    </div>
+    <div class="est-grid">
+      <div class="panel reveal">
+        <div class="field-label"><label for="mass" class="mono">Payload mass</label><span class="kg"><span id="kgv">120</span><small>kg</small></span></div>
+        <input type="range" id="mass" min="1" max="500" value="120" step="1" aria-describedby="kgv">
+        <div class="ticks"><span>1</span><span>100</span><span>200</span><span>300</span><span>400</span><span>500 kg</span></div>
+        <div class="seg" role="group" aria-label="Target orbit">
+          <button type="button" data-orbit="LEO" aria-pressed="true"><b>LEO</b><span>400–600 km</span></button>
+          <button type="button" data-orbit="SSO" aria-pressed="false"><b>SSO</b><span>500–800 km</span></button>
+          <button type="button" data-orbit="GTO" aria-pressed="false"><b>GTO</b><span>35,786 km</span></button>
+        </div>
+        <div class="opts">
+          <label class="check"><input type="checkbox" id="dedicated"> Dedicated launch (no rideshare)</label>
+          <label class="check"><input type="checkbox" id="insure" checked> Launch insurance (4.5%)</label>
+          <label class="check"><input type="checkbox" id="rush"> Express integration (−30 days)</label>
+        </div>
+      </div>
+      <div class="panel quote reveal" aria-live="polite">
+        <span class="mono">Indicative quote · USD</span>
+        <div class="price"><span class="cur">$</span><span id="price">0</span></div>
+        <span class="mono" id="eta">Earliest slot —</span>
+        <div class="alt-viz"><svg id="altviz" viewBox="0 0 400 64" preserveAspectRatio="none"></svg></div>
+        <ul class="breakdown">
+          <li><span>Launch · <span id="ratelbl">LEO</span> @ <span id="ratev">$5,800</span>/kg</span><b id="b1">—</b></li>
+          <li><span>Integration &amp; dispenser</span><b id="b2">—</b></li>
+          <li><span>Options</span><b id="b3">—</b></li>
+        </ul>
+        <div class="actions">
+          <button class="btn btn-sig" id="reserve" type="button">Reserve this quote</button>
+          <button class="btn btn-ghost" id="copyq" type="button">Copy summary</button>
+        </div>
+        <div class="note" id="qnote"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pricing" id="data">
+  <div class="wrap">
+    <div class="p-head reveal">
+      <div>
+        <span class="tag">Orbital data</span>
+        <h2>Imagery &amp; telemetry, on subscription.</h2>
+        <p class="lede">Our own constellation downlinks 10 m multispectral imagery and AIS ship tracks. Pay monthly, or annually and get two months free.</p>
+      </div>
+      <div class="toggle"><span id="lm" class="on">Monthly</span><button class="switch" id="billing" role="switch" aria-checked="false" aria-label="Annual billing"></button><span id="la">Annual</span><span class="save">2 MO FREE</span></div>
+    </div>
+    <div class="tiers">
+      <article class="tier reveal"><h3>Scout</h3><p class="mono">For researchers</p>
+        <div class="amt" data-m="149">$149<small>/mo</small></div><div class="per"></div>
+        <ul><li>500 km² imagery / month</li><li>48-hour revisit</li><li>GeoTIFF + PNG export</li><li>Community support</li></ul>
+        <button class="btn btn-ghost pick" data-tier="Scout">Choose Scout</button></article>
+      <article class="tier feat reveal"><h3>Analyst</h3><p class="mono">For product teams</p>
+        <div class="amt" data-m="690">$690<small>/mo</small></div><div class="per"></div>
+        <ul><li>5,000 km² imagery / month</li><li>12-hour revisit + AIS tracks</li><li>REST API &amp; webhooks</li><li>Change-detection alerts</li></ul>
+        <button class="btn btn-sig pick" data-tier="Analyst">Choose Analyst</button></article>
+      <article class="tier reveal"><h3>Constellation</h3><p class="mono">For enterprises</p>
+        <div class="amt" data-m="2400">$2,400<small>/mo</small></div><div class="per"></div>
+        <ul><li>Unlimited tasking windows</li><li>Priority downlink &lt; 90 min</li><li>Dedicated ground station pass</li><li>24/7 mission engineer</li></ul>
+        <button class="btn btn-ghost pick" data-tier="Constellation">Choose Constellation</button></article>
+    </div>
+  </div>
+</section>
+
+<section id="team">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="tag">Flight crew</span>
+      <h2>Built by people who've launched before.</h2>
+      <p class="lede">Forty-one engineers across Bengaluru, Sriharikota and Toulouse. Here's who answers the phone at T-minus.</p>
+    </div>
+    <div class="team-grid" id="teamgrid"></div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="wrap c-grid">
+    <div class="reveal">
+      <span class="tag">Mission desk</span>
+      <h2>Tell us what you're flying.</h2>
+      <p class="lede">A mission engineer replies within one business day with a slot, a fixed quote and an integration checklist.</p>
+      <div class="c-meta">
+        <div><span class="mono">Email</span><b><a href="mailto:missions@orbitallabs.example">missions@orbitallabs.example</a></b></div>
+        <div><span class="mono">HQ</span><b>Whitefield, Bengaluru 560066</b></div>
+        <div><span class="mono">Next window</span><b id="nextwin">—</b></div>
+      </div>
+    </div>
+    <div class="reveal">
+      <form id="cform" novalidate>
+        <div class="f"><label for="nm">Name</label><input id="nm" name="name" autocomplete="name" placeholder="Ada Rao"><span class="msg">Please add your name.</span></div>
+        <div class="f"><label for="em">Work email</label><input id="em" name="email" type="email" autocomplete="email" placeholder="ada@company.com"><span class="msg">Enter a valid email.</span></div>
+        <div class="f"><label for="co">Organisation</label><input id="co" name="org" autocomplete="organization" placeholder="Company or university"><span class="msg">Add an organisation.</span></div>
+        <div class="f"><label for="ty">Interest</label><select id="ty" name="type"><option value="">Select…</option><option>Rideshare launch</option><option>Dedicated launch</option><option>Data subscription</option><option>Partnership</option></select><span class="msg">Pick one.</span></div>
+        <div class="f full"><label for="ms">Mission details</label><textarea id="ms" name="msg" placeholder="Mass, orbit, target date…"></textarea><span class="msg">Tell us a little more (10+ characters).</span></div>
+        <button class="btn btn-sig" type="submit">Send to mission desk</button>
+      </form>
+      <div class="success" id="success" role="status">
+        <svg viewBox="0 0 54 54" fill="none"><circle cx="27" cy="27" r="25" stroke="#5ef2b4" stroke-width="2"/><path d="M17 28l7 7 14-15" stroke="#5ef2b4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3>Transmission received.</h3>
+        <p id="sucmsg">We'll be in touch within one business day.</p>
+        <button class="btn btn-ghost" id="again" type="button">Send another</button>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="f-top">
+      <a href="#top" class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="13" ry="5" fill="none" stroke="#ff6a1a" stroke-width="1.8" transform="rotate(-25 16 16)"/><circle cx="16" cy="16" r="5" fill="#eceaff"/></svg>Orbital Labs</a>
+      <div class="f-links"><a href="#missions">Missions</a><a href="#estimator">Estimator</a><a href="#data">Data</a><a href="#team">Team</a><a href="#contact">Contact</a><a href="#top">Back to top ↑</a></div>
+    </div>
+    <div class="f-bot"><span>© 2027 Orbital Labs · Concept build · 100 Builds Dare</span><span>Build 005 / 100</span></div>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('ol:'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('ol:'+k,JSON.stringify(v))}catch(e){}}};
+const toast=(t)=>{const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2600)};
+
+/* nav */
+const nav=$('#nav');addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>30),{passive:true});
+const burger=$('#burger');
+const setMenu=o=>{document.body.classList.toggle('menu-open',o);burger.setAttribute('aria-expanded',o);burger.setAttribute('aria-label',o?'Close menu':'Open menu')};
+burger.onclick=()=>setMenu(!document.body.classList.contains('menu-open'));
+$$('#sheet a').forEach(a=>a.addEventListener('click',()=>setMenu(false)));
+addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
+
+/* starfield */
+const cv=$('#stars'),cx=cv.getContext('2d');let W,H,stars=[],mx=0,my=0,tx=0,ty=0,sy=0,run=true,raf;
+const DPR=Math.min(devicePixelRatio||1,1.5);
+function size(){const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);
+  const n=Math.min(260,Math.round(W*H/5200));stars=[];for(let i=0;i<n;i++){const z=Math.random();stars.push({x:Math.random()*W,y:Math.random()*H,z,r:.3+z*1.4,tw:Math.random()*6.28,hue:Math.random()<.12?1:0})}}
+let shoot=null;
+function draw(t){cx.clearRect(0,0,W,H);tx+=(mx-tx)*.04;ty+=(my-ty)*.04;
+  for(const s of stars){const px=(s.x+tx*s.z*24)%W,py=((s.y+ty*s.z*24-sy*s.z*.35)%H+H)%H;
+    const a=.35+.65*(0.5+0.5*Math.sin(t*.0015+s.tw))*(.4+s.z*.6);
+    cx.fillStyle=s.hue?`rgba(255,170,120,${a})`:`rgba(226,228,255,${a})`;cx.beginPath();cx.arc((px+W)%W,py,s.r,0,6.283);cx.fill()}
+  if(!RM){if(!shoot&&Math.random()<.004)shoot={x:Math.random()*W*.8+W*.2,y:Math.random()*H*.4,l:0};
+    if(shoot){shoot.l+=12;const g=cx.createLinearGradient(shoot.x-shoot.l,shoot.y+shoot.l*.4,shoot.x-shoot.l+80,shoot.y+shoot.l*.4-32);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(255,200,160,.8)');cx.strokeStyle=g;cx.lineWidth=1.2;cx.beginPath();cx.moveTo(shoot.x-shoot.l,shoot.y+shoot.l*.4);cx.lineTo(shoot.x-shoot.l+80,shoot.y+shoot.l*.4-32);cx.stroke();if(shoot.l>W)shoot=null}}
+}
+function loop(t){draw(t);if(run&&!RM)raf=requestAnimationFrame(loop)}
+size();addEventListener('resize',()=>{size();if(RM)draw(0)});
+addEventListener('pointermove',e=>{mx=(e.clientX/innerWidth-.5);my=(e.clientY/innerHeight-.5)},{passive:true});
+addEventListener('scroll',()=>{sy=scrollY;const r=$('#rocket');if(!RM&&scrollY<innerHeight)r.style.translate=`0 ${-scrollY*.25}px`},{passive:true});
+const heroIO=new IntersectionObserver(([e])=>{run=e.isIntersecting&&!document.hidden;cancelAnimationFrame(raf);if(run&&!RM)raf=requestAnimationFrame(loop)});heroIO.observe($('.hero'));
+document.addEventListener('visibilitychange',()=>{run=!document.hidden;cancelAnimationFrame(raf);if(run&&!RM)raf=requestAnimationFrame(loop)});
+if(RM)draw(0);else raf=requestAnimationFrame(loop);
+
+/* hud telemetry */
+setInterval(()=>{if(document.hidden)return;$('#alt').textContent=(412+Math.random()*1.4).toFixed(1);$('#vel').textContent=(7.65+Math.random()*.02).toFixed(2)},1200);
+
+/* counters */
+function count(el,to,dur=1600){if(RM){el.textContent=to;return}const s=performance.now();const f=t=>{const p=Math.min(1,(t-s)/dur),e=1-Math.pow(1-p,3);el.textContent=Math.round(to*e);if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+setTimeout(()=>{count($('#c1'),7);count($('#c2'),64);count($('#c3'),98)},400);
+
+/* reveal */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+$$('.reveal').forEach(el=>io.observe(el));
+
+/* missions */
+const M=[
+ {n:'OL-1 Pathfinder',d:'Mar 2024',st:'done',o:'LEO',alt:'520 km',p:'3 sats',v:'Kestrel-1',inc:20},
+ {n:'OL-2 Monsoon',d:'Sep 2024',st:'done',o:'SSO',alt:'560 km',p:'6 sats',v:'Kestrel-1',inc:-35},
+ {n:'OL-3 Banyan',d:'Feb 2025',st:'done',o:'SSO',alt:'610 km',p:'9 sats',v:'Kestrel-1',inc:-38},
+ {n:'OL-4 Deccan',d:'Aug 2025',st:'done',o:'LEO',alt:'480 km',p:'11 sats',v:'Kestrel-2',inc:15},
+ {n:'OL-5 Kaveri',d:'Jan 2026',st:'done',o:'GTO',alt:'35,786 km',p:'2 sats',v:'Kestrel-2H',inc:5},
+ {n:'OL-6 Western Ghats',d:'Jun 2026',st:'done',o:'SSO',alt:'540 km',p:'14 sats',v:'Kestrel-2',inc:-34},
+ {n:'OL-7 Nilgiri',d:'Nov 2026',st:'done',o:'LEO',alt:'505 km',p:'19 sats',v:'Kestrel-2',inc:22},
+ {n:'OL-8 Konkan',d:'Apr 2027',st:'next',o:'SSO',alt:'550 km',p:'16 of 20 slots',v:'Kestrel-2',inc:-36},
+ {n:'OL-9 Godavari',d:'Sep 2027',st:'plan',o:'GTO',alt:'35,786 km',p:'Manifest open',v:'Kestrel-3',inc:4},
+];
+const SL={done:'Deployed',next:'Next launch',plan:'Planned'};
+const art=m=>`<svg viewBox="0 0 300 96" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><circle cx="150" cy="${m.o==='GTO'?150:170}" r="${m.o==='GTO'?70:110}" fill="#1b1e5c" stroke="rgba(160,170,255,.5)"/><ellipse cx="150" cy="${m.o==='GTO'?70:62}" rx="${m.o==='GTO'?140:128}" ry="${m.o==='GTO'?44:22}" fill="none" stroke="${m.st==='plan'?'#6f72a8':'#ff6a1a'}" stroke-dasharray="${m.st==='plan'?'4 5':'0'}" stroke-width="1.4" transform="rotate(${m.inc/4} 150 62)"/><circle cx="${150+(m.o==='GTO'?120:110)}" cy="${m.o==='GTO'?58:56}" r="4" fill="#eceaff"/></svg>`;
+const track=$('#track');
+track.innerHTML=M.map(m=>`<article class="mcard"><div class="row"><span class="mono">${m.d}</span><span class="status ${m.st}">${SL[m.st]}</span></div><h3>${m.n}</h3><span class="mono">${m.v}</span><div class="orbit-art">${art(m)}</div><div class="specs"><div>Orbit<b>${m.o}</b></div><div>Altitude<b>${m.alt}</b></div><div>Payload<b>${m.p}</b></div><div>Inclination<b>${m.o==='SSO'?'97.4°':m.o==='GTO'?'6.0°':'45.0°'}</b></div></div></article>`).join('');
+const step=()=>track.querySelector('.mcard').offsetWidth+18;
+const upd=()=>{const max=track.scrollWidth-track.clientWidth;$('#prev').disabled=track.scrollLeft<4;$('#next').disabled=track.scrollLeft>max-4;$('#tlbar').style.width=(max>0?Math.max(12,(track.scrollLeft/max)*100):100)+'%'};
+$('#prev').onclick=()=>track.scrollBy({left:-step(),behavior:RM?'auto':'smooth'});
+$('#next').onclick=()=>track.scrollBy({left:step(),behavior:RM?'auto':'smooth'});
+track.addEventListener('scroll',upd,{passive:true});
+track.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();$('#next').click()}if(e.key==='ArrowLeft'){e.preventDefault();$('#prev').click()}});
+let down=false,sx=0,sl=0,moved=0;
+track.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;down=true;moved=0;sx=e.clientX;sl=track.scrollLeft});
+addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-sx;moved=Math.abs(dx);if(moved>4)track.classList.add('drag');track.scrollLeft=sl-dx});
+addEventListener('pointerup',()=>{if(!down)return;down=false;track.classList.remove('drag');const s=step();track.scrollTo({left:Math.round(track.scrollLeft/s)*s,behavior:RM?'auto':'smooth'})});
+// start near next launch
+requestAnimationFrame(()=>{upd()});
+const nextM=M.find(m=>m.st==='next');$('#nextwin').textContent=`${nextM.n} · ${nextM.d}`;
+
+/* estimator */
+const RATE={LEO:5800,SSO:6900,GTO:14500},MIN={LEO:95000,SSO:110000,GTO:420000},ALT={LEO:.3,SSO:.45,GTO:.92},DAYS={LEO:90,SSO:110,GTO:180};
+const saved=store.get('quote',null);
+let orbit=saved?.orbit||'LEO';const mass=$('#mass');if(saved){mass.value=saved.kg;$('#dedicated').checked=!!saved.ded;$('#insure').checked=saved.ins!==false;$('#rush').checked=!!saved.rush}
+let shown=0,cur=0,anim;
+function tween(to){cancelAnimationFrame(anim);if(RM){$('#price').textContent=fmt(to);shown=to;return}const from=shown,s=performance.now();const f=t=>{const p=Math.min(1,(t-s)/500),e=1-Math.pow(1-p,3);shown=from+(to-from)*e;$('#price').textContent=fmt(shown);if(p<1)anim=requestAnimationFrame(f)};anim=requestAnimationFrame(f)}
+function calc(){const kg=+mass.value,ded=$('#dedicated').checked,ins=$('#insure').checked,rush=$('#rush').checked;
+  mass.style.setProperty('--p',((kg-1)/499*100)+'%');$('#kgv').textContent=kg;
+  $$('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.orbit===orbit));
+  const rate=RATE[orbit];let launch=Math.max(kg*rate,MIN[orbit]);if(ded)launch=Math.max(launch,orbit==='GTO'?7.8e6:3.2e6);
+  const integ=18000+kg*240;let opt=0;if(ins)opt+=(launch+integ)*.045;if(rush)opt+=(launch+integ)*.12;
+  cur=launch+integ+opt;
+  $('#ratelbl').textContent=orbit;$('#ratev').textContent='$'+fmt(rate);
+  $('#b1').textContent='$'+fmt(launch);$('#b2').textContent='$'+fmt(integ);$('#b3').textContent=opt?'$'+fmt(opt):'—';
+  const d=new Date();d.setDate(d.getDate()+DAYS[orbit]-(rush?30:0)+(ded?60:0));
+  $('#eta').textContent='Earliest slot · '+d.toLocaleDateString('en-GB',{month:'short',year:'numeric'})+` · ${DAYS[orbit]-(rush?30:0)+(ded?60:0)} days`;
+  // viz: trajectory to altitude
+  const h=ALT[orbit],y=58-h*52;$('#altviz').innerHTML=`<line x1="0" y1="58" x2="400" y2="58" stroke="rgba(150,156,255,.25)"/><path d="M0 58 C 120 58, 180 ${y}, 400 ${y}" fill="none" stroke="#ff6a1a" stroke-width="2"/><circle cx="396" cy="${y}" r="4" fill="#eceaff"/><text x="0" y="${y-6<10?y+16:y-6}" font-family="JetBrains Mono" font-size="10" fill="#6f72a8">${orbit} · ${kg} kg</text>`;
+  tween(cur);store.set('quote',{kg,orbit,ded,ins,rush,total:Math.round(cur)});$('#qnote').textContent='';
+}
+mass.addEventListener('input',calc);
+$$('.seg button').forEach(b=>b.onclick=()=>{orbit=b.dataset.orbit;calc()});
+['#dedicated','#insure','#rush'].forEach(s=>$(s).addEventListener('change',calc));
+const summary=()=>`Orbital Labs quote: ${mass.value} kg to ${orbit}${$('#dedicated').checked?' (dedicated)':' (rideshare)'}, ~$${fmt(cur)} USD`;
+$('#reserve').onclick=()=>{$('#ty').value=$('#dedicated').checked?'Dedicated launch':'Rideshare launch';$('#ms').value=summary()+'. ';$('#qnote').textContent='✓ Quote attached to the mission desk form below.';toast('Quote saved — finish the form to reserve');setTimeout(()=>{$('#contact').scrollIntoView({behavior:RM?'auto':'smooth'});setTimeout(()=>$('#nm').focus({preventScroll:true}),700)},500)};
+$('#copyq').onclick=async()=>{try{await navigator.clipboard.writeText(summary());toast('Summary copied')}catch(e){$('#qnote').textContent=summary();toast('Summary shown below')}};
+calc();
+
+/* pricing */
+let annual=store.get('annual',false);const sw=$('#billing');
+function bill(){sw.setAttribute('aria-checked',annual);$('#lm').classList.toggle('on',!annual);$('#la').classList.toggle('on',annual);
+  $$('.tier .amt').forEach(a=>{const m=+a.dataset.m;a.style.opacity=0;setTimeout(()=>{a.innerHTML=annual?`$${fmt(m*10/12)}<small>/mo</small>`:`$${fmt(m)}<small>/mo</small>`;a.nextElementSibling.textContent=annual?`$${fmt(m*10)} billed yearly`:'Billed monthly · cancel anytime';a.style.opacity=1},RM?0:180)});store.set('annual',annual)}
+sw.onclick=()=>{annual=!annual;bill()};$('#lm').onclick=()=>{annual=false;bill()};$('#la').onclick=()=>{annual=true;bill()};
+$('#lm').style.cursor=$('#la').style.cursor='pointer';bill();
+$$('.pick').forEach(b=>b.onclick=()=>{$('#ty').value='Data subscription';$('#ms').value=`Interested in the ${b.dataset.tier} data plan (${annual?'annual':'monthly'} billing). `;toast(`${b.dataset.tier} selected`);$('#contact').scrollIntoView({behavior:RM?'auto':'smooth'})});
+
+/* team */
+const T=[['Meera Iyer','Co-founder · CEO','Ex-ISRO PSLV integration','#ff6a1a'],['Arjun Bhat','Co-founder · CTO','Propulsion, 3 engines flown','#7b80ff'],['Sana Qureshi','Head of Mission Ops','14 deployments, 0 anomalies','#5ef2b4'],['Luc Moreau','VP Payload Integration','Toulouse office lead','#ffb35a'],['Divya Rao','GNC Lead','Orbit insertion ± 0.8 km','#c18bff'],['Kabir Shah','Data Platform','Built the imagery API','#ff6a1a'],['Hana Okafor','Range Safety','Sriharikota liaison','#7b80ff'],['Ravi Menon','Customer Missions','Your first call','#5ef2b4']];
+const av=(n,c,i)=>{const ini=n.split(' ').map(w=>w[0]).join('');const r=(i*47)%360;return `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="g${i}" cx="30%" cy="20%" r="90%"><stop offset="0" stop-color="${c}" stop-opacity=".55"/><stop offset=".6" stop-color="#151848"/><stop offset="1" stop-color="#0a0b26"/></radialGradient></defs><rect width="200" height="200" fill="url(#g${i})"/><g transform="rotate(${r} 100 100)" fill="none" stroke="${c}" stroke-opacity=".35"><ellipse cx="100" cy="100" rx="90" ry="30"/><ellipse cx="100" cy="100" rx="60" ry="20" stroke-dasharray="3 5"/></g><circle cx="${100+Math.cos(r)*80}" cy="${100+Math.sin(r)*28}" r="4" fill="${c}"/><text x="100" y="118" text-anchor="middle" font-family="Space Grotesk" font-weight="600" font-size="54" fill="#eceaff">${ini}</text></svg>`};
+$('#teamgrid').innerHTML=T.map((p,i)=>`<article class="person reveal"><div class="av">${av(p[0],p[3],i)}</div><div class="info"><h3>${p[0]}</h3><p>${p[1]}</p><span class="mono">${p[2]}</span></div></article>`).join('');
+$$('#teamgrid .reveal').forEach(el=>io.observe(el));
+
+/* contact */
+const form=$('#cform');
+const rules={nm:v=>v.trim().length>1,em:v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()),co:v=>v.trim().length>1,ty:v=>!!v,ms:v=>v.trim().length>=10};
+Object.keys(rules).forEach(id=>$('#'+id).addEventListener('input',e=>{if(rules[id](e.target.value))e.target.parentElement.classList.remove('err')}));
+form.addEventListener('submit',e=>{e.preventDefault();let first=null;
+  for(const id in rules){const el=$('#'+id),ok=rules[id](el.value);el.parentElement.classList.toggle('err',!ok);if(!ok&&!first)first=el}
+  if(first){first.focus();toast('Please check the highlighted fields');return}
+  const data=Object.fromEntries(new FormData(form));data.at=new Date().toISOString();const all=store.get('enquiries',[]);all.push(data);store.set('enquiries',all);
+  const ref='OL-'+Math.random().toString(36).slice(2,7).toUpperCase();
+  $('#sucmsg').textContent=`Thanks, ${data.name.split(' ')[0]}. Reference ${ref} — a mission engineer will email ${data.email} within one business day.`;
+  form.style.display='none';$('#success').classList.add('show');form.reset();});
+$('#again').onclick=()=>{$('#success').classList.remove('show');form.style.display='';$('#nm').focus()};
+})();
+</script>
+</body>
+</html>

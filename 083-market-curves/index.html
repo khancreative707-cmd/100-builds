@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Market Curves · supply, demand & policy, interactive</title>
+<meta name="description" content="Drag demand and supply curves, find equilibrium, shade consumer and producer surplus, and test taxes, subsidies, price ceilings and MSP-style price floors. With a 5-question quiz.">
+<meta name="theme-color" content="#14111a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314111a'/%3E%3Cpath d='M12 12L52 52' stroke='%23ff7a59' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M12 52L52 12' stroke='%233fd0b6' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23f3eee6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,500..900&family=Commissioner:wght@400;500;600;700&family=Kode+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#14111a;--bg2:#1a1621;--panel:#1f1a27;--panel2:#262030;--line:#332c3f;--line2:#443b53;
+  --ink:#f3eee6;--ink2:#cfc7d8;--mute:#9a91a8;
+  --dem:#ff7a59;--sup:#3fd0b6;--gold:#f2c14e;--dwl:#ec5f9e;--lil:#b69cff;
+  --disp:"Anybody",system-ui,sans-serif;--sans:"Commissioner",system-ui,sans-serif;--mono:"Kode Mono",ui-monospace,monospace;
+  --ease:cubic-bezier(.2,.8,.2,1);--r:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);overflow-x:hidden;min-height:100vh;
+  background-image:radial-gradient(900px 500px at 85% -10%,rgba(255,122,89,.10),transparent 60%),radial-gradient(800px 500px at -10% 30%,rgba(63,208,182,.08),transparent 60%)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:8px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+/* nav */
+.nav{position:sticky;top:0;z-index:20;background:rgba(20,17,26,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:14px;height:56px}
+.brand{display:flex;align-items:center;gap:10px;font:800 17px/1 var(--disp);font-stretch:125%;letter-spacing:-.01em}
+.brand svg{width:26px;height:26px}
+.nav nav{margin-left:auto;display:flex;gap:4px}
+.nav nav a{color:var(--ink2);text-decoration:none;font:500 13px/1 var(--sans);padding:8px 10px;border-radius:999px;transition:background .2s,color .2s}
+@media(max-width:480px){.brand{font-size:15px;font-stretch:105%}.nav nav a{padding:8px 7px;font-size:12px}.nav .wrap{gap:8px}}
+.nav nav a:hover{background:var(--panel2);color:var(--ink)}
+/* hero */
+.hero{padding:34px 0 18px}
+.kick{font:500 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+h1{font:900 clamp(34px,8vw,68px)/.95 var(--disp);font-stretch:118%;letter-spacing:-.03em;margin:12px 0 12px}
+h1 .d{color:var(--dem)} h1 .s{color:var(--sup)}
+.lede{color:var(--ink2);max-width:640px;font-size:16px}
+/* lab grid */
+.lab{display:grid;grid-template-columns:1fr;gap:16px;padding-bottom:20px}
+@media(min-width:960px){.lab{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:start}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.chart{padding:12px 12px 10px;position:relative}
+.charthead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:4px 6px 8px;font:500 12px/1.2 var(--sans);color:var(--ink2)}
+.eqns{font:500 12px/1.4 var(--mono);color:var(--ink2)}
+.eqns b{font-weight:600}
+.eqns .dd{color:var(--dem)} .eqns .ss{color:var(--sup)}
+svg#plot{width:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+#plot text{font-family:var(--mono)}
+.hnd{cursor:ns-resize}
+.hnd circle.k{transition:r .15s var(--ease)}
+.hnd:hover circle.k,.hnd.on circle.k{r:9}
+.lineHit{cursor:grab}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:8px 6px 2px;font:500 12px/1 var(--sans);color:var(--ink2)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.hint{font:400 12px/1.4 var(--sans);color:var(--mute);padding:6px 6px 0}
+/* side */
+.side{display:flex;flex-direction:column;gap:14px}
+.pad{padding:16px}
+.lbl{font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.scns{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:520px){.scns{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:960px){.scns{grid-template-columns:repeat(2,1fr)}}
+.scn{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 10px;text-align:left;font:600 13px/1.2 var(--sans);transition:border-color .2s,background .2s,transform .15s var(--ease);display:flex;gap:8px;align-items:center;min-height:44px}
+.scn:hover{border-color:var(--line2);transform:translateY(-1px)}
+.scn .ic{width:22px;height:22px;flex:0 0 22px;border-radius:7px;display:grid;place-items:center;font:600 12px/1 var(--mono);background:var(--bg2);color:var(--ink2)}
+.scn[aria-pressed=true]{background:linear-gradient(135deg,rgba(242,193,78,.18),rgba(242,193,78,.04));border-color:var(--gold)}
+.scn[aria-pressed=true] .ic{background:var(--gold);color:#1a1405}
+.amtRow{margin-top:14px;display:none}
+.amtRow.show{display:block}
+.amtRow label{display:flex;justify-content:space-between;font:500 13px/1.2 var(--sans);color:var(--ink2);margin-bottom:8px}
+.amtRow label output{font:600 13px/1 var(--mono);color:var(--gold)}
+input[type=range]{width:100%;appearance:none;-webkit-appearance:none;height:28px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--gold) var(--p,50%),var(--line2) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--ink);border:3px solid var(--gold);margin-top:-8px}
+input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:var(--line2)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:6px;background:var(--gold)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--ink);border:3px solid var(--gold)}
+.btnrow{display:flex;gap:8px;margin-top:14px}
+.btn{border:1px solid var(--line2);border-radius:999px;padding:10px 16px;font:600 13px/1 var(--sans);transition:background .2s,border-color .2s;min-height:40px}
+.btn:hover{background:var(--panel2);border-color:var(--ink2)}
+.btn.pri{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.btn.pri:hover{background:#ffd36b}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+/* readouts */
+.ro{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.cell{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.cell .k{font:500 11px/1.2 var(--sans);color:var(--mute);display:flex;align-items:center;gap:6px}
+.cell .k i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.cell .v{font:600 19px/1.2 var(--mono);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell .v small{display:block;font-size:11px;color:var(--mute);font-weight:500;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell.wide{grid-column:1/-1}
+.cell.hl{border-color:rgba(242,193,78,.5)}
+.flash{animation:fl .5s var(--ease)}
+@keyframes fl{from{background:rgba(242,193,78,.18)}to{background:var(--bg2)}}
+/* explain */
+.ex h3{font:800 22px/1.1 var(--disp);font-stretch:112%;letter-spacing:-.01em;margin-bottom:8px}
+.ex p{color:var(--ink2);margin-bottom:10px}
+.india{background:linear-gradient(135deg,rgba(255,122,89,.10),rgba(63,208,182,.06));border:1px solid var(--line2);border-radius:12px;padding:12px 14px;margin:12px 0 10px}
+.india b{font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:6px}
+.india p{margin:0;color:var(--ink)}
+.tip{font-size:13px;color:var(--ink2);border-left:3px solid var(--lil);padding-left:10px}
+.tip b{color:var(--lil)}
+/* sections */
+section.blk{padding:48px 0 10px}
+h2{font:900 clamp(28px,5vw,42px)/1 var(--disp);font-stretch:120%;letter-spacing:-.02em;margin:10px 0 8px}
+.sub{color:var(--ink2);margin-bottom:20px;max-width:620px}
+.fgrid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:720px){.fgrid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1080px){.fgrid{grid-template-columns:repeat(3,1fr)}}
+.fcard{padding:16px;min-width:0}
+.fcard h4{font:700 15px/1.2 var(--sans);margin-bottom:8px;display:flex;gap:8px;align-items:center}
+.fcard h4 span{font:600 11px/1 var(--mono);color:var(--bg);background:var(--ink2);border-radius:6px;padding:4px 6px}
+.fm{font:500 14px/1.6 var(--mono);color:var(--ink);background:var(--bg2);border-radius:10px;padding:10px 12px;margin:6px 0;overflow-x:auto;white-space:nowrap}
+.fm .g{color:var(--mute)}
+.fcard p{font-size:13px;color:var(--ink2)}
+@media(max-width:480px){.fm{font-size:12.5px;padding:9px 10px}}
+/* quiz */
+.quiz{padding:18px;max-width:760px}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.dots{display:flex;gap:6px}
+.dots i{width:28px;height:6px;border-radius:4px;background:var(--line2);transition:background .3s}
+.dots i.ok{background:var(--sup)} .dots i.no{background:var(--dem)} .dots i.cur{background:var(--gold)}
+.qn{font:600 12px/1 var(--mono);color:var(--mute)}
+.qq{font:600 18px/1.4 var(--sans);margin-bottom:14px}
+.qq code{font:500 15px/1 var(--mono);color:var(--gold)}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:center;text-align:left;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:500 15px/1.35 var(--sans);transition:border-color .2s,background .2s}
+.opt:hover:not(:disabled){border-color:var(--line2)}
+.opt .lt{width:26px;height:26px;flex:0 0 26px;border-radius:8px;display:grid;place-items:center;background:var(--panel2);font:600 12px/1 var(--mono)}
+.opt.sel{border-color:var(--gold)} .opt.sel .lt{background:var(--gold);color:#1a1405}
+.opt.right{border-color:var(--sup);background:rgba(63,208,182,.10)} .opt.right .lt{background:var(--sup);color:#06201b}
+.opt.wrong{border-color:var(--dem);background:rgba(255,122,89,.10)} .opt.wrong .lt{background:var(--dem);color:#2a0d05}
+.opt:disabled{cursor:default}
+.why{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--panel2);font-size:14px;color:var(--ink2);display:none}
+.why.show{display:block}
+.why b{color:var(--ink)}
+.qend{text-align:center;padding:20px 0 6px;display:none}
+.qend.show{display:block}
+.qend .big{font:900 64px/1 var(--disp);font-stretch:125%}
+.qend p{color:var(--ink2);margin:8px 0 16px}
+footer{border-top:1px solid var(--line);margin-top:56px;padding:22px 0 34px;color:var(--mute);font-size:12px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="#lab" style="color:inherit;text-decoration:none" aria-label="Market Curves, back to the lab">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 10L54 54" stroke="#ff7a59" stroke-width="7" stroke-linecap="round"/><path d="M10 54L54 10" stroke="#3fd0b6" stroke-width="7" stroke-linecap="round"/><circle cx="32" cy="32" r="7" fill="#f3eee6"/></svg>
+    Market&nbsp;Curves</a>
+  <nav aria-label="Sections"><a href="#lab">Lab</a><a href="#formulas">Formulas</a><a href="#quiz">Quiz</a></nav>
+</div></header>
+
+<main>
+<div class="wrap">
+  <div class="hero" id="lab">
+    <div class="kick">Microeconomics · 2nd PUC · Interactive</div>
+    <h1>Where <span class="d">demand</span> meets <span class="s">supply</span>.</h1>
+    <p class="lede">Drag the curves, then press a scenario. Price, quantity, surplus and deadweight loss recalculate as you go. The numbers are exact for straight-line curves, so you can check your own working.</p>
+  </div>
+
+  <div class="lab">
+    <div class="card chart">
+      <div class="charthead">
+        <div class="eqns" id="eqns"></div>
+      </div>
+      <svg id="plot" role="img" aria-label="Supply and demand diagram"></svg>
+      <div class="legend" id="legend"></div>
+      <div class="hint">Drag a <b style="color:var(--ink)">round handle</b> to tilt a curve (change its slope). Drag the <b style="color:var(--ink)">line itself</b> to shift it. Tip: make demand steep, then try the tax.</div>
+    </div>
+
+    <div class="side">
+      <div class="card pad">
+        <div class="lbl"><span>Scenario</span><button class="btn" id="reset" style="padding:7px 12px;min-height:30px;font-size:12px">Reset</button></div>
+        <div class="scns" id="scns">
+          <button class="scn" data-scn="base" aria-pressed="true"><span class="ic">=</span>Free market</button>
+          <button class="scn" data-scn="income" aria-pressed="false"><span class="ic">D→</span>Income rise</button>
+          <button class="scn" data-scn="cost" aria-pressed="false"><span class="ic">←S</span>Input cost rise</button>
+          <button class="scn" data-scn="tech" aria-pressed="false"><span class="ic">S→</span>Better tech</button>
+          <button class="scn" data-scn="tax" aria-pressed="false"><span class="ic">t</span>Tax per unit</button>
+          <button class="scn" data-scn="subsidy" aria-pressed="false"><span class="ic">s</span>Subsidy</button>
+          <button class="scn" data-scn="ceiling" aria-pressed="false"><span class="ic">⌐</span>Price ceiling</button>
+          <button class="scn" data-scn="floor" aria-pressed="false"><span class="ic">⌙</span>Price floor</button>
+        </div>
+        <div class="amtRow" id="amtRow">
+          <label for="amt"><span id="amtLbl">Size</span><output id="amtOut">15</output></label>
+          <input type="range" id="amt" min="2" max="40" step="1" value="15">
+        </div>
+      </div>
+
+      <div class="card pad">
+        <div class="lbl"><span>Readout</span><span id="roTag" style="color:var(--ink2);letter-spacing:.06em">equilibrium</span></div>
+        <div class="ro" id="ro"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card pad ex" id="explain" aria-live="polite"></div>
+
+  <section class="blk" id="formulas">
+    <div class="kick">Revision sheet · live</div>
+    <h2>The formulas, with your numbers.</h2>
+    <p class="sub">Every curve here is written as <b>P = a − bQ</b> (demand) and <b>P = c + dQ</b> (supply). Change the graph above and these substitutions update.</p>
+    <div class="fgrid" id="fgrid"></div>
+  </section>
+
+  <section class="blk" id="quiz">
+    <div class="kick">Check yourself</div>
+    <h2>Five-question quiz.</h2>
+    <p class="sub">Mixed numericals and concepts, drawn from a pool so each attempt is a little different. Pick an answer, then check it.</p>
+    <div class="card quiz">
+      <div class="qtop"><div class="qn" id="qn">Question 1 of 5</div><div class="dots" id="dots"></div></div>
+      <div id="qbody">
+        <div class="qq" id="qq"></div>
+        <div class="opts" id="opts"></div>
+        <div class="why" id="why"></div>
+        <div class="btnrow"><button class="btn pri" id="qcheck" disabled>Check answer</button><button class="btn" id="qnext" style="display:none">Next question →</button></div>
+      </div>
+      <div class="qend" id="qend"><div class="big" id="qscore">0/5</div><p id="qmsg"></p><button class="btn pri" id="qagain">Try a new set</button></div>
+    </div>
+  </section>
+</div>
+</main>
+
+<footer><div class="wrap"><span>Market Curves · straight-line model, prices in ₹, quantities in units</span><span>Concept build · 100 Builds Dare · Build 083 / 100</span></div></footer>
+
+<script>
+(()=>{
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const QX=100;                // Q axis max
+const HQ=80;                 // Q position of the slope handle
+const DEF={D:{p0:90,p1:26},S:{p0:10,p1:74}}; // D: P=90-0.8Q, S: P=10+0.8Q  -> Q*=50, P*=50
+let st={D:{...DEF.D},S:{...DEF.S},scn:'base',amt:{income:15,cost:15,tech:15,tax:16,subsidy:16,ceiling:15,floor:15}};
+try{const sv=JSON.parse(localStorage.getItem('mc083')||'null');if(sv&&sv.D&&sv.S&&valid(sv.D,sv.S)){st.D=sv.D;st.S=sv.S;}}catch(e){}
+function save(){try{localStorage.setItem('mc083',JSON.stringify({D:st.D,S:st.S}))}catch(e){}}
+
+const coef=(D,S)=>({a:D.p0,b:(D.p0-D.p1)/HQ,c:S.p0,d:(S.p1-S.p0)/HQ});
+function valid(D,S){
+  const {a,b,c,d}=coef(D,S);
+  if(b<0.05||d<0.05) return false;
+  if(D.p0>115||S.p1>115||S.p0<0||D.p1<0) return false;
+  const Q=(a-c)/(b+d); return Q>4&&Q<96;
+}
+// ---- maths ----
+const eqm=(a,b,c,d)=>{const Q=(a-c)/(b+d);return{Q,P:a-b*Q}};
+// consumer surplus for buyers paying Pb, traded Qt (Qt <= Qd(Pb))
+const CSf=(a,b,Pb,Qt)=>(a-Pb)*Qt-b*Qt*Qt/2;
+// producer surplus for sellers receiving Ps, traded Qt, supply P=c+dq (c may be < 0 after a tech shift)
+function PSf(Ps,c,d,Qt){
+  if(c>=0) return (Ps-c)*Qt-d*Qt*Qt/2;
+  const q0=-c/d; if(Qt<=q0) return Ps*Qt;
+  return Ps*q0+(Ps-c)*(Qt-q0)-d*(Qt*Qt-q0*q0)/2;
+}
+function PSpoly(Ps,c,d,Qt){
+  const pts=[[0,Ps],[Qt,Ps],[Qt,c+d*Qt]];
+  if(c<0){const q0=-c/d; if(Qt>q0){pts.push([q0,0]);} pts.push([0,0]);} else pts.push([0,c]);
+  return pts;
+}
+function elas(b,d,P,Q){return{Ed:-(1/b)*(P/Q),Es:(1/d)*(P/Q)}}
+const f1=x=>(Math.round(x*10)/10).toLocaleString('en-IN',{maximumFractionDigits:1});
+const f2=x=>(Math.round(x*100)/100).toLocaleString('en-IN',{maximumFractionDigits:2});
+const fr=x=>'₹'+f1(x);
+const money=x=>'₹'+Math.round(x).toLocaleString('en-IN');
+const sgn=x=>(x>=0?'+':'−')+f1(Math.abs(x));
+const elWord=e=>{const m=Math.abs(e);return m>1.05?'elastic':m<0.95?'inelastic':'≈ unit elastic'};
+
+// ---- scenarios: compute everything ----
+const SC={
+ base:{name:'Free market',amt:null},
+ income:{name:'Income rise',amt:['Demand shifts up by',4,30,v=>'₹'+v+' at every Q']},
+ cost:{name:'Input cost rise',amt:['Cost per unit rises by',4,30,v=>'₹'+v]},
+ tech:{name:'Better technology',amt:['Cost per unit falls by',4,30,v=>'₹'+v]},
+ tax:{name:'Tax per unit',amt:['Tax t per unit',2,40,v=>'₹'+v]},
+ subsidy:{name:'Subsidy per unit',amt:['Subsidy s per unit',2,40,v=>'₹'+v]},
+ ceiling:{name:'Price ceiling',amt:['Ceiling set below P* by',2,40,v=>'₹'+v]},
+ floor:{name:'Price floor',amt:['Floor set above P* by',2,40,v=>'₹'+v]},
+};
+function compute(){
+  const {a,b,c,d}=coef(st.D,st.S); const E=eqm(a,b,c,d);
+  const k=st.amt[st.scn];
+  const r={a,b,c,d,E,lines:[],polys:[],pts:[],hl:[],marks:[],ro:[],tag:'equilibrium'};
+  const D={a,b,col:'var(--dem)',lab:'D'}, S={c,d,col:'var(--sup)',lab:'S'};
+  const baseRO=(P,Q,cs,ps,el)=>[
+    ['P*',fr(P),'',null],['Q*',f1(Q),'units',null],
+    ['Consumer surplus',money(cs),'','dem'],['Producer surplus',money(ps),'','sup'],
+    ['Elasticity of demand',f2(el.Ed),elWord(el.Ed),null],['Elasticity of supply',f2(el.Es),elWord(el.Es),null]];
+  switch(st.scn){
+  case 'base':{
+    const cs=CSf(a,b,E.P,E.Q),ps=PSf(E.P,c,d,E.Q);
+    r.lines.push({t:'D',a,b},{t:'S',c,d});
+    r.polys.push({pts:[[0,a],[E.Q,E.P],[0,E.P]],cls:'cs'},{pts:PSpoly(E.P,c,d,E.Q),cls:'ps'});
+    r.pts.push({Q:E.Q,P:E.P,lab:'E',main:1});
+    r.ro=baseRO(E.P,E.Q,cs,ps,elas(b,d,E.P,E.Q)); r.ro.push(['Total surplus',money(cs+ps),'CS + PS','w']);
+    r.sum={cs,ps};break;}
+  case 'income': case 'cost': case 'tech':{
+    let a2=a,c2=c; if(st.scn==='income')a2=a+k; else if(st.scn==='cost')c2=c+k; else c2=c-k;
+    const N=eqm(a2,b,c2,d); const cs=CSf(a2,b,N.P,N.Q),ps=PSf(N.P,c2,d,N.Q);
+    if(st.scn==='income'){r.lines.push({t:'D',a,b,ghost:1,lab:'D₁'},{t:'D',a:a2,b,lab:'D₂'},{t:'S',c,d});}
+    else{r.lines.push({t:'D',a,b},{t:'S',c,d,ghost:1,lab:'S₁'},{t:'S',c:c2,d,lab:'S₂'});}
+    r.polys.push({pts:[[0,a2],[N.Q,N.P],[0,N.P]],cls:'cs'},{pts:PSpoly(N.P,c2,d,N.Q),cls:'ps'});
+    r.pts.push({Q:E.Q,P:E.P,lab:'E₁',ghost:1},{Q:N.Q,P:N.P,lab:'E₂',main:1});
+    r.arrow=[[E.Q,E.P],[N.Q,N.P]];
+    r.tag='new equilibrium E₂';
+    r.ro=baseRO(N.P,N.Q,cs,ps,elas(b,d,N.P,N.Q));
+    r.ro[0][2]=sgn(N.P-E.P)+' vs E₁'; r.ro[1][2]=sgn(N.Q-E.Q)+' units';
+    r.ro.push(['Total surplus',money(cs+ps),'was '+money(CSf(a,b,E.P,E.Q)+PSf(E.P,c,d,E.Q)),'w']);
+    break;}
+  case 'tax':{
+    const t=k, Qt=Math.max(0,(a-c-t)/(b+d)), Pb=a-b*Qt, Ps=Pb-t;
+    const cs=CSf(a,b,Pb,Qt),ps=PSf(Ps,c,d,Qt),rev=t*Qt,dwl=0.5*t*(E.Q-Qt);
+    r.lines.push({t:'D',a,b},{t:'S',c,d},{t:'S',c:c+t,d,lab:'S + t',dash:1,col:'var(--gold)'});
+    r.polys.push({pts:[[0,a],[Qt,Pb],[0,Pb]],cls:'cs'},{pts:PSpoly(Ps,c,d,Qt),cls:'ps'},
+      {pts:[[0,Pb],[Qt,Pb],[Qt,Ps],[0,Ps]],cls:'gov'},{pts:[[Qt,Pb],[E.Q,E.P],[Qt,Ps]],cls:'dwl'});
+    r.pts.push({Q:E.Q,P:E.P,lab:'E',ghost:1},{Q:Qt,P:Pb,lab:'Pb',main:1},{Q:Qt,P:Ps,lab:'Ps',main:1});
+    r.hl.push({P:Pb,lab:'Pb '+fr(Pb)},{P:Ps,lab:'Ps '+fr(Ps)});
+    const bs=(Pb-E.P)/t;
+    r.tag='with tax';
+    r.ro=[['Buyers pay Pb',fr(Pb),sgn(Pb-E.P),null],['Sellers keep Ps',fr(Ps),sgn(Ps-E.P),null],
+      ['Quantity',f1(Qt),'was '+f1(E.Q),null],['Tax revenue',money(rev),'t × Q','gov'],
+      ['Consumer surplus',money(cs),'','dem'],['Producer surplus',money(ps),'','sup'],
+      ['Deadweight loss',money(dwl),'½·t·ΔQ','dwl'],['Tax incidence',Math.round(bs*100)+'% / '+Math.round((1-bs)*100)+'%','buyers / sellers','w']];
+    r.inc=bs;break;}
+  case 'subsidy':{
+    const s=k, Qs=(a-c+s)/(b+d), Pb=a-b*Qs, Ps=Pb+s;
+    const cs=CSf(a,b,Pb,Qs),ps=PSf(Ps,c,d,Qs),cost=s*Qs,dwl=0.5*s*(Qs-E.Q);
+    r.lines.push({t:'D',a,b},{t:'S',c,d},{t:'S',c:c-s,d,lab:'S − s',dash:1,col:'var(--gold)'});
+    r.polys.push({pts:[[0,Ps],[Qs,Ps],[Qs,Pb],[0,Pb]],cls:'gov'},{pts:[[0,a],[Qs,Pb],[0,Pb]],cls:'cs'},{pts:PSpoly(Ps,c,d,Qs),cls:'ps'},
+      {pts:[[E.Q,E.P],[Qs,Ps],[Qs,Pb]],cls:'dwl'});
+    r.pts.push({Q:E.Q,P:E.P,lab:'E',ghost:1},{Q:Qs,P:Pb,lab:'Pb',main:1},{Q:Qs,P:Ps,lab:'Ps',main:1});
+    r.hl.push({P:Pb,lab:'Pb '+fr(Pb)},{P:Ps,lab:'Ps '+fr(Ps)});
+    r.tag='with subsidy';
+    r.ro=[['Buyers pay Pb',fr(Pb),sgn(Pb-E.P),null],['Sellers get Ps',fr(Ps),sgn(Ps-E.P),null],
+      ['Quantity',f1(Qs),'was '+f1(E.Q),null],['Cost to government',money(cost),'s × Q','gov'],
+      ['Consumer surplus',money(cs),'','dem'],['Producer surplus',money(ps),'','sup'],
+      ['Deadweight loss',money(dwl),'½·s·ΔQ','dwl'],['Benefit split',Math.round((E.P-Pb)/s*100)+'% / '+Math.round((Ps-E.P)/s*100)+'%','buyers / sellers','w']];
+    break;}
+  case 'ceiling':{
+    const Pc=Math.max(1,E.P-k), Qd=(a-Pc)/b, Qs=Math.max(0,(Pc-c)/d), Qt=Math.min(Qs,Qd);
+    const cs=CSf(a,b,Pc,Qt),ps=PSf(Pc,c,d,Qt),dwl=0.5*(E.Q-Qt)*((a-b*Qt)-(c+d*Qt));
+    r.lines.push({t:'D',a,b},{t:'S',c,d},{t:'H',P:Pc,lab:'Ceiling '+fr(Pc)});
+    r.polys.push({pts:[[0,a],[Qt,a-b*Qt],[Qt,Pc],[0,Pc]],cls:'cs'},{pts:PSpoly(Pc,c,d,Qt),cls:'ps'},
+      {pts:[[Qt,a-b*Qt],[E.Q,E.P],[Qt,c+d*Qt]],cls:'dwl'});
+    r.pts.push({Q:E.Q,P:E.P,lab:'E',ghost:1},{Q:Qs,P:Pc,lab:'Qs',main:1},{Q:Qd,P:Pc,lab:'Qd',main:1});
+    r.gap={P:Pc,q1:Qs,q2:Qd,lab:'shortage '+f1(Qd-Qs)};
+    r.tag='with ceiling';
+    r.ro=[['Ceiling price',fr(Pc),'below P* '+fr(E.P),null],['Shortage',f1(Qd-Qs),'units','w'],
+      ['Qd at ceiling',f1(Qd),'units',null],['Qs at ceiling',f1(Qs),'= traded',null],
+      ['Consumer surplus',money(cs),'efficient rationing','dem'],['Producer surplus',money(ps),'','sup'],
+      ['Deadweight loss',money(dwl),'','dwl'],['Total surplus',money(cs+ps),'was '+money(CSf(a,b,E.P,E.Q)+PSf(E.P,c,d,E.Q)),null]];
+    break;}
+  case 'floor':{
+    const Pf=Math.min(a-1,E.P+k), Qd=(a-Pf)/b, Qs=(Pf-c)/d, Qt=Qd;
+    const cs=CSf(a,b,Pf,Qt),ps=PSf(Pf,c,d,Qt),dwl=0.5*(E.Q-Qt)*(Pf-(c+d*Qt)),buy=Pf*(Qs-Qd);
+    r.lines.push({t:'D',a,b},{t:'S',c,d},{t:'H',P:Pf,lab:'Floor '+fr(Pf)});
+    r.polys.push({pts:[[0,a],[Qt,Pf],[0,Pf]],cls:'cs'},{pts:PSpoly(Pf,c,d,Qt),cls:'ps'},
+      {pts:[[Qt,Pf],[E.Q,E.P],[Qt,c+d*Qt]],cls:'dwl'});
+    r.pts.push({Q:E.Q,P:E.P,lab:'E',ghost:1},{Q:Qd,P:Pf,lab:'Qd',main:1},{Q:Qs,P:Pf,lab:'Qs',main:1});
+    r.gap={P:Pf,q1:Qd,q2:Qs,lab:'surplus '+f1(Qs-Qd)};
+    r.tag='with floor';
+    r.ro=[['Floor price',fr(Pf),'above P* '+fr(E.P),null],['Surplus (unsold)',f1(Qs-Qd),'units','w'],
+      ['Qd at floor',f1(Qd),'= traded',null],['Qs at floor',f1(Qs),'units',null],
+      ['Consumer surplus',money(cs),'','dem'],['Producer surplus',money(ps),'on units sold','sup'],
+      ['Deadweight loss',money(dwl),'','dwl'],['If govt buys surplus (MSP)',money(buy),'floor × surplus','gov']];
+    break;}
+  }
+  return r;
+}
+
+// ---- drawing ----
+const svg=$('#plot'); let W=600,H=460,M={l:46,r:16,t:16,b:40},PX=120;
+function size(){
+  const w=Math.max(300,svg.parentElement.clientWidth-24);
+  W=w; H=Math.round(Math.min(560,Math.max(330,w*0.78)));
+  M={l:44,r:w<480?12:18,t:16,b:38};
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.style.height=H+'px';
+}
+const X=q=>M.l+q/QX*(W-M.l-M.r), Y=p=>H-M.b-p/PX*(H-M.t-M.b);
+const iX=x=>(x-M.l)/(W-M.l-M.r)*QX, iY=y=>(H-M.b-y)/(H-M.t-M.b)*PX;
+const pp=pts=>pts.map(([q,p])=>X(q).toFixed(1)+','+Y(p).toFixed(1)).join(' ');
+const FILL={cs:'rgba(255,122,89,.24)',ps:'rgba(63,208,182,.22)',gov:'rgba(242,193,78,.30)',dwl:'url(#hatch)'};
+function lineSeg(L){
+  // returns [x1,y1,x2,y2] clipped to Q in [0,QX], P in [0,PX]
+  let f; if(L.t==='D')f=q=>L.a-L.b*q; else f=q=>L.c+L.d*q;
+  let q1=0,q2=QX; const inv=L.t==='D'?p=>(L.a-p)/L.b:p=>(p-L.c)/L.d;
+  // clip to P range
+  const qa=inv(0),qb=inv(PX); const lo=Math.min(qa,qb),hi=Math.max(qa,qb);
+  q1=Math.max(q1,lo); q2=Math.min(q2,hi); if(q2<=q1) return null;
+  return [q1,f(q1),q2,f(q2)];
+}
+let R=null;
+function draw(){
+  R=compute();
+  // y-axis range: grow if scenario pushes intercept up
+  const top=Math.max(R.a,(R.c+R.d*QX)*0, ...R.lines.filter(l=>l.t==='D').map(l=>l.a));
+  PX=top>112?Math.ceil((top+8)/20)*20:120;
+  const g=[];
+  g.push(`<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="rgba(236,95,158,.16)"/><line x1="0" y1="0" x2="0" y2="7" stroke="#ec5f9e" stroke-width="2.4"/></pattern>
+  <clipPath id="clip"><rect x="${M.l}" y="${M.t}" width="${W-M.l-M.r}" height="${H-M.t-M.b}"/></clipPath>
+  <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f3eee6"/></marker></defs>`);
+  // grid
+  const gs=[];for(let q=0;q<=QX;q+=10){gs.push(`<line x1="${X(q)}" x2="${X(q)}" y1="${Y(0)}" y2="${Y(PX)}" stroke="#2a2433"/>`);if(q%20===0)gs.push(`<text x="${X(q)}" y="${Y(0)+16}" fill="#9a91a8" font-size="11" text-anchor="middle">${q}</text>`)}
+  for(let p=0;p<=PX;p+=10){gs.push(`<line x1="${X(0)}" x2="${X(QX)}" y1="${Y(p)}" y2="${Y(p)}" stroke="#2a2433"/>`);if(p%20===0)gs.push(`<text x="${X(0)-8}" y="${Y(p)+4}" fill="#9a91a8" font-size="11" text-anchor="end">${p}</text>`)}
+  g.push(gs.join(''));
+  g.push(`<text x="${X(QX)}" y="${H-4}" fill="#cfc7d8" font-size="11" text-anchor="end">Quantity Q →</text><text x="${M.l+6}" y="${M.t+12}" fill="#cfc7d8" font-size="11">↑ Price P (₹)</text>`);
+  // areas
+  g.push(`<g clip-path="url(#clip)">`+R.polys.map(p=>`<polygon points="${pp(p.pts)}" fill="${FILL[p.cls]}" ${p.cls==='dwl'?'stroke="#ec5f9e" stroke-width="1"':''}/>`).join('')+`</g>`);
+  // guide lines for points
+  const gl=[];
+  R.pts.forEach(pt=>{if(pt.Q<0||pt.Q>QX)return;gl.push(`<line x1="${X(0)}" y1="${Y(pt.P)}" x2="${X(pt.Q)}" y2="${Y(pt.P)}" stroke="${pt.ghost?'#5a5068':'#cfc7d8'}" stroke-dasharray="3 4"/><line x1="${X(pt.Q)}" y1="${Y(pt.P)}" x2="${X(pt.Q)}" y2="${Y(0)}" stroke="${pt.ghost?'#5a5068':'#cfc7d8'}" stroke-dasharray="3 4"/>`)});
+  g.push(gl.join(''));
+  // lines
+  const ls=[];
+  R.lines.forEach(L=>{
+    if(L.t==='H'){ls.push(`<line x1="${X(0)}" x2="${X(QX)}" y1="${Y(L.P)}" y2="${Y(L.P)}" stroke="#b69cff" stroke-width="2.5"/><text x="${X(QX)-4}" y="${Y(L.P)-7}" fill="#b69cff" font-size="12" text-anchor="end" font-weight="600">${L.lab}</text>`);return;}
+    const s=lineSeg(L); if(!s) return;
+    const col=L.col||(L.t==='D'?'#ff7a59':'#3fd0b6');
+    const op=L.ghost?.4:1;
+    ls.push(`<line x1="${X(s[0])}" y1="${Y(s[1])}" x2="${X(s[2])}" y2="${Y(s[3])}" stroke="${col}" stroke-width="${L.ghost?2:3}" stroke-linecap="round" opacity="${op}" ${L.dash||L.ghost?'stroke-dasharray="7 6"':''}/>`);
+    const lab=L.lab||L.t; const lx=X(s[2]), ly=Y(s[3]);
+    ls.push(`<text x="${Math.min(lx+4,W-M.r-2)}" y="${L.t==='D'?Math.min(ly-6,H-M.b-6):Math.max(ly+14,M.t+12)}" fill="${col}" opacity="${op}" font-size="13" font-weight="600" text-anchor="${lx>W-60?'end':'start'}">${lab}</text>`);
+  });
+  g.push(`<g clip-path="url(#clip)">${ls.join('')}</g>`);
+  if(R.arrow){const[[q1,p1],[q2,p2]]=R.arrow;const dx=X(q2)-X(q1),dy=Y(p2)-Y(p1),L=Math.hypot(dx,dy);if(L>22){const sx=X(q1)+dx*10/L,sy=Y(p1)+dy*10/L,ex=X(q2)-dx*12/L,ey=Y(p2)-dy*12/L;g.push(`<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="#f3eee6" stroke-width="1.6" marker-end="url(#ar)"/>`)}}
+  if(R.gap){const y=Y(R.gap.P)+18,x1=X(R.gap.q1),x2=X(Math.min(QX,R.gap.q2));g.push(`<line x1="${x1}" x2="${x2}" y1="${y}" y2="${y}" stroke="#f2c14e" stroke-width="1.6" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="${(x1+x2)/2}" y="${y+15}" fill="#f2c14e" font-size="12" text-anchor="middle" font-weight="600">${R.gap.lab}</text>`)}
+  // price labels for wedge
+  R.hl.slice().sort((x,y)=>y.P-x.P).forEach((h,i)=>{g.push(`<text x="${X(0)+6}" y="${Y(h.P)+(i===0?-6:14)}" fill="#f2c14e" font-size="11" font-weight="600">${h.lab}</text>`)});
+  // points
+  R.pts.forEach(pt=>{if(pt.Q<0||pt.Q>QX)return;g.push(`<circle cx="${X(pt.Q)}" cy="${Y(pt.P)}" r="${pt.main?6:5}" fill="${pt.ghost?'#14111a':'#f3eee6'}" stroke="#f3eee6" stroke-width="2"/>`);
+    if(pt.lab!=='Qs'&&pt.lab!=='Qd'&&(!R.hl.length||pt.lab.startsWith('E'))) g.push(`<text x="${X(pt.Q)+9}" y="${Y(pt.P)-9}" fill="#f3eee6" font-size="12" font-weight="600">${pt.lab}</text>`);
+    else if(pt.lab==='Qs'||pt.lab==='Qd') g.push(`<text x="${X(pt.Q)+4}" y="${Y(0)-6}" fill="#f3eee6" font-size="11">${pt.lab}</text>`);});
+  // axis
+  g.push(`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(QX)}" y2="${Y(0)}" stroke="#9a91a8" stroke-width="1.4"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(PX)}" stroke="#9a91a8" stroke-width="1.4"/>`);
+  // drag targets for base curves
+  const base=[{t:'D',a:R.a,b:R.b},{t:'S',c:R.c,d:R.d}];
+  base.forEach(L=>{const s=lineSeg(L);if(s)g.push(`<line class="lineHit" data-drag="${L.t}line" x1="${X(s[0])}" y1="${Y(s[1])}" x2="${X(s[2])}" y2="${Y(s[3])}" stroke="transparent" stroke-width="22" stroke-linecap="round"/>`)});
+  [['D',0,st.D.p0,'#ff7a59'],['D',HQ,st.D.p1,'#ff7a59'],['S',0,st.S.p0,'#3fd0b6'],['S',HQ,st.S.p1,'#3fd0b6']].forEach(([c,q,p,col],i)=>{
+    g.push(`<g class="hnd ${drag&&drag.h===c+i%2?'on':''}" data-drag="${c}${i%2}"><circle cx="${X(q)}" cy="${Y(p)}" r="20" fill="transparent"/><circle class="k" cx="${X(q)}" cy="${Y(p)}" r="7" fill="#14111a" stroke="${col}" stroke-width="3"/></g>`)});
+  svg.innerHTML=g.join('');
+  // header equations
+  $('#eqns').innerHTML=`<span class="dd"><b>D:</b> P = ${f2(R.a)} − ${f2(R.b)}Q</span> &nbsp; <span class="ss"><b>S:</b> P = ${f2(R.c)} + ${f2(R.d)}Q</span>`;
+  // legend
+  const has=c=>R.polys.some(p=>p.cls===c);
+  $('#legend').innerHTML=`<span><i style="background:rgba(255,122,89,.55)"></i>Consumer surplus</span><span><i style="background:rgba(63,208,182,.55)"></i>Producer surplus</span>`+(has('gov')?`<span><i style="background:rgba(242,193,78,.7)"></i>${st.scn==='tax'?'Tax revenue':'Subsidy cost'}</span>`:'')+(has('dwl')?`<span><i style="background:repeating-linear-gradient(45deg,#ec5f9e 0 2px,transparent 2px 5px)"></i>Deadweight loss</span>`:'');
+  renderRO(); renderFormulas();
+}
+let lastRO='';
+function renderRO(){
+  const col={dem:'var(--dem)',sup:'var(--sup)',gov:'var(--gold)',dwl:'var(--dwl)',w:'var(--lil)'};
+  const html=R.ro.map(([k,v,s,c])=>`<div class="cell${c==='w'?' hl':''}"><div class="k">${c&&col[c]?`<i style="background:${col[c]}"></i>`:''}${k}</div><div class="v">${v}${s?`<small>${s}</small>`:''}</div></div>`).join('');
+  $('#ro').innerHTML=html; $('#roTag').textContent=R.tag;
+  if(!drag&&lastRO!==st.scn){$$('#ro .cell').forEach(c=>{c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash')});}
+  lastRO=st.scn;
+}
+
+// ---- explanations ----
+const EX={
+ base:{h:'Free market equilibrium',p:'Demand slopes down (law of demand); supply slopes up. Where they cross, quantity demanded equals quantity supplied, so there is no shortage or surplus pushing the price. Consumer surplus is what buyers would have paid minus what they pay; producer surplus is what sellers receive minus their minimum acceptable price.',in:'At a big mandi like Lasalgaon in Nashik (often called Asia\'s largest onion market), the day\'s onion price is found by open auction: traders bid until what arrives roughly matches what buyers want. That auction price is the equilibrium idea in action.',tip:'Excess demand pushes price up; excess supply pushes it down. That is why markets move toward E.'},
+ income:{h:'Rising income → demand increases',p:'For a normal good, higher income means buyers want more at every price, so demand shifts right (up). Equilibrium price and quantity both rise. Total surplus here grows because more units are traded.',in:'As household incomes rise, demand for goods like two-wheelers, packaged milk and eggs shifts right. Around Diwali and wedding season, demand for gold jumps the same way. For an inferior good, income rise shifts demand left instead.',tip:'Change in the good\'s own price = movement <i>along</i> the curve. Change in income, tastes or related-good prices = <i>shift</i> of the curve.'},
+ cost:{h:'Input costs rise → supply decreases',p:'If it costs more to produce or transport each unit, sellers need a higher price for every quantity, so supply shifts left (up). Price rises and quantity falls. How much price rises depends on how steep demand is.',in:'When diesel prices rise, trucking onions and tomatoes from farms to city markets costs more, so supply at each price falls and retail vegetable prices climb. Unseasonal rain that destroys part of the onion crop shifts supply left in the same way.',tip:'With inelastic demand (steep D), a supply cut raises price a lot and quantity only a little. Drag D steeper to see it.'},
+ tech:{h:'Better technology → supply increases',p:'Better technology cuts the cost of each unit, so supply shifts right (down). Price falls, quantity rises and total surplus grows. Consumers gain through lower prices.',in:'The Green Revolution of the late 1960s and 70s (high-yield seeds, fertiliser, irrigation) shifted India\'s wheat and rice supply sharply to the right, turning a food-deficit country into a self-sufficient one.',tip:'Supply shifters: input prices, technology, number of firms, taxes/subsidies, prices of other goods the firm could make, expectations.'},
+ tax:{h:'Per-unit tax: a wedge and a deadweight loss',p:'A tax of ₹t per unit opens a gap between what buyers pay (Pb) and what sellers keep (Ps = Pb − t). Quantity falls, the government collects t × Q (gold box), and the trades that no longer happen are the deadweight loss (hatched triangle). The side that is less elastic (steeper curve) pays more of the tax.',in:'Petrol in India carries central excise duty plus state VAT, which together make up a large share of the pump price. Because petrol demand is quite inelastic in the short run (people still need to commute), motorists bear most of that tax through higher prices.',tip:'Buyers\' share of the tax = b ÷ (b + d); sellers\' share = d ÷ (b + d), where b and d are the slopes. It does not matter whether the law says buyers or sellers pay.'},
+ subsidy:{h:'Per-unit subsidy: cheaper for buyers, costly for government',p:'A subsidy of ₹s per unit shifts supply down by s. Buyers pay less, sellers receive more, and quantity rises above equilibrium. The government spends s × Q, which is more than the combined gain to buyers and sellers; the difference is the deadweight loss of over-production.',in:'Under India\'s FAME scheme, the government subsidised electric two-wheelers based on battery capacity, which lowered sticker prices and pushed EV sales up. Fertiliser subsidies work in a similar way, keeping urea cheap for farmers.',tip:'Benefit split mirrors tax incidence: the steeper side captures more of the subsidy.'},
+ ceiling:{h:'Price ceiling below equilibrium → shortage',p:'A legal maximum price below P* makes buyers want more (Qd) while sellers offer less (Qs). The gap is a shortage. Only Qs gets traded, so some valuable trades are lost (deadweight loss). Shortages lead to queues, rationing and black markets.',in:'Through the Public Distribution System, ration shops sell rice and wheat at prices far below the open market. At that low price far more is wanted than is supplied, which is why it is rationed by ration card with a fixed monthly quota per family.',tip:'A ceiling only bites if it is set <b>below</b> P*. A ceiling above equilibrium has no effect.'},
+ floor:{h:'Price floor above equilibrium → surplus',p:'A legal minimum price above P* makes sellers offer more (Qs) than buyers want (Qd). The excess is a surplus. If nobody buys it, only Qd is traded and there is a deadweight loss. Often the government steps in and buys the surplus, which costs public money.',in:'Minimum Support Price (MSP): the government announces MSPs for crops like wheat and paddy and procures through the Food Corporation of India. Because MSP is set above what many private buyers would pay, the government ends up buying the surplus, and central stocks often run well above buffer norms.',tip:'Minimum wage laws are a price floor in the labour market; the "surplus" there is unemployment.'},
+};
+function renderExplain(){const e=EX[st.scn];$('#explain').innerHTML=`<div class="lbl"><span>What's happening</span><span style="color:var(--gold)">${SC[st.scn].name}</span></div><h3>${e.h}</h3><p>${e.p}</p><div class="india"><b>In India</b><p>${e.in}</p></div><div class="tip"><b>Exam tip · </b>${e.tip}</div>`}
+
+// ---- formula sheet ----
+function renderFormulas(){
+  const {a,b,c,d,E}=R; const cs=CSf(a,b,E.P,E.Q),ps=PSf(E.P,c,d,E.Q); const el=elas(b,d,E.P,E.Q);
+  const t=st.amt.tax, Qt=(a-c-t)/(b+d);
+  const cards=[
+   ['1','Equilibrium',`<div class="fm">Q* = (a − c) ÷ (b + d)</div><div class="fm">= (${f2(a)} − ${f2(c)}) ÷ (${f2(b)} + ${f2(d)}) = <b>${f2(E.Q)}</b></div><div class="fm">P* = a − bQ* = ${f2(a)} − ${f2(b)}×${f2(E.Q)} = <b>₹${f2(E.P)}</b></div>`,'Set demand price equal to supply price and solve for Q.'],
+   ['2','Consumer surplus',`<div class="fm">CS = ½ × Q* × (a − P*)</div><div class="fm">= ½ × ${f2(E.Q)} × (${f2(a)} − ${f2(E.P)}) = <b>${money(cs)}</b></div>`,'Triangle under demand, above the price paid.'],
+   ['3','Producer surplus',`<div class="fm">PS = ½ × Q* × (P* − c)</div><div class="fm">= ½ × ${f2(E.Q)} × (${f2(E.P)} − ${f2(c)}) = <b>${money(ps)}</b></div>`,'Triangle above supply, below the price received.'],
+   ['4','Price elasticity at E',`<div class="fm">e<sub>d</sub> = (ΔQ/ΔP) × (P/Q) = −(1/b) × P*/Q*</div><div class="fm">= −(1/${f2(b)}) × ${f2(E.P)}/${f2(E.Q)} = <b>${f2(el.Ed)}</b> <span class="g">${elWord(el.Ed)}</span></div><div class="fm">e<sub>s</sub> = (1/d) × P*/Q* = <b>${f2(el.Es)}</b> <span class="g">${elWord(el.Es)}</span></div>`,'Point elasticity changes along a straight line: demand is elastic near the top, inelastic near the bottom.'],
+   ['5',`Tax of ₹${t} (slider value)`,`<div class="fm">Q<sub>t</sub> = (a − c − t) ÷ (b + d) = <b>${f2(Qt)}</b></div><div class="fm">Buyers' share = b/(b+d) = ${f2(b)}/${f2(b+d)} = <b>${Math.round(b/(b+d)*100)}%</b></div><div class="fm">DWL = ½ × t × (Q* − Q<sub>t</sub>) = <b>${money(0.5*t*(E.Q-Qt))}</b></div>`,'Revenue = t × Q<sub>t</sub>. Set the tax in the Tax scenario.'],
+   ['6','Shortage & surplus',`<div class="fm">Q<sub>d</sub>(P) = (a − P)/b &nbsp; Q<sub>s</sub>(P) = (P − c)/d</div><div class="fm">Ceiling: shortage = Q<sub>d</sub> − Q<sub>s</sub></div><div class="fm">Floor: surplus = Q<sub>s</sub> − Q<sub>d</sub></div>`,'Rearrange each curve for Q, plug in the controlled price, subtract.'],
+  ];
+  $('#fgrid').innerHTML=cards.map(([n,h,body,p])=>`<div class="card fcard"><h4><span>${n}</span>${h}</h4>${body}<p>${p}</p></div>`).join('');
+}
+
+// ---- scenario UI ----
+const amt=$('#amt');
+function setAmtUI(){
+  const s=SC[st.scn]; const row=$('#amtRow');
+  if(!s.amt){row.classList.remove('show');return;}
+  row.classList.add('show'); amt.min=s.amt[1]; amt.max=s.amt[2]; amt.value=st.amt[st.scn];
+  $('#amtLbl').textContent=s.amt[0]; $('#amtOut').textContent=s.amt[3](amt.value);
+  amt.style.setProperty('--p',((amt.value-amt.min)/(amt.max-amt.min)*100)+'%');
+}
+function setScn(k){st.scn=k;$$('[data-scn]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.scn===k));setAmtUI();renderExplain();draw();}
+$$('[data-scn]').forEach(b=>b.addEventListener('click',()=>setScn(b.dataset.scn)));
+amt.addEventListener('input',()=>{st.amt[st.scn]=+amt.value;$('#amtOut').textContent=SC[st.scn].amt[3](amt.value);amt.style.setProperty('--p',((amt.value-amt.min)/(amt.max-amt.min)*100)+'%');draw();});
+$('#reset').addEventListener('click',()=>{st.D={...DEF.D};st.S={...DEF.S};st.amt={income:15,cost:15,tech:15,tax:16,subsidy:16,ceiling:15,floor:15};save();setScn('base');});
+
+// ---- dragging ----
+let drag=null;
+function ptr(e){const r=svg.getBoundingClientRect();return{q:iX((e.clientX-r.left)*W/r.width),p:iY((e.clientY-r.top)*H/r.height)}}
+svg.addEventListener('pointerdown',e=>{
+  const t=e.target.closest('[data-drag]'); if(!t) return;
+  e.preventDefault(); const m=ptr(e);
+  drag={h:t.dataset.drag,p:m.p,D0:{...st.D},S0:{...st.S}};
+  try{svg.setPointerCapture(e.pointerId)}catch(_){}
+  svg.style.cursor=drag.h.endsWith('line')?'grabbing':'ns-resize';
+});
+svg.addEventListener('pointermove',e=>{
+  if(!drag) return; const m=ptr(e); const dp=m.p-drag.p;
+  const D={...drag.D0},S={...drag.S0}; const cl=v=>Math.max(0,Math.min(115,v));
+  switch(drag.h){
+    case 'Dline':D.p0+=dp;D.p1+=dp;break; case 'Sline':S.p0+=dp;S.p1+=dp;break;
+    case 'D0':D.p0=cl(drag.D0.p0+dp);break; case 'D1':D.p1=cl(drag.D0.p1+dp);break;
+    case 'S0':S.p0=cl(drag.S0.p0+dp);break; case 'S1':S.p1=cl(drag.S0.p1+dp);break;
+  }
+  ['p0','p1'].forEach(k=>{D[k]=Math.round(D[k]*2)/2;S[k]=Math.round(S[k]*2)/2});
+  if(valid(D,S)){st.D=D;st.S=S;draw();}
+});
+const end=()=>{if(drag){drag=null;svg.style.cursor='';save();draw();}};
+svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+// keyboard nudging for accessibility: focus chart, arrow keys shift demand, shift+arrows shift supply
+svg.setAttribute('tabindex','0');
+svg.addEventListener('keydown',e=>{if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;e.preventDefault();const dp=e.key==='ArrowUp'?2:-2;const D={...st.D},S={...st.S};const T=e.shiftKey?S:D;T.p0+=dp;T.p1+=dp;if(valid(D,S)){st.D=D;st.S=S;save();draw();}});
+
+// ---- quiz ----
+const POOL=[
+ {q:'Demand is <code>P = 100 − 2Q</code> and supply is <code>P = 20 + 2Q</code>. What is the equilibrium quantity?',o:['20','30','40','60'],a:0,w:'Set 100 − 2Q = 20 + 2Q → 80 = 4Q → <b>Q* = 20</b>, and P* = 100 − 40 = ₹60. (60 is the price, not the quantity.)'},
+ {q:'Demand <code>P = 120 − Q</code>, supply <code>P = 20 + 3Q</code>. A tax of ₹8 per unit is imposed. By how much does the price buyers pay rise?',o:['₹2','₹6','₹4','₹8'],a:0,w:'Buyers\' share = b/(b+d) = 1/(1+3) = ¼, so buyers pay <b>₹2</b> more and sellers absorb ₹6. Check: Q* = 25, P* = 95; with tax Q = (100 − 8)/4 = 23, Pb = 120 − 23 = 97.'},
+ {q:'Demand <code>P = 90 − 0.8Q</code>, supply <code>P = 10 + 0.8Q</code>. What is consumer surplus at equilibrium?',o:['₹1,000','₹2,000','₹500','₹1,600'],a:0,w:'Q* = 80/1.6 = 50, P* = 90 − 40 = 50. CS = ½ × 50 × (90 − 50) = <b>₹1,000</b>.'},
+ {q:'The government fixes the price of a good below its equilibrium price. What follows?',o:['A shortage: Qd > Qs','A surplus: Qs > Qd','No effect on quantity','Supply curve shifts right'],a:0,w:'A binding <b>price ceiling</b> raises quantity demanded and lowers quantity supplied, so there is a shortage, often with queues and rationing (as in ration shops).'},
+ {q:'MSP for wheat is set above the market-clearing price. Without government purchases, what happens?',o:['Unsold surplus of wheat','Shortage of wheat','Demand curve shifts right','Equilibrium price falls'],a:0,w:'A <b>price floor</b> above P* means Qs > Qd, a surplus. That is why the government (via FCI) procures the excess.'},
+ {q:'A new high-yield seed variety spreads among farmers. In the rice market, what happens to P* and Q*?',o:['P* falls, Q* rises','P* rises, Q* rises','P* rises, Q* falls','Both fall'],a:0,w:'Better technology lowers costs → <b>supply shifts right</b> → price falls and quantity rises, like the Green Revolution.'},
+ {q:'Demand for petrol is very inelastic. Who bears most of a per-litre petrol tax?',o:['Buyers (motorists)','Sellers (oil companies)','Split exactly 50/50','Nobody: price is unchanged'],a:0,w:'The <b>less elastic side bears more</b> of a tax. With steep demand, b/(b+d) is large, so most of the tax shows up in the pump price.'},
+ {q:'Demand <code>P = 60 − Q</code>, supply <code>P = Q</code>. A ceiling of ₹20 is imposed. How large is the shortage?',o:['20 units','40 units','10 units','30 units'],a:0,w:'At ₹20: Qd = 60 − 20 = 40, Qs = 20. Shortage = 40 − 20 = <b>20 units</b>.'},
+ {q:'A rise in consumers\' income causes demand for a normal good to…',o:['shift right','shift left','move along the curve','become perfectly elastic'],a:0,w:'Income is a non-price determinant, so it <b>shifts</b> demand. For a normal good it shifts right; for an inferior good, left.'},
+];
+let Q={set:[],i:0,score:0,sel:null,res:[]};
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function startQuiz(){
+  Q.set=shuffle(POOL.slice()).slice(0,5).map(x=>{const idx=shuffle([0,1,2,3]);return{q:x.q,w:x.w,o:idx.map(k=>x.o[k]),a:idx.indexOf(x.a)}});
+  Q.i=0;Q.score=0;Q.res=[];$('#qend').classList.remove('show');$('#qbody').style.display='';showQ();
+}
+function dots(){$('#dots').innerHTML=Q.set.map((_,k)=>`<i class="${k<Q.res.length?(Q.res[k]?'ok':'no'):k===Q.i?'cur':''}"></i>`).join('')}
+function showQ(){
+  const it=Q.set[Q.i]; Q.sel=null; $('#qn').textContent=`Question ${Q.i+1} of 5`; dots();
+  $('#qq').innerHTML=it.q;
+  $('#opts').innerHTML=it.o.map((o,k)=>`<button class="opt" data-k="${k}"><span class="lt">${'ABCD'[k]}</span><span>${o}</span></button>`).join('');
+  $('#why').classList.remove('show');$('#qcheck').disabled=true;$('#qcheck').style.display='';$('#qnext').style.display='none';
+  $$('#opts .opt').forEach(b=>b.addEventListener('click',()=>{Q.sel=+b.dataset.k;$$('#opts .opt').forEach(x=>x.classList.toggle('sel',x===b));$('#qcheck').disabled=false;}));
+}
+$('#qcheck').addEventListener('click',()=>{
+  if(Q.sel==null)return; const it=Q.set[Q.i]; const ok=Q.sel===it.a; if(ok)Q.score++; Q.res.push(ok);
+  $$('#opts .opt').forEach(b=>{const k=+b.dataset.k;b.disabled=true;b.classList.remove('sel');if(k===it.a)b.classList.add('right');else if(k===Q.sel)b.classList.add('wrong');});
+  $('#why').innerHTML=(ok?'<b style="color:var(--sup)">Correct.</b> ':'<b style="color:var(--dem)">Not quite.</b> ')+it.w; $('#why').classList.add('show');
+  $('#qcheck').style.display='none';$('#qnext').style.display='';$('#qnext').textContent=Q.i<4?'Next question →':'See score →';dots();$('#qnext').focus();
+});
+$('#qnext').addEventListener('click',()=>{
+  if(Q.i<4){Q.i++;showQ();return;}
+  let best=0;try{best=Math.max(+localStorage.getItem('mc083best')||0,Q.score);localStorage.setItem('mc083best',best)}catch(e){}
+  $('#qbody').style.display='none';$('#qend').classList.add('show');$('#qscore').textContent=Q.score+'/5';
+  $('#qmsg').textContent=(Q.score===5?'Full marks. ':Q.score>=3?'Solid. Review the ones you missed using the formula sheet. ':'Have another go: play with the graph first, then retry. ')+'Best so far: '+best+'/5.';
+  Q.i=5;dots();
+});
+$('#qagain').addEventListener('click',startQuiz);
+
+// ---- init ----
+size(); setScn('base'); startQuiz();
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{size();draw();},120)});
+})();
+</script>
+</body>
+</html>

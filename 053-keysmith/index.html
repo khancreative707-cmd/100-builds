@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Keysmith · Password &amp; passphrase forge</title>
+<meta name="description" content="Generate unbiased random passwords and passphrases, and test password strength with pattern checks and crack-time estimates. Runs 100% locally.">
+<meta name="theme-color" content="#0b0e12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0e12'/%3E%3Ccircle cx='24' cy='32' r='11' fill='none' stroke='%23e0b25c' stroke-width='5'/%3E%3Cpath d='M35 32h20M47 32v8M53 32v6' stroke='%23e0b25c' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter+Tight:wght@400;500;600&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0e12;--bg2:#0f1419;--card:#121920;--card2:#17202a;--line:#1f2a34;--line2:#2b3946;
+  --ink:#ece6d8;--ink2:#a3acb4;--ink3:#6b7884;
+  --brass:#e0b25c;--brass2:#f4d38f;--brassd:#3a2f1a;
+  --sym:#8fc3ff;--ok:#6fd3a8;--warn:#f0a052;--bad:#ef6a5b;
+  --r:18px;--ease:cubic-bezier(.2,.8,.2,1);
+  --disp:'Syne',system-ui,sans-serif;--body:'Inter Tight',system-ui,sans-serif;--mono:'Martian Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--body);min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background:radial-gradient(700px 420px at 85% -10%,#e0b25c14,transparent 70%),radial-gradient(600px 500px at -10% 30%,#8fc3ff0d,transparent 70%),
+  repeating-linear-gradient(90deg,#ffffff03 0 1px,transparent 1px 64px)}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header.top{position:sticky;top:0;z-index:20;background:#0b0e12d9;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;height:62px}
+.logo{display:flex;align-items:center;gap:10px;font:800 19px var(--disp);letter-spacing:-.01em;text-decoration:none}
+.logo svg{width:30px;height:30px}
+nav.links{display:flex;gap:4px;margin-left:auto}
+nav.links a{font-size:13px;color:var(--ink2);text-decoration:none;padding:7px 11px;border-radius:99px;transition:.2s}
+nav.links a:hover,nav.links a:focus-visible{color:var(--ink);background:var(--card2);outline:none}
+.local{display:inline-flex;align-items:center;gap:8px;font:500 11px var(--mono);color:var(--ok);border:1px solid #6fd3a833;background:#6fd3a80d;padding:6px 11px;border-radius:99px;white-space:nowrap}
+.local i{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 #6fd3a880;animation:pulse 2.4s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px #6fd3a800}100%{box-shadow:0 0 0 0 #6fd3a800}}
+.hero{padding-top:54px;padding-bottom:26px}
+.eyebrow{font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--brass)}
+h1{font:800 clamp(38px,7vw,76px)/.98 var(--disp);letter-spacing:-.03em;margin:14px 0 16px;max-width:900px}
+h1 em{font-style:normal;color:var(--brass);}
+.lede{color:var(--ink2);max-width:600px;font-size:16.5px;margin:0}
+.grid>*,.lower>*{min-width:0}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;align-items:start;padding-bottom:20px}
+.card{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:var(--r);padding:22px;position:relative}
+.card h2{font:700 22px var(--disp);letter-spacing:-.01em;margin:0}
+.card .sub{color:var(--ink3);font-size:13px;margin:4px 0 0}
+.head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:3px;flex-shrink:0}
+.seg button{border:0;background:none;padding:7px 14px;border-radius:99px;font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer;transition:.25s var(--ease)}
+.seg button[aria-selected=true]{background:var(--brass);color:#1a1408}
+.seg button:focus-visible{outline:2px solid var(--brass2);outline-offset:2px}
+.out{background:#07090c;border:1px solid var(--line2);border-radius:14px;padding:20px 18px 16px;position:relative;overflow:hidden}
+.out:after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--brass),transparent);opacity:0;transition:.4s}
+.out.flash:after{opacity:1}
+.pw{font:500 clamp(17px,2.3vw,22px)/1.5 var(--mono);word-break:break-all;min-height:66px;letter-spacing:.01em}
+.pw .d{color:var(--brass2)}.pw .s{color:var(--sym)}.pw .u{color:#fff}.pw .l{color:var(--ink)}
+.pw .sep{color:var(--ink3)}
+.pw.anim span{animation:pop .35s var(--ease) both}
+@keyframes pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.meta{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;font:400 11.5px var(--mono);color:var(--ink3)}
+.meta b{color:var(--ink2);font-weight:500}
+.bar{height:5px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;width:0;border-radius:9px;transition:width .5s var(--ease),background .5s}
+.actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line2);background:var(--card2);padding:11px 16px;border-radius:12px;font-weight:600;font-size:14px;cursor:pointer;transition:transform .15s,background .2s,border-color .2s;min-height:44px}
+.btn:hover{border-color:var(--ink3);background:#1c2733}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible{outline:2px solid var(--brass2);outline-offset:2px}
+.btn.primary{background:var(--brass);color:#1a1408;border-color:var(--brass)}
+.btn.primary:hover{background:var(--brass2)}
+.btn.grow{flex:1}
+.btn svg{width:16px;height:16px}
+.btn.sm{padding:6px 11px;font-size:12.5px;min-height:34px;border-radius:9px}
+.opts{margin-top:20px;display:grid;gap:16px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lab{font-size:13.5px;color:var(--ink2)}
+.lab b{color:var(--ink);font-weight:600}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--brass) var(--p,30%),var(--line2) var(--p,30%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--ink);border:4px solid var(--brass);margin-top:-8px;box-shadow:0 2px 10px #0008}
+input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:var(--line2)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:6px;background:var(--brass)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--ink);border:4px solid var(--brass)}
+input[type=range]:focus-visible{outline:2px solid var(--brass2);outline-offset:2px;border-radius:6px}
+.num{width:64px;background:var(--bg);border:1px solid var(--line2);border-radius:9px;padding:6px 8px;text-align:center;font:500 13px var(--mono)}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chk{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;cursor:pointer;transition:.2s;font-size:13.5px;user-select:none;background:#0b0f14}
+.chk:hover{border-color:var(--line2)}
+.chk input{appearance:none;-webkit-appearance:none;width:18px;height:18px;border-radius:5px;border:1.5px solid var(--ink3);margin:0;display:grid;place-items:center;flex-shrink:0;transition:.2s}
+.chk input:checked{background:var(--brass);border-color:var(--brass)}
+.chk input:checked:after{content:"";width:9px;height:5px;border:2px solid #1a1408;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.chk input:focus-visible{outline:2px solid var(--brass2);outline-offset:2px}
+.chk small{color:var(--ink3);font:400 11px var(--mono);margin-left:auto}
+.sel{background:var(--bg);border:1px solid var(--line2);border-radius:9px;padding:8px 10px;font-size:13.5px;min-width:130px}
+.hint{font-size:12.5px;color:var(--warn);min-height:0}
+.hidden{display:none!important}
+/* tester */
+.field{position:relative}
+.field input{width:100%;background:#07090c;border:1px solid var(--line2);border-radius:13px;padding:15px 52px 15px 16px;font:500 16px var(--mono);outline:none;transition:border-color .2s,box-shadow .2s}
+.field input:focus{border-color:var(--brass);box-shadow:0 0 0 4px #e0b25c1a}
+.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;background:none;border-radius:9px;cursor:pointer;color:var(--ink3);display:grid;place-items:center}
+.eye:hover,.eye:focus-visible{color:var(--ink);background:var(--card2);outline:none}
+.eye svg{width:19px;height:19px}
+.meter{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:16px 0 8px}
+.meter i{height:7px;border-radius:5px;background:var(--line);transition:background .4s var(--ease)}
+.verdict{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.verdict strong{font:700 20px var(--disp)}
+.verdict span{font:400 11.5px var(--mono);color:var(--ink3);text-align:right}
+.tokens{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
+.tok{font:500 12px var(--mono);padding:5px 8px 4px;border-radius:8px;border:1px solid;display:flex;flex-direction:column;gap:1px;max-width:100%;word-break:break-all}
+.tok small{font:500 9px var(--body);letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+.t-random{border-color:#6fd3a855;color:var(--ok);background:#6fd3a80d}
+.t-common,.t-l33t{border-color:#ef6a5b66;color:#ff9a8e;background:#ef6a5b12}
+.t-word{border-color:#f0a05266;color:#ffc08a;background:#f0a05210}
+.t-sequence,.t-repeat,.t-keyboard,.t-date,.t-year{border-color:#8fc3ff55;color:var(--sym);background:#8fc3ff0d}
+.crack{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}
+.crack td{padding:9px 0;border-top:1px solid var(--line);vertical-align:top}
+.crack td:first-child{color:var(--ink2)}
+.crack td:first-child small{display:block;color:var(--ink3);font:400 10.5px var(--mono)}
+.crack td:last-child{text-align:right;font:500 12.5px var(--mono);padding-left:10px;width:46%}
+.fb{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.fb li{display:flex;gap:10px;font-size:13.5px;color:var(--ink2);padding:10px 12px;border-radius:11px;background:#0b0f14;border:1px solid var(--line)}
+.fb li:before{content:"";flex-shrink:0;width:8px;height:8px;border-radius:50%;margin-top:7px;background:var(--ink3)}
+.fb li.w:before{background:var(--bad)}.fb li.s:before{background:var(--warn)}.fb li.g:before{background:var(--ok)}
+.empty{border:1px dashed var(--line2);border-radius:13px;padding:22px;text-align:center;color:var(--ink3);font-size:13.5px}
+.empty svg{width:30px;height:30px;display:block;margin:0 auto 8px;color:var(--ink3)}
+/* lower */
+.lower{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding-bottom:20px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:380px;overflow:auto}
+.list li{display:flex;align-items:center;gap:10px;padding:9px 10px 9px 12px;border:1px solid var(--line);border-radius:11px;background:#0b0f14;animation:pop .3s var(--ease)}
+.list code{font:400 12.5px var(--mono);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list .bits{font:400 10.5px var(--mono);color:var(--ink3);white-space:nowrap}
+.list .n{font:400 10.5px var(--mono);color:var(--brass);width:18px}
+.ico{width:32px;height:32px;border-radius:8px;border:1px solid var(--line2);background:var(--card2);cursor:pointer;display:grid;place-items:center;flex-shrink:0;color:var(--ink2);transition:.2s}
+.ico:hover,.ico:focus-visible{color:var(--brass);border-color:var(--brass);outline:none}
+.ico svg{width:15px;height:15px}
+.privacy{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding-top:10px;padding-bottom:30px}
+.privacy div{padding:18px;border-top:1px solid var(--line2)}
+.privacy h3{font:700 16px var(--disp);margin:0 0 6px;display:flex;gap:8px;align-items:center}
+.privacy h3 svg{width:18px;height:18px;color:var(--brass)}
+.privacy p{margin:0;color:var(--ink3);font-size:13.5px}
+footer{border-top:1px solid var(--line);padding:22px 0 34px;color:var(--ink3);font-size:12px}
+footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+footer .sig{font:500 11px var(--mono);color:var(--brass)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140%);background:#161f28;border:1px solid var(--line2);border-radius:14px;padding:12px 14px 12px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 20px 50px #000a;z-index:50;transition:transform .45s var(--ease);width:max-content;max-width:calc(100% - 32px);font-size:13.5px}
+.toast:not(.on){visibility:hidden;transition:transform .45s var(--ease),visibility 0s .45s}
+.toast.on{transform:translate(-50%,0)}
+.ring{width:30px;height:30px;flex-shrink:0;position:relative}
+.ring svg{width:30px;height:30px;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:500 10px var(--mono);color:var(--brass)}
+.toast .x{white-space:nowrap;border:0;background:none;color:var(--ink3);cursor:pointer;padding:6px;border-radius:7px;font-size:12px;font-weight:600}
+.toast .x:hover{color:var(--ink);background:var(--card2)}
+@media (max-width:900px){.grid,.lower{grid-template-columns:1fr}.privacy{grid-template-columns:1fr}nav.links{display:none}.local{margin-left:auto}}
+@media (max-width:480px){.wrap{padding:0 14px}.card{padding:16px;border-radius:16px}.hero{padding-top:34px;padding-bottom:20px}.head{flex-direction:column}.checks{grid-template-columns:1fr}.lede{font-size:15px}.local span{display:none}.privacy div{padding:14px 2px}}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#forge" aria-label="Keysmith home"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="24" cy="32" r="11" fill="none" stroke="#e0b25c" stroke-width="5"/><path d="M35 32h20M47 32v8M53 32v6" stroke="#e0b25c" stroke-width="5" stroke-linecap="round"/></svg>Keysmith</a>
+  <nav class="links" aria-label="Sections"><a href="#forge">Forge</a><a href="#test">Test strength</a><a href="#history">History</a><a href="#private">Privacy</a></nav>
+  <div class="local" title="No network requests, no storage of passwords"><i></i><span>100% local · </span>offline-safe</div>
+</div></header>
+
+<main>
+<section class="hero wrap">
+  <div class="eyebrow">Password &amp; passphrase forge</div>
+  <h1>Forge keys nobody <em>can guess.</em></h1>
+  <p class="lede">Unbiased randomness from your browser's crypto engine, a strength tester that thinks like a cracker, and nothing ever leaves this tab.</p>
+</section>
+
+<section class="wrap grid">
+  <div class="card" id="forge">
+    <div class="head">
+      <div><h2>Forge</h2><p class="sub">crypto.getRandomValues + rejection sampling</p></div>
+      <div class="seg" role="tablist" aria-label="Mode">
+        <button role="tab" aria-selected="true" data-mode="pw">Password</button>
+        <button role="tab" aria-selected="false" data-mode="pp">Passphrase</button>
+      </div>
+    </div>
+    <div class="out" id="out">
+      <div class="pw" id="pw" aria-live="polite"></div>
+      <div class="bar"><i id="obar"></i></div>
+      <div class="meta"><span>Entropy <b id="obits">0</b> bits</span><span id="opool"></span><span>Fast-GPU crack <b id="otime">–</b></span></div>
+    </div>
+    <div class="actions">
+      <button class="btn primary grow" id="gen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg>Generate</button>
+      <button class="btn grow" id="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Copy</button>
+      <button class="btn" id="totest" title="Send to strength tester">Test it</button>
+    </div>
+
+    <div class="opts" id="pwOpts">
+      <div>
+        <div class="row"><label class="lab" for="len">Length</label><input class="num" id="lenN" type="number" min="4" max="128" value="20" aria-label="Length value"></div>
+        <input type="range" id="len" min="4" max="64" value="20">
+      </div>
+      <div class="checks">
+        <label class="chk"><input type="checkbox" id="cU" checked>Uppercase<small>A–Z</small></label>
+        <label class="chk"><input type="checkbox" id="cL" checked>Lowercase<small>a–z</small></label>
+        <label class="chk"><input type="checkbox" id="cD" checked>Digits<small>0–9</small></label>
+        <label class="chk"><input type="checkbox" id="cS" checked>Symbols<small>!@#</small></label>
+        <label class="chk"><input type="checkbox" id="cA">Exclude ambiguous<small>Il1O0</small></label>
+        <label class="chk"><input type="checkbox" id="cR" checked>Use every set<small>≥1 each</small></label>
+      </div>
+      <div class="hint" id="pwHint" role="status"></div>
+    </div>
+
+    <div class="opts hidden" id="ppOpts">
+      <div>
+        <div class="row"><label class="lab" for="wc">Words</label><input class="num" id="wcN" type="number" min="3" max="12" value="5" aria-label="Word count value"></div>
+        <input type="range" id="wc" min="3" max="12" value="5">
+      </div>
+      <div class="row"><label class="lab" for="sep">Separator</label>
+        <select class="sel" id="sep"><option value="-">Hyphen  -</option><option value=" ">Space</option><option value=".">Period  .</option><option value="_">Underscore  _</option><option value="">None</option></select></div>
+      <div class="checks">
+        <label class="chk"><input type="checkbox" id="pC" checked>Capitalise words</label>
+        <label class="chk"><input type="checkbox" id="pN" checked>Add a number</label>
+      </div>
+      <p class="sub" style="margin:0">Wordlist: 1,296 short English words (EFF short list), ≈10.3 bits per word.</p>
+    </div>
+  </div>
+
+  <div class="card" id="test">
+    <div class="head"><div><h2>Test strength</h2><p class="sub">Pattern-aware estimate, analysed locally</p></div></div>
+    <div class="field">
+      <input id="tin" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type or paste a password" aria-label="Password to test">
+      <button class="eye" id="eye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    </div>
+    <div class="meter" id="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="verdict"><strong id="vword">Waiting</strong><span id="vbits">0 bits</span></div>
+    <div id="tEmpty" class="empty" style="margin-top:14px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Your password is checked against dictionary words, sequences, repeats, keyboard walks, dates, l33t swaps and ~250 of the most common passwords. Nothing is sent or saved.</div>
+    <div id="tRes" class="hidden">
+      <div class="tokens" id="tokens" aria-label="How a cracker splits it"></div>
+      <table class="crack" id="crack"></table>
+      <ul class="fb" id="fb"></ul>
+    </div>
+  </div>
+</section>
+
+<section class="wrap lower">
+  <div class="card" id="history">
+    <div class="head"><div><h2>Session history</h2><p class="sub">In memory only. Gone when you close the tab.</p></div><button class="btn sm" id="hclear">Clear</button></div>
+    <ul class="list" id="hlist"></ul>
+    <div class="empty" id="hempty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Every key you generate appears here for this session.</div>
+  </div>
+  <div class="card" id="bulk">
+    <div class="head"><div><h2>Bulk ×10</h2><p class="sub">Ten keys with the current settings</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="bgen">Generate 10</button><button class="btn sm" id="bdl" disabled>Download .txt</button><button class="btn sm" id="bcopy" disabled>Copy all</button></div></div>
+    <ol class="list" id="blist"></ol>
+    <div class="empty" id="bempty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Need keys for a team rollout or test accounts? Forge ten at once and save them as a text file.</div>
+  </div>
+</section>
+
+<section class="wrap privacy" id="private">
+  <div><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Nothing leaves this tab</h3><p>No servers, no analytics, no network calls after the fonts load. Passwords are never written to storage; only your option toggles are remembered.</p></div>
+  <div><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h4l3-8 3 16 3-8h3"/></svg>Truly unbiased</h3><p>Random bytes from <code>crypto.getRandomValues</code>; values that would skew the modulo are rejected and redrawn, so every character is equally likely.</p></div>
+  <div><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Clipboard hygiene</h3><p>After copying, a 30-second timer tries to wipe the clipboard. Browsers only allow that while the tab is focused, so we remind you if it can't.</p></div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <span>Keysmith · Wordlist: EFF short wordlist 1 (CC BY 3.0) · Estimates are guides, not guarantees.</span>
+  <span>Concept build · 100 Builds Dare · <span class="sig">Build 053 / 100</span></span>
+</div></footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#2b3946" stroke-width="3"/><circle id="ringc" cx="18" cy="18" r="15" fill="none" stroke="#e0b25c" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0"/></svg><b id="ringn">30</b></div>
+  <div id="tmsg">Copied.</div>
+  <button class="x" id="tclear">Clear now</button>
+</div>
+
+<script>
+(()=>{
+'use strict';
+/*CORE-START*/
+const WORDS="acid acorn acre acts afar affix aged agent agile aging agony ahead aide aids aim ajar alarm alias alibi alien alike alive aloe aloft aloha alone amend amino ample amuse angel anger angle ankle apple april apron aqua area arena argue arise armed armor army aroma array arson art ashen ashes atlas atom attic audio avert avoid awake award awoke axis bacon badge bagel baggy baked baker balmy banjo barge barn bash basil bask batch bath baton bats blade blank blast blaze bleak blend bless blimp blink bloat blob blog blot blunt blurt blush boast boat body boil bok bolt boned boney bonus bony book booth boots boss botch both boxer breed bribe brick bride brim bring brink brisk broad broil broke brook broom brush buck bud buggy bulge bulk bully bunch bunny bunt bush bust busy buzz cable cache cadet cage cake calm cameo canal candy cane canon cape card cargo carol carry carve case cash cause cedar chain chair chant chaos charm chase cheek cheer chef chess chest chew chief chili chill chip chomp chop chow chuck chump chunk churn chute cider cinch city civic civil clad claim clamp clap clash clasp class claw clay clean clear cleat cleft clerk click cling clink clip cloak clock clone cloth cloud clump coach coast coat cod coil coke cola cold colt coma come comic comma cone cope copy coral cork cost cot couch cough cover cozy craft cramp crane crank crate crave crawl crazy creme crepe crept crib cried crisp crook crop cross crowd crown crumb crush crust cub cult cupid cure curl curry curse curve curvy cushy cut cycle dab dad daily dairy daisy dance dandy darn dart dash data date dawn deaf deal dean debit debt debug decaf decal decay deck decor decoy deed delay denim dense dent depth derby desk dial diary dice dig dill dime dimly diner dingy disco dish disk ditch ditzy dizzy dock dodge doing doll dome donor donut dose dot dove down dowry doze drab drama drank draw dress dried drift drill drive drone droop drove drown drum dry duck duct dude dug duke duo dusk dust duty dwarf dwell eagle early earth easel east eaten eats ebay ebony ebook echo edge eel eject elbow elder elf elk elm elope elude elves email emit empty emu enter entry envoy equal erase error erupt essay etch evade even evict evil evoke exact exit fable faced fact fade fall false fancy fang fax feast feed femur fence fend ferry fetal fetch fever fiber fifth fifty film filth final finch fit five flag flaky flame flap flask fled flick fling flint flip flirt float flock flop floss flyer foam foe fog foil folic folk food fool found fox foyer frail frame fray fresh fried frill frisk from front frost froth frown froze fruit gag gains gala game gap gas gave gear gecko geek gem genre gift gig gills given giver glad glass glide gloss glove glow glue goal going golf gong good gooey goofy gore gown grab grain grant grape graph grasp grass grave gravy gray green greet grew grid grief grill grip grit groom grope growl grub grunt guide gulf gulp gummy guru gush gut guy habit half halo halt happy harm hash hasty hatch hate haven hazel hazy heap heat heave hedge hefty help herbs hers hub hug hula hull human humid hump hung hunk hunt hurry hurt hush hut ice icing icon icy igloo image ion iron islam issue item ivory ivy jab jam jaws jazz jeep jelly jet jiffy job jog jolly jolt jot joy judge juice juicy july jumbo jump junky juror jury keep keg kept kick kilt king kite kitty kiwi knee knelt koala kung ladle lady lair lake lance land lapel large lash lasso last latch late lazy left legal lemon lend lens lent level lever lid life lift lilac lily limb limes line lint lion lip list lived liver lunar lunch lung lurch lure lurk lying lyric mace maker malt mama mango manor many map march mardi marry mash match mate math moan mocha moist mold mom moody mop morse most motor motto mount mouse mousy mouth move movie mower mud mug mulch mule mull mumbo mummy mural muse music musky mute nacho nag nail name nanny nap navy near neat neon nerd nest net next niece ninth nutty oak oasis oat ocean oil old olive omen onion only ooze opal open opera opt otter ouch ounce outer oval oven owl ozone pace pagan pager palm panda panic pants panty paper park party pasta patch path patio payer pecan penny pep perch perky perm pest petal petri petty photo plank plant plaza plead plot plow pluck plug plus poach pod poem poet pogo point poise poker polar polio polka polo pond pony poppy pork poser pouch pound pout power prank press print prior prism prize probe prong proof props prude prune pry pug pull pulp pulse puma punch punk pupil puppy purr purse push putt quack quake query quiet quill quilt quit quota quote rabid race rack radar radio raft rage raid rail rake rally ramp ranch range rank rant rash raven reach react ream rebel recap relax relay relic remix repay repel reply rerun reset rhyme rice rich ride rigid rigor rinse riot ripen rise risk ritzy rival river roast robe robin rock rogue roman romp rope rover royal ruby rug ruin rule runny rush rust rut sadly sage said saint salad salon salsa salt same sandy santa satin sauna saved savor sax say scale scam scan scare scarf scary scoff scold scoop scoot scope score scorn scout scowl scrap scrub scuba scuff sect sedan self send sepia serve set seven shack shade shady shaft shaky sham shape share sharp shed sheep sheet shelf shell shine shiny ship shirt shock shop shore shout shove shown showy shred shrug shun shush shut shy sift silk silly silo sip siren sixth size skate skew skid skier skies skip skirt skit sky slab slack slain slam slang slash slate slaw sled sleek sleep sleet slept slice slick slimy sling slip slit slob slot slug slum slurp slush small smash smell smile smirk smog snack snap snare snarl sneak sneer sniff snore snort snout snowy snub snuff speak speed spend spent spew spied spill spiny spoil spoke spoof spool spoon sport spot spout spray spree spur squad squat squid stack staff stage stain stall stamp stand stank stark start stash state stays steam steep stem step stew stick sting stir stock stole stomp stony stood stool stoop stop storm stout stove straw stray strut stuck stud stuff stump stung stunt suds sugar sulk surf sushi swab swan swarm sway swear sweat sweep swell swept swim swing swipe swirl swoop swore syrup tacky taco tag take tall talon tamer tank taper taps tarot tart task taste tasty taunt thank thaw theft theme thigh thing think thong thorn those throb thud thumb thump thus tiara tidal tidy tiger tile tilt tint tiny trace track trade train trait trap trash tray treat tree trek trend trial tribe trick trio trout truce truck trump trunk try tug tulip tummy turf tusk tutor tutu tux tweak tweet twice twine twins twirl twist uncle uncut undo unify union unit untie upon upper urban used user usher utter value vapor vegan venue verse vest veto vice video view viral virus visa visor vixen vocal voice void volt voter vowel wad wafer wager wages wagon wake walk wand wasp watch water wavy wheat whiff whole whoop wick widen widow width wife wifi wilt wimp wind wing wink wipe wired wiry wise wish wispy wok wolf womb wool woozy word work worry wound woven wrath wreck wrist xerox yahoo yam yard year yeast yelp yield yo-yo yodel yoga yoyo yummy zebra zero zesty zippy zone zoom".split(' ');
+const COMMON="123456 password 12345678 qwerty 123456789 12345 1234 111111 1234567 dragon 123123 baseball abc123 football monkey letmein 696969 shadow master 666666 qwertyuiop 123321 mustang 1234567890 michael 654321 superman 1qaz2wsx 7777777 121212 000000 qazwsx 123qwe killer trustno1 jordan jennifer zxcvbnm asdfgh hunter buster soccer harley batman andrew tigger sunshine iloveyou 2000 charlie robert thomas hockey ranger daniel starwars klaster 112233 george computer michelle jessica pepper 1111 zxcvbn 555555 11111111 131313 freedom 777777 pass maggie 159753 aaaaaa ginger princess joshua cheese amanda summer love ashley 6969 nicole chelsea biteme matthew access yankees 987654321 dallas austin thunder taylor matrix minecraft william corvette hello martin heather secret merlin diamond 1234qwer gfhjkm hammer silver 222222 88888888 anthony justin test bailey q1w2e3r4t5 patrick internet scooter orange 11111 golfer cookie richard samantha bigdog guitar jackson whatever mickey chicken sparky snoopy maverick phoenix camaro peanut morgan welcome falcon cowboy ferrari samsung andrea smokey steelers joseph mercedes dakota arsenal eagles melissa boomer booboo spider nascar monster tigers yellow xxxxxx 123123123 gateway marina diablo bulldog qwer1234 compaq purple banana junior hannah 123654 porsche lakers iceman money cowboys 987654 london tennis 999999 ncc1701 coffee scooby 0000 miller boston q1w2e3r4 brandon yamaha chester mother forever johnny edward 333333 oliver redsox player nikita knight fender barney midnight please brandy chicago badboy slayer rangers charles angel flower bigdaddy rabbit wizard jasper enter rachel chris steven winner adidas victoria natasha 1q2w3e4r jasmine winter prince marine ghbdtn fishing cocacola casper james 232323 raiders 888888 marlboro gandalf asdfasdf crystal 87654321 12344321 golden 8675309 admin passw0rd password1 password123 qwerty123 iloveyou1 welcome1 abc12345 admin123 letmein1 india123 india".split(' ');
+const ENGLISH="about above after again against almost alone along also always among angel animal another answer apple april area around august autumn baby back ball bank base battery beach bear beautiful because become before begin behind believe best better between beyond bird birthday black blood blue board body book born both bottle bottom brain bread break bright bring brother brown build butter cake call came camera candy captain card care carry case castle catch cause center chair chance change cheese child children china church city class clean clear clock close cloud coast cold color come common computer control cool copy correct could country course cover cream create cricket cross crown daddy dance dark daughter dead dear death december deep desert design dinner doctor dollar door double down dream dress drink drive during each early earth east easy eight eleven empty energy engine enjoy enough enter even evening ever every example face fact fair faith fall family famous farm father fear february feel field fight fire first fish five flower follow food forest forget four free fresh friday friend from front fruit full funny future game garden gate girl give glass gold good great green group grow guard guest half hand happy hard have heart heaven hello help here high history hold holy home honey hope horse hospital hotel house human hundred hunt idea image inside island jacket january jesus july june jump just keep king kitchen know lady lake land large last late later laugh lead learn leave left letter level life light like line lion list little live long look lord lost love lucky lunch machine magic make mango march market marry match maybe mean meet member memory middle might milk mind minute mirror miss model moment monday money month moon more morning most mother mountain mouse move much music must name nation nature near need never night nine noble north nothing november number ocean october office often only open orange order other over page paint pair paper paris park party past peace people perfect person phone piano picture piece pink pizza place plain plan planet plant play please point police power pretty prince problem queen question quick quiet rain read ready real reason river road rock room rose round royal rule sail saturday school score season second secret seven shadow share shine ship shirt short should show silent silver simple since sing sister six sleep slow small smile snow soft some song soon sorry sound south space speak special spring square stand staple star start station stay steel still stone storm story street strong student study style sugar summer sunday super sure sweet system table take talk teacher team tell temple test than thank there thing think three through thursday tiger time today together tomorrow tonight tower town train travel tree trouble true trust tuesday turn twelve twenty under until value very village visit voice wait walk wall want warm watch water wave week welcome well west what wheel when where while white whole wind window winter wish with woman wonder wood word work world write year yellow young zero".split(' ');
+const SETS={upper:'ABCDEFGHIJKLMNOPQRSTUVWXYZ',lower:'abcdefghijklmnopqrstuvwxyz',digits:'0123456789',symbols:'!@#$%^&*()-_=+[]{};:,.<>/?~|`\'"\\'};
+const AMBIG='Il1|O0o`\'";:.,';
+const rbuf=new Uint32Array(64);let rpos=64;
+function rand32(){if(rpos>=64){crypto.getRandomValues(rbuf);rpos=0}return rbuf[rpos++]}
+// unbiased integer in [0,n): reject draws from the incomplete top bucket
+function randInt(n){
+  if(!(n>=1&&n<=4294967296))throw new RangeError('bad range');
+  const lim=Math.floor(4294967296/n)*n;
+  let x;do{x=rand32()}while(x>=lim);
+  return x%n;
+}
+function buildSets(o){
+  return ['upper','lower','digits','symbols'].filter(k=>o[k]).map(k=>[...SETS[k]].filter(c=>!(o.noAmbig&&AMBIG.includes(c))).join('')).filter(s=>s.length);
+}
+// uniform over every string that satisfies the rules: draw a whole string, reject if a required set is missing
+function genPassword(o){
+  const sets=buildSets(o);if(!sets.length)return null;
+  const pool=sets.join(''),L=o.length;
+  if(o.requireEach&&L<sets.length)return null;
+  for(let t=0;t<100000;t++){
+    let s='';for(let i=0;i<L;i++)s+=pool[randInt(pool.length)];
+    if(!o.requireEach||sets.every(st=>{for(const c of s)if(st.includes(c))return true;return false}))return s;
+  }
+  return null;
+}
+function passwordBits(o){
+  const sets=buildSets(o);if(!sets.length)return 0;
+  const N=sets.reduce((a,s)=>a+s.length,0),L=o.length;
+  let r=1;
+  if(o.requireEach){ // inclusion-exclusion share of strings containing every set
+    r=0;const k=sets.length;
+    for(let m=0;m<(1<<k);m++){let sz=0,b=0;for(let i=0;i<k;i++)if(m>>i&1){sz+=sets[i].length;b++}r+=(b%2?-1:1)*Math.pow((N-sz)/N,L)}
+  }
+  return L*Math.log2(N)+Math.log2(Math.max(r,1e-300));
+}
+function genPassphrase(o){
+  const w=[];
+  for(let i=0;i<o.words;i++){let x=WORDS[randInt(WORDS.length)];if(o.cap)x=x[0].toUpperCase()+x.slice(1);w.push(x)}
+  if(o.num){w[randInt(w.length)]+=String(randInt(10))}
+  return w.join(o.sep);
+}
+function passphraseBits(o){return o.words*Math.log2(WORDS.length)+(o.num?Math.log2(10)+Math.log2(o.words):0)}
+
+/* ---- strength estimator (zxcvbn-style, simplified) ---- */
+const RANK=new Map();COMMON.forEach((w,i)=>{if(!RANK.has(w))RANK.set(w,i+1)});
+const WORDSET=new Set(WORDS.concat(ENGLISH).filter(w=>w.length>=4));
+const L33T={'4':'a','@':'a','8':'b','(':'c','3':'e','6':'g','1':'i','!':'i','|':'l','0':'o','$':'s','5':'s','7':'t','+':'t','2':'z'};
+const KB=(()=>{const rows=["`1234567890-=","qwertyuiop[]\\","asdfghjkl;'","zxcvbnm,./"],srows=["~!@#$%^&*()_+","QWERTYUIOP{}|","ASDFGHJKL:\"","ZXCVBNM<>?"],pos={};
+  rows.forEach((r,y)=>[...r].forEach((c,x)=>{pos[c]=[y,x]}));srows.forEach((r,y)=>[...r].forEach((c,x)=>{pos[c]=[y,x]}));return pos})();
+function kbAdj(a,b){const p=KB[a],q=KB[b];if(!p||!q)return 0;const dy=q[0]-p[0],dx=q[1]-p[1];
+  if(dy===0&&Math.abs(dx)===1)return dx>0?1:2;if(dy===1&&(dx===0||dx===-1))return dx===0?3:4;if(dy===-1&&(dx===0||dx===1))return dx===0?5:6;return 0}
+function nCk(n,k){if(k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r}
+function upperVar(t){const U=(t.match(/[A-Z]/g)||[]).length,Lw=(t.match(/[a-z]/g)||[]).length;
+  if(!U)return 1;if(/^[A-Z][^A-Z]+$/.test(t)||/^[^A-Z]+[A-Z]$/.test(t)||!Lw)return 2;
+  let v=0;for(let i=1;i<=Math.min(U,Lw);i++)v+=nCk(U+Lw,i);return Math.max(v,1)}
+function poolOf(s){let p=0;if(/[a-z]/.test(s))p+=26;if(/[A-Z]/.test(s))p+=26;if(/\d/.test(s))p+=10;if(/[^a-zA-Z0-9]/.test(s))p+=33;if(/[^\x00-\x7f]/.test(s))p+=100;return p||10}
+const REFY=new Date().getFullYear();
+function findMatches(pw){
+  const n=pw.length,lo=pw.toLowerCase(),M=[];
+  for(let i=0;i<n;i++)for(let j=i+3;j<=Math.min(n,i+20);j++){
+    const tok=pw.slice(i,j),sub=lo.slice(i,j);
+    let r=RANK.get(sub);
+    if(r){M.push({type:'common',i,j,tok,g:r*upperVar(tok),word:sub});continue}
+    if(j-i>=4&&WORDSET.has(sub)){M.push({type:'word',i,j,tok,g:2600*upperVar(tok),word:sub});continue}
+    let subs=0,u='';for(const c of sub){if(L33T[c]){u+=L33T[c];subs++}else u+=c}
+    if(subs&&subs<sub.length){r=RANK.get(u);
+      if(r)M.push({type:'l33t',i,j,tok,g:r*upperVar(tok)*Math.pow(2,subs),word:u});
+      else if(j-i>=4&&WORDSET.has(u))M.push({type:'l33t',i,j,tok,g:2600*upperVar(tok)*Math.pow(2,subs),word:u});}
+  }
+  // sequences
+  for(let i=0;i<n-2;){
+    const d=pw.charCodeAt(i+1)-pw.charCodeAt(i);let j=i+1;
+    if(Math.abs(d)===1&&cls(pw[i])===cls(pw[i+1])&&cls(pw[i])){
+      while(j+1<n&&pw.charCodeAt(j+1)-pw.charCodeAt(j)===d&&cls(pw[j+1])===cls(pw[i]))j++;
+      if(j-i+1>=3){const tok=pw.slice(i,j+1),f=tok[0];const base='aAzZ019'.includes(f)?4:/\d/.test(f)?10:26;
+        M.push({type:'sequence',i,j:j+1,tok,g:base*tok.length*(d<0?2:1)});i=j;continue}
+    }
+    i++;
+  }
+  // repeats
+  const re=/(.+?)\1+/g;let m;
+  while((m=re.exec(pw))){if(m[0].length>=3){const unit=m[1],cnt=m[0].length/unit.length;
+    const ug=unit.length===1?poolOf(unit):Math.min(Math.pow(poolOf(unit),unit.length),Math.pow(2,estimate(unit,1).bits));
+    M.push({type:'repeat',i:m.index,j:m.index+m[0].length,tok:m[0],g:ug*cnt,unit})}}
+  // keyboard walks
+  for(let i=0;i<n-3;){let j=i,turns=0,last=0;
+    while(j+1<n){const a=kbAdj(pw[j],pw[j+1]);if(!a)break;if(a!==last){turns++;last=a}j++}
+    if(j-i+1>=4){const L=j-i+1;let g=0;for(let k=2;k<=L;k++)for(let t=1;t<=Math.min(turns,k-1);t++)g+=nCk(k-1,t-1)*94*Math.pow(4.6,t);
+      M.push({type:'keyboard',i,j:j+1,tok:pw.slice(i,j+1),g:Math.max(g,94)});i=j;continue}
+    i++}
+  // years and dates
+  const yr=/(19\d\d|20[0-4]\d)/g;while((m=yr.exec(pw)))M.push({type:'year',i:m.index,j:m.index+4,tok:m[0],g:Math.max(Math.abs(+m[0]-REFY),20)});
+  const dt=/(\d{1,2})([\/\-. ]?)(\d{1,2})\2(\d{4}|\d{2})/g;
+  for(let s=0;s<n;s++){dt.lastIndex=s;m=dt.exec(pw);if(!m||m.index!==s)continue;
+    const a=+m[1],b=+m[3];let y=+m[4];if(m[4].length===2)y+=y>40?1900:2000;
+    const ok=(a>=1&&a<=31&&b>=1&&b<=12)||(b>=1&&b<=31&&a>=1&&a<=12);
+    if(ok&&y>=1900&&y<=2049&&m[0].length>=6)M.push({type:'date',i:s,j:s+m[0].length,tok:m[0],g:365*Math.max(Math.abs(y-REFY),20)*(m[2]?4:1)})}
+  const dt2=/(\d{4})([\/\-.]?)(\d{1,2})\2(\d{1,2})/g; // yyyy-mm-dd
+  while((m=dt2.exec(pw))){const y=+m[1],a=+m[3],b=+m[4];if(y>=1900&&y<=2049&&a>=1&&a<=12&&b>=1&&b<=31&&m[0].length>=6)M.push({type:'date',i:m.index,j:m.index+m[0].length,tok:m[0],g:365*Math.max(Math.abs(y-REFY),20)*(m[2]?4:1)})}
+  return M;
+}
+function cls(c){return /[a-z]/.test(c)?1:/[A-Z]/.test(c)?2:/\d/.test(c)?3:0}
+function estimate(pw,depth){
+  const n=pw.length;if(!n)return{bits:0,naive:0,seq:[],matches:[]};
+  const M=depth?[]:findMatches(pw);
+  const bf=Math.log2(poolOf(pw));
+  const best=new Array(n+1).fill(Infinity),back=new Array(n+1).fill(null);best[0]=0;
+  for(let i=1;i<=n;i++){
+    if(best[i-1]+bf<best[i]){best[i]=best[i-1]+bf;back[i]={type:'random',i:i-1,j:i}}
+    for(const m of M)if(m.j===i){const v=best[m.i]+Math.log2(m.g)+1;if(v<best[i]){best[i]=v;back[i]=m}}
+  }
+  const seq=[];for(let i=n;i>0;){const m=back[i];seq.unshift(m);i=m.i}
+  const merged=[];for(const s of seq){const last=merged[merged.length-1];
+    if(s.type==='random'&&last&&last.type==='random'){last.j=s.j}else merged.push({...s})}
+  merged.forEach(s=>{s.tok=pw.slice(s.i,s.j)});
+  const naive=n*bf;
+  return{bits:Math.min(best[n],naive),naive,seq:merged,matches:M};
+}
+/*CORE-END*/
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RATES=[
+  ['Online, rate-limited','100 guesses / hour',100/3600],
+  ['Online, no limit','10 guesses / sec',10],
+  ['Offline, slow hash','bcrypt · 10k / sec',1e4],
+  ['Offline, fast hash','1 GPU · 10 billion / sec',1e10],
+  ['GPU farm','1 trillion / sec',1e12]];
+function human(sec){
+  if(sec<1)return'instant';const u=[['second',60],['minute',60],['hour',24],['day',30.44],['month',12],['year',100],['century',1e8]];
+  let v=sec;for(const [name,f] of u){if(v<f){const r=Math.round(v);return r+' '+name+(r===1?'':name==='century'?'':'s')}v/=f}
+  return'longer than the universe';
+}
+const crackSec=(bits,rate)=>Math.pow(2,bits-1)/rate;
+function centuries(s){return s.replace(/(\d+) century$/,(m,a)=>a==='1'?'1 century':a+' centuries')}
+const LEVELS=[[0,'Very weak','var(--bad)'],[28,'Weak','#f0805a'],[40,'Fair','var(--warn)'],[60,'Strong','#b8d36f'],[80,'Excellent','var(--ok)']];
+const level=b=>{let k=0;LEVELS.forEach((l,i)=>{if(b>=l[0])k=i});return k};
+
+/* ---- state ---- */
+let mode='pw',current='',currentBits=0,history=[],bulk=[];
+const OPT_KEY='keysmith.opts.v1';
+function readOpts(){return{length:+$('#len').value,upper:$('#cU').checked,lower:$('#cL').checked,digits:$('#cD').checked,symbols:$('#cS').checked,noAmbig:$('#cA').checked,requireEach:$('#cR').checked,
+  words:+$('#wc').value,sep:$('#sep').value,cap:$('#pC').checked,num:$('#pN').checked,mode}}
+function saveOpts(){try{localStorage.setItem(OPT_KEY,JSON.stringify(readOpts()))}catch(e){}}
+function loadOpts(){let o;try{o=JSON.parse(localStorage.getItem(OPT_KEY)||'null')}catch(e){}if(!o)return;
+  $('#len').value=$('#lenN').value=o.length||20;$('#cU').checked=o.upper!==false;$('#cL').checked=o.lower!==false;$('#cD').checked=o.digits!==false;$('#cS').checked=o.symbols!==false;
+  $('#cA').checked=!!o.noAmbig;$('#cR').checked=o.requireEach!==false;$('#wc').value=$('#wcN').value=o.words||5;$('#sep').value=o.sep??'-';$('#pC').checked=o.cap!==false;$('#pN').checked=o.num!==false;
+  if(o.mode==='pp')setMode('pp',true)}
+function make(){const o=readOpts();
+  if(mode==='pw'){const p=genPassword(o);return p?{pw:p,bits:passwordBits(o)}:null}
+  return{pw:genPassphrase(o),bits:passphraseBits(o)}}
+function paint(s){
+  if(mode==='pp'){const sp=$('#sep').value;
+    return s.split('').map(c=>{const k=/\d/.test(c)?'d':(sp&&c===sp)?'sep':'l';return`<span class="${k}">${esc(c)}</span>`}).join('')}
+  return [...s].map(c=>`<span class="${/\d/.test(c)?'d':/[A-Z]/.test(c)?'u':/[a-z]/.test(c)?'l':'s'}">${esc(c)}</span>`).join('')}
+function render(r,anim){
+  const pwEl=$('#pw');
+  if(!r){current='';pwEl.innerHTML='<span class="sep">Pick at least one character set'+($('#cR').checked?' (length ≥ number of sets)':'')+'.</span>';$('#obits').textContent='0';$('#otime').textContent='–';$('#obar').style.width='0';$('#pwHint').textContent='Nothing to forge with these settings.';return}
+  $('#pwHint').textContent=(mode==='pw'&&+$('#len').value<12)?'Under 12 characters is easy pickings for an offline attack. Go longer if the site allows.':'';
+  current=r.pw;currentBits=r.bits;pwEl.innerHTML=paint(r.pw);
+  pwEl.classList.toggle('anim',!!anim);
+  if(anim){[...pwEl.children].forEach((c,i)=>c.style.animationDelay=Math.min(i*12,400)+'ms');const o=$('#out');o.classList.add('flash');setTimeout(()=>o.classList.remove('flash'),500)}
+  $('#obits').textContent=r.bits.toFixed(1);
+  const sets=buildSets(readOpts());
+  $('#opool').innerHTML=mode==='pw'?`Pool <b>${sets.join('').length}</b> chars`:`<b>${WORDS.length.toLocaleString()}</b> words`;
+  $('#otime').textContent=centuries(human(crackSec(r.bits,1e10)));
+  const L=LEVELS[level(r.bits)];$('#obar').style.width=Math.min(100,r.bits/128*100)+'%';$('#obar').style.background=L[2];
+}
+function addHistory(pw,bits){history.unshift({pw,bits,t:new Date()});history=history.slice(0,30);drawHistory()}
+function drawHistory(){
+  $('#hempty').classList.toggle('hidden',history.length>0);$('#hclear').disabled=!history.length;
+  $('#hlist').innerHTML=history.map((h,i)=>`<li><code title="${esc(h.pw)}">${esc(h.pw)}</code><span class="bits">${Math.round(h.bits)}b · ${h.t.toTimeString().slice(0,5)}</span><button class="ico" data-h="${i}" aria-label="Copy entry ${i+1}">${ICOPY}</button></li>`).join('');
+}
+const ICOPY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
+function generate(push){const r=make();render(r,true);if(r&&push)addHistory(r.pw,r.bits)}
+
+/* ---- clipboard ---- */
+let clearTimer=null,tick=null,hideT=null;
+async function writeClip(text){
+  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);return true}}catch(e){}
+  try{const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0;top:0;left:0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}
+}
+async function copyText(text,label){
+  if(!text){toast('Nothing to copy yet.',false);return}
+  const ok=await writeClip(text);
+  if(!ok){toast('Copy blocked by the browser. Select the text and copy manually.',false);return}
+  toast((label||'Copied.')+' Clipboard clears in 30s.',true);
+}
+function toast(msg,countdown){
+  const t=$('#toast');$('#tmsg').textContent=msg;t.classList.add('on');clearInterval(tick);clearTimeout(hideT);
+  $('#tclear').classList.toggle('hidden',!countdown);$('.ring').classList.toggle('hidden',!countdown);
+  if(!countdown){hideT=setTimeout(()=>t.classList.remove('on'),3200);return}
+  let left=30;const c=$('#ringc');c.style.strokeDashoffset=0;$('#ringn').textContent=left;
+  clearTimeout(clearTimer);
+  tick=setInterval(()=>{left--;$('#ringn').textContent=left;c.style.strokeDashoffset=94.25*(1-left/30);if(left<=0){clearInterval(tick)}},1000);
+  clearTimer=setTimeout(wipe,30000);
+}
+async function wipe(){
+  clearInterval(tick);clearTimeout(clearTimer);
+  let ok=false;
+  if(document.hasFocus()){try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(' ');ok=true}}catch(e){}if(!ok)ok=await writeClip(' ')}
+  toast(ok?'Clipboard cleared.':'Reminder: clear your clipboard now. The browser blocked an automatic wipe.',false);
+}
+
+/* ---- tester ---- */
+const WARN={common:'is one of the most common passwords',word:'is a dictionary word',l33t:'is a common word with l33t swaps, which crackers try automatically',sequence:'is a predictable sequence',repeat:'is a repeated pattern',keyboard:'is a keyboard walk',date:'looks like a date',year:'looks like a year'};
+function test(){
+  const v=$('#tin').value,has=v.length>0;
+  $('#tEmpty').classList.toggle('hidden',has);$('#tRes').classList.toggle('hidden',!has);
+  const bars=$$('#meter i');
+  if(!has){bars.forEach(b=>b.style.background='');$('#vword').textContent='Waiting';$('#vword').style.color='';$('#vbits').textContent='0 bits';return}
+  const r=estimate(v);const k=level(r.bits),L=LEVELS[k];
+  bars.forEach((b,i)=>b.style.background=i<=k?L[2]:'');
+  $('#vword').textContent=L[1];$('#vword').style.color=L[2];
+  $('#vbits').innerHTML=`≈${r.bits.toFixed(1)} bits<br>naive ${r.naive.toFixed(0)} bits`;
+  $('#tokens').innerHTML=r.seq.map(s=>`<span class="tok t-${s.type}"><small>${s.type==='random'?'random-ish':s.type}</small>${esc(s.tok)}</span>`).join('');
+  $('#crack').innerHTML=RATES.map(([a,b,rate])=>`<tr><td>${a}<small>${b}</small></td><td style="color:${crackSec(r.bits,rate)<86400*30?'var(--bad)':crackSec(r.bits,rate)<3.15e9?'var(--warn)':'var(--ok)'}">${centuries(human(crackSec(r.bits,rate)))}</td></tr>`).join('');
+  const fb=[],seen=new Set();
+  const add=(c,t)=>{if(!seen.has(t)){seen.add(t);fb.push(`<li class="${c}">${t}</li>`)}};
+  r.seq.filter(s=>s.type!=='random').forEach(s=>add('w',`“${esc(s.tok)}” ${WARN[s.type]}.`));
+  r.matches.filter(m=>m.type==='common'&&m.j-m.i===v.length).forEach(()=>add('w','This exact password is on the top-250 list. It falls on the first guesses.'));
+  const types=new Set(r.seq.map(s=>s.type));
+  if(types.has('common')||types.has('word'))add('s','Swap known words for random ones, or use a 5+ word generated passphrase.');
+  if(types.has('l33t'))add('s','Replacing letters with look-alike digits or symbols adds almost nothing.');
+  if(types.has('date')||types.has('year'))add('s','Avoid birthdays, anniversaries and years linked to you.');
+  if(types.has('sequence')||types.has('keyboard'))add('s','Sequences and keyboard patterns are among the first things crackers try.');
+  if(types.has('repeat'))add('s','Repeating a chunk barely adds strength; extend with new random material.');
+  if(v.length<12)add('s',`Only ${v.length} characters. Aim for 14+ for a password, or 5 words for a passphrase.`);
+  const classes=[/[a-z]/,/[A-Z]/,/\d/,/[^a-zA-Z0-9]/].filter(x=>x.test(v)).length;
+  if(classes===1&&v.length<20)add('s','Only one kind of character. Length helps most, mixing sets helps a bit.');
+  if(/^[A-Z][a-z]+\d+[!@#$.]?$/.test(v))add('s','“Capital + word + digits + !” is the most common rule-following shape.');
+  if(r.bits>=80)add('g','Strong. Store it in a password manager and never reuse it.');
+  else if(r.bits>=60)add('g','Solid against most attacks. Unique per site is what matters next.');
+  $('#fb').innerHTML=fb.join('');
+}
+
+/* ---- wiring ---- */
+function setMode(m,silent){mode=m;$$('.seg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.mode===m));
+  $('#pwOpts').classList.toggle('hidden',m!=='pw');$('#ppOpts').classList.toggle('hidden',m!=='pp');if(!silent){saveOpts();generate(false)}}
+$$('.seg button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+function syncRange(r){r.style.setProperty('--p',((r.value-r.min)/(r.max-r.min)*100)+'%')}
+function link(range,num,lo,hi){
+  range.addEventListener('input',()=>{num.value=range.value;syncRange(range);saveOpts();generate(false)});
+  num.addEventListener('change',()=>{let v=Math.round(+num.value)||lo;v=Math.max(lo,Math.min(hi,v));num.value=v;if(v>+range.max)range.max=v;range.value=v;syncRange(range);saveOpts();generate(false)});
+}
+link($('#len'),$('#lenN'),4,128);link($('#wc'),$('#wcN'),3,12);
+['#cU','#cL','#cD','#cS','#cA','#cR','#pC','#pN','#sep'].forEach(s=>$(s).addEventListener('change',()=>{saveOpts();generate(false)}));
+$('#gen').addEventListener('click',()=>generate(true));
+$('#copy').addEventListener('click',()=>{if(current&&!history.some(h=>h.pw===current))addHistory(current,currentBits);copyText(current)});
+$('#totest').addEventListener('click',()=>{$('#tin').value=current;test();$('#test').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})});
+$('#tin').addEventListener('input',test);
+$('#eye').addEventListener('click',e=>{const i=$('#tin'),show=i.type==='password';i.type=show?'text':'password';e.currentTarget.setAttribute('aria-pressed',show);e.currentTarget.setAttribute('aria-label',show?'Hide password':'Show password')});
+$('#hlist').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b)copyText(history[+b.dataset.h].pw)});
+$('#hclear').addEventListener('click',()=>{history=[];drawHistory();toast('Session history cleared.',false)});
+$('#tclear').addEventListener('click',wipe);
+$('#bgen').addEventListener('click',()=>{bulk=[];for(let i=0;i<10;i++){const r=make();if(r)bulk.push(r)}drawBulk();if(!bulk.length)toast('Pick at least one character set first.',false)});
+function drawBulk(){$('#bempty').classList.toggle('hidden',bulk.length>0);$('#bdl').disabled=$('#bcopy').disabled=!bulk.length;
+  $('#blist').innerHTML=bulk.map((b,i)=>`<li><span class="n">${String(i+1).padStart(2,'0')}</span><code>${esc(b.pw)}</code><button class="ico" data-b="${i}" aria-label="Copy key ${i+1}">${ICOPY}</button></li>`).join('')}
+$('#blist').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(b)copyText(bulk[+b.dataset.b].pw)});
+$('#bcopy').addEventListener('click',()=>copyText(bulk.map(b=>b.pw).join('\n'),'Copied 10 keys.'));
+$('#bdl').addEventListener('click',()=>{
+  const d=new Date(),stamp=d.toISOString().slice(0,10);
+  const blob=new Blob([`# Keysmith keys · ${d.toLocaleString()} · ~${Math.round(bulk[0].bits)} bits each\n`+bulk.map(b=>b.pw).join('\n')+'\n'],{type:'text/plain'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`keysmith-${stamp}.txt`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  toast('Saved. Delete the file once the keys are stored safely.',false)});
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;if(e.key==='g'){generate(true)}});
+loadOpts();syncRange($('#len'));syncRange($('#wc'));generate(false);drawHistory();drawBulk();
+})();
+</script>
+</body>
+</html>

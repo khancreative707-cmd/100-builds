@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Surface — Parametric Sculpture Room</title>
+<meta name="description" content="Sculpt six mathematical surfaces in 3D: torus knots, a Klein bottle, Möbius strips, supershapes, seashells and Enneper surfaces. Morph them and export STL or PNG.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230d0c0b'/%3E%3Cpath d='M6 16c0-6 5-9 10-9s10 3 10 9-5 9-10 9S10 19 16 16s6-6 0-6' fill='none' stroke='%23d48a5a' stroke-width='2.2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Italiana&family=Commissioner:wght@300;400;500;600&family=Fragment+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0c0b;--wall:#151311;--card:#1a1815;--bone:#ece5d8;--mute:#8c857a;--dim:#5a554d;--line:#2a2621;--cu:#d48a5a;--li:#c9bdf0;--mono:'Fragment Mono',ui-monospace,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--bone)}
+body{font:14.5px/1.5 'Commissioner',system-ui,sans-serif;font-weight:400;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:1.5px solid var(--cu);outline-offset:3px}
+.wrap{display:grid;grid-template-rows:auto 1fr auto;min-height:100vh;min-height:100dvh}
+header{display:flex;align-items:baseline;justify-content:space-between;padding:16px 20px 12px;border-bottom:1px solid var(--line)}
+.logo{font-family:Italiana,serif;font-size:26px;letter-spacing:.08em}
+.logo span{color:var(--cu)}
+header small{font-family:var(--mono);font-size:10.5px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
+main{display:grid;grid-template-columns:1fr}
+.gallery{position:relative}
+.stage{position:relative;height:54vh;height:54dvh;min-height:330px;overflow:hidden;background:radial-gradient(120% 85% at 50% 38%,#24201b 0%,#141210 48%,#0a0908 100%)}
+.stage:after{content:"";position:absolute;left:50%;bottom:7%;width:min(60%,420px);height:34px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);pointer-events:none}
+.stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;touch-action:none;z-index:1}
+.label{position:absolute;left:20px;top:18px;z-index:2;pointer-events:none;max-width:70%}
+.label .pl{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;color:var(--cu)}
+.label h1{font-family:Italiana,serif;font-weight:400;font-size:clamp(30px,6vw,54px);line-height:1;margin:6px 0 6px;letter-spacing:.01em;transition:opacity .4s}
+.label p{font-size:13px;color:var(--mute);font-weight:300}
+.stats{position:absolute;right:16px;top:18px;z-index:2;font-family:var(--mono);font-size:10.5px;color:var(--mute);text-align:right;line-height:1.7;pointer-events:none}
+.placard{background:var(--card);border-top:1px solid var(--line);padding:16px 20px}
+.placard h3{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--mute);font-weight:400;margin-bottom:8px}
+.eq{font-family:var(--mono);font-size:13px;line-height:1.75;color:var(--bone);white-space:pre-wrap;word-break:break-word}
+.eq .c{color:var(--mute)}
+.note{margin-top:8px;font-size:12.5px;color:var(--mute);font-weight:300}
+.loading{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);font-size:11px;color:var(--mute);letter-spacing:.14em}
+aside{padding:4px 20px 22px;background:var(--wall)}
+.sec{padding:18px 0;border-bottom:1px solid var(--line)}
+.sec:last-child{border:0}
+.sec h2{font-family:var(--mono);font-weight:400;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);margin-bottom:12px;display:flex;justify-content:space-between}
+.shapes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.shapes button{border:1px solid var(--line);border-radius:4px;padding:10px 8px 9px;text-align:left;background:linear-gradient(180deg,#1d1a17,#161411);transition:border-color .3s,background .3s,transform .2s;min-height:62px}
+.shapes button:hover{border-color:#4a443c}
+.shapes button:active{transform:scale(.97)}
+.shapes button[aria-pressed=true]{border-color:var(--cu);background:linear-gradient(180deg,#2a2019,#1a1512)}
+.shapes i{display:block;font-style:normal;font-family:var(--mono);font-size:9.5px;color:var(--cu);letter-spacing:.12em}
+.shapes b{display:block;font-family:Italiana,serif;font-weight:400;font-size:17px;line-height:1.15;margin-top:3px}
+.sl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;margin-bottom:10px}
+.sl label{font-size:13px;color:#cfc8bb}
+.sl output{font-family:var(--mono);font-size:12px;color:var(--cu);min-width:44px;text-align:right}
+.sl input{grid-column:1/-1;width:100%;-webkit-appearance:none;appearance:none;height:28px;background:transparent}
+.sl input::-webkit-slider-runnable-track{height:2px;background:linear-gradient(90deg,var(--cu) var(--p,50%),#3a352e var(--p,50%))}
+.sl input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--bone);margin-top:-8px;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--cu)}
+.sl input::-moz-range-track{height:2px;background:#3a352e}
+.sl input::-moz-range-progress{height:2px;background:var(--cu)}
+.sl input::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--bone);border:2px solid var(--cu)}
+.mats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mats button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 2px;border-radius:4px;border:1px solid transparent;font-size:12px;color:#cfc8bb;transition:.25s}
+.mats button:hover{border-color:var(--line)}
+.mats button[aria-pressed=true]{border-color:var(--cu);color:var(--bone)}
+.mats span{width:40px;height:40px;border-radius:50%;display:block}
+.m-matcap{background:radial-gradient(circle at 34% 30%,#fff6e8 0,#e0a77e 16%,#8a4d2c 52%,#2a160c 85%)}
+.m-irid{background:conic-gradient(from 40deg,#7be0d2,#c9bdf0,#f3a6c8,#f6d58e,#7be0d2);box-shadow:inset 0 0 12px #000}
+.m-wire{background:repeating-linear-gradient(45deg,transparent 0 5px,#ece5d8 5px 6px),repeating-linear-gradient(-45deg,#0d0c0b 0 5px,#ece5d8 5px 6px);opacity:.85}
+.m-clay{background:radial-gradient(circle at 36% 32%,#e6cbb3,#b98c6c 55%,#6b4c38)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.tg{flex:1;min-width:120px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 12px;height:44px;border:1px solid var(--line);border-radius:4px;font-size:13px;transition:.25s}
+.tg i{width:30px;height:16px;border-radius:9px;background:#3a352e;position:relative;transition:.25s;flex:none}
+.tg i:after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--bone);transition:.25s}
+.tg[aria-pressed=true]{border-color:#5a4434}
+.tg[aria-pressed=true] i{background:var(--cu)}
+.tg[aria-pressed=true] i:after{left:16px}
+.btn{flex:1;height:46px;border-radius:4px;border:1px solid var(--line);font-size:13.5px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px;transition:.25s;min-width:120px}
+.btn:hover{border-color:var(--bone)}
+.btn.cu{background:var(--cu);color:#1a0f08;border-color:var(--cu);font-weight:600}
+.btn.cu:hover{background:#e39b6b}
+.btn svg{width:16px;height:16px}
+.hintm{font-size:12px;color:var(--mute);margin-top:10px;font-weight:300}
+footer{display:flex;justify-content:space-between;gap:12px;padding:12px 20px;border-top:1px solid var(--line);font-family:var(--mono);font-size:10.5px;color:var(--dim)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--bone);color:var(--bg);padding:10px 16px;border-radius:4px;font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:.35s;z-index:10;max-width:90vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (min-width:900px){
+  main{grid-template-columns:1fr 360px;height:calc(100vh - 62px - 41px);height:calc(100dvh - 62px - 41px)}
+  .gallery,.stage{height:100%}
+  .placard{position:absolute;left:20px;bottom:20px;z-index:2;max-width:420px;border:1px solid var(--line);background:rgba(20,18,16,.82);backdrop-filter:blur(8px)}
+  aside{overflow-y:auto;border-left:1px solid var(--line)}
+  .label{left:32px;top:28px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo">Surf<span>a</span>ce</div><small>Parametric sculpture room</small></header>
+<main>
+  <section class="gallery">
+    <div class="stage" id="stage">
+      <div class="loading" id="loading">PREPARING THE ROOM</div>
+      <div class="label"><div class="pl" id="plate">PLATE I</div><h1 id="title">Torus Knot</h1><p id="sub"></p></div>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div class="placard"><h3>EQUATION</h3><div class="eq" id="eq"></div><p class="note" id="note"></p></div>
+  </section>
+  <aside>
+    <div class="sec"><h2>Surface <span>six plates</span></h2><div class="shapes" id="shapes"></div></div>
+    <div class="sec"><h2>Parameters <span id="pcount"></span></h2><div id="params"></div>
+      <div class="sl"><label for="res">Resolution</label><output id="resv"></output><input type="range" id="res" min="16" step="4"></div></div>
+    <div class="sec"><h2>Finish</h2><div class="mats" id="mats"></div></div>
+    <div class="sec"><h2>Motion</h2>
+      <div class="row"><button class="tg" id="spin" aria-pressed="true">Auto-rotate<i></i></button><button class="tg" id="morph" aria-pressed="false">Morph<i></i></button></div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="rand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.3" fill="currentColor"/><circle cx="16" cy="16" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>Randomise</button><button class="btn" id="reset">Reset plate</button></div>
+      <p class="hintm" id="mhint">Morph glides between three studies of the current plate.</p>
+    </div>
+    <div class="sec"><h2>Export</h2>
+      <div class="row"><button class="btn cu" id="stl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>STL (binary)</button><button class="btn" id="png">PNG</button></div>
+      <p class="hintm">Closed plates (knot, supershape) export as shells; open ones as zero-thickness sheets. Units: mm, ~100 mm across.</p>
+    </div>
+  </aside>
+</main>
+<footer><span>Concept build · 100 Builds Dare</span><span>Build 040 / 100</span></footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mobile=matchMedia('(max-width:700px),(pointer:coarse)').matches;
+const RES_MAX=mobile?112:240, RES_DEF=mobile?72:128;
+const {cos,sin,abs,pow,exp,PI,sqrt}=Math;const TAU=PI*2;
+
+/* ---------- surfaces ---------- */
+const P=(k,label,min,max,step,val,int)=>({k,label,min,max,step,val,int});
+const knotC=(t,p,q,o)=>{const qp=q/p*t,cs=cos(qp);o[0]=(2+cs)*.5*cos(t);o[1]=(2+cs)*.5*sin(t);o[2]=sin(qp)*.5;return o};
+const A=[0,0,0],B=[0,0,0];
+function sf(th,m,n1,n2,n3){const r=pow(pow(abs(cos(m*th/4)),n2)+pow(abs(sin(m*th/4)),n3),-1/n1);return isFinite(r)?Math.min(r,8):8}
+const SHAPES={
+ knot:{name:'Torus Knot',plate:'I',sub:'A tube wound p times around the axis and q times through the hole',
+  params:[P('p','Windings p',1,9,1,2,1),P('q','Windings q',1,13,1,3,1),P('tube','Tube radius',.04,.5,.01,.16)],
+  uMul:4,u:[0,1],v:[0,1],seamU:true,seamV:true,
+  keys:[{p:2,q:3,tube:.16},{p:3,q:7,tube:.09},{p:5,q:2,tube:.22}],
+  f(u,v,s,o){const t=u*TAU*s.p,vv=v*TAU;knotC(t,s.p,s.q,A);knotC(t+.01,s.p,s.q,B);
+    let T=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],N=[B[0]+A[0],B[1]+A[1],B[2]+A[2]];let Bn=cross(T,N);N=cross(Bn,T);nrm(Bn);nrm(N);
+    const cx=-s.tube*cos(vv),cy=s.tube*sin(vv);o[0]=A[0]+cx*N[0]+cy*Bn[0];o[1]=A[1]+cx*N[1]+cy*Bn[1];o[2]=A[2]+cx*N[2]+cy*Bn[2]},
+  eq:()=>`<span class="c">curve, t ∈ [0, 2πp]</span>\nC(t) = ½(2 + cos(qt/p))·(cos t, sin t) , ½·sin(qt/p)\n<span class="c">tube, θ ∈ [0, 2π]</span>\nS(t,θ) = C(t) − r·cos θ·N̂ + r·sin θ·B̂`,
+  note:s=>`A (${s.p},${s.q}) torus knot. ${gcd(s.p,s.q)===1?'Coprime p and q give a single closed knot.':'p and q share a factor, so it splits into a '+gcd(s.p,s.q)+'-component link.'}`},
+ klein:{name:'Klein Bottle',plate:'II',sub:'A closed surface with no inside: the figure-8 immersion',
+  params:[P('a','Ring radius a',1.6,4,.05,2.4),P('b','Lobe swell b',.3,1.6,.01,1),P('sweep','Sweep',.2,1,.01,1)],
+  uMul:1,u:[0,1],v:[0,1],seamU:true,seamV:false,
+  keys:[{a:2.4,b:1,sweep:1},{a:3.4,b:.55,sweep:.72},{a:1.9,b:1.4,sweep:1}],
+  f(u,v,s,o){const U=u*TAU,V=v*TAU*s.sweep,c=s.a+cos(V/2)*sin(U)-s.b*sin(V/2)*sin(2*U);o[0]=c*cos(V);o[1]=c*sin(V);o[2]=sin(V/2)*sin(U)+s.b*cos(V/2)*sin(2*U)},
+  eq:()=>`<span class="c">u ∈ [0, 2π], v ∈ [0, 2π·sweep]</span>\nr = a + cos(v/2)·sin u − b·sin(v/2)·sin 2u\nx = r·cos v\ny = r·sin v\nz = sin(v/2)·sin u + b·cos(v/2)·sin 2u`,
+  note:s=>s.sweep<.99?`Sweep at ${Math.round(s.sweep*100)}% cuts the bottle open so you can see it pass through itself.`:'Non-orientable: an ant walking along it returns upside down. In 3D it must self-intersect.'},
+ mobius:{name:'Möbius Strip',plate:'III',sub:'A band given half-twists before its ends are joined',
+  params:[P('n','Half-twists n',1,9,1,1,1),P('w','Band width w',.15,1.2,.01,.7),P('rip','Ripple',0,.35,.01,0)],
+  uMul:3,u:[0,1],v:[0,1],seamU:false,seamV:false,
+  keys:[{n:1,w:.7,rip:0},{n:3,w:.5,rip:.18},{n:5,w:1,rip:.08}],
+  f(u,v,s,o){const t=u*TAU,sv=(v*2-1)*s.w/2,R=1+s.rip*cos(3*t);o[0]=(R+sv*cos(s.n*t/2))*cos(t);o[1]=(R+sv*cos(s.n*t/2))*sin(t);o[2]=sv*sin(s.n*t/2)},
+  eq:()=>`<span class="c">t ∈ [0, 2π], s ∈ [−w/2, w/2]</span>\nR = 1 + ripple·cos 3t\nx = (R + s·cos(nt/2))·cos t\ny = (R + s·cos(nt/2))·sin t\nz = s·sin(nt/2)`,
+  note:s=>s.n%2?`${s.n} half-twist${s.n>1?'s':''}: odd, so one side and one edge.`:`${s.n} half-twists: even, so two sides, like an ordinary twisted ribbon.`},
+ super:{name:'Supershape',plate:'IV',sub:'Gielis’ superformula, multiplied across latitude and longitude',
+  params:[P('m','Symmetry m',0,16,1,6,1),P('n1','n₁',.2,12,.1,1),P('n2','n₂',.2,12,.1,1.7),P('n3','n₃',.2,12,.1,1.7),P('m2','Latitude m₂',0,12,1,4,1)],
+  uMul:1,u:[0,1],v:[0,1],seamU:true,seamV:false,
+  keys:[{m:6,n1:1,n2:1.7,n3:1.7,m2:4},{m:5,n1:.3,n2:.3,n3:.3,m2:2},{m:8,n1:4,n2:9,n3:2.5,m2:6}],
+  f(u,v,s,o){const th=u*TAU-PI,ph=v*PI-PI/2,r1=sf(th,s.m,s.n1,s.n2,s.n3),r2=sf(ph,s.m2,s.n1,s.n2,s.n3);o[0]=r1*cos(th)*r2*cos(ph);o[1]=r1*sin(th)*r2*cos(ph);o[2]=r2*sin(ph)},
+  eq:()=>`r(φ) = ( |cos(mφ/4)|^n₂ + |sin(mφ/4)|^n₃ )^(−1/n₁)\n<span class="c">θ ∈ [−π, π], φ ∈ [−π/2, π/2]</span>\nx = r₁(θ)·cos θ · r₂(φ)·cos φ\ny = r₁(θ)·sin θ · r₂(φ)·cos φ\nz = r₂(φ)·sin φ`,
+  note:s=>`m = ${s.m} sets ${s.m}-fold symmetry around the equator; small n values pinch the form into stars.`},
+ shell:{name:'Seashell',plate:'V',sub:'A tube swept along a logarithmic spiral, growing as it turns',
+  params:[P('turns','Turns',1,7,.1,4),P('g','Growth',.04,.3,.005,.11),P('c','Aperture',.2,.95,.01,.55),P('h','Spire height',0,3,.05,1.4)],
+  uMul:3,u:[0,1],v:[0,1],seamU:false,seamV:true,
+  keys:[{turns:4,g:.11,c:.55,h:1.4},{turns:6,g:.06,c:.4,h:2.6},{turns:2.2,g:.24,c:.85,h:.3}],
+  f(u,v,s,o){const t=u*TAU*s.turns,a=v*TAU,r=exp(s.g*(t-TAU*s.turns)),rho=s.c*r;o[0]=(r+rho*cos(a))*cos(t);o[1]=(r+rho*cos(a))*sin(t);o[2]=-s.h*r+rho*sin(a)},
+  eq:()=>`<span class="c">t ∈ [0, 2π·turns], θ ∈ [0, 2π]</span>\nr(t) = e^(g·t) <span class="c">— logarithmic spiral</span>\nρ = c·r(t)\nx = (r + ρ·cos θ)·cos t\ny = (r + ρ·cos θ)·sin t\nz = −h·r + ρ·sin θ`,
+  note:s=>`Each turn the whorl grows ×${exp(s.g*TAU).toFixed(2)}, the same self-similar rule a nautilus follows.`},
+ enneper:{name:'Enneper Surface',plate:'VI',sub:'A minimal surface: zero mean curvature everywhere',
+  params:[P('n','Order n',2,7,1,2,1),P('R','Radius R',.4,1.6,.01,1.15)],
+  uMul:1,u:[0,1],v:[0,1],seamU:false,seamV:true,
+  keys:[{n:2,R:1.15},{n:3,R:1.05},{n:5,R:1}],
+  f(u,v,s,o){const r=u*s.R,t=v*TAU,k=2*s.n-1,rk=pow(r,k)/k;o[0]=r*cos(t)-rk*cos(k*t);o[1]=-r*sin(t)-rk*sin(k*t);o[2]=2*pow(r,s.n)/s.n*cos(s.n*t)},
+  eq:()=>`<span class="c">r ∈ [0, R], θ ∈ [0, 2π], k = 2n − 1</span>\nx = r·cos θ − (r^k / k)·cos kθ\ny = −r·sin θ − (r^k / k)·sin kθ\nz = (2rⁿ / n)·cos nθ`,
+  note:s=>`Order ${s.n} gives ${s.n} saddles${s.R>1.05?'; past R≈1 the surface folds through itself':''}.`}
+};
+function cross(a,b){return[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}
+function nrm(a){const l=Math.hypot(a[0],a[1],a[2])||1;a[0]/=l;a[1]/=l;a[2]/=l}
+function gcd(a,b){return b?gcd(b,a%b):a}
+
+/* ---------- state ---------- */
+let shape='knot',vals={},res=RES_DEF,mat='matcap',spin=!reduce,morphOn=false;
+const ORDER=Object.keys(SHAPES);
+try{const s=JSON.parse(localStorage.getItem('b040.state'));if(s&&SHAPES[s.shape]){shape=s.shape;vals=s.vals||{};mat=s.mat||mat;res=Math.min(RES_MAX,s.res||res)}}catch(e){}
+const save=()=>{try{localStorage.setItem('b040.state',JSON.stringify({shape,vals,mat,res}))}catch(e){}};
+const cur=()=>{const sh=SHAPES[shape];if(!vals[shape]){vals[shape]={};sh.params.forEach(p=>vals[shape][p.k]=p.val)}return vals[shape]};
+
+/* ---------- renderer ---------- */
+const stage=$('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setClearColor(0x000000,0);
+stage.prepend(renderer.domElement);renderer.domElement.setAttribute('aria-label','3D sculpture, drag to orbit');
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(34,1,.1,100);cam.position.set(0,.6,6.4);
+const controls=new OrbitControls(cam,renderer.domElement);controls.enableDamping=!reduce;controls.dampingFactor=.08;controls.enablePan=false;controls.minDistance=3;controls.maxDistance=12;
+scene.add(new THREE.HemisphereLight(0xfff3e4,0x2a2018,1.1));
+const key=new THREE.DirectionalLight(0xffe7cf,2.2);key.position.set(3,4,5);scene.add(key);
+const rim=new THREE.DirectionalLight(0xb9c4ff,1.2);rim.position.set(-4,1,-4);scene.add(rim);
+const pivot=new THREE.Group();pivot.rotation.x=-1.05;scene.add(pivot);
+
+/* materials */
+function matcapTex(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+  let gr=g.createRadialGradient(128,128,0,128,128,128);gr.addColorStop(0,'#c7835a');gr.addColorStop(.55,'#7a4024');gr.addColorStop(.85,'#2b150b');gr.addColorStop(1,'#d9a888');g.fillStyle=gr;g.fillRect(0,0,256,256);
+  gr=g.createRadialGradient(92,78,0,92,78,70);gr.addColorStop(0,'rgba(255,246,230,.95)');gr.addColorStop(.25,'rgba(255,220,190,.55)');gr.addColorStop(1,'rgba(255,200,160,0)');g.fillStyle=gr;g.fillRect(0,0,256,256);
+  gr=g.createRadialGradient(180,196,0,180,196,60);gr.addColorStop(0,'rgba(170,180,255,.35)');gr.addColorStop(1,'rgba(170,180,255,0)');g.fillStyle=gr;g.fillRect(0,0,256,256);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+const uni={uT:{value:0}};
+const MATS={
+  matcap:new THREE.MeshMatcapMaterial({matcap:matcapTex(),side:THREE.DoubleSide}),
+  irid:new THREE.ShaderMaterial({uniforms:uni,side:THREE.DoubleSide,
+    vertexShader:`varying vec3 vN;varying vec3 vV;varying vec3 vO;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);vO=normal;gl_Position=projectionMatrix*mv;}`,
+    fragmentShader:`uniform float uT;varying vec3 vN;varying vec3 vV;varying vec3 vO;
+    void main(){vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;float ndv=clamp(dot(n,vV),0.,1.);float fr=pow(1.-ndv,2.2);
+    float h=dot(normalize(vO),vec3(.35,.55,.25))*.9+fr*1.3+uT*.03;vec3 ir=.55+.45*cos(6.2832*(h+vec3(0.,.33,.67)));
+    vec3 L=normalize(vec3(.4,.7,.6));float sp=pow(max(dot(reflect(-L,n),vV),0.),40.);float d=max(dot(n,L),0.)*.5+.5;
+    vec3 col=mix(vec3(.05,.045,.06)*d,ir,.25+fr*.75)+sp*.6;gl_FragColor=vec4(col,1.);}`}),
+  wire:new THREE.MeshBasicMaterial({color:0xece5d8,wireframe:true,transparent:true,opacity:.5}),
+  clay:new THREE.MeshStandardMaterial({color:0xc39b7e,roughness:.92,metalness:0,side:THREE.DoubleSide})
+};
+const MATNAMES={matcap:['Bronze','m-matcap'],irid:['Iridescent','m-irid'],wire:['Wireframe','m-wire'],clay:['Clay','m-clay']};
+
+/* ---------- geometry ---------- */
+let geo=null,mesh=null,gridKey='',nU=0,nV=0;
+function ensureGrid(){
+  const sh=SHAPES[shape];const U=Math.min(Math.round(res*sh.uMul),mobile?360:720),V=res;const k=U+'x'+V;if(k===gridKey)return;gridKey=k;nU=U;nV=V;
+  if(geo)geo.dispose();geo=new THREE.BufferGeometry();
+  const pos=new Float32Array((U+1)*(V+1)*3);const idx=new (((U+1)*(V+1))>65535?Uint32Array:Uint16Array)(U*V*6);let o=0;
+  for(let i=0;i<U;i++)for(let j=0;j<V;j++){const a=i*(V+1)+j,b=(i+1)*(V+1)+j,c=b+1,d=a+1;idx[o++]=a;idx[o++]=b;idx[o++]=d;idx[o++]=b;idx[o++]=c;idx[o++]=d}
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(pos.length),3));geo.setIndex(new THREE.BufferAttribute(idx,1));
+  if(mesh){mesh.geometry=geo}else{mesh=new THREE.Mesh(geo,MATS[mat]);pivot.add(mesh)}
+}
+const tmp=[0,0,0];
+function evalSurface(){
+  ensureGrid();const sh=SHAPES[shape],s=cur(),pos=geo.attributes.position.array;let o=0,mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+  for(let i=0;i<=nU;i++){const u=i/nU;for(let j=0;j<=nV;j++){sh.f(u,j/nV,s,tmp);for(let a=0;a<3;a++){let x=tmp[a];if(!isFinite(x))x=0;pos[o+a]=x;if(x<mn[a])mn[a]=x;if(x>mx[a])mx[a]=x}o+=3}}
+  const cx=(mn[0]+mx[0])/2,cy=(mn[1]+mx[1])/2,cz=(mn[2]+mx[2])/2;let r=0;
+  for(let k=0;k<pos.length;k+=3){const d=(pos[k]-cx)**2+(pos[k+1]-cy)**2+(pos[k+2]-cz)**2;if(d>r)r=d}
+  const sc=1.55/(sqrt(r)||1);for(let k=0;k<pos.length;k+=3){pos[k]=(pos[k]-cx)*sc;pos[k+1]=(pos[k+1]-cy)*sc;pos[k+2]=(pos[k+2]-cz)*sc}
+  geo.attributes.position.needsUpdate=true;geo.computeVertexNormals();
+  const n=geo.attributes.normal.array,V1=nV+1;
+  const avg=(a,b)=>{for(let q=0;q<3;q++){const m=n[a*3+q]+n[b*3+q];n[a*3+q]=n[b*3+q]=m}const l=Math.hypot(n[a*3],n[a*3+1],n[a*3+2])||1;for(let q=0;q<3;q++){n[a*3+q]/=l;n[b*3+q]/=l}};
+  if(sh.seamU)for(let j=0;j<=nV;j++)avg(j,nU*V1+j);
+  if(sh.seamV)for(let i=0;i<=nU;i++)avg(i*V1,i*V1+nV);
+  geo.attributes.normal.needsUpdate=true;geo.computeBoundingSphere();
+  $('stats').innerHTML=`${(nU*nV*2).toLocaleString()} TRIANGLES<br>${((nU+1)*(nV+1)).toLocaleString()} VERTICES`;
+  req();
+}
+
+/* ---------- UI ---------- */
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2000)}
+$('shapes').innerHTML=ORDER.map(k=>`<button data-shape="${k}" aria-pressed="false"><i>PLATE ${SHAPES[k].plate}</i><b>${SHAPES[k].name}</b></button>`).join('');
+document.querySelectorAll('[data-shape]').forEach(b=>b.onclick=()=>setShape(b.dataset.shape));
+$('mats').innerHTML=Object.entries(MATNAMES).map(([k,[n,c]])=>`<button data-mat="${k}" aria-pressed="false"><span class="${c}"></span>${n}</button>`).join('');
+document.querySelectorAll('[data-mat]').forEach(b=>b.onclick=()=>{mat=b.dataset.mat;mesh.material=MATS[mat];syncMat();save();req()});
+function syncMat(){document.querySelectorAll('[data-mat]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mat===mat))}
+const fmt=(p,v)=>p.int?String(Math.round(v)):v.toFixed(p.step<.01?3:2);
+const fill=el=>el.style.setProperty('--p',((el.value-el.min)/(el.max-el.min)*100)+'%');
+function buildSliders(){
+  const sh=SHAPES[shape],s=cur();$('pcount').textContent=sh.params.length+' controls';
+  $('params').innerHTML=sh.params.map(p=>`<div class="sl"><label for="p_${p.k}">${p.label}</label><output id="o_${p.k}">${fmt(p,s[p.k])}</output><input type="range" id="p_${p.k}" min="${p.min}" max="${p.max}" step="${p.step}" value="${s[p.k]}"></div>`).join('');
+  sh.params.forEach(p=>{const el=$('p_'+p.k);fill(el);el.oninput=()=>{stopMorph();s[p.k]=+el.value;$('o_'+p.k).textContent=fmt(p,s[p.k]);fill(el);evalSurface();updText()};el.onchange=save});
+}
+function syncSliders(){const sh=SHAPES[shape],s=cur();sh.params.forEach(p=>{const el=$('p_'+p.k);if(!el)return;el.value=s[p.k];fill(el);$('o_'+p.k).textContent=fmt(p,s[p.k])})}
+function updText(){const sh=SHAPES[shape],s=cur();const r={};sh.params.forEach(p=>r[p.k]=p.int?Math.round(s[p.k]):s[p.k]);$('note').textContent=sh.note(r)}
+function setShape(k){
+  if(!SHAPES[k])return;stopMorph();shape=k;const sh=SHAPES[k];
+  document.querySelectorAll('[data-shape]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.shape===k));
+  $('plate').textContent='PLATE '+sh.plate;$('title').textContent=sh.name;$('sub').textContent=sh.sub;$('eq').innerHTML=sh.eq();
+  buildSliders();gridKey='';evalSurface();updText();save();
+  if(!reduce){pivot.scale.setScalar(.85);popT=0}
+}
+const resEl=$('res');resEl.max=RES_MAX;resEl.value=res;fill(resEl);$('resv').textContent=res;
+resEl.oninput=()=>{res=+resEl.value;$('resv').textContent=res;fill(resEl);evalSurface()};resEl.onchange=save;
+
+$('spin').setAttribute('aria-pressed',spin);
+$('spin').onclick=()=>{spin=!spin;$('spin').setAttribute('aria-pressed',spin);req()};
+$('morph').onclick=()=>{morphOn?stopMorph():startMorph()};
+let mStart=0,mFrom=null;
+function startMorph(){morphOn=true;$('morph').setAttribute('aria-pressed',true);mFrom={...cur()};mStart=performance.now();$('mhint').textContent='Morphing… move any slider to stop.';req()}
+function stopMorph(){if(!morphOn)return;morphOn=false;$('morph').setAttribute('aria-pressed',false);$('mhint').textContent='Morph glides between three studies of the current plate.';const sh=SHAPES[shape],s=cur();sh.params.forEach(p=>{if(p.int)s[p.k]=Math.round(s[p.k])});syncSliders();evalSurface();updText();save()}
+const ease=t=>t<.5?4*t*t*t:1-pow(-2*t+2,3)/2;
+function morphStep(now){
+  const sh=SHAPES[shape],seq=[mFrom,...sh.keys],seg=reduce?7000:4200;const tt=Math.max(0,now-mStart)/seg;const i=Math.floor(tt)%seq.length,f=ease(tt%1);
+  const a=seq[i],b=seq[(i+1)%seq.length],s=cur();
+  sh.params.forEach(p=>{const v=a[p.k]+(b[p.k]-a[p.k])*f;s[p.k]=p.int?(f<.5?a[p.k]:b[p.k]):v});
+  evalSurface();if(((now/120)|0)!==morphStep.l){morphStep.l=(now/120)|0;syncSliders();updText()}
+}
+$('rand').onclick=()=>{stopMorph();const sh=SHAPES[shape],s=cur();sh.params.forEach(p=>{let v=p.min+Math.random()*(p.max-p.min);v=Math.round(v/p.step)*p.step;if(p.int)v=Math.round(v);if(shape==='knot'&&p.k==='p')v=Math.max(1,Math.min(6,v));s[p.k]=+v.toFixed(4)});syncSliders();evalSurface();updText();save();toast('New study of the '+sh.name)};
+$('reset').onclick=()=>{stopMorph();delete vals[shape];syncSliders();evalSurface();updText();save();toast(SHAPES[shape].name+' reset')};
+
+/* ---------- export ---------- */
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+$('stl').onclick=()=>{
+  const pos=geo.attributes.position.array,idx=geo.index.array,S=32;const tris=[];
+  for(let t=0;t<idx.length;t+=3){const a=idx[t]*3,b=idx[t+1]*3,c=idx[t+2]*3;
+    const ux=pos[b]-pos[a],uy=pos[b+1]-pos[a+1],uz=pos[b+2]-pos[a+2],vx=pos[c]-pos[a],vy=pos[c+1]-pos[a+1],vz=pos[c+2]-pos[a+2];
+    const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,l=Math.hypot(nx,ny,nz);if(!(l>1e-12))continue;tris.push(t,nx/l,ny/l,nz/l)}
+  const n=tris.length/4,buf=new ArrayBuffer(84+n*50),dv=new DataView(buf);
+  const hdr='Surface · '+SHAPES[shape].name+' · Build 040 / 100';for(let i=0;i<80;i++)dv.setUint8(i,i<hdr.length?hdr.charCodeAt(i)&127:32);
+  dv.setUint32(80,n,true);let o=84;
+  for(let k=0;k<tris.length;k+=4){const t=tris[k];dv.setFloat32(o,tris[k+1],true);dv.setFloat32(o+4,tris[k+2],true);dv.setFloat32(o+8,tris[k+3],true);o+=12;
+    for(let q=0;q<3;q++){const v=idx[t+q]*3;dv.setFloat32(o,pos[v]*S,true);dv.setFloat32(o+4,pos[v+1]*S,true);dv.setFloat32(o+8,pos[v+2]*S,true);o+=12}dv.setUint16(o,0,true);o+=2}
+  download(new Blob([buf],{type:'model/stl'}),'surface-'+shape+'.stl');toast('STL saved · '+n.toLocaleString()+' triangles · '+(buf.byteLength/1048576).toFixed(1)+' MB');
+};
+$('png').onclick=()=>{renderer.setClearColor(0x121010,1);renderer.render(scene,cam);renderer.domElement.toBlob(b=>{download(b,'surface-'+shape+'.png');toast('PNG saved')},'image/png');renderer.setClearColor(0x000000,0);req()};
+
+/* ---------- loop ---------- */
+let raf=0,dirty=true,last=performance.now(),popT=1;
+function req(){dirty=true;if(!raf&&!document.hidden)raf=requestAnimationFrame(tick)}
+function tick(now){raf=0;const dt=Math.min(.05,(now-last)/1000);last=now;
+  let active=controls.update();
+  if(spin){pivot.rotation.z+=dt*.28;active=true}
+  if(morphOn){morphStep(now);active=true}
+  if(popT<1){popT=Math.min(1,popT+dt*2.2);pivot.scale.setScalar(.85+.15*(1-pow(1-popT,3)));active=true}
+  if(mat==='irid'){uni.uT.value=now/1000;if(spin||morphOn)active=true}
+  if(active||dirty){dirty=false;renderer.render(scene,cam)}
+  if(active)req();
+}
+controls.addEventListener('change',req);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=performance.now();req()}});
+function resize(){const r=stage.getBoundingClientRect();renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.position.setLength(r.width<600?8.8:6.4);if(r.width>=700)cam.setViewOffset(r.width,r.height,-Math.round(r.width*.1),Math.round(r.height*.03),r.width,r.height);else cam.setViewOffset(r.width,r.height,0,-Math.round(r.height*.09),r.width,r.height);cam.updateProjectionMatrix();req()}
+new ResizeObserver(resize).observe(stage);
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const n=+e.key;if(n>=1&&n<=6)setShape(ORDER[n-1]);else if(e.key==='r')$('rand').click();else if(e.key===' '){e.preventDefault();$('spin').click()}});
+
+syncMat();setShape(shape);resize();$('loading').remove();
+</script>
+</body>
+</html>

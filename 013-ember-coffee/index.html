@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ember Coffee Roasters · Single-origin from Chikmagalur</title>
+<meta name="description" content="Ember Coffee Roasters: single-origin Chikmagalur coffee, roasted to your chosen level. Roast lab, subscriptions, origin map and brew guides.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23221409'/%3E%3Cellipse cx='32' cy='33' rx='15' ry='20' transform='rotate(-24 32 33)' fill='%23c0622f'/%3E%3Cpath d='M38 15c-9 8 3 18-10 34' stroke='%23221409' stroke-width='3.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+@property --bg{syntax:'<color>';inherits:true;initial-value:#5a3720}
+@property --surf{syntax:'<color>';inherits:true;initial-value:#6a4329}
+@property --ink{syntax:'<color>';inherits:true;initial-value:#f7e9d6}
+@property --mute{syntax:'<color>';inherits:true;initial-value:#d9bfa2}
+@property --acc{syntax:'<color>';inherits:true;initial-value:#f0a35e}
+@property --acc-ink{syntax:'<color>';inherits:true;initial-value:#2a160a}
+@property --line{syntax:'<color>';inherits:true;initial-value:#7d5537}
+:root{
+  --bg:#5a3720;--surf:#6a4329;--ink:#f7e9d6;--mute:#d9bfa2;--acc:#f0a35e;--acc-ink:#2a160a;--line:#7d5537;
+  --serif:'Young Serif',Georgia,serif;--sans:'Bricolage Grotesque',system-ui,sans-serif;--mono:'Martian Mono',ui-monospace,monospace;
+  --r:22px;--ease:cubic-bezier(.22,.8,.24,1);
+  transition:--bg .7s var(--ease),--surf .7s var(--ease),--ink .7s var(--ease),--mute .7s var(--ease),--acc .7s var(--ease),--acc-ink .7s var(--ease),--line .7s var(--ease);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.13;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:8px}
+.wrap{width:min(1180px,100% - 40px);margin-inline:auto}
+.mono{font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase}
+.eyebrow{font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.05;letter-spacing:-.01em}
+h2{font-size:clamp(2rem,5vw,3.4rem)}
+.lede{color:var(--mute);max-width:52ch}
+.btn{display:inline-flex;align-items:center;gap:.55em;padding:.9em 1.4em;border-radius:999px;background:var(--acc);color:var(--acc-ink);font-weight:600;transition:transform .25s var(--ease),box-shadow .25s,filter .2s;text-decoration:none;white-space:nowrap}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px -10px rgba(0,0,0,.5);filter:brightness(1.05)}
+.btn:active{transform:translateY(0)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.ghost:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+
+/* header */
+.top{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.top .wrap{display:flex;align-items:center;gap:20px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto}
+.logo b{font-family:var(--serif);font-weight:400;font-size:1.45rem;letter-spacing:-.01em}
+.logo small{display:block;font-family:var(--mono);font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin-top:-2px}
+.nav{display:flex;gap:4px}
+.nav a{text-decoration:none;font-size:.92rem;padding:.5em .8em;border-radius:999px;color:var(--mute);transition:color .2s,background .2s}
+.nav a:hover{color:var(--ink);background:color-mix(in srgb,var(--surf) 70%,transparent)}
+.cartbtn{position:relative;display:flex;align-items:center;gap:8px;padding:.55em .95em;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--line);font-weight:600;font-size:.9rem}
+.cartbtn:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.cartbtn .count{min-width:22px;height:22px;border-radius:11px;background:var(--acc);color:var(--acc-ink);font-size:.75rem;display:grid;place-items:center;padding:0 6px;transition:transform .3s var(--ease)}
+.cartbtn .count.bump{transform:scale(1.35)}
+.menubtn{display:none;width:42px;height:42px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line)}
+.menubtn span{display:block;width:16px;height:1.5px;background:var(--ink);margin:4px auto;transition:transform .3s}
+@media (max-width:860px){
+  .nav{position:fixed;top:68px;left:0;right:0;flex-direction:column;padding:14px 20px 22px;background:var(--bg);border-bottom:1px solid var(--line);transform:translateY(-8px);opacity:0;pointer-events:none;transition:.3s var(--ease)}
+  .nav.open{opacity:1;transform:none;pointer-events:auto}
+  .nav a{font-size:1.1rem;padding:.7em .4em}
+  .menubtn{display:block}
+}
+
+/* hero */
+.hero{padding:48px 0 70px}
+.hero .wrap{display:grid;grid-template-columns:1fr 1.05fr;gap:48px;align-items:center}
+.hero h1{font-size:clamp(2.6rem,6.4vw,5.2rem);margin:16px 0 20px}
+.hero h1 em{font-style:normal;color:var(--acc)}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.hero-facts{display:flex;gap:26px;margin-top:36px;flex-wrap:wrap}
+.hero-facts div{border-left:1.5px solid var(--line);padding-left:12px}
+.hero-facts b{display:block;font-family:var(--serif);font-weight:400;font-size:1.5rem}
+.hero-facts span{font-size:.8rem;color:var(--mute)}
+.lab{background:var(--surf);border-radius:30px;padding:24px;box-shadow:0 30px 60px -30px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06);position:relative}
+.lab-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.lab-head h3{font-size:2rem;margin-top:4px;transition:opacity .25s}
+.lab-head .alt{color:var(--mute);font-size:.85rem}
+.lab-vis{display:grid;grid-template-columns:.8fr 1.2fr;gap:12px;align-items:center;margin:8px 0 4px}
+.beanbox{position:relative;aspect-ratio:1;display:grid;place-items:center}
+.beanbox::before{content:"";position:absolute;inset:12%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--acc) 40%,transparent),transparent 70%);filter:blur(10px);opacity:.7}
+#bean{width:86%;position:relative;animation:bob 5s var(--ease) infinite alternate}
+@keyframes bob{to{transform:translateY(-6px) rotate(3deg)}}
+.curve{width:100%;height:auto;overflow:visible}
+.curve text{font-family:var(--mono);font-size:8px;fill:var(--mute)}
+.slider{margin:10px 0 6px}
+.slider label{display:flex;justify-content:space-between;align-items:baseline}
+.slider label b{font-family:var(--mono);font-weight:500;font-size:.75rem;color:var(--acc)}
+#roast{-webkit-appearance:none;appearance:none;width:100%;height:46px;background:transparent;cursor:grab;margin-top:4px}
+#roast:active{cursor:grabbing}
+#roast::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:linear-gradient(90deg,#c9a06a,#9a632f 30%,#6b3a1b 55%,#3e2010 78%,#160b06)}
+#roast::-moz-range-track{height:12px;border-radius:6px;background:linear-gradient(90deg,#c9a06a,#9a632f 30%,#6b3a1b 55%,#3e2010 78%,#160b06)}
+#roast::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-11px;border-radius:50%;background:var(--ink);border:5px solid var(--acc);box-shadow:0 6px 14px rgba(0,0,0,.4);transition:transform .2s}
+#roast::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--ink);border:5px solid var(--acc)}
+#roast:hover::-webkit-slider-thumb{transform:scale(1.08)}
+.ticks{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.ticks button{padding:4px 2px;color:inherit;letter-spacing:inherit;text-transform:inherit}
+.ticks button:hover,.ticks button.on{color:var(--ink)}
+.readouts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}
+.readouts div{background:color-mix(in srgb,var(--bg) 55%,transparent);border-radius:14px;padding:10px}
+.readouts span{display:block;font-family:var(--mono);font-size:.55rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.readouts b{font-family:var(--serif);font-weight:400;font-size:1.15rem}
+.notes{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px;min-height:34px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:.4em .85em;border-radius:999px;font-size:.85rem;background:color-mix(in srgb,var(--acc) 18%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 45%,transparent);animation:pop .45s var(--ease) both}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.96)}}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}
+.meter span{display:flex;justify-content:space-between;font-size:.78rem;color:var(--mute)}
+.meter i{display:block;height:6px;border-radius:3px;background:color-mix(in srgb,var(--bg) 70%,transparent);overflow:hidden;margin-top:4px}
+.meter i::after{content:"";display:block;height:100%;width:var(--w,50%);background:var(--acc);border-radius:3px;transition:width .6s var(--ease)}
+.recs{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.recs .mono{color:var(--mute);margin-right:4px}
+.recs a{font-size:.85rem;font-weight:600;text-decoration:none;padding:.4em .8em;border-radius:999px;background:var(--ink);color:var(--bg);transition:transform .2s}
+.recs a:hover{transform:translateY(-2px)}
+@media (max-width:960px){.hero .wrap{grid-template-columns:1fr;gap:32px}.hero{padding-top:28px}}
+@media (max-width:480px){.lab{padding:18px;border-radius:24px}.readouts{grid-template-columns:repeat(2,1fr)}.lab-head h3{font-size:1.65rem}.hero-facts{gap:16px}}
+
+/* marquee */
+.marquee{border-block:1px solid var(--line);overflow:hidden;padding:14px 0;background:color-mix(in srgb,var(--surf) 50%,transparent)}
+.marquee div{display:flex;gap:42px;width:max-content;animation:mq 38s linear infinite;font-family:var(--serif);font-size:1.25rem;white-space:nowrap}
+.marquee span::after{content:"✺";margin-left:42px;color:var(--acc);font-size:.9rem}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+section{padding:96px 0}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:40px;flex-wrap:wrap}
+.sec-head h2{margin-top:10px;max-width:16ch}
+
+/* shop */
+.shop{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.bag{background:var(--surf);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;transition:transform .35s var(--ease),box-shadow .35s}
+.bag:hover{transform:translateY(-4px);box-shadow:0 24px 40px -24px rgba(0,0,0,.55)}
+.pouch{position:relative;height:190px;margin:4px 0 16px;display:grid;place-items:end center}
+.pouch .p{position:relative;width:128px;height:168px;border-radius:10px 10px 16px 16px;background:linear-gradient(105deg,var(--c1),var(--c2));box-shadow:inset -14px 0 22px rgba(0,0,0,.25),inset 8px 0 14px rgba(255,255,255,.12),0 18px 26px -14px rgba(0,0,0,.6)}
+.pouch .p::before{content:"";position:absolute;left:0;right:0;top:0;height:22px;border-radius:10px 10px 0 0;background:repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 2px,transparent 2px 6px);border-bottom:2px solid rgba(0,0,0,.2)}
+.pouch .lbl{position:absolute;left:14px;right:14px;top:44px;bottom:20px;background:#f6ecdc;color:#2a170b;border-radius:6px;padding:10px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.pouch .lbl b{font-family:var(--serif);font-weight:400;font-size:.95rem;line-height:1.05}
+.pouch .lbl small{font-family:var(--mono);font-size:.45rem;letter-spacing:.12em;text-transform:uppercase;opacity:.7}
+.pouch .lbl i{width:34px;height:8px;border-radius:4px;background:var(--roastc,#6e3f1d);margin-top:auto;transition:background .6s}
+.bag h3{font-size:1.35rem}
+.bag .meta{font-size:.82rem;color:var(--mute);margin:4px 0 12px}
+.bag .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.bag .tags span{font-size:.72rem;padding:.25em .6em;border-radius:6px;background:color-mix(in srgb,var(--bg) 60%,transparent);color:var(--mute)}
+.seg{display:flex;background:color-mix(in srgb,var(--bg) 60%,transparent);border-radius:999px;padding:3px;margin-top:auto}
+.seg button{flex:1;padding:.45em 0;border-radius:999px;font-size:.78rem;font-weight:600;color:var(--mute);transition:.2s}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.bag .buy{display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:8px}
+.bag .price{font-family:var(--serif);font-size:1.35rem}
+.bag .buy .btn{padding:.65em 1.05em;font-size:.88rem}
+@media (max-width:1020px){.shop{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.shop{grid-template-columns:1fr}}
+
+/* subscribe */
+.sub{display:grid;grid-template-columns:1.35fr 1fr;gap:28px;align-items:start}
+.step{border:0;margin-bottom:30px}
+.step legend{display:flex;gap:12px;align-items:baseline;font-family:var(--serif);font-size:1.4rem;margin-bottom:14px}
+.step legend span{font-family:var(--mono);font-size:.65rem;color:var(--acc);letter-spacing:.1em}
+.opts{display:grid;gap:10px}
+.opts.c2{grid-template-columns:repeat(2,1fr)}
+.opts.c3{grid-template-columns:repeat(3,1fr)}
+.opts.c5{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.opt{text-align:left;padding:14px;border-radius:16px;background:var(--surf);box-shadow:inset 0 0 0 1.5px transparent;transition:box-shadow .2s,transform .2s;position:relative}
+.opt:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1.5px var(--line)}
+.opt[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--acc)}
+.opt[aria-pressed=true]::after{content:"✓";position:absolute;top:10px;right:12px;width:20px;height:20px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font-size:.7rem;display:grid;place-items:center}
+.opt b{display:block;font-weight:600;font-size:.95rem;padding-right:20px}
+.opt small{display:block;color:var(--mute);font-size:.78rem;margin-top:2px}
+.opt .tag{display:inline-block;margin-top:6px;font-family:var(--mono);font-size:.55rem;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+.summary{position:sticky;top:90px;background:var(--ink);color:var(--bg);border-radius:28px;padding:26px;overflow:hidden}
+.summary::before{content:"";position:absolute;width:260px;height:260px;right:-90px;top:-90px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--acc) 55%,transparent),transparent 70%)}
+.summary .mono{opacity:.7}
+.summary .big{font-family:var(--serif);font-size:3.2rem;line-height:1;margin:10px 0 4px;position:relative}
+.summary .big small{font-family:var(--sans);font-size:.9rem;opacity:.7}
+.save{display:inline-flex;gap:6px;align-items:center;padding:.35em .8em;border-radius:999px;background:var(--acc);color:var(--acc-ink);font-weight:700;font-size:.82rem;margin:6px 0 18px;transition:transform .3s var(--ease)}
+.save.bump{transform:scale(1.08) rotate(-2deg)}
+.summary ul{list-style:none;border-top:1px solid color-mix(in srgb,var(--bg) 25%,transparent);margin-bottom:18px}
+.summary li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid color-mix(in srgb,var(--bg) 25%,transparent);font-size:.9rem}
+.summary li span:first-child{opacity:.7}
+.summary li span:last-child{text-align:right;font-weight:600}
+.summary .btn{width:100%;justify-content:center;background:var(--bg);color:var(--ink)}
+.summary .fine{font-size:.75rem;opacity:.65;margin-top:12px}
+.summary .ok{display:none;margin-top:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--acc) 30%,transparent);font-size:.85rem;font-weight:600}
+.summary .ok.show{display:block;animation:pop .4s var(--ease)}
+@media (max-width:960px){.sub{grid-template-columns:1fr}.summary{position:relative;top:0}}
+@media (max-width:560px){.opts.c5{grid-template-columns:repeat(2,1fr)}.opts.c3{grid-template-columns:1fr}.opts.c2{grid-template-columns:1fr}}
+
+/* origin */
+.origin{display:grid;grid-template-columns:.85fr 1.15fr;gap:40px;align-items:center}
+.origin p{color:var(--mute);margin-top:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px}
+.stats b{font-family:var(--serif);font-weight:400;font-size:1.8rem;display:block}
+.stats span{font-size:.78rem;color:var(--mute)}
+.mapcard{background:var(--surf);border-radius:30px;padding:16px;position:relative}
+#map{width:100%;height:auto;display:block;border-radius:20px;background:color-mix(in srgb,var(--bg) 70%,transparent);touch-action:manipulation}
+#map .pin{cursor:pointer}
+#map .pin circle.dot{transition:r .25s,fill .25s}
+#map .pin:hover circle.dot,#map .pin.on circle.dot{r:9}
+#map .pin.on .halo{animation:halo 1.8s ease-out infinite}
+@keyframes halo{from{r:8;opacity:.7}to{r:24;opacity:0}}
+#map text{font-family:var(--mono);font-size:9px;letter-spacing:.06em}
+#route{stroke-dasharray:6 7;animation:dash 2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-26}}
+.estate{margin-top:14px;padding:16px;border-radius:18px;background:color-mix(in srgb,var(--bg) 55%,transparent);min-height:128px}
+.estate h4{font-family:var(--serif);font-weight:400;font-size:1.3rem}
+.estate .row{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0 8px;font-family:var(--mono);font-size:.62rem;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+.estate p{font-size:.9rem;color:var(--mute);margin:0}
+@media (max-width:960px){.origin{grid-template-columns:1fr}}
+
+/* brew */
+.brews{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.brew{background:var(--surf);border-radius:var(--r);padding:20px;position:relative;transition:box-shadow .35s,transform .35s var(--ease);display:flex;flex-direction:column}
+.brew.rec{box-shadow:inset 0 0 0 2px var(--acc)}
+.brew.flash{transform:scale(1.02)}
+.brew .rb{position:absolute;top:16px;right:16px;font-family:var(--mono);font-size:.55rem;letter-spacing:.1em;text-transform:uppercase;padding:.35em .7em;border-radius:999px;background:var(--acc);color:var(--acc-ink);opacity:0;transform:translateY(-4px);transition:.3s}
+.brew.rec .rb{opacity:1;transform:none}
+.brew svg.ic{width:54px;height:54px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.brew h3{font-size:1.45rem;margin:10px 0 10px}
+.specs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 12px;font-size:.82rem;margin-bottom:12px}
+.specs span{color:var(--mute)}
+.brew ol{padding-left:18px;font-size:.88rem;color:var(--mute);display:none;margin-bottom:12px}
+.brew ol li{margin:4px 0}
+.brew.open ol{display:block;animation:pop .35s var(--ease)}
+.brew .acts{display:flex;gap:8px;margin-top:auto;align-items:center}
+.brew .acts .btn{padding:.55em 1em;font-size:.82rem}
+.timer{font-family:var(--mono);font-size:.95rem;margin-left:auto;font-variant-numeric:tabular-nums}
+.timer.done{color:var(--acc)}
+@media (max-width:960px){.brews{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:600px){.brews{grid-template-columns:1fr}}
+
+/* letter */
+.letter{background:var(--surf);border-radius:34px;padding:clamp(28px,5vw,56px);display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center}
+.letter h2{font-size:clamp(1.9rem,4vw,2.8rem)}
+form.sign{display:flex;gap:10px;flex-wrap:wrap}
+form.sign input{flex:1 1 220px;padding:.95em 1.2em;border-radius:999px;border:1.5px solid var(--line);background:color-mix(in srgb,var(--bg) 60%,transparent);outline:none;transition:border-color .2s}
+form.sign input:focus{border-color:var(--acc)}
+form.sign input.bad{border-color:#e5533b}
+.msg{flex-basis:100%;font-size:.85rem;min-height:1.3em;color:var(--mute)}
+.msg.ok{color:var(--acc);font-weight:600}
+@media (max-width:860px){.letter{grid-template-columns:1fr}}
+
+footer{padding:56px 0 30px;border-top:1px solid var(--line);margin-top:40px}
+footer .cols{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:24px}
+footer h5{font-family:var(--mono);font-weight:500;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:10px}
+footer a{display:block;text-decoration:none;color:var(--ink);font-size:.92rem;padding:3px 0;opacity:.85}
+footer a:hover{opacity:1;color:var(--acc)}
+footer p{color:var(--mute);font-size:.88rem;max-width:34ch}
+.base{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:40px;font-size:.74rem;color:var(--mute)}
+@media (max-width:760px){footer .cols{grid-template-columns:1fr 1fr}footer .cols>div:first-child{grid-column:1/-1}}
+
+/* cart drawer */
+.scrim{position:fixed;inset:0;background:rgba(10,5,2,.55);z-index:70;opacity:0;pointer-events:none;transition:opacity .3s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--bg);z-index:80;transform:translateX(102%);visibility:hidden;transition:transform .45s var(--ease),visibility 0s .45s;display:flex;flex-direction:column;box-shadow:-30px 0 60px -20px rgba(0,0,0,.5)}
+.drawer.on{transform:none;visibility:visible;transition:transform .45s var(--ease)}
+.drawer header{display:flex;justify-content:space-between;align-items:center;padding:20px 22px;border-bottom:1px solid var(--line)}
+.drawer header h3{font-size:1.6rem}
+.x{width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line);font-size:1.2rem}
+.x:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.ship{padding:14px 22px;font-size:.82rem;color:var(--mute)}
+.ship i{display:block;height:6px;border-radius:3px;background:var(--surf);margin-top:8px;overflow:hidden}
+.ship i::after{content:"";display:block;height:100%;width:var(--p,0%);background:var(--acc);transition:width .5s var(--ease)}
+.items{flex:1;overflow-y:auto;padding:4px 22px}
+.item{display:grid;grid-template-columns:48px 1fr auto;gap:12px;padding:14px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);align-items:center;animation:pop .35s var(--ease)}
+.item .sw{width:48px;height:58px;border-radius:8px;background:linear-gradient(105deg,var(--c1),var(--c2));position:relative}
+.item .sw::after{content:"";position:absolute;left:8px;right:8px;top:18px;height:22px;border-radius:3px;background:#f6ecdc}
+.item b{font-weight:600;font-size:.95rem;display:block}
+.item small{color:var(--mute);font-size:.76rem;display:block}
+.qty{display:inline-flex;align-items:center;gap:2px;margin-top:6px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.qty button{width:28px;height:28px;border-radius:50%;font-weight:700}
+.qty button:hover{background:var(--surf)}
+.qty span{min-width:20px;text-align:center;font-size:.85rem;font-variant-numeric:tabular-nums}
+.item .r{text-align:right}
+.item .r b{font-family:var(--serif);font-weight:400}
+.rm{font-size:.75rem;color:var(--mute);text-decoration:underline;margin-top:6px}
+.rm:hover{color:var(--acc)}
+.empty{text-align:center;padding:50px 10px;color:var(--mute)}
+.empty svg{width:90px;margin-bottom:12px;opacity:.8}
+.empty .btn{margin-top:16px}
+.drawer footer{margin:0;padding:18px 22px 22px;border-top:1px solid var(--line)}
+.drawer .tot{display:flex;justify-content:space-between;font-size:1rem;margin-bottom:12px}
+.drawer .tot b{font-family:var(--serif);font-weight:400;font-size:1.4rem}
+.drawer .btn.wide{width:100%;justify-content:center}
+.placed{text-align:center;padding:40px 16px}
+.placed h4{font-family:var(--serif);font-weight:400;font-size:1.7rem;margin:10px 0 6px}
+.placed p{color:var(--mute);font-size:.9rem}
+.toast{position:fixed;left:50%;top:84px;transform:translate(-50%,-14px);background:var(--ink);color:var(--bg);padding:.8em 1.2em;border-radius:999px;font-weight:600;font-size:.9rem;opacity:0;pointer-events:none;transition:.35s var(--ease);z-index:90;max-width:calc(100% - 32px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+body.hid *{animation-play-state:paused!important}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Ember Coffee Roasters, back to top">
+      <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="var(--acc)"/><ellipse cx="32" cy="33" rx="13" ry="18" transform="rotate(-24 32 33)" fill="var(--bg)"/><path d="M37 17c-8 7 3 16-9 30" stroke="var(--acc)" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+      <span><b>Ember</b><small>Coffee Roasters</small></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Primary">
+      <a href="#roast-lab">Roast lab</a>
+      <a href="#shop">Beans</a>
+      <a href="#subscribe">Subscribe</a>
+      <a href="#origin">Origin</a>
+      <a href="#brew">Brew guide</a>
+    </nav>
+    <button class="cartbtn" id="cartBtn" aria-label="Open bag">Bag <span class="count" id="cartCount">0</span></button>
+    <button class="menubtn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="nav"><span></span><span></span></button>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-copy">
+      <span class="eyebrow">Single-origin · Chikmagalur, Karnataka</span>
+      <h1>Small batches. <em>Slow fire.</em> Hills in every cup.</h1>
+      <p class="lede">We buy from four estates on the Baba Budan slopes and roast twice a week in a 12&nbsp;kg drum, to the exact level you choose. Slide the roast and watch the whole house change with it.</p>
+      <div class="ctas">
+        <a class="btn" href="#shop">Shop this season's lots →</a>
+        <a class="btn ghost" href="#subscribe">Build a subscription</a>
+      </div>
+      <div class="hero-facts">
+        <div><b>1,200–1,600 m</b><span>Shade-grown altitude</span></div>
+        <div><b>48 hrs</b><span>Roast to doorstep</span></div>
+        <div><b>4 estates</b><span>Paid 2.1× commodity</span></div>
+      </div>
+    </div>
+
+    <div class="lab reveal" id="roast-lab" aria-labelledby="stageName">
+      <div class="lab-head">
+        <div><span class="eyebrow">Roast lab</span><h3 id="stageName">Medium</h3><span class="alt" id="stageAlt">Full City · balanced and round</span></div>
+        <span class="mono" style="color:var(--mute);text-align:right">Drag to<br>roast</span>
+      </div>
+      <div class="lab-vis">
+        <div class="beanbox">
+          <svg id="bean" viewBox="0 0 200 250" aria-hidden="true">
+            <defs>
+              <radialGradient id="bg1" cx="38%" cy="32%" r="75%"><stop offset="0" id="bs0" stop-color="#8b5a2f"/><stop offset=".65" id="bs1" stop-color="#6e3f1d"/><stop offset="1" id="bs2" stop-color="#3e2010"/></radialGradient>
+              <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+            </defs>
+            <g transform="rotate(-22 100 125)">
+              <ellipse cx="100" cy="125" rx="72" ry="100" fill="url(#bg1)"/>
+              <path d="M104 30 C 70 80, 132 120, 98 170 S 92 210, 100 222" stroke="rgba(0,0,0,.55)" stroke-width="9" fill="none" stroke-linecap="round"/>
+              <path d="M110 34 C 80 80, 140 120, 106 170" stroke="rgba(255,235,200,.25)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              <ellipse id="sheenEl" cx="70" cy="80" rx="20" ry="40" fill="url(#sheen)" opacity=".18"/>
+              <g id="oil" opacity="0" fill="#fff"><ellipse cx="128" cy="96" rx="6" ry="3"/><ellipse cx="62" cy="150" rx="4" ry="2.4"/><ellipse cx="140" cy="160" rx="3" ry="2"/><ellipse cx="85" cy="200" rx="5" ry="2"/></g>
+            </g>
+          </svg>
+        </div>
+        <svg class="curve" viewBox="0 0 230 140" role="img" aria-label="Roast curve: bean temperature over time">
+          <g stroke="var(--line)" stroke-width=".6">
+            <line x1="20" y1="10" x2="20" y2="120"/><line x1="20" y1="120" x2="226" y2="120"/>
+          </g>
+          <line id="fc" x1="20" x2="226" stroke="var(--mute)" stroke-dasharray="2 3" stroke-width=".7"/>
+          <text id="fcT" x="24">1st crack</text>
+          <line id="sc" x1="20" x2="226" stroke="var(--mute)" stroke-dasharray="2 3" stroke-width=".7"/>
+          <text id="scT" x="24">2nd crack</text>
+          <path id="curveFill" fill="var(--acc)" opacity=".14"/>
+          <path id="curvePath" fill="none" stroke="var(--acc)" stroke-width="2.4" stroke-linecap="round"/>
+          <circle id="dropDot" r="4" fill="var(--ink)" stroke="var(--acc)" stroke-width="2"/>
+          <text x="20" y="133">0 min</text><text x="200" y="133">14</text>
+        </svg>
+      </div>
+      <div class="slider">
+        <label for="roast"><span class="mono" style="color:var(--mute)">Roast level</span><b id="roastVal">50 / 100</b></label>
+        <input id="roast" type="range" min="0" max="100" step="1" value="50" aria-valuetext="Medium">
+        <div class="ticks" id="ticks">
+          <button data-v="0">Light</button><button data-v="25">Med-light</button><button data-v="50">Medium</button><button data-v="75">Med-dark</button><button data-v="100">Dark</button>
+        </div>
+      </div>
+      <div class="readouts">
+        <div><span>Drop temp</span><b id="rDrop">214°C</b></div>
+        <div><span>Total time</span><b id="rTime">11:00</b></div>
+        <div><span>Development</span><b id="rDev">20%</b></div>
+        <div><span>Agtron</span><b id="rAg">58</b></div>
+      </div>
+      <span class="mono" style="color:var(--mute)">In the cup</span>
+      <div class="notes" id="notes" aria-live="polite"></div>
+      <div class="meters" id="meters"></div>
+      <div class="recs" id="recs"></div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true"><div>
+  <span>Roasted Tuesdays &amp; Fridays</span><span>Shipped within 48 hours</span><span>Shade-grown under silver oak</span><span>Pepper vines on every estate</span><span>Compostable valve bags</span><span>Roasted Tuesdays &amp; Fridays</span><span>Shipped within 48 hours</span><span>Shade-grown under silver oak</span><span>Pepper vines on every estate</span><span>Compostable valve bags</span>
+</div></div>
+
+<section id="shop">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><span class="eyebrow">This season's lots</span><h2>Four estates, one hillside.</h2></div>
+      <p class="lede">Every bag is roasted to the level set in the roast lab, currently <b class="curStage" style="color:var(--acc)">Medium</b>. Change it any time before you add to bag.</p>
+    </div>
+    <div class="shop" id="shopGrid"></div>
+  </div>
+</section>
+
+<section id="subscribe">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><span class="eyebrow">Subscription builder</span><h2>Never run dry again.</h2></div>
+      <p class="lede">Pick your beans, grind, bag and rhythm. Pause, skip or cancel from any delivery email. Subscriptions ship free.</p>
+    </div>
+    <div class="sub">
+      <div id="builder">
+        <fieldset class="step"><legend><span>01</span>Beans</legend><div class="opts c2" id="optBean"></div></fieldset>
+        <fieldset class="step"><legend><span>02</span>Grind</legend><div class="opts c5" id="optGrind"></div></fieldset>
+        <fieldset class="step"><legend><span>03</span>Bag size</legend><div class="opts c3" id="optSize"></div></fieldset>
+        <fieldset class="step"><legend><span>04</span>Frequency</legend><div class="opts c3" id="optFreq"></div></fieldset>
+      </div>
+      <aside class="summary" aria-live="polite">
+        <span class="mono">Your plan · per delivery</span>
+        <div class="big" id="sPrice">₹0</div>
+        <div class="save" id="sSave">Save 0%</div>
+        <ul>
+          <li><span>Beans</span><span id="sBean"></span></li>
+          <li><span>Roast</span><span id="sRoast"></span></li>
+          <li><span>Grind</span><span id="sGrind"></span></li>
+          <li><span>Bag</span><span id="sSize"></span></li>
+          <li><span>Every</span><span id="sFreq"></span></li>
+          <li><span>Approx. per month</span><span id="sMonth"></span></li>
+          <li><span>First roast day</span><span id="sDate"></span></li>
+        </ul>
+        <button class="btn" id="subAdd">Add subscription to bag</button>
+        <div class="ok" id="subOk">Added. Your first bag goes into the drum on roast day.</div>
+        <p class="fine">Savings compared with buying the same weight as one-off 250 g bags.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section id="origin">
+  <div class="wrap origin">
+    <div class="reveal">
+      <span class="eyebrow">Origin story</span>
+      <h2>Where the coffee comes down the mountain.</h2>
+      <p>Legend says Baba Budan carried seven beans out of Yemen in 1670 and planted them on these hills. Three and a half centuries later, Ember began in a borrowed shed in Chikmagalur town, roasting for the estates that grew the coffee.</p>
+      <p>We still roast within an hour's drive of every farm. Tap an estate on the map to meet the people behind your bag.</p>
+      <div class="stats"><div><b>1670</b><span>First beans planted</span></div><div><b>58 km</b><span>Farthest farm to drum</span></div><div><b>3</b><span>Hand-sorts per lot</span></div></div>
+    </div>
+    <div class="mapcard reveal">
+      <svg id="map" viewBox="0 0 600 420" role="img" aria-label="Map of the Chikmagalur coffee estates and the Ember roastery">
+                <g fill="none" stroke="var(--line)" stroke-width="1.2" opacity=".9">
+          <path d="M60 300 C 120 180, 220 140, 300 160 S 470 120, 540 200 S 520 340, 420 350 S 160 390, 60 300Z"/>
+          <path d="M100 290 C 150 200, 230 175, 300 190 S 450 160, 500 215 S 480 320, 410 325 S 180 360, 100 290Z"/>
+          <path d="M150 280 C 185 220, 245 205, 305 215 S 420 195, 455 230 S 440 300, 390 300 S 210 330, 150 280Z"/>
+          <path d="M210 270 C 235 238, 280 232, 315 240 S 390 228, 410 250 S 395 285, 360 282 S 245 300, 210 270Z"/>
+          <path d="M270 262 C 285 250, 320 248, 340 254 S 370 258, 358 268 S 290 278, 270 262Z"/>
+          <path d="M380 70 C 430 50, 500 70, 520 110 S 470 150, 420 130 S 350 90, 380 70Z"/>
+          <path d="M405 82 C 440 70, 485 85, 495 108 S 460 128, 430 118 S 390 95, 405 82Z"/>
+          <path d="M40 120 C 70 90, 140 80, 170 110 S 140 170, 90 160 S 20 150, 40 120Z"/>
+        </g>
+        <path d="M0 210 C 80 230, 120 190, 170 215 S 240 320, 300 330 S 380 300, 430 380 S 520 400, 600 395" fill="none" stroke="#5f8fa8" stroke-width="3" opacity=".55"/>
+        <text x="470" y="375" fill="#5f8fa8" opacity=".9">Bhadra river</text>
+        <path id="route" fill="none" stroke="var(--acc)" stroke-width="2"/>
+        <g id="pins"></g>
+        <g transform="translate(548 52)" fill="var(--mute)"><circle r="18" fill="none" stroke="var(--line)"/><path d="M0 -14 L5 2 L0 -2 L-5 2Z" fill="var(--acc)"/><text y="30" text-anchor="middle" fill="var(--mute)">N</text></g>
+        <g transform="translate(30 395)"><line x2="60" stroke="var(--mute)" stroke-width="2"/><text y="-6" fill="var(--mute)">10 km</text></g>
+        <text x="300" y="30" text-anchor="middle" fill="var(--mute)">BABA BUDAN GIRI RANGE · WESTERN GHATS</text>
+      </svg>
+      <div class="estate" id="estate" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section id="brew">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><span class="eyebrow">Brew guide</span><h2>Six ways to a good cup.</h2></div>
+      <p class="lede">Cards outlined in ember suit your current roast. Open a card for the steps, then run its timer while you pour.</p>
+    </div>
+    <div class="brews" id="brews"></div>
+  </div>
+</section>
+
+<section style="padding-top:20px">
+  <div class="wrap">
+    <div class="letter reveal">
+      <div><span class="eyebrow">Roast-day letters</span><h2>New lots, harvest notes and the odd recipe. Twice a month.</h2></div>
+      <form class="sign" id="signForm" novalidate>
+        <input type="email" id="email" placeholder="you@example.com" aria-label="Email address" autocomplete="email">
+        <button class="btn" type="submit">Sign me up</button>
+        <div class="msg" id="signMsg" role="status"></div>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><a class="logo" href="#top" style="margin-bottom:12px"><span><b>Ember</b><small>Coffee Roasters</small></span></a><p>Single-origin coffee from the Baba Budan hills, roasted in Chikmagalur, Karnataka.</p></div>
+      <div><h5>Shop</h5><a href="#shop">Beans</a><a href="#subscribe">Subscriptions</a><a href="#roast-lab">Roast lab</a></div>
+      <div><h5>Learn</h5><a href="#origin">Origin</a><a href="#brew">Brew guide</a></div>
+      <div><h5>Visit</h5><p style="font-size:.85rem">Roastery &amp; tasting bar<br>MG Road, Chikmagalur<br>Thu–Sun · 8 am – 6 pm</p></div>
+    </div>
+    <div class="base"><span>© 2026 Ember Coffee Roasters · Concept build · 100 Builds Dare</span><span>Build 013 / 100</span></div>
+  </div>
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Your bag" aria-hidden="true">
+  <header><h3>Your bag</h3><button class="x" id="closeCart" aria-label="Close bag">✕</button></header>
+  <div class="ship" id="ship"></div>
+  <div class="items" id="items"></div>
+  <footer id="cartFoot"></footer>
+</aside>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(()=>{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const STAGES=[
+ {name:'Light',alt:'Cinnamon · bright and floral',ag:78,notes:['Jasmine','Bergamot','Green apple','Wild honey'],m:[90,30,60,10],brew:['v60','aero'],
+  pal:{bg:'#f3e7d3',surf:'#fbf3e6',ink:'#2a1a0f',mute:'#6e5643',acc:'#b4532a',accInk:'#fff6ea',line:'#dcc7a8'}},
+ {name:'Medium-light',alt:'City · juicy and sweet',ag:68,notes:['Orange blossom','Apricot','Brown sugar'],m:[72,45,78,20],brew:['v60','aero','cold'],
+  pal:{bg:'#e6cfae',surf:'#f2e2c8',ink:'#26150a',mute:'#62432b',acc:'#9a3f1a',accInk:'#fff4e6',line:'#c9ab84'}},
+ {name:'Medium',alt:'Full City · balanced and round',ag:58,notes:['Milk chocolate','Caramel','Toasted hazelnut','Red plum'],m:[52,62,82,35],brew:['aero','press','espresso'],
+  pal:{bg:'#5a3720',surf:'#6a4329',ink:'#f7e9d6',mute:'#dcc3a6',acc:'#f0a35e',accInk:'#2a160a',line:'#7d5537'}},
+ {name:'Medium-dark',alt:'Vienna · heavy and bittersweet',ag:46,notes:['Dark chocolate','Molasses','Clove','Black cherry'],m:[32,82,62,58],brew:['espresso','filter','press'],
+  pal:{bg:'#311e10',surf:'#422918',ink:'#f4e4cf',mute:'#cbae8f',acc:'#ff8a3d',accInk:'#1e1008',line:'#5a3b24'}},
+ {name:'Dark',alt:'French · smoky and bold',ag:34,notes:['Cacao nib','Woodsmoke','Treacle','Cedar'],m:[14,92,42,82],brew:['filter','espresso','cold'],
+  pal:{bg:'#150c07',surf:'#221510',ink:'#f1e2cf',mute:'#b89e84',acc:'#ff6a2a',accInk:'#1a0c05',line:'#3d2819'}}
+];
+const BEANC=['#b98a4e','#94602f','#6e3f1d','#4a2612','#24130b'];
+const METERS=['Acidity','Body','Sweetness','Bitterness'];
+const BREWS=[
+ {id:'v60',name:'Pour-over (V60)',ratio:'1 : 16',grind:'Medium-fine',temp:'93°C',time:180,steps:['Rinse the paper and warm the cone.','Bloom 15 g coffee with 40 ml water for 40 s.','Pour in slow spirals to 250 ml by 1:45.','Let it draw down; finish near 3:00.'],ic:'<path d="M10 16h34l-12 20H22z"/><path d="M18 40h18v6H18z"/><path d="M8 50h38"/>'},
+ {id:'aero',name:'AeroPress',ratio:'1 : 14',grind:'Medium',temp:'88°C',time:120,steps:['Invert the press, add 15 g coffee.','Add 210 ml water, stir 10 times.','Steep until 1:30, flip onto your mug.','Press gently for 30 s.'],ic:'<rect x="18" y="8" width="18" height="30" rx="2"/><path d="M14 38h26"/><path d="M20 44h14v6H20z"/><path d="M27 2v6"/>'},
+ {id:'press',name:'French press',ratio:'1 : 15',grind:'Coarse',temp:'94°C',time:240,steps:['Add 30 g coarse coffee to the press.','Pour 450 ml water, stir once.','Lid on, steep 4 minutes.','Plunge slowly and pour it all out.'],ic:'<rect x="14" y="12" width="24" height="34" rx="3"/><path d="M38 20h6v18h-6"/><path d="M26 2v10M18 12h16"/>'},
+ {id:'espresso',name:'Espresso',ratio:'1 : 2',grind:'Fine',temp:'93°C',time:30,steps:['Dose 18 g, distribute and tamp level.','Lock in and start the shot at once.','Aim for 36 g out in 27–30 s.','Taste, then adjust grind by one step.'],ic:'<path d="M12 22h26v12a10 10 0 0 1-10 10h-6a10 10 0 0 1-10-10z"/><path d="M38 26h5a4 4 0 0 1 0 8h-5"/><path d="M8 50h38"/><path d="M20 8c0 4 4 4 4 8M28 8c0 4 4 4 4 8"/>'},
+ {id:'filter',name:'South Indian filter',ratio:'1 : 4 decoction',grind:'Fine',temp:'Boiling',time:900,steps:['Pack 3 tbsp coffee into the top chamber.','Set the plunger, pour 150 ml boiling water.','Lid on; let the decoction drip 15 min.','Mix with hot frothy milk, pour dabarah to tumbler.'],ic:'<path d="M16 6h22v18H16z"/><path d="M14 24h26v22H14z"/><path d="M22 14h10"/><path d="M27 24v6"/>'},
+ {id:'cold',name:'Cold brew',ratio:'1 : 8',grind:'Extra-coarse',temp:'Cold',time:600,steps:['Combine 100 g coffee with 800 ml cold water.','Stir, cover, refrigerate 16–18 hours.','Strain twice through a paper filter.','Dilute 1:1 with milk or water over ice.'],ic:'<path d="M14 10h26l-3 38H17z"/><path d="M18 20h18"/><rect x="20" y="26" width="7" height="7" rx="1"/><rect x="28" y="33" width="7" height="7" rx="1"/>'}
+];
+const BEANS=[
+ {id:'bbr',name:'Baba Budan Ridge',est:'Attigundi Estate',var:'SL-795',proc:'Washed',alt:'1,550 m',price:620,c:['#b4532a','#7e3216']},
+ {id:'mul',name:'Mullayanagiri Mist',est:'Kaimara Estate',var:'Chandragiri',proc:'Natural',alt:'1,600 m',price:680,c:['#3e5a4a','#22382c']},
+ {id:'kal',name:'Kalasa Honey Lot',est:'Kalasa Valley',var:'Selection 9',proc:'Honey',alt:'1,200 m',price:590,c:['#d29a3a','#a1681c']},
+ {id:'hir',name:'Hirekolale Kaapi',est:'Hirekolale Lake Estate',var:'Robusta peaberry',proc:'Washed',alt:'1,050 m',price:440,c:['#5d3a6b','#3a2045']}
+];
+const SIZES=[{g:250,label:'250 g',m:1},{g:500,label:'500 g',m:1.9},{g:1000,label:'1 kg',m:3.6}];
+const GRINDS=[{id:'whole',n:'Whole bean',s:'Grind fresh'},{id:'espresso',n:'Espresso',s:'Fine'},{id:'filter',n:'South Indian',s:'Fine filter'},{id:'pour',n:'Pour-over',s:'Medium-fine'},{id:'press',n:'French press',s:'Coarse'}];
+const FREQS=[{d:14,n:'2 weeks',off:.15,s:'Best value'},{d:28,n:'4 weeks',off:.12,s:'Most popular'},{d:42,n:'6 weeks',off:.08,s:'Light drinkers'}];
+
+/* ---------- roast ---------- */
+const roast=$('#roast');
+let stage=-1;
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hex(a),B=hex(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+const shade=(h,f)=>{const A=hex(h);return'#'+A.map(v=>Math.max(0,Math.min(255,Math.round(v*f))).toString(16).padStart(2,'0')).join('')};
+function beanColor(t){const x=t*4,i=Math.min(3,Math.floor(x));return mix(BEANC[i],BEANC[i+1],x-i)}
+const X=m=>20+m/14*206, Y=T=>120-(T-80)/160*110;
+function curve(t){
+  const total=9+t*4, drop=196+t*36, k=.28;
+  let d='';const pts=[];
+  for(let m=0;m<=total+1e-6;m+=.2){
+    let T; if(m<1.4){T=205-(205-96)*Math.pow(m/1.4,.55)}
+    else{const u=m-1.4,U=total-1.4;T=96+(drop-96)*(1-Math.exp(-k*u))/(1-Math.exp(-k*U))}
+    pts.push([X(m),Y(T)]);
+  }
+  d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+  $('#curvePath').setAttribute('d',d);
+  const last=pts[pts.length-1];
+  $('#curveFill').setAttribute('d',d+`L${last[0].toFixed(1)} 120L20 120Z`);
+  $('#dropDot').setAttribute('cx',last[0]);$('#dropDot').setAttribute('cy',last[1]);
+  return {total,drop};
+}
+[['#fc','#fcT',196],['#sc','#scT',224]].forEach(([l,tx,T])=>{$(l).setAttribute('y1',Y(T));$(l).setAttribute('y2',Y(T));$(tx).setAttribute('y',Y(T)-3)});
+function fmtMin(m){const s=Math.round(m*60);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function applyRoast(v,save=true){
+  const t=v/100, idx=Math.round(t*4), S=STAGES[idx];
+  const bc=beanColor(t);
+  $('#bs0').setAttribute('stop-color',shade(bc,1.35));$('#bs1').setAttribute('stop-color',bc);$('#bs2').setAttribute('stop-color',shade(bc,.55));
+  $('#oil').setAttribute('opacity',Math.max(0,(t-.6)/.4*.6).toFixed(2));
+  $('#sheenEl').setAttribute('opacity',(.12+t*.35).toFixed(2));
+  const c=curve(t);
+  $('#rDrop').textContent=Math.round(c.drop)+'°C';
+  $('#rTime').textContent=fmtMin(c.total);
+  $('#rDev').textContent=Math.round(14+t*14)+'%';
+  $('#roastVal').textContent=v+' / 100';
+  document.documentElement.style.setProperty('--roastc',bc);
+  if(idx!==stage){
+    stage=idx;
+    const p=S.pal,r=document.documentElement.style;
+    r.setProperty('--bg',p.bg);r.setProperty('--surf',p.surf);r.setProperty('--ink',p.ink);r.setProperty('--mute',p.mute);r.setProperty('--acc',p.acc);r.setProperty('--acc-ink',p.accInk);r.setProperty('--line',p.line);
+    $('meta[name=theme-color]')?.setAttribute('content',p.bg);
+    $('#stageName').textContent=S.name;$('#stageAlt').textContent=S.alt;
+    roast.setAttribute('aria-valuetext',S.name);
+    $('#rAg').textContent=S.ag;
+    $('#notes').innerHTML=S.notes.map((n,i)=>`<span class="chip" style="animation-delay:${i*60}ms">${n}</span>`).join('');
+    $('#meters').innerHTML=METERS.map((n,i)=>`<div class="meter"><span>${n}<em style="font-style:normal">${S.m[i]}</em></span><i style="--w:${S.m[i]}%"></i></div>`).join('');
+    $('#recs').innerHTML='<span class="mono">Brew it with</span>'+S.brew.map(id=>`<a href="#b-${id}" data-b="${id}">${BREWS.find(b=>b.id===id).name}</a>`).join('');
+    $$('.ticks button').forEach((b,i)=>b.classList.toggle('on',i===idx));
+    $$('.curStage').forEach(e=>e.textContent=S.name);
+    $$('.brew').forEach(b=>b.classList.toggle('rec',S.brew.includes(b.dataset.id)));
+    renderSummary();
+  }
+  if(save)store.set('ember-roast',v);
+}
+roast.addEventListener('input',()=>applyRoast(+roast.value));
+$('#ticks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;roast.value=b.dataset.v;applyRoast(+b.dataset.v)});
+$('#recs').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const card=$('#b-'+a.dataset.b);setTimeout(()=>{card.classList.add('open','flash');setTimeout(()=>card.classList.remove('flash'),700)},350)});
+
+/* ---------- shop ---------- */
+const shopSize=store.get('ember-shopsize',{});
+function bagPrice(b,g){const s=SIZES.find(x=>x.g===g);return Math.round(b.price*s.m/10)*10}
+$('#shopGrid').innerHTML=BEANS.map(b=>{const g=shopSize[b.id]||250;return`
+ <article class="bag reveal" data-id="${b.id}">
+  <div class="pouch"><div class="p" style="--c1:${b.c[0]};--c2:${b.c[1]}"><div class="lbl"><small>Ember · ${b.proc}</small><b>${b.name}</b><small>${b.alt}</small><i></i></div></div></div>
+  <h3>${b.name}</h3><div class="meta">${b.est} · ${b.var}</div>
+  <div class="tags"><span>${b.proc}</span><span>${b.alt}</span><span class="curStage">Medium</span></div>
+  <div class="seg" role="group" aria-label="Bag size">${SIZES.map(s=>`<button data-g="${s.g}" aria-pressed="${s.g===g}">${s.label}</button>`).join('')}</div>
+  <div class="buy"><span class="price">${inr(bagPrice(b,g))}</span><button class="btn add">Add to bag</button></div>
+ </article>`}).join('');
+$('#shopGrid').addEventListener('click',e=>{
+  const card=e.target.closest('.bag');if(!card)return;const b=BEANS.find(x=>x.id===card.dataset.id);
+  const sb=e.target.closest('.seg button');
+  if(sb){$$('.seg button',card).forEach(x=>x.setAttribute('aria-pressed',x===sb));const g=+sb.dataset.g;shopSize[b.id]=g;store.set('ember-shopsize',shopSize);$('.price',card).textContent=inr(bagPrice(b,g));return}
+  if(e.target.closest('.add')){
+    const g=shopSize[b.id]||250, st=STAGES[stage].name, sz=SIZES.find(s=>s.g===g).label;
+    addItem({key:`${b.id}-${stage}-${g}`,name:b.name,meta:`${st} roast · ${sz}`,price:bagPrice(b,g),qty:1,c:b.c});
+    toast(`${b.name} (${st}, ${sz}) added to bag`);
+  }
+});
+
+/* ---------- subscription ---------- */
+const sub=Object.assign({bean:'bbr',grind:'whole',size:500,freq:28},store.get('ember-sub',{}));
+function optHTML(list,key,val,f){return list.map(o=>{const v=f.v(o);return`<button type="button" class="opt" data-k="${key}" data-v="${v}" aria-pressed="${String(v)===String(val)}"><b>${f.b(o)}</b><small>${f.s(o)}</small>${f.t?`<span class="tag">${f.t(o)}</span>`:''}</button>`}).join('')}
+function renderOpts(){
+  $('#optBean').innerHTML=optHTML(BEANS,'bean',sub.bean,{v:o=>o.id,b:o=>o.name,s:o=>`${o.var} · ${o.proc}`,t:o=>inr(o.price)+' / 250 g'});
+  $('#optGrind').innerHTML=optHTML(GRINDS,'grind',sub.grind,{v:o=>o.id,b:o=>o.n,s:o=>o.s});
+  $('#optSize').innerHTML=optHTML(SIZES,'size',sub.size,{v:o=>o.g,b:o=>o.label,s:o=>o.g===250?'About 16 cups':o.g===500?'About 33 cups':'About 66 cups',t:o=>o.m<o.g/250?`${Math.round((1-o.m/(o.g/250))*100)}% off per gram`:''});
+  $('#optFreq').innerHTML=optHTML(FREQS,'freq',sub.freq,{v:o=>o.d,b:o=>'Every '+o.n,s:o=>o.s,t:o=>Math.round(o.off*100)+'% subscriber discount'});
+}
+function nextRoastDay(){const d=new Date();d.setDate(d.getDate()+1);while(![2,5].includes(d.getDay()))d.setDate(d.getDate()+1);return d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})}
+let lastPrice=0;
+function subCalc(){const b=BEANS.find(x=>x.id===sub.bean),s=SIZES.find(x=>x.g===+sub.size),f=FREQS.find(x=>x.d===+sub.freq);
+  const list=b.price*s.g/250, price=Math.round(b.price*s.m*(1-f.off)), saving=list-price;return{b,s,f,list,price,saving,pct:Math.round(saving/list*100)}}
+function renderSummary(){
+  if(stage<0)return;const c=subCalc();
+  $('#sPrice').innerHTML=inr(c.price)+' <small>/ delivery</small>';
+  const sv=$('#sSave');sv.textContent=`Save ${c.pct}% · ${inr(c.saving)} each delivery`;
+  if(lastPrice&&lastPrice!==c.price){sv.classList.add('bump');setTimeout(()=>sv.classList.remove('bump'),300)}lastPrice=c.price;
+  $('#sBean').textContent=c.b.name;$('#sRoast').textContent=STAGES[stage].name+' (set in roast lab)';
+  $('#sGrind').textContent=GRINDS.find(g=>g.id===sub.grind).n;$('#sSize').textContent=c.s.label;
+  $('#sFreq').textContent=c.f.n+' · free shipping';$('#sMonth').textContent=inr(c.price*30/c.f.d);
+  $('#sDate').textContent=nextRoastDay();
+  $('#subOk').classList.remove('show');
+}
+$('#builder').addEventListener('click',e=>{const o=e.target.closest('.opt');if(!o)return;sub[o.dataset.k]=isNaN(+o.dataset.v)?o.dataset.v:+o.dataset.v;store.set('ember-sub',sub);
+  $$(`.opt[data-k="${o.dataset.k}"]`).forEach(x=>x.setAttribute('aria-pressed',x===o));renderSummary()});
+$('#subAdd').addEventListener('click',()=>{const c=subCalc();
+  addItem({key:`sub-${sub.bean}-${stage}-${sub.grind}-${sub.size}-${sub.freq}`,name:`${c.b.name} subscription`,meta:`${STAGES[stage].name} · ${GRINDS.find(g=>g.id===sub.grind).n} · ${c.s.label} every ${c.f.n}`,price:c.price,qty:1,c:c.b.c,sub:true});
+  $('#subOk').classList.add('show');toast('Subscription added to bag')});
+
+/* ---------- origin map ---------- */
+const PINS=[
+ {id:'bbr',x:300,y:205,name:'Attigundi Estate',sub:'Baba Budan Ridge',alt:'1,550 m',v:'SL-795',p:'Washed',who:'Run by Shantamma Gowda, third generation',t:'The highest ridge we buy from. Cool nights slow the cherry, which is why this lot tastes of bergamot and stone fruit.'},
+ {id:'mul',x:440,y:100,name:'Kaimara Estate',sub:'Mullayanagiri Mist',alt:'1,600 m',v:'Chandragiri',p:'Natural',who:'Run by the D\'Souza brothers since 1962',t:'Sun-dried on raised beds below Karnataka\'s highest peak. Fermented fruit, cacao and a long sweet finish.'},
+ {id:'kal',x:120,y:300,name:'Kalasa Valley',sub:'Kalasa Honey Lot',alt:'1,200 m',v:'Selection 9',p:'Honey',who:'A co-op of eleven smallholders',t:'Pulped and dried with the sticky mucilage on. Gives the cup its honeyed body and soft acidity.'},
+ {id:'hir',x:95,y:125,name:'Hirekolale Lake Estate',sub:'Hirekolale Kaapi',alt:'1,050 m',v:'Robusta peaberry',p:'Washed',who:'Run by Imran and Fathima Khan',t:'Peaberry robusta grown beside the lake. Built for filter kaapi: thick, chocolatey and strong enough for milk.'}
+];
+const ROASTERY={x:250,y:345};
+$('#pins').innerHTML=PINS.map(p=>`<g class="pin" data-id="${p.id}" tabindex="0" role="button" aria-label="${p.name}"><circle class="halo" cx="${p.x}" cy="${p.y}" r="8" fill="var(--acc)" opacity="0"/><circle class="dot" cx="${p.x}" cy="${p.y}" r="7" fill="var(--acc)" stroke="var(--ink)" stroke-width="2"/><text x="${p.x+12}" y="${p.y+3}" fill="var(--ink)">${p.name.split(' ')[0].toUpperCase()}</text></g>`).join('')
+ +`<g><rect x="${ROASTERY.x-9}" y="${ROASTERY.y-9}" width="18" height="18" rx="4" fill="var(--ink)" transform="rotate(45 ${ROASTERY.x} ${ROASTERY.y})"/><text x="${ROASTERY.x+16}" y="${ROASTERY.y+4}" fill="var(--ink)">EMBER ROASTERY</text></g>`;
+function pickPin(id){
+  const p=PINS.find(x=>x.id===id);$$('#map .pin').forEach(g=>g.classList.toggle('on',g.dataset.id===id));
+  const mx=(p.x+ROASTERY.x)/2+(p.y<200?-60:60),my=(p.y+ROASTERY.y)/2;
+  $('#route').setAttribute('d',`M${p.x} ${p.y} Q ${mx} ${my} ${ROASTERY.x} ${ROASTERY.y}`);
+  $('#estate').innerHTML=`<span class="eyebrow">${p.sub}</span><h4>${p.name}</h4><div class="row"><span>${p.alt}</span><span>${p.v}</span><span>${p.p}</span></div><p>${p.t} <b style="color:var(--ink);font-weight:600">${p.who}.</b></p>`;
+}
+$('#map').addEventListener('click',e=>{const g=e.target.closest('.pin');if(g)pickPin(g.dataset.id)});
+$('#map').addEventListener('keydown',e=>{const g=e.target.closest('.pin');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pickPin(g.dataset.id)}});
+pickPin('bbr');
+
+/* ---------- brew cards ---------- */
+$('#brews').innerHTML=BREWS.map(b=>`<article class="brew reveal" id="b-${b.id}" data-id="${b.id}"><span class="rb">Suits this roast</span>
+ <svg class="ic" viewBox="0 0 54 54" aria-hidden="true">${b.ic}</svg><h3>${b.name}</h3>
+ <div class="specs"><div><span>Ratio</span><br>${b.ratio}</div><div><span>Grind</span><br>${b.grind}</div><div><span>Water</span><br>${b.temp}</div><div><span>Time</span><br>${fmtMin(b.time/60)}</div></div>
+ <ol>${b.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+ <div class="acts"><button class="btn ghost steps" aria-expanded="false">Steps</button><button class="btn go">Start timer</button><span class="timer" aria-live="polite">${fmtMin(b.time/60)}</span></div></article>`).join('');
+const timers={};
+$('#brews').addEventListener('click',e=>{const card=e.target.closest('.brew');if(!card)return;const b=BREWS.find(x=>x.id===card.dataset.id);
+  if(e.target.closest('.steps')){const o=card.classList.toggle('open');e.target.closest('.steps').setAttribute('aria-expanded',o);return}
+  const go=e.target.closest('.go');if(!go)return;const tEl=$('.timer',card);
+  if(timers[b.id]){clearInterval(timers[b.id].iv);delete timers[b.id];go.textContent='Start timer';tEl.textContent=fmtMin(b.time/60);tEl.classList.remove('done');return}
+  const end=Date.now()+b.time*1000;go.textContent='Reset';card.classList.add('open');tEl.classList.remove('done');
+  const tick=()=>{const left=Math.max(0,(end-Date.now())/1000);tEl.textContent=fmtMin(left/60);if(left<=0){clearInterval(timers[b.id].iv);tEl.textContent='Enjoy ✺';tEl.classList.add('done');toast(b.name+' is ready')}};
+  timers[b.id]={iv:setInterval(tick,250)};tick();
+});
+
+/* ---------- cart ---------- */
+let cart=store.get('ember-cart',[]);let placed=false;
+function addItem(it){const ex=cart.find(c=>c.key===it.key);if(ex){if(!ex.sub)ex.qty++}else cart.push(it);placed=false;saveCart();const c=$('#cartCount');c.classList.add('bump');setTimeout(()=>c.classList.remove('bump'),300)}
+function saveCart(){store.set('ember-cart',cart);renderCart()}
+const FREE=999;
+function renderCart(){
+  const n=cart.reduce((a,c)=>a+c.qty,0),total=cart.reduce((a,c)=>a+c.qty*c.price,0),hasSub=cart.some(c=>c.sub);
+  $('#cartCount').textContent=n;
+  if(placed){$('#ship').innerHTML='';$('#items').innerHTML=`<div class="placed"><svg viewBox="0 0 64 64" width="70"><circle cx="32" cy="32" r="30" fill="var(--acc)"/><path d="M20 33l8 8 16-18" stroke="var(--acc-ink)" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h4>Order placed</h4><p>Order #EM-${placed}. Your beans go into the drum on ${nextRoastDay()} and ship within 48 hours. (Demo only: no payment was taken.)</p><button class="btn ghost" data-act="shop" style="margin-top:16px">Keep browsing</button></div>`;$('#cartFoot').innerHTML='';return}
+  const free=hasSub||total>=FREE;
+  $('#ship').innerHTML=cart.length?(free?'<b style="color:var(--acc)">Free shipping unlocked.</b>':`Add ${inr(FREE-total)} more for free shipping.`)+`<i style="--p:${free?100:Math.min(100,total/FREE*100)}%"></i>`:'';
+  $('#items').innerHTML=cart.length?cart.map((c,i)=>`<div class="item"><div class="sw" style="--c1:${c.c[0]};--c2:${c.c[1]}"></div><div><b>${c.name}</b><small>${c.meta}</small>${c.sub?'<small style="color:var(--acc)">Recurring · cancel anytime</small>':`<div class="qty"><button data-act="dec" data-i="${i}" aria-label="Decrease quantity">−</button><span>${c.qty}</span><button data-act="inc" data-i="${i}" aria-label="Increase quantity">+</button></div>`}</div><div class="r"><b>${inr(c.price*c.qty)}</b><br><button class="rm" data-act="rm" data-i="${i}">Remove</button></div></div>`).join('')
+   :`<div class="empty"><svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="52" rx="26" ry="36" transform="rotate(-22 50 52)" fill="none" stroke="var(--mute)" stroke-width="3"/><path d="M56 20c-14 12 6 26-12 46" stroke="var(--mute)" stroke-width="3" fill="none"/></svg><p>Your bag is empty.<br>Not a bean in sight.</p><button class="btn" data-act="shop">Browse beans</button></div>`;
+  $('#cartFoot').innerHTML=cart.length?`<div class="tot"><span>Subtotal</span><b>${inr(total)}</b></div><div class="tot" style="font-size:.85rem;color:var(--mute)"><span>Shipping</span><span>${free?'Free':inr(60)}</span></div><button class="btn wide" data-act="checkout">Checkout · ${inr(total+(free?0:60))}</button>`:'';
+}
+const drawer=$('#drawer'),scrim=$('#scrim');
+function openCart(o){drawer.classList.toggle('on',o);scrim.classList.toggle('on',o);drawer.setAttribute('aria-hidden',!o);if(o)setTimeout(()=>$('#closeCart').focus(),50)}
+$('#cartBtn').onclick=()=>openCart(true);$('#closeCart').onclick=()=>openCart(false);scrim.onclick=()=>openCart(false);
+addEventListener('keydown',e=>{if(e.key==='Escape')openCart(false)});
+drawer.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const i=+b.dataset.i,a=b.dataset.act;
+  if(a==='inc')cart[i].qty++;else if(a==='dec'){cart[i].qty--;if(cart[i].qty<1)cart.splice(i,1)}else if(a==='rm')cart.splice(i,1);
+  else if(a==='shop'){openCart(false);placed=false;renderCart();$('#shop').scrollIntoView({behavior:reduce?'auto':'smooth'});return}
+  else if(a==='checkout'){placed=String(Math.floor(10000+Math.random()*89999));cart=[];store.set('ember-cart',cart);renderCart();return}
+  saveCart()});
+
+/* ---------- misc ---------- */
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
+const nav=$('#nav'),mb=$('#menuBtn');
+mb.onclick=()=>{const o=nav.classList.toggle('open');mb.setAttribute('aria-expanded',o)};
+nav.addEventListener('click',e=>{if(e.target.closest('a')){nav.classList.remove('open');mb.setAttribute('aria-expanded',false)}});
+$('#signForm').addEventListener('submit',e=>{e.preventDefault();const i=$('#email'),m=$('#signMsg'),v=i.value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){i.classList.add('bad');m.className='msg';m.textContent='Please enter a valid email address.';i.focus();return}
+  i.classList.remove('bad');store.set('ember-letter',v);m.className='msg ok';m.textContent=`You're on the list. First letter lands on the next roast day.`;i.value=''});
+$('#email').addEventListener('input',e=>e.target.classList.remove('bad'));
+if(store.get('ember-letter',null)){$('#signMsg').textContent='This browser is already subscribed. Add another address if you like.'}
+if('IntersectionObserver' in window&&!reduce){const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}}),{threshold:.12});$$('.reveal').forEach(el=>io.observe(el))}else $$('.reveal').forEach(el=>el.classList.add('in'));
+document.addEventListener('visibilitychange',()=>document.body.classList.toggle('hid',document.hidden));
+
+renderOpts();
+const saved=store.get('ember-roast',50);roast.value=saved;applyRoast(+saved,false);
+renderCart();
+})();
+</script>
+</body>
+</html>

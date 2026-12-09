@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Verde Architects — Buildings that hold the light</title>
+<meta name="description" content="Verde Architects is a Bengaluru practice designing houses, libraries, civic rooms and workplaces in concrete, stone and shade. Explore seven projects and start a commission.">
+<meta name="theme-color" content="#e4e2dd">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23161616'/%3E%3Cpath d='M14 16h10l8 26 8-26h10L37 50h-10z' fill='%23e4e2dd'/%3E%3Crect x='14' y='54' width='36' height='3' fill='%23c4ef3a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hedvig+Letters+Serif:opsz@12..24&family=Familjen+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#ecebe7;--greige:#e4e2dd;--stone:#d3d0c9;--concrete:#a9a59d;--slate:#6e6b65;--char:#2b2a28;--ink:#161616;
+  --line:rgba(22,22,22,.14);--line2:rgba(22,22,22,.28);
+  --acid:#c4ef3a;--err:#b3261e;
+  --ease:cubic-bezier(.2,.8,.2,1);--ease2:cubic-bezier(.7,0,.2,1);
+  --serif:'Hedvig Letters Serif',Georgia,serif;--sans:'Familjen Grotesk',system-ui,sans-serif;
+  --pad:clamp(18px,4vw,56px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.06;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.mono{font-feature-settings:"tnum";letter-spacing:.08em;text-transform:uppercase;font-size:11.5px;font-weight:500}
+.serif{font-family:var(--serif);font-weight:400}
+
+/* header */
+header.top{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:16px var(--pad);transition:background .4s var(--ease),color .4s,border-color .4s;color:#f4f3ef;border-bottom:1px solid transparent}
+header.top.solid{background:rgba(236,235,231,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--ink);border-color:var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:22px;letter-spacing:-.01em}
+.logo i{display:block;width:10px;height:10px;background:var(--acid);border-radius:50%}
+nav.main{display:flex;gap:28px}
+nav.main a{position:relative;padding:4px 0}
+nav.main a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .45s var(--ease)}
+nav.main a:hover::after{transform:scaleX(1);transform-origin:left}
+.menu-btn{display:none;width:40px;height:40px;position:relative}
+.menu-btn span{position:absolute;left:9px;right:9px;height:1.5px;background:currentColor;transition:transform .4s var(--ease)}
+.menu-btn span:first-child{top:16px}.menu-btn span:last-child{top:23px}
+body.menu-open .menu-btn span:first-child{transform:translateY(3.5px) rotate(45deg)}
+body.menu-open .menu-btn span:last-child{transform:translateY(-3.5px) rotate(-45deg)}
+.drawer{position:fixed;inset:0;z-index:45;background:var(--ink);color:var(--paper);padding:110px var(--pad) 40px;display:flex;flex-direction:column;gap:6px;clip-path:inset(0 0 100% 0);transition:clip-path .6s var(--ease2);visibility:hidden}
+body.menu-open .drawer{clip-path:inset(0);visibility:visible}
+body.menu-open header.top{color:var(--paper);background:transparent;border-color:transparent}
+.drawer a{font-family:var(--serif);font-size:44px;line-height:1.15;display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(255,255,255,.12);padding:10px 0}
+.drawer a small{font-family:var(--sans);font-size:12px;opacity:.5}
+.drawer p{margin-top:auto;opacity:.6;font-size:14px}
+
+/* hero slider */
+.hero{position:relative;height:100svh;min-height:560px;overflow:hidden;background:var(--char);color:#f4f3ef;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.track{display:flex;height:100%;will-change:transform;cursor:grab}
+.track.dragging{cursor:grabbing}
+.slide{flex:0 0 100%;height:100%;position:relative;overflow:hidden}
+.slide .art{position:absolute;inset:0;transform:scale(1.08);transition:transform 1.6s var(--ease)}
+.slide.on .art{transform:scale(1)}
+.slide .art svg{width:100%;height:100%;display:block}
+.slide::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,15,15,.45) 0%,rgba(15,15,15,0) 26%,rgba(15,15,15,0) 38%,rgba(15,15,15,.55) 62%,rgba(15,15,15,.82) 100%);pointer-events:none}
+.cap{position:absolute;left:var(--pad);right:var(--pad);bottom:clamp(96px,14vh,140px);z-index:2;max-width:900px}
+.cap .mono{opacity:.92;text-shadow:0 1px 12px rgba(0,0,0,.5);display:flex;gap:14px;flex-wrap:wrap}
+.cap h2{font-family:var(--serif);font-weight:400;font-size:clamp(44px,8.4vw,124px);line-height:.95;letter-spacing:-.025em;margin:14px 0 18px}
+.cap h2 span{display:inline-block;transform:translateY(40%);opacity:0;transition:transform 1s var(--ease),opacity 1s var(--ease)}
+.slide.on .cap h2 span{transform:none;opacity:1;transition-delay:.15s}
+.cap .view{display:inline-flex;align-items:center;gap:12px;padding:12px 18px 12px 20px;border:1px solid rgba(255,255,255,.4);border-radius:40px;transition:background .3s,color .3s,border-color .3s}
+.cap .view:hover{background:var(--acid);color:var(--ink);border-color:var(--acid)}
+.cap .view svg{transition:transform .3s var(--ease)}
+.cap .view:hover svg{transform:translateX(4px)}
+.hud{position:absolute;left:var(--pad);right:var(--pad);bottom:28px;z-index:3;display:flex;align-items:center;gap:18px}
+.count{font-feature-settings:"tnum";font-size:13px;letter-spacing:.06em;min-width:64px}
+.count b{font-weight:500}
+.bars{flex:1;display:flex;gap:6px}
+.bars button{flex:1;height:22px;position:relative}
+.bars button::before,.bars button i{content:"";position:absolute;left:0;right:0;top:10px;height:2px;background:rgba(255,255,255,.25)}
+.bars button i{background:#fff;transform:scaleX(0);transform-origin:left}
+.bars button.done i{transform:scaleX(1)}
+.arrows{display:flex;gap:8px}
+.arrows button{width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.4);display:grid;place-items:center;transition:background .3s,color .3s,border-color .3s}
+.arrows button:hover{background:#f4f3ef;color:var(--ink);border-color:#f4f3ef}
+.hint{position:absolute;right:var(--pad);top:96px;z-index:3;opacity:.7}
+
+/* sections */
+section{padding:clamp(72px,11vw,150px) var(--pad)}
+.eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:28px;color:var(--slate)}
+.eyebrow::before{content:"";width:28px;height:1px;background:currentColor}
+h3.big{font-family:var(--serif);font-weight:400;font-size:clamp(34px,5.4vw,76px);line-height:1.02;letter-spacing:-.02em;max-width:16ch}
+.intro{display:grid;grid-template-columns:1.3fr 1fr;gap:clamp(30px,6vw,90px);align-items:end}
+.intro p{color:var(--char);font-size:clamp(16px,1.35vw,19px);max-width:46ch}
+
+/* index */
+#index{background:var(--greige)}
+.idx-head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin:56px 0 18px}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.filter{padding:9px 16px;border:1px solid var(--line2);border-radius:40px;font-size:14px;transition:background .3s,color .3s,border-color .3s;display:inline-flex;gap:8px;align-items:center}
+.filter sup{font-size:10px;opacity:.6;font-feature-settings:"tnum"}
+.filter:hover{border-color:var(--ink)}
+.filter[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.filter[aria-pressed="true"] sup{color:var(--acid);opacity:1}
+.list{border-top:1px solid var(--line2)}
+.row{border-bottom:1px solid var(--line2);position:relative;transition:opacity .4s}
+.row[hidden]{display:none}
+.row-link{display:grid;grid-template-columns:56px 1.6fr 1fr 1fr 80px 28px;gap:20px;align-items:center;padding:26px 0;position:relative}
+.row-link .no{color:var(--slate);font-feature-settings:"tnum";font-size:13px}
+.row-link .t{font-family:var(--serif);font-size:clamp(24px,2.7vw,40px);line-height:1.05;letter-spacing:-.015em;transition:transform .5s var(--ease)}
+.row-link .c{color:var(--slate);font-size:14px}
+.row-link .y{font-feature-settings:"tnum";font-size:14px;text-align:right}
+.row-link .ar{transition:transform .4s var(--ease),opacity .3s;opacity:.35}
+.row-link::before{content:"";position:absolute;left:-12px;right:-12px;top:0;bottom:0;background:var(--paper);transform:scaleY(0);transform-origin:bottom;transition:transform .5s var(--ease);z-index:-1}
+.row{z-index:0}
+.row:hover .row-link::before,.row.open .row-link::before{transform:scaleY(1)}
+.row:hover .t{transform:translateX(10px)}
+.row:hover .ar{opacity:1;transform:rotate(-45deg)}
+.row .peek{display:none}
+.row.open .peek{display:block}
+.peek{padding:0 0 22px}
+.peek .pa{aspect-ratio:16/10;border-radius:2px;overflow:hidden;margin-bottom:12px}
+.peek .pa svg{width:100%;height:100%;display:block}
+.peek a{display:inline-flex;gap:10px;align-items:center;padding:11px 16px;background:var(--ink);color:var(--paper);border-radius:40px;font-size:14px}
+.empty{padding:60px 0;text-align:center;color:var(--slate);border-bottom:1px solid var(--line2)}
+.empty .serif{font-size:28px;color:var(--ink);display:block;margin-bottom:6px}
+.empty button{margin-top:16px;text-decoration:underline;text-underline-offset:4px}
+.reveal{position:fixed;left:0;top:0;width:360px;height:230px;z-index:40;pointer-events:none;overflow:hidden;clip-path:inset(50% 50% 50% 50%);transition:clip-path .5s var(--ease);border-radius:2px}
+.reveal.show{clip-path:inset(0)}
+.reveal svg{width:100%;height:100%;display:block}
+.reveal span{position:absolute;left:10px;bottom:8px;background:var(--acid);color:var(--ink);padding:3px 8px;border-radius:20px}
+
+/* studio */
+#studio .stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line2);margin-top:70px}
+.stat{padding:26px 20px 0 0}
+.stat b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(40px,5vw,72px);line-height:1;letter-spacing:-.02em}
+.stat span{color:var(--slate);font-size:14px}
+.principles{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,3vw,40px);margin-top:90px}
+.principles div{border-top:1px solid var(--ink);padding-top:18px}
+.principles h4{font-family:var(--serif);font-weight:400;font-size:24px;margin:10px 0 8px}
+.principles p{color:var(--char);font-size:15px}
+.team{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(14px,2vw,26px);margin-top:90px}
+.person{cursor:default}
+.person .ph{aspect-ratio:4/5;background:var(--stone);overflow:hidden;position:relative}
+.person .ph svg{width:100%;height:100%;display:block;transition:transform 1s var(--ease)}
+.person:hover .ph svg{transform:scale(1.04)}
+.person h5{font-family:var(--serif);font-weight:400;font-size:21px;margin-top:14px}
+.person p{color:var(--slate);font-size:14px}
+.person button{margin-top:8px;font-size:13px;text-decoration:underline;text-underline-offset:3px;color:var(--char)}
+.person .bio{font-size:14px;color:var(--char);max-height:0;overflow:hidden;transition:max-height .5s var(--ease)}
+.person.open .bio{max-height:220px}
+.awards{margin-top:90px;display:grid;grid-template-columns:1fr 2fr;gap:40px}
+.awards ul{list-style:none;border-top:1px solid var(--line2)}
+.awards li{display:grid;grid-template-columns:70px 1fr auto;gap:16px;padding:14px 0;border-bottom:1px solid var(--line2);font-size:15px}
+.awards li span:first-child,.awards li span:last-child{color:var(--slate);font-feature-settings:"tnum"}
+
+/* contact */
+#contact{background:var(--ink);color:var(--paper)}
+#contact .eyebrow{color:rgba(236,235,231,.6)}
+.contact-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:clamp(30px,6vw,100px);margin-top:30px}
+.contact-grid aside p{color:rgba(236,235,231,.7);max-width:38ch;margin-top:20px}
+.contact-grid aside dl{margin-top:40px;display:grid;gap:18px}
+.contact-grid dt{color:rgba(236,235,231,.5)}
+.contact-grid dd a{border-bottom:1px solid rgba(236,235,231,.3)}
+.contact-grid dd a:hover{border-color:var(--acid);color:var(--acid)}
+form{display:grid;gap:22px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.fld label,.fld legend{display:block;margin-bottom:8px;color:rgba(236,235,231,.6)}
+.fld input,.fld select,.fld textarea{width:100%;background:transparent;border:0;border-bottom:1px solid rgba(236,235,231,.3);color:var(--paper);font:inherit;font-size:17px;padding:10px 0;border-radius:0;transition:border-color .3s;-webkit-appearance:none;appearance:none}
+.fld select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23ecebe7' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 4px center}
+.fld select option{background:var(--ink)}
+.fld textarea{min-height:110px;resize:vertical}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:none;border-color:var(--acid)}
+.fld .err{color:#ff8c7f;font-size:13px;min-height:18px;margin-top:6px}
+.fld.bad input,.fld.bad select,.fld.bad textarea{border-color:#ff8c7f}
+fieldset{border:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;position:relative}
+.chips input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+.chips label{margin:0;padding:9px 14px;border:1px solid rgba(236,235,231,.3);border-radius:40px;color:var(--paper);cursor:pointer;transition:all .25s;font-size:14px}
+.chips input:checked+label{background:var(--acid);color:var(--ink);border-color:var(--acid)}
+.chips input:focus-visible+label{outline:2px solid var(--acid);outline-offset:2px}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:rgba(236,235,231,.75)}
+.fld .consent input{margin-top:3px;accent-color:var(--acid);width:18px;height:18px;flex:0 0 18px;padding:0;border:0;-webkit-appearance:auto;appearance:auto}
+.submit{justify-self:start;display:inline-flex;gap:14px;align-items:center;background:var(--acid);color:var(--ink);padding:16px 24px;border-radius:40px;font-weight:600;transition:transform .3s var(--ease)}
+.submit:hover{transform:translateY(-2px)}
+.submit[disabled]{opacity:.6}
+.success{display:none;border:1px solid rgba(236,235,231,.2);padding:36px;border-radius:2px}
+.success.show{display:block;animation:rise .7s var(--ease)}
+.success h4{font-family:var(--serif);font-weight:400;font-size:34px;margin:12px 0}
+.success p{color:rgba(236,235,231,.7)}
+.success button{margin-top:22px;text-decoration:underline;text-underline-offset:4px}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+
+footer{background:var(--ink);color:rgba(236,235,231,.55);padding:30px var(--pad) 36px;border-top:1px solid rgba(236,235,231,.12);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:13px}
+footer .big{width:100%;font-family:var(--serif);color:var(--paper);font-size:clamp(70px,19vw,290px);line-height:.85;letter-spacing:-.04em;margin-bottom:22px;display:flex;align-items:flex-end;gap:.08em}
+footer .big i{width:.12em;height:.12em;background:var(--acid);border-radius:50%;margin-bottom:.12em}
+footer a:hover{color:var(--paper)}
+
+/* case study */
+#case{display:none;background:var(--paper);min-height:100vh;padding-top:var(--hh,72px)}
+body.case-open #case{display:block}
+body.case-open main{display:none}
+body.case-open header.top{color:var(--ink);background:rgba(236,235,231,.92);border-color:var(--line)}
+.case-bar{position:sticky;top:var(--hh,72px);z-index:20;display:flex;justify-content:space-between;align-items:center;padding:12px var(--pad);background:rgba(236,235,231,.9);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.back{display:inline-flex;gap:10px;align-items:center;padding:9px 16px 9px 12px;border:1px solid var(--line2);border-radius:40px;font-size:14px;transition:background .3s,color .3s}
+.back:hover{background:var(--ink);color:var(--paper)}
+.case-nav{display:flex;gap:8px}
+.case-nav a{width:38px;height:38px;border:1px solid var(--line2);border-radius:50%;display:grid;place-items:center;transition:background .3s,color .3s}
+.case-nav a:hover{background:var(--ink);color:var(--paper)}
+.case-head{padding:150px var(--pad) 40px}
+.case-head h1{font-family:var(--serif);font-weight:400;font-size:clamp(48px,9vw,150px);line-height:.92;letter-spacing:-.03em;margin:16px 0 0}
+.case-hero{margin:0 var(--pad);aspect-ratio:16/8;overflow:hidden;animation:unveil .8s var(--ease2)}
+.case-hero svg,.case-fig svg{width:100%;height:100%;display:block}
+@keyframes unveil{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+.facts{display:grid;grid-template-columns:repeat(5,1fr);margin:0 var(--pad);border-bottom:1px solid var(--line2)}
+.facts div{padding:18px 14px 18px 0;border-right:1px solid var(--line)}
+.facts div:last-child{border:0}
+.facts dt{color:var(--slate)}
+.facts dd{margin-top:6px;font-size:16px}
+.case-body{display:grid;grid-template-columns:1fr 1.5fr;gap:clamp(30px,6vw,100px);padding:clamp(60px,8vw,110px) var(--pad)}
+.case-body .lede{font-family:var(--serif);font-size:clamp(24px,2.6vw,36px);line-height:1.2;letter-spacing:-.01em}
+.case-body .txt p{color:var(--char);margin-bottom:18px;font-size:17px;max-width:60ch}
+.case-figs{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,24px);padding:0 var(--pad)}
+.case-fig{background:var(--greige)}
+.case-fig .fi{aspect-ratio:4/3;overflow:hidden}
+.case-fig figcaption{padding:12px 0;color:var(--slate);background:var(--paper)}
+.quote{padding:clamp(70px,10vw,130px) var(--pad);text-align:center}
+.quote blockquote{font-family:var(--serif);font-size:clamp(28px,3.6vw,52px);line-height:1.12;letter-spacing:-.015em;max-width:24ch;margin:0 auto}
+.quote cite{display:block;margin-top:20px;font-style:normal;color:var(--slate)}
+.nextp{display:block;background:var(--ink);color:var(--paper);padding:clamp(50px,8vw,110px) var(--pad);position:relative;overflow:hidden}
+.nextp .mono{color:rgba(236,235,231,.55)}
+.nextp b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(40px,7vw,110px);line-height:1;letter-spacing:-.03em;margin-top:12px;transition:transform .6s var(--ease)}
+.nextp:hover b{transform:translateX(14px)}
+.nextp b em{font-style:normal;color:var(--acid)}
+
+.fade{opacity:0;transform:translateY(24px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+.fade.in{opacity:1;transform:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:40px;font-size:14px;z-index:99;transition:all .4s var(--ease);pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:900px){
+  nav.main{display:none}.menu-btn{display:block}
+  .intro,.contact-grid,.case-body,.awards{grid-template-columns:1fr}
+  .row-link{grid-template-columns:34px 1fr auto 22px;gap:12px;padding:20px 0}
+  .row-link .c.loc,.row-link .y{display:none}
+  .row-link .c.typ{font-size:12px}
+  #studio .stats{grid-template-columns:1fr 1fr}
+  .principles{grid-template-columns:1fr;margin-top:60px}
+  .team{grid-template-columns:1fr 1fr;margin-top:60px}
+  .facts{grid-template-columns:1fr 1fr}
+  .facts div{border-right:0;border-bottom:1px solid var(--line)}
+  .case-figs{grid-template-columns:1fr}
+  .case-hero{aspect-ratio:4/3}
+  .f2{grid-template-columns:1fr}
+  .hint{display:none}
+  .arrows button{width:42px;height:42px}
+}
+@media (max-width:520px){
+  .cap{bottom:96px}
+  .awards li{grid-template-columns:48px 1fr;}
+  .awards li span:last-child{display:none}
+  .stat b{font-size:44px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
+  .fade{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <a href="#/" class="logo" aria-label="Verde Architects, home"><i></i>Verde</a>
+  <nav class="main" aria-label="Main">
+    <a href="#work" class="mono">Work</a>
+    <a href="#index" class="mono">Index</a>
+    <a href="#studio" class="mono">Studio</a>
+    <a href="#contact" class="mono">Contact</a>
+  </nav>
+  <button class="menu-btn" aria-label="Open menu" aria-expanded="false" id="menuBtn"><span></span><span></span></button>
+</header>
+<div class="drawer" id="drawer" aria-hidden="true">
+  <a href="#work">Work <small>01</small></a>
+  <a href="#index">Index <small>02</small></a>
+  <a href="#studio">Studio <small>03</small></a>
+  <a href="#contact">Contact <small>04</small></a>
+  <p>14 Langford Road, Bengaluru 560025<br>hello@verde.studio</p>
+</div>
+
+<main>
+  <section class="hero" id="work" aria-roledescription="carousel" aria-label="Selected projects" style="padding:0">
+    <div class="track" id="track"></div>
+    <div class="mono hint">Drag · Swipe · ← →</div>
+    <div class="hud">
+      <div class="count" aria-live="polite"><b id="cur">01</b> / <span id="tot">07</span></div>
+      <div class="bars" id="bars"></div>
+      <div class="arrows">
+        <button id="prev" aria-label="Previous project"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 3L5 9l6 6"/></svg></button>
+        <button id="next" aria-label="Next project"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 3l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="practice">
+    <div class="intro fade">
+      <div>
+        <div class="eyebrow mono">The practice</div>
+        <h3 class="big">We build rooms that hold the light and keep the heat out.</h3>
+      </div>
+      <p>Verde is a studio of fourteen in Bengaluru. Since 2011 we have made houses, reading rooms, civic courts and workplaces across India and the Gulf: heavy where the climate asks for mass, open where the breeze can do the work. Every project starts with the sun path and a site walk at noon.</p>
+    </div>
+  </section>
+
+  <section id="index">
+    <div class="eyebrow mono">Index of work</div>
+    <h3 class="big fade">Seven buildings, four typologies, one obsession with shade.</h3>
+    <div class="idx-head">
+      <div class="filters" role="group" aria-label="Filter by typology" id="filters"></div>
+      <span class="mono" style="color:var(--slate)" id="shown">7 projects</span>
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <section id="studio">
+    <div class="intro fade">
+      <div>
+        <div class="eyebrow mono">Studio</div>
+        <h3 class="big">Fourteen people, one long table.</h3>
+      </div>
+      <p>We work as one room. Partners draw, interns build models, and the engineers sit at the same table from the first sketch. We take on six commissions a year so each one gets the attention a building deserves.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b data-count="15">0</b><span>years of practice</span></div>
+      <div class="stat"><b data-count="62">0</b><span>buildings completed</span></div>
+      <div class="stat"><b data-count="14">0</b><span>architects &amp; makers</span></div>
+      <div class="stat"><b data-count="38" data-suf="%">0</b><span>average cooling load saved</span></div>
+    </div>
+    <div class="principles">
+      <div class="fade"><span class="mono">01</span><h4>Mass before machines</h4><p>Thick walls, deep reveals and stack ventilation do the work before we specify a single air conditioner.</p></div>
+      <div class="fade"><span class="mono">02</span><h4>Local hands, honest materials</h4><p>Laterite, basalt, lime and board-formed concrete, built by crews from within fifty kilometres of site.</p></div>
+      <div class="fade"><span class="mono">03</span><h4>Buildings that age well</h4><p>We design for the thirtieth monsoon, not the opening photograph. Patina is part of the brief.</p></div>
+    </div>
+    <div class="team" id="team"></div>
+    <div class="awards">
+      <div><div class="eyebrow mono">Recognition</div></div>
+      <ul>
+        <li><span>2026</span><span>Architecture of Shade Prize: Nilgiri Reading Room</span><span>Winner</span></li>
+        <li><span>2025</span><span>Civic Spaces Biennale, Kochi: Tumakuru Water Court</span><span>Shortlist</span></li>
+        <li><span>2024</span><span>Housing in a Hot Climate Award: Casa Laterite</span><span>Winner</span></li>
+        <li><span>2022</span><span>Emerging Practice of the Year, South Asia</span><span>Winner</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="eyebrow mono">Start a commission</div>
+    <div class="contact-grid">
+      <aside>
+        <h3 class="big" style="color:var(--paper)">Tell us about your site.</h3>
+        <p>We reply to every enquiry within three working days. A first site visit is on us within 150 km of Bengaluru.</p>
+        <dl>
+          <div><dt class="mono">Studio</dt><dd>14 Langford Road, Richmond Town<br>Bengaluru 560025</dd></div>
+          <div><dt class="mono">Write</dt><dd><a href="mailto:hello@verde.studio">hello@verde.studio</a></dd></div>
+          <div><dt class="mono">Careers</dt><dd><button id="copyCareers" style="border-bottom:1px solid rgba(236,235,231,.3)">Copy careers@verde.studio</button></dd></div>
+        </dl>
+      </aside>
+      <div>
+        <form id="form" novalidate>
+          <div class="f2">
+            <div class="fld"><label class="mono" for="fName">Your name</label><input id="fName" name="name" autocomplete="name"><div class="err" id="eName"></div></div>
+            <div class="fld"><label class="mono" for="fEmail">Email</label><input id="fEmail" name="email" type="email" autocomplete="email" inputmode="email"><div class="err" id="eEmail"></div></div>
+          </div>
+          <div class="f2">
+            <div class="fld"><label class="mono" for="fType">Typology</label>
+              <select id="fType" name="type"><option value="">Choose one</option><option>Residential</option><option>Cultural</option><option>Civic</option><option>Workplace</option><option>Something else</option></select><div class="err" id="eType"></div></div>
+            <div class="fld"><label class="mono" for="fCity">Site location</label><input id="fCity" name="city" placeholder="City or district"><div class="err" id="eCity"></div></div>
+          </div>
+          <fieldset class="fld"><legend class="mono">Construction budget</legend>
+            <div class="chips" id="budget">
+              <input type="radio" name="budget" id="b1" value="Under ₹2 Cr"><label for="b1">Under ₹2 Cr</label>
+              <input type="radio" name="budget" id="b2" value="₹2–8 Cr"><label for="b2">₹2–8 Cr</label>
+              <input type="radio" name="budget" id="b3" value="₹8–25 Cr"><label for="b3">₹8–25 Cr</label>
+              <input type="radio" name="budget" id="b4" value="₹25 Cr +"><label for="b4">₹25 Cr +</label>
+            </div><div class="err" id="eBudget"></div></fieldset>
+          <div class="fld"><label class="mono" for="fMsg">About the project</label><textarea id="fMsg" name="msg" placeholder="Site size, orientation, who it is for, your timeline"></textarea><div class="err" id="eMsg"></div></div>
+          <div class="fld"><label class="consent"><input type="checkbox" id="fOk"> I'm happy for Verde to keep these details to reply to my enquiry.</label><div class="err" id="eOk"></div></div>
+          <button class="submit" type="submit">Send enquiry <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 9h12M10 4l5 5-5 5"/></svg></button>
+        </form>
+        <div class="success" id="success" role="status" tabindex="-1">
+          <span class="mono" style="color:var(--acid)" id="ref">Ref</span>
+          <h4>Thank you. Your site is on our table.</h4>
+          <p id="sumry"></p>
+          <button id="again">Send another enquiry</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<article id="case" aria-live="polite"></article>
+
+<footer>
+  <div class="big">Verde<i></i></div>
+  <span>© 2026 Verde Architects LLP · Bengaluru</span>
+  <span><a href="#/">Back to top ↑</a></span>
+  <span>Concept build · 100 Builds Dare · Build 009 / 100</span>
+</footer>
+
+<div class="reveal" id="reveal" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(()=>{
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const $ = (s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+
+/* ---------- procedural architecture ---------- */
+function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return ((s>>>0)%10000)/10000}}
+const PAL={
+  day:{s1:'#c9c7c1',s2:'#eeece7',g1:'#bdb9b0',g2:'#9d988f',lit:'#e9e6df',mid:'#c6c1b8',shade:'#8b867d',deep:'#3d3b37',glass:'#4a4c4b',glow:'#5d605e',sh:'rgba(40,38,34,.32)',fig:'#2a2927'},
+  dusk:{s1:'#2d2e31',s2:'#8d867c',g1:'#5b5852',g2:'#3c3a36',lit:'#9a948a',mid:'#7c776e',shade:'#56524c',deep:'#1f1e1c',glass:'#f1e6cf',glow:'#f7eedb',sh:'rgba(10,10,10,.35)',fig:'#141413'}
+};
+let uid=0;
+function frame(p,body,defsExtra=''){
+  const id='a'+(uid++);
+  return `<svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs><linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.s1}"/><stop offset="1" stop-color="${p.s2}"/></linearGradient>
+  <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.g1}"/><stop offset="1" stop-color="${p.g2}"/></linearGradient>${defsExtra.replace(/ID/g,id)}</defs>
+  <rect width="1600" height="1000" fill="url(#${id}s)"/>${body.replace(/ID/g,id)}</svg>`;
+}
+function ground(p,y){return `<rect y="${y}" width="1600" height="${1000-y}" fill="url(#IDg)"/>`}
+function person(x,y,p,h=40){return `<g fill="${p.fig}"><circle cx="${x}" cy="${y-h+5}" r="${h*.12}"/><rect x="${x-h*.11}" y="${y-h+10}" width="${h*.22}" height="${h*.52}" rx="${h*.08}"/><rect x="${x-h*.09}" y="${y-h*.5}" width="${h*.07}" height="${h*.5}"/><rect x="${x+h*.02}" y="${y-h*.5}" width="${h*.07}" height="${h*.5}"/></g>`}
+function boardLines(x,y,w,h,step,c,op){let s='';for(let yy=y+step;yy<y+h;yy+=step)s+=`<line x1="${x}" x2="${x+w}" y1="${yy}" y2="${yy}" stroke="${c}" stroke-opacity="${op}" stroke-width="1"/>`;return s}
+function cypress(x,y,h,c){return `<path d="M${x} ${y-h} C ${x+h*.16} ${y-h*.6} ${x+h*.14} ${y-h*.15} ${x} ${y} C ${x-h*.14} ${y-h*.15} ${x-h*.16} ${y-h*.6} ${x} ${y-h}Z" fill="${c}"/>`}
+
+const GEN={
+  monolith(p,r){const G=720;let b=ground(p,G);
+    b+=`<polygon points="1150,${G} 1330,${G} 1600,${G+120} 1600,${G+200} 1240,${G+200}" fill="${p.sh}"/>`;
+    b+=`<rect x="380" y="400" width="770" height="${G-400}" fill="${p.lit}"/>`+boardLines(380,400,770,G-400,16,p.deep,.07);
+    b+=`<polygon points="1150,400 1330,445 1330,${G} 1150,${G}" fill="${p.shade}"/>`;
+    b+=`<rect x="320" y="372" width="880" height="30" fill="${p.mid}"/><polygon points="1200,372 1380,420 1380,446 1200,402" fill="${p.deep}" opacity=".55"/>`;
+    b+=`<rect x="470" y="540" width="590" height="46" fill="${p.glass}"/><rect x="470" y="586" width="590" height="10" fill="${p.deep}" opacity=".35"/>`;
+    b+=`<rect x="760" y="610" width="90" height="${G-610}" fill="${p.deep}"/>`;
+    b+=cypress(1440,G+4,260,p.deep)+cypress(1500,G+4,190,p.deep)+person(1240,G+6,p,46);
+    return frame(p,b)},
+  terraces(p,r){const G=760;let b=ground(p,G);
+    const levels=[[260,1280],[360,1230],[200,1080],[420,1160]];let y=G;
+    levels.forEach(([x,x2],i)=>{const h=i==0?120:96;y-=h;
+      b+=`<polygon points="${x2},${y+18} ${x2+140},${y+80} ${x2+140},${y+h+40} ${x2},${y+h}" fill="${p.sh}"/>`;
+      b+=`<rect x="${x+30}" y="${y+18}" width="${x2-x-60}" height="${h-18}" fill="${p.glass}"/>`;
+      for(let m=x+30;m<x2-30;m+=r()*40+70)b+=`<rect x="${m}" y="${y+18}" width="4" height="${h-18}" fill="${p.mid}" opacity=".8"/>`;
+      b+=`<rect x="${x}" y="${y}" width="${x2-x}" height="18" fill="${p.lit}"/><rect x="${x}" y="${y+18}" width="${x2-x}" height="4" fill="${p.deep}" opacity=".3"/>`;
+      b+=`<rect x="${x+8}" y="${y-30}" width="${(x2-x)*.3}" height="30" fill="${p.mid}" opacity=".0"/>`;});
+    b+=`<rect x="200" y="${y-14}" width="${600}" height="14" fill="${p.lit}"/>`;
+    b+=`<g fill="${p.deep}" opacity=".8">`+[0,1,2,3,4,5,6].map(i=>`<ellipse cx="${300+i*26}" cy="${y-22-(i%3)*8}" rx="22" ry="14"/>`).join('')+`</g>`;
+    b+=person(720,G,p,44)+person(1320,G+20,p,50);
+    return frame(p,b)},
+  colonnade(p,r){const G=700;let b=ground(p,G);
+    b+=`<rect x="140" y="420" width="1320" height="${G-420}" fill="${p.glass}"/>`;
+    for(let x=160;x<1450;x+=88){b+=`<polygon points="${x},${G} ${x+16},${G} ${x+250},1000 ${x+214},1000" fill="${p.sh}"/>`;}
+    for(let x=160;x<1450;x+=88){b+=`<rect x="${x}" y="380" width="16" height="${G-380}" fill="${p.lit}"/><rect x="${x+11}" y="380" width="5" height="${G-380}" fill="${p.shade}"/>`}
+    b+=`<rect x="100" y="330" width="1400" height="52" fill="${p.lit}"/><rect x="100" y="382" width="1400" height="10" fill="${p.deep}" opacity=".45"/>`;
+    b+=boardLines(100,330,1400,52,13,p.deep,.08);
+    b+=person(560,G+40,p,48)+person(610,G+44,p,44)+person(1100,G+90,p,52);
+    return frame(p,b)},
+  arch(p,r){const G=740;let b=ground(p,G);
+    const x0=220,x1=1380,top=330;let holes='';const n=6,w=(x1-x0)/n;
+    for(let i=0;i<n;i++){const cx=x0+w*i+w/2,rw=w*.32,base=G-40,spring=base-150;holes+=`M${cx-rw} ${base} L${cx-rw} ${spring} A${rw} ${rw} 0 0 1 ${cx+rw} ${spring} L${cx+rw} ${base} Z`;
+      b+=`<path d="M${cx-rw} ${base} L${cx-rw} ${spring} A${rw} ${rw} 0 0 1 ${cx+rw} ${spring} L${cx+rw} ${base} Z" fill="${p.deep}"/>`;
+      b+=`<path d="M${cx-rw} ${base} L${cx-rw} ${spring} A${rw} ${rw} 0 0 1 ${cx} ${spring-rw} L${cx} ${base}Z" fill="${p.glass}" opacity=".35"/>`;}
+    b+=`<path fill-rule="evenodd" d="M${x0} ${top} H${x1} V${G-40} H${x0} Z ${holes}" fill="${p.lit}"/>`;
+    b+=`<rect x="${x0}" y="${top}" width="${x1-x0}" height="24" fill="${p.mid}"/>`;
+    b+=`<polygon points="${x1},${top} ${x1+110},${top+40} ${x1+110},${G-20} ${x1},${G-40}" fill="${p.shade}"/>`;
+    b+=`<rect x="${x0-60}" y="${G-40}" width="${x1-x0+170}" height="20" fill="${p.mid}"/><rect x="${x0-100}" y="${G-20}" width="${x1-x0+250}" height="20" fill="${p.shade}" opacity=".7"/>`;
+    b+=`<polygon points="${x0-100},${G} ${x1+150},${G} 1600,1000 ${x0+200},1000" fill="${p.sh}" opacity=".5"/>`;
+    b+=person(520,G-40,p,46);
+    return frame(p,b)},
+  tower(p,r){const G=820;let b=ground(p,G);
+    b+=`<rect x="0" y="560" width="1600" height="${G-560}" fill="${p.s2}" opacity=".0"/>`;
+    b+=`<rect x="200" y="640" width="260" height="${G-640}" fill="${p.mid}" opacity=".55"/><rect x="1120" y="600" width="300" height="${G-600}" fill="${p.mid}" opacity=".5"/>`;
+    b+=`<rect x="660" y="110" width="250" height="${G-110}" fill="${p.lit}"/><polygon points="910,110 1010,150 1010,${G} 910,${G}" fill="${p.shade}"/>`;
+    for(let x=672;x<906;x+=20)b+=`<rect x="${x}" y="130" width="7" height="${G-130}" fill="${p.mid}"/>`;
+    for(let y=150;y<G;y+=44)b+=`<rect x="660" y="${y}" width="250" height="2" fill="${p.deep}" opacity=".12"/>`;
+    b+=`<rect x="640" y="96" width="390" height="18" fill="${p.deep}" opacity=".8"/>`;
+    b+=`<rect x="600" y="${G-90}" width="460" height="90" fill="${p.glass}"/><rect x="580" y="${G-100}" width="500" height="12" fill="${p.lit}"/>`;
+    b+=`<polygon points="1010,${G} 1600,${G+90} 1600,${G+150} 910,${G}" fill="${p.sh}"/>`;
+    b+=person(560,G+30,p,44)+person(1180,G+60,p,50);
+    return frame(p,b)},
+  courtyard(p,r){let b='';const s=`<rect width="1600" height="1000" fill="${p.g1}"/>`;b+=s;
+    for(let i=0;i<14;i++)b+=`<rect x="${-40+i*120}" y="0" width="2" height="1000" fill="${p.deep}" opacity=".06"/>`;
+    const X=330,Y=170,W=940,H=660;
+    b+=`<rect x="${X+30}" y="${Y+30}" width="${W}" height="${H}" fill="${p.sh}"/>`;
+    b+=`<rect x="${X}" y="${Y}" width="${W}" height="${H}" fill="${p.lit}"/>`;
+    for(let y=Y+12;y<Y+H;y+=22)b+=`<line x1="${X}" x2="${X+W}" y1="${y}" y2="${y}" stroke="${p.mid}" stroke-width="2"/>`;
+    const ix=X+210,iy=Y+170,iw=W-420,ih=H-340;
+    b+=`<rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" fill="${p.mid}"/><rect x="${ix}" y="${iy}" width="${iw}" height="22" fill="${p.shade}"/><rect x="${ix}" y="${iy}" width="22" height="${ih}" fill="${p.shade}"/>`;
+    b+=`<rect x="${ix+70}" y="${iy+70}" width="${iw-140}" height="${ih-140}" fill="${p.glass}" opacity=".7"/><rect x="${ix+70}" y="${iy+70}" width="${iw-140}" height="${ih-140}" fill="none" stroke="${p.lit}" stroke-width="3"/>`;
+    [[ix+40,iy+40],[ix+iw-40,iy+ih-40],[ix+iw-40,iy+40]].forEach(([x,y])=>b+=`<circle cx="${x+10}" cy="${y+10}" r="34" fill="${p.sh}"/><circle cx="${x}" cy="${y}" r="34" fill="${p.deep}" opacity=".85"/>`);
+    for(let i=0;i<9;i++)b+=`<circle cx="${130+i*170}" cy="${930}" r="${26+r()*12}" fill="${p.deep}" opacity=".75"/>`;
+    for(let i=0;i<5;i++)b+=`<circle cx="${110}" cy="${150+i*150}" r="${24+r()*10}" fill="${p.deep}" opacity=".7"/>`;
+    b+=`<rect x="${X+W/2-50}" y="${Y+H}" width="100" height="70" fill="${p.mid}"/>`;
+    return frame(p,b)},
+  pavilion(p,r){const G=640;let b=ground(p,G);
+    b+=`<rect y="${G}" width="1600" height="360" fill="${p.lit}" opacity=".55"/>`;
+    b+=`<polygon points="260,${G+130} 1340,${G+130} 1600,${G+230} 520,${G+230}" fill="${p.sh}" opacity=".6"/>`;
+    [380,640,960,1220].forEach(x=>{b+=`<rect x="${x}" y="470" width="12" height="${G-470+40}" fill="${p.shade}"/>`;b+=`<rect x="${x}" y="${G+40}" width="12" height="80" fill="${p.shade}" opacity=".18"/>`});
+    b+=`<polygon points="200,440 1400,440 1460,470 260,470" fill="${p.lit}"/><polygon points="260,470 1460,470 1460,488 260,488" fill="${p.shade}"/>`;
+    b+=`<polygon points="200,440 260,470 260,488 200,458" fill="${p.mid}"/>`;
+    b+=`<rect x="0" y="${G}" width="1600" height="2" fill="${p.lit}" opacity=".9"/>`;
+    b+=person(800,G+60,p,40)+person(840,G+70,p,40);
+    return frame(p,b)}
+};
+function plan(seed){const r=rng(seed*97);const W=1200,H=900;let s=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="${W}" height="${H}" fill="#e4e2dd"/>`;
+  for(let x=100;x<W;x+=100)s+=`<line x1="${x}" x2="${x}" y1="40" y2="${H-40}" stroke="#161616" stroke-opacity=".07"/>`;
+  for(let y=100;y<H;y+=100)s+=`<line y1="${y}" y2="${y}" x1="40" x2="${W-40}" stroke="#161616" stroke-opacity=".07"/>`;
+  const X=200,Y=170,w=800,h=560;s+=`<rect x="${X}" y="${Y}" width="${w}" height="${h}" fill="none" stroke="#161616" stroke-width="14"/>`;
+  const cols=2+Math.floor(r()*2),rows=2;let xs=[];for(let i=1;i<cols+1;i++)xs.push(X+w*i/(cols+1)+(r()-.5)*60);
+  xs.forEach(x=>s+=`<line x1="${x}" x2="${x}" y1="${Y}" y2="${Y+h*.62}" stroke="#161616" stroke-width="6"/>`);
+  s+=`<line x1="${X}" x2="${X+w*.55}" y1="${Y+h*.62}" y2="${Y+h*.62}" stroke="#161616" stroke-width="6"/>`;
+  s+=`<rect x="${X+w*.6}" y="${Y+h*.66}" width="${w*.34}" height="${h*.28}" fill="#c4ef3a" fill-opacity=".55" stroke="#161616" stroke-width="2"/>`;
+  xs.forEach((x,i)=>{const dy=Y+h*.62;s+=`<path d="M${x+12} ${dy} A60 60 0 0 1 ${x+72} ${dy-60}" fill="none" stroke="#161616" stroke-width="1.5" stroke-dasharray="4 4"/><line x1="${x+12}" y1="${dy}" x2="${x+12}" y2="${dy-60}" stroke="#161616" stroke-width="2"/>`});
+  for(let i=0;i<8;i++)s+=`<line x1="${X+w*.08+i*16}" x2="${X+w*.08+i*16}" y1="${Y+h*.7}" y2="${Y+h*.92}" stroke="#161616" stroke-width="1.5"/>`;
+  ['A','B','C','D'].forEach((l,i)=>{const x=X+w*i/3;s+=`<circle cx="${x}" cy="110" r="20" fill="none" stroke="#161616"/><text x="${x}" y="117" font-size="18" text-anchor="middle" font-family="Familjen Grotesk,sans-serif" fill="#161616">${l}</text><line x1="${x}" x2="${x}" y1="130" y2="${Y}" stroke="#161616" stroke-dasharray="10 6" stroke-opacity=".5"/>`});
+  s+=`<g transform="translate(1080 790)"><circle r="34" fill="none" stroke="#161616"/><path d="M0 -30 L10 10 L0 2 L-10 10Z" fill="#161616"/><text y="-42" text-anchor="middle" font-size="16" font-family="Familjen Grotesk,sans-serif">N</text></g>`;
+  s+=`<g transform="translate(200 800)"><rect width="200" height="10" fill="none" stroke="#161616"/><rect width="50" height="10" fill="#161616"/><rect x="100" width="50" height="10" fill="#161616"/><text y="34" font-size="15" font-family="Familjen Grotesk,sans-serif">0</text><text x="190" y="34" font-size="15" font-family="Familjen Grotesk,sans-serif">10 m</text></g>`;
+  return s+'</svg>'}
+
+/* ---------- data ---------- */
+const P=[
+ {slug:'basalt-house',t:'Basalt House',loc:'Lonavala, Maharashtra',type:'Residential',y:2025,area:'640 m²',status:'Completed',gen:'monolith',seed:11,
+  lede:'A single board-marked volume set into a basalt ridge, opening one long slot to the valley.',
+  body:['The site faces a monsoon wind that arrives sideways for four months a year. Rather than fight it with glass, we gave the house one opening: a twenty-metre slot window at eye height, sheltered by a cantilevered roof that drips rain clear of the façade.','Walls are 450 mm of in-situ concrete poured against rough-sawn deodar boards. Their mass holds the night cool well into the afternoon; the rooms behind the slot sit four degrees below the outdoor peak without mechanical cooling.'],
+  q:'We wanted the house to feel like part of the hill that someone had hollowed out carefully.',who:'Anika Rao, client'},
+ {slug:'nilgiri-reading-room',t:'Nilgiri Reading Room',loc:'Ooty, Tamil Nadu',type:'Cultural',y:2026,area:'1,150 m²',status:'Completed',gen:'arch',seed:23,
+  lede:'A public library of six lime-washed arches, where the reading desks sit in the deep shade of the wall.',
+  body:['The town asked for a library that would be used in the rain. Six arches form a covered loggia along the street, so the threshold is a room in itself: a place to shelter, browse the returns trolley and decide to come in.','Inside, the depth of the arcade wall becomes the reading carrel. Each window seat sits in a 900 mm reveal with its own north light and a ledge for a teacup.'],
+  q:'Children now queue for the window seats before the doors open.',who:'Head librarian'},
+ {slug:'tumakuru-water-court',t:'Tumakuru Water Court',loc:'Tumakuru, Karnataka',type:'Civic',y:2025,area:'3,400 m²',status:'Completed',gen:'courtyard',seed:37,
+  lede:'A municipal hall wrapped around a stepped tank that collects every drop of the roof’s monsoon.',
+  body:['The old town tanks of the Deccan were civic rooms long before they were infrastructure. We designed the new ward office around one: a shallow stepped court that holds 1.2 million litres and recharges the aquifer below.','Offices, a council chamber and a public counter face the water across a shaded colonnade. In April the court is dry and becomes an amphitheatre for ward meetings.'],
+  q:'People come to pay their water bill and stay for the evening.',who:'Ward commissioner'},
+ {slug:'ferrous-works',t:'Ferrous Works',loc:'Pune, Maharashtra',type:'Workplace',y:2024,area:'5,800 m²',status:'Completed',gen:'colonnade',seed:41,
+  lede:'A former foundry reborn as studios behind a deep colonnade of slender concrete fins.',
+  body:['We kept the steel trusses of the 1968 foundry and slid a new two-storey studio block beneath them. A colonnade of 15 fins, spaced to the sun angles of Pune, shades the glass from 10 am onward.','The fins carry rainwater down to bioswales along the street edge. Tenants open the full-height pivot doors most of the year.'],
+  q:'It is the first office where I have worked without a jacket for the AC.',who:'Tenant, design studio'},
+ {slug:'casa-laterite',t:'Casa Laterite',loc:'Assagao, Goa',type:'Residential',y:2023,area:'480 m²',status:'Completed',gen:'terraces',seed:53,
+  lede:'Four stepped terraces of laterite and lime, each floor shading the one beneath it.',
+  body:['The plot falls nine metres toward a paddy field. The house follows it down in four offset floors, so every roof becomes the garden of the room above and every room has a deep eave.','We quarried the laterite within six kilometres and finished it with a lime render that breathes through the monsoon.'],
+  q:'There is always one terrace in shade, whatever the hour.',who:'The Fernandes family'},
+ {slug:'marina-fin-tower',t:'Marina Fin Tower',loc:'Dubai, UAE',type:'Workplace',y:2027,area:'22,000 m²',status:'On site',gen:'tower',seed:67,
+  lede:'A slender office tower dressed in 1,200 vertical fins tuned to the Gulf’s low western sun.',
+  body:['In Dubai the hardest light comes late and low from the west. Rather than tint the glass, the tower wears a skin of precast fins that rotate a few degrees floor by floor, closing to the afternoon sun and opening to the morning.','At street level the fins lift into a 12-metre loggia, a shaded public room the developer agreed to keep open around the clock.'],
+  q:'The building that finally lets us switch off the blinds.',who:'Prospective tenant'},
+ {slug:'salt-pavilion',t:'Salt Pavilion',loc:'Rann of Kutch, Gujarat',type:'Cultural',y:2026,area:'320 m²',status:'Completed',gen:'pavilion',seed:79,
+  lede:'A floating roof on four pilotis, giving shade and a horizon line to the white desert.',
+  body:['For the winter festival on the salt flats, we were asked for a structure that could host music, then disappear. The answer was a single roof plane of folded steel, 34 metres long, on four columns.','It ships flat on two trucks and goes up in nine days. Its only wall is the horizon.'],
+  q:'At noon it is the only shadow for ten kilometres.',who:'Festival director'}
+];
+const TYPES=['All','Residential','Cultural','Civic','Workplace','Landscape'];
+const art={},bySlug={};
+P.forEach((p,i)=>{p.n=String(i+1).padStart(2,'0');bySlug[p.slug]=p;art[p.slug]=GEN[p.gen](PAL.day,rng(p.seed))});
+
+/* ---------- slider ---------- */
+const track=$('#track'),bars=$('#bars');
+track.innerHTML=P.map((p,i)=>`<div class="slide${i?'':' on'}" role="group" aria-roledescription="slide" aria-label="${i+1} of ${P.length}: ${p.t}" ${i?'aria-hidden="true"':''}>
+  <div class="art">${art[p.slug]}</div>
+  <div class="cap"><div class="mono"><span>${p.n} — ${p.type}</span><span>${p.loc}</span><span>${p.y}</span></div>
+  <h2><span>${p.t}</span></h2>
+  <a class="view mono" href="#/project/${p.slug}" ${i?'tabindex="-1"':''}>View case study <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a></div></div>`).join('');
+bars.innerHTML=P.map((p,i)=>`<button aria-label="Go to ${p.t}"><i></i></button>`).join('');
+$('#tot').textContent=String(P.length).padStart(2,'0');
+const slides=$$('.slide',track),barBtns=$$('button',bars);
+let idx=0,dragX=0,dragging=false,startX=0,startY=0,startT=0,lock=null,auto=null,autoStart=0;
+const AUTO=7000;
+function paint(anim=true){
+  track.style.transition=anim?'transform .9s var(--ease)':'none';
+  track.style.transform=`translate3d(calc(${-idx*100}% + ${dragX}px),0,0)`;
+}
+function go(n){
+  idx=(n+P.length)%P.length;dragX=0;paint(true);
+  slides.forEach((s,i)=>{s.classList.toggle('on',i===idx);s.setAttribute('aria-hidden',i!==idx);const a=$('.view',s);a.tabIndex=i===idx?0:-1});
+  $('#cur').textContent=String(idx+1).padStart(2,'0');
+  barBtns.forEach((b,i)=>{b.classList.toggle('done',i<idx);const bar=$('i',b);bar.style.transition='none';bar.style.transform=i<idx?'scaleX(1)':'scaleX(0)'});
+  restartAuto();
+}
+function restartAuto(){
+  if(RM)return;cancelAnimationFrame(auto);autoStart=performance.now();
+  const bar=$('i',barBtns[idx]);
+  const tick=t=>{if(document.hidden||dragging||hovering||caseOpen){autoStart=t-(+bar.dataset.p||0)*AUTO;auto=requestAnimationFrame(tick);return}
+    const pr=Math.min(1,(t-autoStart)/AUTO);bar.dataset.p=pr;bar.style.transform=`scaleX(${pr})`;
+    if(pr>=1){go(idx+1);return}auto=requestAnimationFrame(tick)};
+  bar.dataset.p=0;auto=requestAnimationFrame(tick);
+}
+let hovering=false;
+const hero=$('.hero');
+hero.addEventListener('mouseenter',()=>hovering=true);hero.addEventListener('mouseleave',()=>hovering=false);
+$('#next').onclick=()=>go(idx+1);$('#prev').onclick=()=>go(idx-1);
+barBtns.forEach((b,i)=>b.onclick=()=>go(i));
+track.addEventListener('pointerdown',e=>{
+  if(e.button!==0)return;dragging=true;lock=null;startX=e.clientX;startY=e.clientY;startT=performance.now();
+});
+window.addEventListener('pointermove',e=>{
+  if(!dragging)return;const dx=e.clientX-startX,dy=e.clientY-startY;
+  if(lock===null&&(Math.abs(dx)>6||Math.abs(dy)>6)){lock=Math.abs(dx)>Math.abs(dy)?'x':'y';if(lock==='x'){track.classList.add('dragging');try{track.setPointerCapture(e.pointerId)}catch(_){}}}
+  if(lock!=='x')return;
+  const edge=(idx===0&&dx>0)||(idx===P.length-1&&dx<0);
+  dragX=edge?dx*.35:dx;paint(false);
+});
+function endDrag(){
+  if(!dragging)return;dragging=false;track.classList.remove('dragging');
+  if(lock==='x'){const w=track.clientWidth,v=dragX/(performance.now()-startT);
+    if(dragX<-w*.18||v<-.5)go(Math.min(idx+1,P.length-1));else if(dragX>w*.18||v>.5)go(Math.max(idx-1,0));else{dragX=0;paint(true)}}
+  lock=null;
+}
+window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',endDrag);
+track.addEventListener('click',e=>{if(Math.abs(dragX)>5){e.preventDefault();e.stopPropagation()}},true);
+track.addEventListener('dragstart',e=>e.preventDefault());
+window.addEventListener('keydown',e=>{
+  if(caseOpen||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+  const r=hero.getBoundingClientRect();if(r.bottom<100||r.top>innerHeight*.5)return;
+  if(e.key==='ArrowRight'){go(idx+1);e.preventDefault()}else if(e.key==='ArrowLeft'){go(idx-1);e.preventDefault()}
+});
+paint(false);restartAuto();
+
+/* ---------- index list ---------- */
+const list=$('#list'),filters=$('#filters');
+filters.innerHTML=TYPES.map(t=>`<button class="filter" data-f="${t.toLowerCase()}" aria-pressed="${t==='All'}">${t}<sup>${t==='All'?P.length:P.filter(p=>p.type===t).length}</sup></button>`).join('');
+list.innerHTML=P.map(p=>`<div class="row" data-type="${p.type.toLowerCase()}" data-slug="${p.slug}">
+  <a class="row-link" href="#/project/${p.slug}"><span class="no">${p.n}</span><span class="t">${p.t}</span><span class="c loc">${p.loc}</span><span class="c typ mono">${p.type}</span><span class="y">${p.y}</span>
+  <svg class="ar" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9h12M10 4l5 5-5 5"/></svg></a>
+  <div class="peek"><div class="pa"></div><a href="#/project/${p.slug}">Open case study →</a></div></div>`).join('')+
+  `<div class="empty" id="empty" hidden><span class="serif">Nothing built here yet.</span>Our first landscape commission, a monsoon garden in Mysuru, breaks ground in 2027.<br><button data-reset>Show all projects</button></div>`;
+const rows=$$('.row',list);
+function setFilter(f){
+  $$('.filter').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f));
+  let n=0;rows.forEach(r=>{const on=f==='all'||r.dataset.type===f;r.hidden=!on;if(on)n++;r.classList.remove('open')});
+  $('#empty').hidden=n>0;$('#shown').textContent=n+(n===1?' project':' projects');
+  try{localStorage.setItem('verde-filter',f)}catch(_){}
+}
+filters.addEventListener('click',e=>{const b=e.target.closest('.filter');if(b)setFilter(b.dataset.f)});
+list.addEventListener('click',e=>{if(e.target.closest('[data-reset]'))setFilter('all')});
+try{const f=localStorage.getItem('verde-filter');if(f&&TYPES.map(t=>t.toLowerCase()).includes(f))setFilter(f)}catch(_){}
+
+// mobile tap: first tap reveals inline preview
+if(!FINE){
+  list.addEventListener('click',e=>{const a=e.target.closest('.row-link');if(!a)return;const row=a.parentElement;
+    if(!row.classList.contains('open')){e.preventDefault();rows.forEach(r=>r!==row&&r.classList.remove('open'));
+      const pa=$('.pa',row);if(!pa.innerHTML)pa.innerHTML=art[row.dataset.slug];row.classList.add('open')}});
+}
+// cursor-follow reveal
+const rev=$('#reveal');let rx=0,ry=0,tx=0,ty=0,revOn=false,revRaf=0,curSlug='';
+function revLoop(){rx+=(tx-rx)*.16;ry+=(ty-ry)*.16;rev.style.transform=`translate3d(${rx}px,${ry}px,0) rotate(${(tx-rx)*.02}deg)`;
+  if(revOn||Math.abs(tx-rx)>.5)revRaf=requestAnimationFrame(revLoop);else revRaf=0}
+if(FINE){
+  list.addEventListener('mousemove',e=>{const row=e.target.closest('.row');tx=e.clientX+28;ty=e.clientY-115;
+    if(tx+360>innerWidth)tx=e.clientX-388;
+    if(!row||row.hidden){rev.classList.remove('show');revOn=false;return}
+    if(row.dataset.slug!==curSlug){curSlug=row.dataset.slug;const p=bySlug[curSlug];rev.innerHTML=art[curSlug]+`<span class="mono">${p.n} · ${p.area}</span>`}
+    if(!revOn){revOn=true;if(!rev.classList.contains('show')){rx=tx;ry=ty}rev.classList.add('show')}
+    if(!revRaf)revRaf=requestAnimationFrame(revLoop)});
+  list.addEventListener('mouseleave',()=>{revOn=false;rev.classList.remove('show')});
+}
+
+/* ---------- team ---------- */
+const TEAM=[
+  ['Meera Kulkarni','Founding partner','Trained in Ahmedabad and Porto. Leads every project from first site walk to handover and still draws the sun path by hand.',['#a9a59d','#6e6b65'],0],
+  ['Ishaan Verghese','Partner, design','Ran the Pune studio of a Swiss practice for nine years. Obsessed with concrete formwork and good door handles.',['#bdb9b0','#3d3b37'],1],
+  ['Farah Siddiqui','Associate, climate','Building physicist. Models airflow and thermal mass so the drawings never rely on a chiller.',['#d3d0c9','#8b867d'],2],
+  ['Rohan Dsouza','Head of making','Runs the model shop and the site crews. Twenty years with stone, lime and laterite in Goa and Karnataka.',['#9d988f','#2b2a28'],3]
+];
+function portrait(c,k){const [a,b]=c;const shapes=[
+  `<circle cx="200" cy="180" r="70" fill="${b}"/><path d="M80 500 C 90 330, 310 330, 320 500Z" fill="${b}"/><rect x="0" y="0" width="140" height="500" fill="#161616" opacity=".08"/>`,
+  `<rect x="140" y="100" width="120" height="150" rx="60" fill="${b}"/><path d="M60 500 L110 300 L290 300 L340 500Z" fill="${b}"/><rect x="0" y="380" width="400" height="120" fill="#161616" opacity=".08"/>`,
+  `<circle cx="200" cy="190" r="66" fill="${b}"/><path d="M70 500 C 70 360, 330 360, 330 500Z" fill="${b}"/><circle cx="200" cy="190" r="140" fill="none" stroke="#161616" stroke-opacity=".12" stroke-width="2"/>`,
+  `<rect x="135" y="110" width="130" height="140" rx="50" fill="${b}"/><rect x="70" y="300" width="260" height="200" rx="40" fill="${b}"/><path d="M0 0 L400 0 L0 260Z" fill="#161616" opacity=".06"/>`][k];
+  return `<svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="500" fill="${a}"/>${shapes}</svg>`}
+$('#team').innerHTML=TEAM.map(([n,r,bio,c,k],i)=>`<div class="person fade"><div class="ph">${portrait(c,k)}</div><h5>${n}</h5><p>${r}</p><div class="bio" id="bio${i}"><p style="color:var(--char);margin-top:8px">${bio}</p></div><button aria-expanded="false" aria-controls="bio${i}">Read bio</button></div>`).join('');
+$('#team').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=b.parentElement;const o=p.classList.toggle('open');b.setAttribute('aria-expanded',o);b.textContent=o?'Close bio':'Read bio'});
+
+/* ---------- case study routing ---------- */
+const caseEl=$('#case');let caseOpen=false,savedY=0,internal=false;
+function renderCase(p){
+  const i=P.indexOf(p),nx=P[(i+1)%P.length],pv=P[(i-1+P.length)%P.length];
+  const dusk=GEN[p.gen](PAL.dusk,rng(p.seed+3));
+  caseEl.innerHTML=`<div class="case-bar"><button class="back" id="back"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 8H2M7 3L2 8l5 5"/></svg>Back to work</button>
+    <div class="case-nav"><a href="#/project/${pv.slug}" aria-label="Previous: ${pv.t}">←</a><a href="#/project/${nx.slug}" aria-label="Next: ${nx.t}">→</a></div></div>
+  <div class="case-head" style="padding-top:48px"><div class="eyebrow mono">${p.n} / ${String(P.length).padStart(2,'0')} — ${p.type}</div><h1>${p.t}</h1></div>
+  <div class="case-hero">${art[p.slug]}</div>
+  <dl class="facts"><div><dt class="mono">Location</dt><dd>${p.loc}</dd></div><div><dt class="mono">Typology</dt><dd>${p.type}</dd></div><div><dt class="mono">Year</dt><dd>${p.y}</dd></div><div><dt class="mono">Area</dt><dd>${p.area}</dd></div><div><dt class="mono">Status</dt><dd>${p.status}</dd></div></dl>
+  <div class="case-body"><p class="lede">${p.lede}</p><div class="txt">${p.body.map(b=>`<p>${b}</p>`).join('')}</div></div>
+  <div class="case-figs"><figure class="case-fig"><div class="fi">${plan(p.seed)}</div><figcaption class="mono">Fig. 1 — Ground floor plan, 1:200</figcaption></figure>
+  <figure class="case-fig"><div class="fi">${dusk}</div><figcaption class="mono">Fig. 2 — At dusk</figcaption></figure></div>
+  <div class="quote"><blockquote>“${p.q}”</blockquote><cite class="mono">— ${p.who}</cite></div>
+  <a class="nextp" href="#/project/${nx.slug}"><span class="mono">Next project</span><b>${nx.t} <em>→</em></b></a>`;
+  $('#back').onclick=()=>{if(internal&&history.length>1){history.back()}else{location.hash='#index'}};
+}
+function route(){
+  const h=location.hash,m=h.match(/^#\/project\/([\w-]+)/);
+  if(m&&bySlug[m[1]]){
+    if(!caseOpen)savedY=scrollY;
+    caseOpen=true;document.body.classList.add('case-open');renderCase(bySlug[m[1]]);
+    document.title=bySlug[m[1]].t+' — Verde Architects';window.scrollTo(0,0);rev.classList.remove('show');revOn=false;
+    $('#back').focus({preventScroll:true});
+  }else{
+    const was=caseOpen;caseOpen=false;document.body.classList.remove('case-open');document.title='Verde Architects — Buildings that hold the light';
+    if(h==='#/'){window.scrollTo({top:0,behavior:RM?'auto':'smooth'})}
+    else if(h&&h.length>1){const el=document.getElementById(h.slice(1));if(el)requestAnimationFrame(()=>el.scrollIntoView())}
+    else if(was){window.scrollTo(0,savedY)}
+    io&&$$('.fade').forEach(f=>io.observe(f));
+  }
+  header();
+}
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#/project/"]');if(a)internal=true;
+  const s=e.target.closest('a[href^="#"]');if(s&&!s.getAttribute('href').startsWith('#/project')&&document.body.classList.contains('menu-open'))toggleMenu(false);
+  if(s&&s.getAttribute('href')===location.hash&&location.hash.length>1&&!caseOpen){e.preventDefault();route()}});
+window.addEventListener('hashchange',route);
+
+/* ---------- header, menu ---------- */
+const top=$('#top');
+function header(){document.documentElement.style.setProperty('--hh',top.offsetHeight+'px');top.classList.toggle('solid',caseOpen||scrollY>innerHeight*.85)}
+addEventListener('scroll',header,{passive:true});
+function toggleMenu(o){document.body.classList.toggle('menu-open',o);$('#menuBtn').setAttribute('aria-expanded',o);$('#drawer').setAttribute('aria-hidden',!o)}
+$('#menuBtn').onclick=()=>toggleMenu(!document.body.classList.contains('menu-open'));
+addEventListener('keydown',e=>{if(e.key==='Escape'){toggleMenu(false);if(caseOpen)$('#back').click()}});
+
+/* ---------- reveal on scroll, counters ---------- */
+let io=null;
+if('IntersectionObserver' in window&&!RM){
+  io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}}),{threshold:.15});
+  $$('.fade').forEach(f=>io.observe(f));
+}else $$('.fade').forEach(f=>f.classList.add('in'));
+const cio=new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;const el=en.target,to=+el.dataset.count,suf=el.dataset.suf||'';cio.unobserve(el);
+  if(RM){el.textContent=to+suf;return}const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1400),e=1-Math.pow(1-k,3);el.textContent=Math.round(to*e)+suf;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}),{threshold:.4});
+$$('[data-count]').forEach(el=>cio.observe(el));
+
+/* ---------- contact form ---------- */
+const form=$('#form'),F={name:$('#fName'),email:$('#fEmail'),type:$('#fType'),city:$('#fCity'),msg:$('#fMsg'),ok:$('#fOk')};
+const rules={
+  name:v=>v.trim().length<2?'Please tell us your name.':'',
+  email:v=>!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())?'That email doesn’t look right.':'',
+  type:v=>!v?'Pick the closest typology.':'',
+  city:v=>v.trim().length<2?'Where is the site?':'',
+  msg:v=>v.trim().length<20?`A few more words, please (${Math.max(0,20-v.trim().length)} to go).`:''
+};
+const errId={name:'eName',email:'eEmail',type:'eType',city:'eCity',msg:'eMsg'};
+function check(k){const el=F[k],m=rules[k](el.value);$('#'+errId[k]).textContent=m;el.closest('.fld').classList.toggle('bad',!!m);el.setAttribute('aria-invalid',!!m);return !m}
+Object.keys(rules).forEach(k=>{F[k].addEventListener('blur',()=>F[k].value&&check(k));F[k].addEventListener('input',()=>F[k].closest('.fld').classList.contains('bad')&&check(k))});
+form.addEventListener('submit',e=>{e.preventDefault();
+  let ok=Object.keys(rules).map(check).every(Boolean);
+  const bud=form.querySelector('input[name=budget]:checked');$('#eBudget').textContent=bud?'':'Choose a budget range.';if(!bud)ok=false;
+  $('#eOk').textContent=F.ok.checked?'':'We need your permission to reply.';if(!F.ok.checked)ok=false;
+  if(!ok){const first=form.querySelector('.bad input,.bad select,.bad textarea')||(!bud?$('#b1'):F.ok);first.focus();return}
+  const btn=$('.submit');btn.disabled=true;btn.firstChild.textContent='Sending… ';
+  setTimeout(()=>{const ref='VA-'+Date.now().toString(36).slice(-5).toUpperCase();
+    const entry={ref,name:F.name.value.trim(),email:F.email.value.trim(),type:F.type.value,city:F.city.value.trim(),budget:bud.value,msg:F.msg.value.trim(),at:new Date().toISOString()};
+    try{const all=JSON.parse(localStorage.getItem('verde-enquiries')||'[]');all.push(entry);localStorage.setItem('verde-enquiries',JSON.stringify(all))}catch(_){}
+    $('#ref').textContent='Reference '+ref;$('#sumry').textContent=`${entry.name.split(' ')[0]}, a ${entry.type.toLowerCase()} project in ${entry.city} (${entry.budget}). We’ll write to ${entry.email} within three working days.`;
+    form.style.display='none';$('#success').classList.add('show');$('#success').focus();btn.disabled=false;btn.firstChild.textContent='Send enquiry ';},700);
+});
+$('#again').onclick=()=>{form.reset();$$('.fld.bad').forEach(f=>f.classList.remove('bad'));$$('.err').forEach(e=>e.textContent='');$('#success').classList.remove('show');form.style.display='';F.name.focus()};
+
+/* ---------- misc ---------- */
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200)};
+$('#copyCareers').onclick=async()=>{try{await navigator.clipboard.writeText('careers@verde.studio');toast('Copied careers@verde.studio')}catch(_){toast('careers@verde.studio')}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)autoStart=performance.now()-(+($('i',barBtns[idx]).dataset.p||0))*AUTO});
+
+route();header();
+})();
+</script>
+</body>
+</html>

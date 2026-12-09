@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>How UPI moves money — an interactive walkthrough</title>
+<meta name="description" content="Type an amount, hit Pay, and watch a UPI payment travel from your app through your PSP, NPCI's UPI switch and both banks — plus what happens when it fails.">
+<meta name="theme-color" content="#f5f6fb">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235a31f4'/%3E%3Cpath d='M20 18h24M20 28h24M26 18c14 0 14 20 0 20h-4l16 10' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f6fb;--card:#fff;--ink:#15142a;--ink2:#4a4963;--muted:#8a89a3;--line:#e6e6f0;
+  --vio:#5a31f4;--vio2:#7b5cff;--vioS:#efeaff;--grn:#0aa06e;--grnS:#e3f7ef;--saf:#ff8a1f;--safS:#fff1e3;--red:#e5484d;--redS:#fdecec;--amb:#d98a00;--ambS:#fff6dc;
+  --sans:'Plus Jakarta Sans',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
+  --ease:cubic-bezier(.2,.8,.2,1);--sh:0 1px 2px rgba(21,20,42,.04),0 8px 30px -12px rgba(21,20,42,.14);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5;overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2.5px solid var(--vio);outline-offset:2px;border-radius:8px}
+.wrap{max-width:1180px;margin:0 auto;padding-left:16px;padding-right:16px}
+header.top{position:sticky;top:0;z-index:30;background:rgba(245,246,251,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header.top .wrap{height:56px;display:flex;align-items:center;justify-content:space-between}
+.logo{white-space:nowrap;display:flex;align-items:center;gap:9px;font-weight:800;text-decoration:none;color:var(--ink);letter-spacing:-.01em}
+.logo b{width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,var(--vio),var(--vio2));color:#fff;display:grid;place-items:center;font-size:15px}
+nav.links{display:flex;gap:2px}
+nav.links a{text-decoration:none;color:var(--ink2);font-size:13.5px;font-weight:600;padding:7px 10px;border-radius:99px;transition:.2s}
+nav.links a:hover{background:var(--vioS);color:var(--vio)}
+.hero{padding-top:22px;padding-bottom:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--safS);color:#b45a00;font-weight:700;font-size:12px;padding:5px 10px;border-radius:99px}
+.pill i{width:6px;height:6px;border-radius:50%;background:var(--saf)}
+h1{font-size:clamp(28px,6.4vw,54px);line-height:1.05;letter-spacing:-.035em;font-weight:800;margin:10px 0 8px}
+h1 span{background:linear-gradient(90deg,var(--vio),#b03cf0 60%,var(--saf));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{color:var(--ink2);max-width:640px;font-size:15.5px}
+
+/* sim layout */
+#sim{padding-bottom:30px}
+.simgrid{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:960px){.simgrid{grid-template-columns:330px 1fr;gap:24px;align-items:start}.phonecol{position:sticky;top:72px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh)}
+
+/* phone */
+.phonecol{display:flex;flex-direction:column;align-items:center;gap:10px}
+.phone{width:min(300px,100%);height:440px;border-radius:38px;background:#14132a;padding:10px;box-shadow:0 30px 60px -25px rgba(40,20,120,.45),inset 0 0 0 2px #2c2a4a;position:relative}
+.screen{width:100%;height:100%;border-radius:30px;background:#fff;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:70px;height:18px;border-radius:12px;background:#14132a;z-index:5}
+.sbar{display:flex;justify-content:space-between;font-size:11px;font-weight:700;padding:9px 20px 0;color:var(--ink)}
+.appbar{display:flex;align-items:center;gap:8px;padding:14px 16px 10px;font-weight:700;font-size:14px}
+.appbar .dot{width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,var(--vio),var(--vio2))}
+.view{position:absolute;inset:62px 0 0;padding:4px 18px 16px;display:flex;flex-direction:column;opacity:0;pointer-events:none;transform:translateX(16px);transition:opacity .35s var(--ease),transform .35s var(--ease)}
+.view.on{opacity:1;pointer-events:auto;transform:none}
+.payee{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:var(--bg)}
+.av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--saf),#ffb35c);color:#fff;font-weight:800;display:grid;place-items:center;flex:none}
+.payee small{display:block;color:var(--muted);font-family:var(--mono);font-size:11px}
+.payee b{font-size:14px}
+.amt{display:flex;align-items:center;justify-content:center;gap:2px;margin:22px 0 4px}
+.amt span{font-size:30px;font-weight:700;color:var(--ink2)}
+.amt input{width:150px;border:0;border-bottom:2px solid var(--line);font-size:40px;font-weight:800;text-align:center;letter-spacing:-.02em;padding:2px 0;outline:none;background:transparent;transition:border-color .2s}
+.amt input:focus{border-color:var(--vio)}
+.amt input.bad{border-color:var(--red)}
+.chips{display:flex;gap:6px;justify-content:center;margin-top:6px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;color:var(--ink2)}
+.chips button:hover{border-color:var(--vio);color:var(--vio)}
+.msg{text-align:center;font-size:12px;color:var(--muted);min-height:34px;margin-top:8px}
+.msg.err{color:var(--red);font-weight:600}
+.bal{text-align:center;font-size:11.5px;color:var(--muted);font-family:var(--mono);margin-top:auto;margin-bottom:8px}
+.paybtn{border:0;border-radius:14px;background:var(--vio);color:#fff;font-weight:800;font-size:16px;padding:14px;cursor:pointer;transition:background .2s,transform .12s}
+.paybtn:hover{background:#4a22e0}.paybtn:active{transform:scale(.98)}
+/* pin */
+.pinhead{text-align:center;margin-top:4px}
+.pinhead small{display:block;color:var(--muted);font-size:11px;font-family:var(--mono)}
+.pinhead b{font-size:15px}
+.pindots{display:flex;gap:12px;justify-content:center;margin:14px 0 6px}
+.pindots i{width:13px;height:13px;border-radius:50%;border:2px solid #c9c7da;transition:.15s}
+.pindots i.f{background:var(--ink);border-color:var(--ink)}
+.npcitag{text-align:center;font-size:10.5px;color:var(--grn);font-weight:700;margin-bottom:8px}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:auto}
+.keypad button{border:0;background:var(--bg);border-radius:12px;padding:9px 0;font-size:18px;font-weight:700;cursor:pointer;transition:background .15s}
+.keypad button:hover{background:var(--vioS)}
+.keypad button:active{background:#ddd3ff}
+/* processing / result */
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.spin{width:58px;height:58px;border-radius:50%;border:5px solid var(--vioS);border-top-color:var(--vio);animation:sp 0.9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.center h3{font-size:18px;letter-spacing:-.01em}
+.center p{font-size:12.5px;color:var(--ink2);max-width:220px}
+.badge{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:32px;font-weight:800;animation:pop .5s var(--ease)}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.badge.ok{background:var(--grn);box-shadow:0 0 0 10px var(--grnS)}
+.badge.no{background:var(--red);box-shadow:0 0 0 10px var(--redS)}
+.badge.wait{background:var(--amb);box-shadow:0 0 0 10px var(--ambS)}
+.ref{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.again{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 14px;font-weight:700;font-size:13px;cursor:pointer;margin-top:4px}
+.again:hover{border-color:var(--vio);color:var(--vio)}
+.sms{position:absolute;left:10px;right:10px;top:-120px;background:rgba(255,255,255,.96);border:1px solid var(--line);box-shadow:0 12px 30px -10px rgba(21,20,42,.35);border-radius:16px;padding:10px 12px;font-size:11.5px;z-index:6;transition:top .5s var(--ease)}
+.sms.on{top:34px}
+.sms b{display:flex;justify-content:space-between;font-size:11px;color:var(--ink2);margin-bottom:3px}
+.sms b em{font-style:normal;color:var(--muted);font-weight:500}
+.demo{font-size:11px;color:var(--muted);text-align:center}
+
+/* right col */
+.flowcard{padding:14px 14px 16px}
+.scen{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center}
+.scen>span{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.scen button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 11px;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--ink2);transition:.2s}
+.scen button:hover{border-color:var(--vio)}
+.scen button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.scen button.f[aria-pressed="true"]{background:var(--red);border-color:var(--red)}
+svg#flow{width:100%;height:auto;display:block}
+.nd rect{fill:#fff;stroke:var(--line);stroke-width:2;transition:fill .35s,stroke .35s}
+.nd text{font-family:var(--sans);font-weight:700;font-size:18px;fill:#77768f;transition:fill .35s}
+.nd .sub{font-weight:500;font-size:13px;fill:#a3a2b8}
+.nd.on rect{fill:var(--vioS);stroke:var(--vio);stroke-width:3}
+.nd.on text{fill:var(--ink)}
+.nd.on .sub{fill:var(--vio)}
+.nd.bad rect{fill:var(--redS);stroke:var(--red)}
+.nd.okk rect{fill:var(--grnS);stroke:var(--grn)}
+.nd.wt rect{fill:var(--ambS);stroke:var(--amb)}
+.nd.bad text,.nd.okk text,.nd.wt text{fill:var(--ink)}.nd.bad .sub{fill:var(--red)}.nd.okk .sub{fill:var(--grn)}.nd.wt .sub{fill:var(--amb)}
+.nd.npci rect{fill:#1b1840;stroke:#1b1840}
+.nd.npci text{fill:#fff}.nd.npci .sub{fill:#b9b0ff}
+.nd.npci.on rect{fill:var(--vio);stroke:#2d1a8a}
+.ln{fill:none;stroke:#dcdbe8;stroke-width:3;stroke-linecap:round}
+.ln.lit{stroke:var(--vio2);stroke-dasharray:2 9;animation:fl .8s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-22}}
+.lnl{font-family:var(--mono);font-size:12px;fill:#a3a2b8}
+svg#flow.m .nd text{font-size:15px}svg#flow.m .nd .sub{font-size:11.5px}svg#flow.m .lnl{font-size:11px}
+#pk circle{fill:var(--vio)}
+#pk text{fill:#fff;font-weight:800;font-size:13px;font-family:var(--sans)}
+
+.stepbox{margin-top:10px;border-radius:16px;background:var(--bg);padding:14px 14px 12px}
+.stephead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sn{font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--vio)}
+.tm{font-family:var(--mono);font-size:11.5px;font-weight:600;background:#fff;border:1px solid var(--line);border-radius:99px;padding:2px 8px;color:var(--ink2);white-space:nowrap}
+.stepbox h2{font-size:clamp(19px,2.6vw,23px);letter-spacing:-.02em;margin:4px 0 6px;line-height:1.2}
+.stepbox p{font-size:14.5px;color:var(--ink2)}
+.stepbox.fail h2{color:var(--red)}.stepbox.fail .sn{color:var(--red)}
+.stepbox.warn h2{color:var(--amb)}
+.fadein{animation:fi .4s var(--ease)}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.ctrls{display:flex;gap:8px;margin-top:12px;align-items:center}
+.ctrls .sp{flex:1}
+.b{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:.2s}
+.b:hover{border-color:var(--vio);color:var(--vio)}
+.b:disabled{opacity:.4;cursor:not-allowed}
+.b.pri{background:var(--ink);border-color:var(--ink);color:#fff}
+.b.pri:hover{background:var(--vio);border-color:var(--vio);color:#fff}
+.b svg{width:14px;height:14px}
+
+/* timeline */
+.tl{margin-top:14px}
+.tlh{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:6px;gap:8px}
+.tlh em{font-style:normal;font-weight:500;color:var(--muted)}
+.tlbar{display:flex;gap:3px}
+.seg{flex:1;cursor:pointer;border:0;background:none;padding:0;text-align:left}
+.seg i{display:block;height:10px;border-radius:5px;background:#e5e4f0;transition:background .3s}
+.seg span{display:block;font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg.done i{background:#c2b4ff}
+.seg.on i{background:var(--vio)}
+.seg.on span{color:var(--vio);font-weight:600}
+.seg.bad i{background:var(--red)}.seg.warn i{background:var(--amb)}
+
+/* sections */
+section.sec{padding-top:34px;padding-bottom:34px}
+.sec h2.t{font-size:clamp(24px,4.4vw,38px);letter-spacing:-.03em;line-height:1.1;margin-bottom:6px}
+.sec .sub{color:var(--ink2);max-width:620px;margin-bottom:18px}
+.fails{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:760px){.fails{grid-template-columns:repeat(3,1fr)}}
+.fc{padding:18px;display:flex;flex-direction:column;gap:8px}
+.fc .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;font-weight:800}
+.fc h3{font-size:17px;letter-spacing:-.01em}
+.fc p{font-size:14px;color:var(--ink2)}
+.fc .res{font-size:12.5px;font-family:var(--mono);background:var(--bg);border-radius:10px;padding:8px 10px;color:var(--ink)}
+.fc .b{align-self:flex-start;margin-top:auto}
+.facts{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:760px){.facts{grid-template-columns:1fr 1fr}}
+.fact{padding:16px 18px;display:flex;gap:12px}
+.fact .n{font-family:var(--mono);font-weight:600;color:var(--vio);font-size:13px;padding-top:2px}
+.fact p{font-size:14.5px;color:var(--ink2)}.fact b{color:var(--ink)}
+.note{margin-top:14px;border:1.5px dashed #cfc6ff;background:var(--vioS);border-radius:16px;padding:14px 16px;font-size:13.5px;color:#3b2a8f}
+footer{border-top:1px solid var(--line);padding:20px 0 34px;font-size:12px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}
+footer a{color:var(--ink2)}
+@media(max-width:520px){
+  nav.links a{padding:6px 6px;font-size:12px}
+  .logo{font-size:15px}
+  .phone{height:420px}
+  .ctrls .lbl{display:none}
+  .seg span{font-size:9px}
+}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#top"><b>₹</b>UPI, explained</a>
+  <nav class="links"><a href="#sim">Simulator</a><a href="#fail">Failures</a><a href="#facts">Facts</a></nav>
+</div></header>
+
+<main id="top">
+<section class="hero wrap">
+  <span class="pill"><i></i>Interactive · about 3 seconds, step by step</span>
+  <h1>How <span>UPI moves money</span> in the time it takes to blink</h1>
+  <p class="lede">Type an amount on the phone and tap Pay. Then follow the request through your PSP bank, NPCI's UPI switch and both banks — one step at a time.</p>
+</section>
+
+<section id="sim" class="wrap">
+  <div class="simgrid">
+    <div class="phonecol">
+      <div class="phone" aria-label="Simulated UPI app">
+        <div class="screen">
+          <div class="notch"></div>
+          <div class="sms" id="sms" role="status"><b><span id="smsFrom">BK-YOURBK</span><em>now</em></b><span id="smsText"></span></div>
+          <div class="sbar"><span id="clock">9:41</span><span>5G ▮▮▮</span></div>
+          <div class="appbar"><span class="dot"></span>Pay with UPI</div>
+
+          <div class="view on" id="vEntry">
+            <div class="payee"><div class="av">R</div><div><b>Ravi Kumar</b><small>ravi@okbank</small></div></div>
+            <div class="amt"><span>₹</span><input id="amt" inputmode="decimal" autocomplete="off" aria-label="Amount in rupees" value="500"></div>
+            <div class="chips"><button data-a="100">₹100</button><button data-a="2000">₹2,000</button><button data-a="15000">₹15,000</button></div>
+            <div class="msg" id="amtMsg">Demo payee and balance. Nothing real is sent.</div>
+            <div class="bal">Demo balance: ₹12,450.00</div>
+            <button class="paybtn" id="payBtn">Pay ₹500</button>
+          </div>
+
+          <div class="view" id="vPin">
+            <div class="pinhead"><small>PAYING RAVI KUMAR</small><b id="pinAmt">₹500.00</b></div>
+            <div class="pindots" id="pindots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="npcitag">🔒 Secure PIN screen · encrypted on your phone</div>
+            <div class="keypad" id="keypad"></div>
+          </div>
+
+          <div class="view" id="vProc"><div class="center"><div class="spin"></div><h3>Processing…</h3><p id="procTxt">Please don't press back.</p></div></div>
+
+          <div class="view" id="vDone"><div class="center" id="doneBox"></div></div>
+        </div>
+      </div>
+      <div class="demo">Tap the keypad or use Next — any 6 digits work in the demo.</div>
+    </div>
+
+    <div class="card flowcard">
+      <div class="scen" role="group" aria-label="Scenario">
+        <span>Scenario</span>
+        <button data-s="ok" aria-pressed="true">✓ Success</button>
+        <button class="f" data-s="bal" aria-pressed="false">Low balance</button>
+        <button class="f" data-s="pin" aria-pressed="false">Wrong PIN</button>
+        <button class="f" data-s="tmo" aria-pressed="false">Timeout</button>
+      </div>
+      <svg id="flow" viewBox="0 0 700 390" role="img" aria-label="Diagram of a UPI payment between banks">
+        <path id="L0" class="ln" d="M105 92 L105 160"/>
+        <path id="L1" class="ln" d="M192 190 L262 190"/>
+        <path id="L2" class="ln" d="M438 170 C478 150 482 72 508 64"/>
+        <path id="L3" class="ln" d="M300 222 C280 290 240 322 192 330"/>
+        <path id="L4" class="ln" d="M400 222 C420 290 460 322 508 330"/>
+        <text class="lnl" id="t0" x="452" y="122">VPA lookup</text>
+        <text class="lnl" id="t1" x="212" y="290">debit</text>
+        <text class="lnl" id="t2" x="444" y="290">credit</text>
+        <g class="nd" id="n-app" transform="translate(18 30)"><rect width="174" height="62" rx="16"/><text x="16" y="28">Your UPI app</text><text class="sub" x="16" y="48">payer · front end</text></g>
+        <g class="nd" id="n-psp" transform="translate(18 160)"><rect width="174" height="62" rx="16"/><text x="16" y="28">Your PSP bank</text><text class="sub" x="16" y="48">links app to UPI</text></g>
+        <g class="nd" id="n-iss" transform="translate(18 300)"><rect width="174" height="62" rx="16"/><text x="16" y="28">Your bank</text><text class="sub" x="16" y="48">issuer · checks PIN</text></g>
+        <g class="nd npci" id="n-npci" transform="translate(262 150)"><rect width="176" height="76" rx="18"/><text x="88" y="34" text-anchor="middle">NPCI</text><text class="sub" x="88" y="56" text-anchor="middle">UPI switch</text></g>
+        <g class="nd" id="n-ppsp" transform="translate(508 30)"><rect width="174" height="62" rx="16"/><text x="16" y="28">Payee's PSP</text><text class="sub" x="16" y="48">owns ravi@okbank</text></g>
+        <g class="nd" id="n-pbank" transform="translate(508 300)"><rect width="174" height="62" rx="16"/><text x="16" y="28">Payee's bank</text><text class="sub" x="16" y="48">beneficiary</text></g>
+        <g id="pk" opacity="0"><circle r="15"/><text text-anchor="middle" y="5">₹</text></g>
+      </svg>
+      <div class="stepbox" id="stepbox" aria-live="polite"></div>
+      <div class="ctrls">
+        <button class="b" id="prev" aria-label="Previous step"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span class="lbl">Prev</span></button>
+        <button class="b" id="play" aria-label="Play"><svg viewBox="0 0 16 16" id="pIco"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg><span id="pLbl">Play</span></button>
+        <span class="sp"></span>
+        <button class="b pri" id="next" aria-label="Next step"><span id="nLbl">Next</span><svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
+      </div>
+      <div class="tl">
+        <div class="tlh"><span>Timeline</span><em id="tlTotal">≈ 3 s of network time · approximate</em></div>
+        <div class="tlbar" id="tlbar"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec wrap" id="fail">
+  <h2 class="t">What if it fails?</h2>
+  <p class="sub">Most failures stop at your bank, before any money moves. The tricky one is a timeout after the debit — that's what auto-reversal is for.</p>
+  <div class="fails">
+    <div class="card fc"><div class="ic" style="background:var(--redS);color:var(--red)">₹</div><h3>Insufficient balance</h3><p>Your bank checks the balance when the debit request arrives. Not enough? It declines straight away.</p><div class="res">Result: declined · ₹0 debited</div><button class="b" data-sim="bal">Simulate this</button></div>
+    <div class="card fc"><div class="ic" style="background:var(--redS);color:var(--red)">#</div><h3>Wrong UPI PIN</h3><p>Only your bank can verify the PIN. A wrong one is declined. After a few wrong tries (often 3) your bank may block UPI PIN use for about 24 hours.</p><div class="res">Result: declined · ₹0 debited</div><button class="b" data-sim="pin">Simulate this</button></div>
+    <div class="card fc"><div class="ic" style="background:var(--ambS);color:var(--amb)">⏱</div><h3>Timeout → auto-reversal</h3><p>Your account is debited but the payee's bank doesn't confirm in time. The payment shows as pending, and if the credit fails the debit is reversed — RBI's rules say by T+1 (next day), often much sooner.</p><div class="res">Result: pending → money back</div><button class="b" data-sim="tmo">Simulate this</button></div>
+  </div>
+</section>
+
+<section class="sec wrap" id="facts">
+  <h2 class="t">Good to know</h2>
+  <p class="sub">The short version of the rules that keep UPI fast and safe.</p>
+  <div class="facts">
+    <div class="card fact"><span class="n">01</span><p><b>A UPI ID (VPA) is an alias.</b> “ravi@okbank” points to an account number + IFSC, so you never have to share them.</p></div>
+    <div class="card fact"><span class="n">02</span><p><b>You never need your PIN to receive money.</b> If someone asks you to “enter PIN to get paid”, it's a scam.</p></div>
+    <div class="card fact"><span class="n">03</span><p><b>NPCI runs the switch, not the money.</b> Money moves between bank accounts; NPCI routes the messages and settles between banks.</p></div>
+    <div class="card fact"><span class="n">04</span><p><b>Limits exist.</b> Most person-to-person UPI payments are capped at ₹1 lakh per transaction; some categories allow more.</p></div>
+  </div>
+  <div class="note"><b>Simplified.</b> Real UPI messages have names (like pay requests and responses), risk checks, status checks and settlement between banks later in the day. Sometimes your PSP bank and your issuer bank are the same bank. Timings shown are rough, typical figures — real ones vary with network and bank load.</div>
+</section>
+</main>
+
+<footer><div class="wrap"><span>Educational explainer · demo app, demo money · not affiliated with NPCI or any bank.</span><span>Build 077 / 100 · Concept build · 100 Builds Dare · <a href="#top">Top ↑</a></span></div></footer>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const BAL=12450;
+let amount=500, scen=localStorage.getItem('upi.scen')||'ok', step=0, timer=null, raf=null, pin=0, ref='';
+const fmt=n=>'₹'+n.toLocaleString('en-IN',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const fmt2=n=>'₹'+n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const VIO='#5a31f4',GRN='#0aa06e',RED='#e5484d',AMB='#d98a00';
+
+function effScen(){return scen==='ok'&&amount>BAL?'bal':scen}
+function steps(){
+  const s=effScen(), A=fmt(amount);
+  const base=[
+   {n:['app'],t:'You start a payment',time:'you',p:`You enter ${A} and the payee's UPI ID, <b>ravi@okbank</b>. The app is only the front end — it doesn't hold your money.`,phone:'entry'},
+   {n:['app'],t:'You enter your UPI PIN',time:'you',p:'The PIN is typed into a secure screen and encrypted on your phone right away. The app and your PSP pass it along but can\'t read it — only your bank can check it.',phone:'pin'},
+   {n:['app','psp'],t:'App → your PSP bank',time:'≈0.2 s',p:'The app sends the request to its PSP (Payment Service Provider) — the bank that plugs this app into UPI. It carries both UPI IDs, the amount and the encrypted PIN.',path:[['L0',0,VIO]],phone:'proc',proc:'Contacting your bank…'},
+   {n:['psp','npci'],t:'PSP → NPCI UPI switch',time:'≈0.2 s',p:'Your PSP forwards it to NPCI\'s UPI switch — the central hub every UPI bank connects to. It routes messages between banks.',path:[['L1',0,VIO]],phone:'proc',proc:'Routing via UPI…'},
+   {n:['npci','ppsp'],t:'VPA resolution',time:'≈0.3 s',p:'NPCI asks the payee\'s PSP: who is <b>ravi@okbank</b>? It replies with the real account details (account number + IFSC) behind that alias.',path:[['L2',0,VIO],['L2',1,VIO]],phone:'proc',proc:'Verifying payee…'}
+  ];
+  const tail={
+   ok:[
+    {n:['npci','iss'],t:'PIN check & debit at your bank',time:'≈1 s',p:`NPCI sends a debit request to your bank (the issuer). It verifies your UPI PIN, checks balance and limits, then debits ${A} and replies “success”.`,path:[['L3',0,VIO],['L3',1,GRN]],cls:{iss:'okk'},phone:'proc',proc:'Debiting your account…'},
+    {n:['npci','pbank'],t:'Credit at payee\'s bank',time:'≈1 s',p:`NPCI sends a credit request to Ravi's bank, which adds ${A} to his account and confirms.`,path:[['L4',0,VIO],['L4',1,GRN]],cls:{iss:'okk',pbank:'okk'},phone:'proc',proc:'Crediting payee…'},
+    {n:['npci','psp','app','ppsp'],t:'Confirmation + SMS',time:'≈0.5 s',p:'NPCI tells both PSPs it\'s done, both apps show success, and each bank sends its SMS (that can lag by a few seconds). The banks settle the actual funds between themselves later.',path:[['L1',1,GRN],['L0',1,GRN],['L2',0,GRN]],cls:{iss:'okk',pbank:'okk',app:'okk'},phone:'ok',sms:'debit'}
+   ],
+   bal:[
+    {n:['npci','iss'],t:'Balance check fails',time:'≈0.5 s',p:`Your bank verifies the PIN, then checks the balance: ${amount>BAL?fmt2(BAL)+' is less than '+A:'there isn\'t enough for '+A+' (in this demo we pretend the balance is low)'}. It declines. <b>Nothing is debited.</b>`,path:[['L3',0,VIO],['L3',1,RED]],cls:{iss:'bad'},phone:'proc',proc:'Checking with your bank…',f:1},
+    {n:['npci','psp','app'],t:'Decline travels back',time:'≈0.3 s',p:'The “declined” response goes back through NPCI to your PSP and app. Ravi\'s bank is never asked to credit anything.',path:[['L1',1,RED],['L0',1,RED]],cls:{iss:'bad'},phone:'proc',proc:'Finishing up…',f:1},
+    {n:['app'],t:'Payment failed',time:'instant',p:'The app shows the failure reason. Your money never left your account, so there is nothing to reverse.',cls:{iss:'bad',app:'bad'},phone:'bal',f:1}
+   ],
+   pin:[
+    {n:['npci','iss'],t:'PIN check fails',time:'≈0.5 s',p:'Your bank decrypts and checks the PIN — it doesn\'t match. Declined before any debit. Repeated wrong PINs can get UPI temporarily blocked for that account.',path:[['L3',0,VIO],['L3',1,RED]],cls:{iss:'bad'},phone:'proc',proc:'Checking with your bank…',f:1},
+    {n:['npci','psp','app'],t:'Decline travels back',time:'≈0.3 s',p:'NPCI passes the decline back to your PSP and app. No credit request is ever sent to the payee\'s bank.',path:[['L1',1,RED],['L0',1,RED]],cls:{iss:'bad'},phone:'proc',proc:'Finishing up…',f:1},
+    {n:['app'],t:'“Incorrect UPI PIN”',time:'instant',p:'You see the error and can try again. ₹0 moved. Tip: nobody from a bank or app will ever ask you for your PIN.',cls:{iss:'bad',app:'bad'},phone:'pin-bad',f:1}
+   ],
+   tmo:[
+    {n:['npci','iss'],t:'Debit succeeds',time:'≈1 s',p:`Your bank verifies the PIN and debits ${A}. So far, so normal.`,path:[['L3',0,VIO],['L3',1,GRN]],cls:{iss:'okk'},phone:'proc',proc:'Debiting your account…'},
+    {n:['npci','pbank'],t:'No reply from payee\'s bank',time:'timeout',p:'The credit request goes out, but the payee\'s bank doesn\'t answer in time (server or network trouble). Status is unknown, so your app shows <b>pending</b>.',path:[['L4',0,AMB]],cls:{iss:'okk',pbank:'wt'},phone:'pending',w:1},
+    {n:['npci','iss','psp','app'],t:'Auto-reversal',time:'≤ T+1 day',p:`If the credit can't be confirmed, the debit is reversed and ${A} returns to your account — RBI's turnaround rules require it by T+1, and it's often much faster. Check the status before paying again.`,path:[['L3',0,AMB],['L1',1,AMB],['L0',1,AMB]],cls:{iss:'wt',pbank:'wt'},phone:'reversed',sms:'rev',w:1}
+   ]
+  };
+  return base.concat(tail[s]);
+}
+
+/* phone */
+const amtIn=$('#amt'), amtMsg=$('#amtMsg');
+function readAmt(show){
+  const v=amtIn.value.replace(/[,\s₹]/g,'');
+  const ok=/^\d{1,6}(\.\d{1,2})?$/.test(v)&&+v>=1&&+v<=100000;
+  amtIn.classList.toggle('bad',!ok&&show);
+  if(ok){amount=+v;$('#payBtn').textContent='Pay '+fmt(amount);
+    amtMsg.className='msg';amtMsg.textContent=amount>BAL&&scen==='ok'?'More than the demo balance — this will take the “insufficient balance” path.':'Demo payee and balance. Nothing real is sent.';
+    localStorage.setItem('upi.amt',v);}
+  else if(show){amtMsg.className='msg err';amtMsg.textContent='Enter an amount from ₹1 to ₹1,00,000.'}
+  return ok;
+}
+amtIn.addEventListener('input',()=>{amtIn.value=amtIn.value.replace(/[^\d.]/g,'').slice(0,9);readAmt(true);if(step===0)render(false)});
+$$('.chips button').forEach(b=>b.onclick=()=>{amtIn.value=b.dataset.a;readAmt(true);render(false)});
+const saved=localStorage.getItem('upi.amt'); if(saved){amtIn.value=saved} readAmt(false);
+$('#payBtn').onclick=()=>{if(!readAmt(true))return;stopPlay();go(1)};
+const kp=$('#keypad');
+['1','2','3','4','5','6','7','8','9','⌫','0','✓'].forEach(k=>{const b=document.createElement('button');b.textContent=k;b.setAttribute('aria-label',k==='⌫'?'Delete':k==='✓'?'Submit PIN':'Digit '+k);
+ b.onclick=()=>{if(k==='⌫')pin=Math.max(0,pin-1);else if(k==='✓'){if(pin>=4){stopPlay();go(2)}}else if(pin<6){pin++;if(pin===6)setTimeout(()=>{if(step===1){stopPlay();go(2)}},350)}drawPin()};kp.appendChild(b)});
+function drawPin(){$$('#pindots i').forEach((d,i)=>d.classList.toggle('f',i<pin))}
+function show(id){$$('.view').forEach(v=>v.classList.toggle('on',v.id===id))}
+function phone(S){
+  const A=fmt2(amount); $('#pinAmt').textContent=A;
+  const sms=$('#sms'); sms.classList.remove('on');
+  if(S.phone==='entry')show('vEntry');
+  else if(S.phone==='pin'){show('vPin');}
+  else if(S.phone==='proc'){show('vProc');$('#procTxt').textContent=S.proc}
+  else{
+    show('vDone'); const box=$('#doneBox'); let h='';
+    if(S.phone==='ok')h=`<div class="badge ok">✓</div><h3>${A} paid</h3><p>to Ravi Kumar · ravi@okbank</p><div class="ref">UPI Ref ${ref}</div>`;
+    if(S.phone==='bal')h=`<div class="badge no">!</div><h3>Payment failed</h3><p>Insufficient balance in your account. No money was debited.</p>`;
+    if(S.phone==='pin-bad')h=`<div class="badge no">#</div><h3>Incorrect UPI PIN</h3><p>Declined by your bank. No money was debited.</p>`;
+    if(S.phone==='pending')h=`<div class="badge wait">⏱</div><h3>Payment pending</h3><p>${A} debited, waiting for the payee's bank. Don't pay again yet.</p><div class="ref">UPI Ref ${ref}</div>`;
+    if(S.phone==='reversed')h=`<div class="badge wait">↺</div><h3>Amount reversed</h3><p>${A} is back in your account. Ravi wasn't credited.</p><div class="ref">UPI Ref ${ref}</div>`;
+    box.innerHTML=h+`<button class="again" id="again">New payment</button>`;
+    $('#again').onclick=()=>{stopPlay();go(0)};
+  }
+  if(S.sms){
+    $('#smsFrom').textContent='BK-YOURBK';
+    $('#smsText').textContent=S.sms==='debit'?`A/c XX4821 debited by Rs.${amount.toFixed(2)} to ravi@okbank. UPI Ref ${ref}. Not you? Call your bank.`:`A/c XX4821 credited by Rs.${amount.toFixed(2)} — reversal of UPI Ref ${ref}.`;
+    setTimeout(()=>sms.classList.add('on'),reduce?0:500);
+  }
+}
+
+/* diagram */
+const pk=$('#pk');
+function travel(list){
+  cancelAnimationFrame(raf);
+  if(reduce||!list||!list.length){pk.setAttribute('opacity',0);return}
+  let k=0,t0=null;const dur=650;pk.setAttribute('opacity',1);
+  const tick=ts=>{
+    if(!t0){t0=ts;pk.querySelector('circle').style.fill=list[k][2]}
+    const p=Math.min(1,(ts-t0)/dur), e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+    const path=document.getElementById(list[k][0]),L=path.getTotalLength(),pt=path.getPointAtLength(L*(list[k][1]?1-e:e));
+    pk.setAttribute('transform',`translate(${pt.x} ${pt.y})`);
+    if(p<1)raf=requestAnimationFrame(tick);else if(++k<list.length){t0=null;raf=requestAnimationFrame(tick)}else setTimeout(()=>pk.setAttribute('opacity',0),300);
+  };raf=requestAnimationFrame(tick);
+}
+
+function render(anim){
+  const ST=steps(), S=ST[step];
+  ['app','psp','iss','npci','ppsp','pbank'].forEach(id=>{const g=$('#n-'+id);g.classList.remove('on','bad','okk','wt');
+    const c=S.cls&&S.cls[id]; if(c)g.classList.add(c); else if(S.n.includes(id))g.classList.add('on'); });
+  S.n.forEach(id=>{if(!(S.cls&&S.cls[id]))$('#n-'+id).classList.add('on')});
+  $$('.ln').forEach(l=>l.classList.remove('lit'));(S.path||[]).forEach(p=>document.getElementById(p[0]).classList.add('lit'));
+  const box=$('#stepbox'); box.className='stepbox'+(S.f?' fail':'')+(S.w?' warn':'');
+  box.innerHTML=`<div class="fadein"><div class="stephead"><span class="sn">STEP ${step+1} / ${ST.length}</span><span class="tm">${S.time==='you'?'your time':S.time}</span></div><h2>${S.t}</h2><p>${S.p}</p></div>`;
+  const tl=$('#tlbar'); tl.innerHTML='';
+  ST.forEach((x,i)=>{const b=document.createElement('button');b.className='seg'+(i<step?' done':'')+(i===step?' on':'')+(i<=step&&x.f&&i>=5?' bad':'')+(i<=step&&x.w?' warn':'');
+    const w={'you':1,'≈0.2 s':.8,'≈0.3 s':.9,'≈0.5 s':1.1,'≈1 s':1.7,'instant':.7,'timeout':1.6,'≤ T+1 day':1.6}[x.time]||1;b.style.flex=w;
+    b.setAttribute('aria-label','Go to step '+(i+1)+': '+x.t);b.innerHTML=`<i></i><span>${x.time}</span>`;b.onclick=()=>{stopPlay();if(i>0&&!readAmt(true))return;go(i)};tl.appendChild(b)});
+  const es=effScen();
+  $('#tlTotal').textContent=es==='ok'?'≈ 3 s of network time · approximate':es==='tmo'?'pending, then reversal · approximate':'≈ 1–2 s to a decline · approximate';
+  $('#prev').disabled=step===0;
+  $('#nLbl').textContent=step===ST.length-1?'Restart':'Next';
+  phone(S);
+  if(anim)travel(S.path);
+}
+function go(i,anim=true){
+  const n=steps().length; i=Math.max(0,Math.min(n-1,i));
+  if(i===0){pin=0;ref=String(Math.floor(4e11+Math.random()*5e11))}
+  if(i===1&&step!==1)pin=0; if(i>=2)pin=6; drawPin();
+  step=i; render(anim);
+}
+function next(){const n=steps().length;if(step===0&&!readAmt(true))return false;if(step===n-1){go(0);return true}go(step+1);return true}
+$('#next').onclick=()=>{stopPlay();next()};
+$('#prev').onclick=()=>{stopPlay();go(step-1)};
+function ui(on){$('#pLbl').textContent=on?'Pause':'Play';$('#pIco').innerHTML=on?'<path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"/>':'<path d="M4 2.5v11l9-5.5z" fill="currentColor"/>';$('#play').setAttribute('aria-pressed',on)}
+function startPlay(){
+  if(!readAmt(true))return; if(step===steps().length-1)go(0);
+  ui(true);
+  const tickPlay=()=>{ if(step>=steps().length-1){stopPlay();return}
+    if(step===1&&pin<6&&!reduce){pin++;drawPin();timer=setTimeout(tickPlay,180);return}
+    next(); timer=setTimeout(tickPlay,step===1?900:2600);};
+  timer=setTimeout(tickPlay,step===0?200:600);
+}
+function stopPlay(){clearTimeout(timer);timer=null;ui(false)}
+$('#play').onclick=()=>timer?stopPlay():startPlay();
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&timer)stopPlay()});
+
+function setScen(s){scen=s;localStorage.setItem('upi.scen',s);$$('.scen button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));readAmt(false);
+  if(step>4)go(Math.min(step,steps().length-1),false);else render(false)}
+$$('.scen button').forEach(b=>b.onclick=()=>{stopPlay();setScen(b.dataset.s)});
+$$('[data-sim]').forEach(b=>b.onclick=()=>{stopPlay();setScen(b.dataset.sim);
+  if(b.dataset.sim==='bal'){/* keep amount; balance branch forced by scenario */}
+  go(0,false);$('#sim').scrollIntoView({behavior:reduce?'auto':'smooth'});setTimeout(startPlay,reduce?0:700)});
+
+
+/* responsive diagram geometry */
+const LAY={
+ d:{vb:'0 0 700 390',w:174,h:62,nw:176,nh:76,ty:28,sy:48,r:15,
+   n:{app:[18,30],psp:[18,160],iss:[18,300],npci:[262,150],ppsp:[508,30],pbank:[508,300]},
+   L:['M105 92 L105 160','M192 190 L262 190','M438 170 C478 150 482 72 508 64','M300 222 C280 290 240 322 192 330','M400 222 C420 290 460 322 508 330'],
+   t:[[452,122],[212,290],[444,290]]},
+ m:{vb:'0 0 400 326',w:122,h:56,nw:108,nh:68,ty:24,sy:43,r:11,
+   n:{app:[4,8],psp:[4,135],iss:[4,262],npci:[146,129],ppsp:[274,8],pbank:[274,262]},
+   L:['M65 64 L65 135','M126 163 L146 163','M226 129 C234 90 252 52 274 40','M178 197 C172 250 160 286 126 290','M222 197 C228 250 240 286 274 290'],
+   t:[[234,108],[110,238],[256,238]]}
+};
+function layout(){
+  const k=matchMedia('(max-width:600px)').matches?'m':'d', G=LAY[k], svg=$('#flow');
+  svg.setAttribute('viewBox',G.vb); svg.classList.toggle('m',k==='m');
+  Object.entries(G.n).forEach(([id,[x,y]])=>{const g=$('#n-'+id),r=g.querySelector('rect'),ts=g.querySelectorAll('text');
+    g.setAttribute('transform',`translate(${x} ${y})`);
+    const W=id==='npci'?G.nw:G.w,H=id==='npci'?G.nh:G.h; r.setAttribute('width',W);r.setAttribute('height',H);
+    if(id==='npci'){ts[0].setAttribute('x',W/2);ts[1].setAttribute('x',W/2);ts[0].setAttribute('y',H/2-4);ts[1].setAttribute('y',H/2+16)}
+    else{ts.forEach(t=>t.setAttribute('x',k==='m'?10:16));ts[0].setAttribute('y',G.ty);ts[1].setAttribute('y',G.sy)}});
+  G.L.forEach((d,i)=>document.getElementById('L'+i).setAttribute('d',d));
+  G.t.forEach(([x,y],i)=>{const t=document.getElementById('t'+i);t.setAttribute('x',x);t.setAttribute('y',y)});
+  $('#pk circle').setAttribute('r',G.r);
+}
+layout(); matchMedia('(max-width:600px)').addEventListener('change',layout);
+const clk=()=>{const d=new Date();$('#clock').textContent=d.getHours()%12||12;$('#clock').textContent+=':'+String(d.getMinutes()).padStart(2,'0')};clk();setInterval(clk,30000);
+setScen(['ok','bal','pin','tmo'].includes(scen)?scen:'ok');
+go(0,false);
+})();
+</script>
+</body>
+</html>

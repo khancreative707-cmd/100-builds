@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Projectile Lab · range, height & time of flight, live</title>
+<meta name="description" content="Launch projectiles on Earth, Moon, Mars or Jupiter. Change angle, speed and launch height, add quadratic air drag (RK4), compare trails and hit a randomised target. Formulas shown with your numbers.">
+<meta name="theme-color" content="#e6e3dc">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23111'/%3E%3Cpath d='M8 54 Q30 -2 56 54' fill='none' stroke='%23ff4f12' stroke-width='6'/%3E%3Ccircle cx='32' cy='26' r='6' fill='%23e6e3dc'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tomorrow:wght@500;700;800&family=Public+Sans:wght@400;500;600;700&family=Chivo+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e6e3dc;--card:#f5f3ee;--paper:#fbfaf7;--ink:#111;--ink2:#3d3b37;--mute:#77736b;--line:#111;--soft:#cfcac0;
+  --or:#ff4f12;--co:#1f4bff;--gr:#0a9b62;--vi:#7a3cff;--ye:#ffd23f;
+  --disp:"Tomorrow",system-ui,sans-serif;--sans:"Public Sans",system-ui,sans-serif;--mono:"Chivo Mono",ui-monospace,monospace;
+  --sh:4px 4px 0 #111;--ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);overflow-x:hidden;
+  background-image:linear-gradient(rgba(17,17,17,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(17,17,17,.045) 1px,transparent 1px);background-size:24px 24px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--co);outline-offset:2px}
+.wrap{max-width:1260px;margin:0 auto;padding:0 16px}
+/* top */
+.top{border-bottom:2px solid var(--ink);background:var(--bg);position:sticky;top:0;z-index:10}
+.top .wrap{display:flex;align-items:center;gap:12px;height:54px}
+.logo{display:flex;align-items:center;gap:8px;font:800 16px/1 var(--disp);text-transform:uppercase;letter-spacing:.02em;text-decoration:none;color:var(--ink)}
+.logo b{background:var(--ink);color:var(--bg);padding:6px 8px}
+.logo span{color:var(--or)}
+.top nav{margin-left:auto;display:flex}
+.top nav a{font:700 12px/1 var(--mono);text-transform:uppercase;color:var(--ink);text-decoration:none;padding:8px 9px;border:2px solid transparent}
+.top nav a:hover{border-color:var(--ink);background:var(--card)}
+.hero{padding:26px 0 16px;display:grid;gap:10px}
+.hero h1{font:800 clamp(38px,9vw,92px)/.9 var(--disp);text-transform:uppercase;letter-spacing:-.02em}
+.hero h1 em{font-style:normal;color:var(--or);-webkit-text-stroke:0}
+.hero p{max-width:640px;color:var(--ink2);font-size:16px}
+.tag{display:inline-flex;gap:8px;font:700 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.tag i{font-style:normal;background:var(--ink);color:var(--bg);padding:5px 7px}
+.tag u{text-decoration:none;border:2px solid var(--ink);padding:3px 6px}
+/* layout */
+.lab{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+@media(min-width:980px){.lab{grid-template-columns:minmax(0,1.6fr) minmax(330px,1fr)}}
+.box{background:var(--card);border:2px solid var(--ink);box-shadow:var(--sh)}
+.stage{position:relative}
+.stagebar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:2px solid var(--ink);font:500 12px/1.2 var(--mono)}
+.stagebar b{font-weight:700}
+.live{display:flex;gap:12px;flex-wrap:wrap}
+.live span{white-space:nowrap}
+canvas#cv{display:block;width:100%;background:var(--paper);touch-action:manipulation}
+.banner{position:absolute;left:50%;top:58px;transform:translate(-50%,-8px);opacity:0;pointer-events:none;font:800 18px/1 var(--disp);text-transform:uppercase;padding:10px 16px;border:2px solid var(--ink);box-shadow:var(--sh);background:var(--ye);transition:opacity .25s,transform .35s var(--ease);white-space:nowrap}
+.banner.show{opacity:1;transform:translate(-50%,0)}
+.banner.miss{background:var(--card)}
+.actions{display:grid;grid-template-columns:1.4fr 1fr 1fr;border-top:2px solid var(--ink)}
+.actions button{border:0;border-right:2px solid var(--ink);background:var(--card);padding:14px 8px;font:800 14px/1 var(--disp);text-transform:uppercase;letter-spacing:.03em;min-height:52px;transition:background .15s}
+.actions button:last-child{border-right:0}
+.actions button:hover{background:#ebe8e1}
+.actions #launch{background:var(--or);color:#fff}
+.actions #launch:hover{background:#e84308}
+.actions #launch:disabled{opacity:.6;cursor:wait}
+.actions button:disabled{opacity:.45;cursor:not-allowed}
+/* controls */
+.ctl{padding:14px}
+.sec{margin-bottom:16px}
+.sec:last-child{margin-bottom:0}
+.h{font:800 12px/1 var(--disp);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.h small{font:500 11px/1 var(--mono);color:var(--mute);text-transform:none;letter-spacing:0}
+.sl{margin-bottom:10px}
+.sl label{display:flex;justify-content:space-between;align-items:baseline;font:600 13px/1.2 var(--sans);margin-bottom:2px}
+.sl label output{font:700 14px/1 var(--mono);background:var(--ink);color:var(--bg);padding:4px 7px;min-width:70px;text-align:right}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:30px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:8px;background:linear-gradient(90deg,var(--ink) var(--p,50%),var(--soft) var(--p,50%));border:2px solid var(--ink)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:24px;background:var(--or);border:2px solid var(--ink);margin-top:-10px;border-radius:0}
+input[type=range]::-moz-range-track{height:6px;background:var(--soft);border:2px solid var(--ink)}
+input[type=range]::-moz-range-progress{height:6px;background:var(--ink)}
+input[type=range]::-moz-range-thumb{width:16px;height:20px;background:var(--or);border:2px solid var(--ink);border-radius:0}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);border:2px solid var(--ink)}
+.seg button{border:0;border-right:2px solid var(--ink);background:var(--paper);padding:9px 4px;font:700 12px/1.15 var(--sans);text-align:center}
+.seg button:last-child{border-right:0}
+.seg button small{display:block;font:500 10px/1.2 var(--mono);color:var(--mute);margin-top:3px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button[aria-pressed=true] small{color:#bdb8ad}
+.seg button:disabled{opacity:.4;cursor:not-allowed}
+.seg.two{grid-template-columns:repeat(2,1fr)}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px dashed var(--soft);font:600 13px/1.3 var(--sans)}
+.tg small{display:block;font:400 12px/1.3 var(--sans);color:var(--mute)}
+.sw{position:relative;width:48px;height:26px;flex:0 0 48px;border:2px solid var(--ink);background:var(--soft);transition:background .15s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;background:var(--ink);transition:transform .2s var(--ease)}
+.sw[aria-checked=true]{background:var(--or)}
+.sw[aria-checked=true]::after{transform:translateX(22px);background:#fff;box-shadow:0 0 0 2px var(--ink)}
+.sw:disabled{opacity:.4;cursor:not-allowed}
+.balls{margin-top:8px}
+.balls.off{display:none}
+/* readouts */
+.ro{display:grid;grid-template-columns:repeat(3,1fr);border-top:2px solid var(--ink)}
+.r{padding:10px 12px;border-right:2px solid var(--ink);min-width:0}
+.r:last-child{border-right:0}
+.r .k{font:700 11px/1 var(--disp);text-transform:uppercase;letter-spacing:.04em;color:var(--ink2)}
+.r .v{font:700 clamp(18px,4.6vw,26px)/1.1 var(--mono);margin-top:6px;white-space:nowrap}
+.r .v small{font-size:12px;color:var(--mute);margin-left:2px}
+.r .d{font:500 11px/1.3 var(--mono);color:var(--co);margin-top:4px;min-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chal{display:none;padding:10px 12px;border-top:2px solid var(--ink);background:var(--ye);font:600 13px/1.4 var(--sans);gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.chal.show{display:flex}
+.chal b{font:800 13px/1 var(--disp);text-transform:uppercase}
+.chal .sc{font:700 13px/1 var(--mono)}
+/* sections */
+section.blk{padding:48px 0 0}
+h2{font:800 clamp(28px,6vw,48px)/.95 var(--disp);text-transform:uppercase;letter-spacing:-.01em;margin-bottom:8px}
+.sub{color:var(--ink2);max-width:640px;margin-bottom:18px}
+.fgrid{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:760px){.fgrid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1100px){.fgrid{grid-template-columns:repeat(3,1fr)}}
+.f{padding:14px;min-width:0}
+.f h3{font:800 15px/1.1 var(--disp);text-transform:uppercase;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.f h3 i{font-style:normal;background:var(--or);color:#fff;border:2px solid var(--ink);padding:2px 6px;font-size:12px}
+.eq{font:500 13.5px/1.55 var(--mono);background:var(--paper);border:2px solid var(--ink);padding:9px 10px;margin-bottom:8px;overflow-wrap:anywhere}
+.eq b{background:var(--ye);padding:0 3px}
+.f p{font-size:13px;color:var(--ink2)}
+.hid .eq.sub2{color:transparent;text-shadow:0 0 7px rgba(0,0,0,.45);user-select:none}
+.facts{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:760px){.facts{grid-template-columns:repeat(2,1fr)}}
+.fact{padding:14px;display:flex;gap:12px;align-items:flex-start}
+.fact .n{font:800 28px/1 var(--disp);color:var(--or);flex:0 0 auto}
+.fact b{display:block;font:700 15px/1.3 var(--sans);margin-bottom:4px}
+.fact p{font-size:13.5px;color:var(--ink2)}
+.fact button{margin-top:8px;border:2px solid var(--ink);background:var(--paper);font:700 12px/1 var(--mono);padding:7px 10px;box-shadow:2px 2px 0 var(--ink)}
+.fact button:hover{background:var(--ye)}
+.fact button:active{transform:translate(2px,2px);box-shadow:none}
+footer{margin-top:56px;border-top:2px solid var(--ink);padding:18px 0 30px;font:500 12px/1.4 var(--mono);color:var(--ink2)}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 16px}
+@media(max-width:520px){.r{padding:9px 8px}.r .k{font-size:10px;letter-spacing:0}.actions button{font-size:12px}.top nav a{padding:8px 6px;font-size:11px}.logo{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#lab"><b>Projectile</b><span>/</span>Lab</a>
+  <nav aria-label="Sections"><a href="#lab">Lab</a><a href="#formulas">Formulas</a><a href="#facts">Facts</a></nav>
+</div></header>
+
+<main class="wrap">
+  <div class="hero" id="lab">
+    <div class="tag"><i>Physics · 1st/2nd PUC</i><u>Kinematics in 2D</u></div>
+    <h1>Throw it.<br><em>Predict it.</em></h1>
+    <p>Set the angle, speed and launch height, pick a planet, then launch. The dashed line is the ideal (no-air) path from the formulas; switch on air drag to see a real ball fall short.</p>
+  </div>
+
+  <div class="lab">
+    <div class="box stage">
+      <div class="stagebar"><span><b>Flight</b> <span id="liveState">ready</span></span>
+        <div class="live"><span>t <b id="lt">0.00</b> s</span><span>x <b id="lx">0.0</b> m</span><span>y <b id="ly">0.0</b> m</span><span>|v| <b id="lv">0.0</b> m/s</span></div></div>
+      <canvas id="cv" aria-label="Projectile trajectory canvas" role="img"></canvas>
+      <div class="banner" id="banner">Hit!</div>
+      <div class="chal" id="chal"><span><b>Target challenge</b> · land inside the yellow zone. Predictions are hidden until you launch.</span><span class="sc" id="score">0 hits / 0 shots</span></div>
+      <div class="ro">
+        <div class="r"><div class="k">Range R</div><div class="v" id="oR">–</div><div class="d" id="dR"></div></div>
+        <div class="r"><div class="k">Max height H</div><div class="v" id="oH">–</div><div class="d" id="dH"></div></div>
+        <div class="r"><div class="k">Flight time T</div><div class="v" id="oT">–</div><div class="d" id="dT"></div></div>
+      </div>
+      <div class="actions">
+        <button id="launch">Launch ▶</button>
+        <button id="clear">Clear trails</button>
+        <button id="newTarget">New target</button>
+      </div>
+    </div>
+
+    <div class="box ctl">
+      <div class="sec">
+        <div class="h">Launch <small>drag or use arrow keys</small></div>
+        <div class="sl"><label for="ang">Angle θ <output id="angO"></output></label><input type="range" id="ang" min="0" max="90" step="1" value="45"></div>
+        <div class="sl"><label for="spd">Initial speed v₀ <output id="spdO"></output></label><input type="range" id="spd" min="2" max="60" step="0.5" value="20"></div>
+        <div class="sl"><label for="hgt">Launch height h <output id="hgtO"></output></label><input type="range" id="hgt" min="0" max="50" step="0.5" value="0"></div>
+      </div>
+      <div class="sec">
+        <div class="h">Gravity g <small id="gNote"></small></div>
+        <div class="seg" id="planets">
+          <button data-g="earth" aria-pressed="true">Earth<small>9.81</small></button>
+          <button data-g="moon" aria-pressed="false">Moon<small>1.62</small></button>
+          <button data-g="mars" aria-pressed="false">Mars<small>3.71</small></button>
+          <button data-g="jupiter" aria-pressed="false">Jupiter<small>24.79</small></button>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="h">Options</div>
+        <div class="tg"><span>Air drag (quadratic, RK4)<small id="dragNote">F = ½ρC<sub>d</sub>Av², opposite to velocity</small></span><button class="sw" id="dragT" role="switch" aria-checked="false" aria-label="Air drag"></button></div>
+        <div class="balls off" id="ballsWrap"><div class="seg" id="balls">
+          <button data-b="cricket" aria-pressed="true">Cricket<small>160 g</small></button>
+          <button data-b="football" aria-pressed="false">Football<small>430 g</small></button>
+          <button data-b="tt" aria-pressed="false">Table tennis<small>2.7 g</small></button>
+          <button data-b="shot" aria-pressed="false">Shot put<small>7.26 kg</small></button>
+        </div></div>
+        <div class="tg"><span>Velocity vector<small>arrow with v<sub>x</sub>, v<sub>y</sub> components</small></span><button class="sw" id="vecT" role="switch" aria-checked="true" aria-label="Velocity vector"></button></div>
+        <div class="tg"><span>Ideal path preview<small>dashed no-drag path before launch</small></span><button class="sw" id="prevT" role="switch" aria-checked="true" aria-label="Ideal path preview"></button></div>
+        <div class="tg"><span>Target challenge<small>random target; hit it to score</small></span><button class="sw" id="chalT" role="switch" aria-checked="false" aria-label="Target challenge"></button></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="blk" id="formulas">
+    <h2>The maths, with your numbers</h2>
+    <p class="sub">No air resistance, launch from height h at angle θ, take up as positive. These update as you move the sliders. With drag on, the lab also integrates the real motion numerically and shows both.</p>
+    <div class="fgrid" id="fgrid"></div>
+  </section>
+
+  <section class="blk" id="facts">
+    <h2>Key facts to remember</h2>
+    <p class="sub">Each one has a button that sets up the lab so you can see it for yourself.</p>
+    <div class="facts">
+      <div class="box fact"><div class="n">01</div><div><b>45° gives max range only when h = 0 and there's no air.</b><p>R = v₀² sin 2θ / g peaks when sin 2θ = 1. From a height, or with drag, the best angle is lower.</p><button data-demo="45">Show 45° vs 35° from a cliff</button></div></div>
+      <div class="box fact"><div class="n">02</div><div><b>Complementary angles give equal range.</b><p>sin 2θ = sin(180° − 2θ), so 30° and 60° land at the same spot on level ground; 60° goes higher and stays up longer.</p><button data-demo="comp">Fire 30° then 60°</button></div></div>
+      <div class="box fact"><div class="n">03</div><div><b>Horizontal velocity never changes (no air).</b><p>Only gravity acts, and it is vertical. v<sub>x</sub> = v₀ cos θ all the way; v<sub>y</sub> falls by g every second and is zero at the top.</p><button data-demo="vec">Show the vectors</button></div></div>
+      <div class="box fact"><div class="n">04</div><div><b>Range and height scale as 1/g.</b><p>Same throw on the Moon (g ≈ 1.62) goes about 6 times farther and higher than on Earth, and stays up 6 times longer.</p><button data-demo="moon">Earth vs Moon</button></div></div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><span>Projectile Lab · SI units · drag model uses sea-level-style ρ scaled per planet (approximate)</span><span>Concept build · 100 Builds Dare · Build 084 / 100</span></div></footer>
+
+<script>
+(()=>{
+"use strict";
+/*PHYS-START*/
+const PHYS={
+  analytic(v,deg,h,g){
+    const th=deg*Math.PI/180, vx=v*Math.cos(th), vy=v*Math.sin(th);
+    const T=(vy+Math.sqrt(vy*vy+2*g*h))/g;
+    const tH=Math.max(vy,0)/g;
+    const H=h+(vy>0?vy*vy/(2*g):0);
+    return {vx,vy,T,R:vx*T,H,tH};
+  },
+  // quadratic drag: a = -k|v|v - g j, k = rho*Cd*A/(2m). RK4 integration.
+  simulate(v,deg,h,g,k){
+    const th=deg*Math.PI/180; let s=[0,h,v*Math.cos(th),v*Math.sin(th)];
+    const A=PHYS.analytic(v,deg,h,g);
+    let dt=Math.min(0.01,Math.max(0.0005,A.T/3000)); if(!(A.T>0)) return {pts:[{t:0,x:0,y:h,vx:s[2],vy:s[3]}],R:0,H:h,T:0,tH:0};
+    const f=(q)=>{const sp=Math.hypot(q[2],q[3]);return [q[2],q[3],-k*sp*q[2],-g-k*sp*q[3]]};
+    const pts=[{t:0,x:s[0],y:s[1],vx:s[2],vy:s[3]}]; let t=0,H=h,tH=0,n=0;
+    while(n++<400000){
+      const k1=f(s),k2=f(s.map((x,i)=>x+dt/2*k1[i])),k3=f(s.map((x,i)=>x+dt/2*k2[i])),k4=f(s.map((x,i)=>x+dt*k3[i]));
+      const ns=s.map((x,i)=>x+dt/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i]));
+      const nt=t+dt;
+      if(ns[1]>H){H=ns[1];tH=nt}
+      if(ns[1]<0&&nt>1e-9){
+        const fr=s[1]/(s[1]-ns[1]); const L=s.map((x,i)=>x+(ns[i]-x)*fr);
+        pts.push({t:t+dt*fr,x:L[0],y:0,vx:L[2],vy:L[3]});
+        return {pts,R:L[0],H,T:t+dt*fr,tH};
+      }
+      s=ns;t=nt;pts.push({t,x:s[0],y:s[1],vx:s[2],vy:s[3]});
+    }
+    return {pts,R:s[0],H,T:t,tH};
+  }
+};
+/*PHYS-END*/
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const PLANETS={earth:{g:9.81,rho:1.225,n:'Earth'},moon:{g:1.62,rho:0,n:'Moon'},mars:{g:3.71,rho:0.020,n:'Mars'},jupiter:{g:24.79,rho:0.16,n:'Jupiter'}};
+// k = rho*Cd*A/(2m) at rho = 1 kg/m^3 (multiplied by planet rho)
+const BALLS={cricket:{m:0.16,d:0.072,cd:0.5},football:{m:0.43,d:0.22,cd:0.25},tt:{m:0.0027,d:0.04,cd:0.5},shot:{m:7.26,d:0.12,cd:0.5}};
+const kOf=(b,rho)=>{const B=BALLS[b];return rho*B.cd*Math.PI*B.d*B.d/4/(2*B.m)};
+const COLS=['#ff4f12','#1f4bff','#0a9b62','#7a3cff'];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let S={ang:45,spd:20,hgt:0,pl:'earth',drag:false,ball:'cricket',vec:true,prev:true,chal:false};
+try{Object.assign(S,JSON.parse(localStorage.getItem('pl084')||'{}'))}catch(e){}
+let chal={x:0,w:0,hits:0,shots:0,revealed:true};
+try{const c=JSON.parse(localStorage.getItem('pl084c')||'{}');chal.hits=c.hits|0;chal.shots=c.shots|0}catch(e){}
+let trails=[]; let cur=null; let colorIdx=0;
+const save=()=>{try{localStorage.setItem('pl084',JSON.stringify(S));localStorage.setItem('pl084c',JSON.stringify({hits:chal.hits,shots:chal.shots}))}catch(e){}};
+const g=()=>PLANETS[S.pl].g, k=()=>S.drag?kOf(S.ball,PLANETS[S.pl].rho):0;
+const fx=(x,d=2)=>(+x).toFixed(d);
+
+// ---- controls ----
+const sliders=[['ang','angO',v=>v+'°'],['spd','spdO',v=>(+v).toFixed(1)+' m/s'],['hgt','hgtO',v=>(+v).toFixed(1)+' m']];
+function syncUI(){
+  sliders.forEach(([id,o,fmt])=>{const el=$('#'+id);el.value=S[id];$('#'+o).textContent=fmt(S[id]);el.style.setProperty('--p',((el.value-el.min)/(el.max-el.min)*100)+'%')});
+  $$('#planets button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===S.pl));
+  $$('#balls button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===S.ball));
+  $('#dragT').setAttribute('aria-checked',S.drag);$('#vecT').setAttribute('aria-checked',S.vec);$('#prevT').setAttribute('aria-checked',S.prev);$('#chalT').setAttribute('aria-checked',S.chal);
+  $('#ballsWrap').classList.toggle('off',!S.drag);
+  const rho=PLANETS[S.pl].rho;
+  $('#gNote').textContent=`g = ${PLANETS[S.pl].g} m/s² · air ρ ≈ ${rho} kg/m³`;
+  $('#dragNote').innerHTML=S.drag?(rho===0?'The Moon has no air, so drag is zero here':`k = ρC<sub>d</sub>A/2m = ${kOf(S.ball,rho).toExponential(2)} m⁻¹`):'F = ½ρC<sub>d</sub>Av², opposite to velocity';
+  $('#chal').classList.toggle('show',S.chal); $('#newTarget').disabled=!S.chal;
+  $('#score').textContent=`${chal.hits} hit${chal.hits===1?'':'s'} / ${chal.shots} shot${chal.shots===1?'':'s'}`;
+  $('#fgrid').classList.toggle('hid',S.chal&&!chal.revealed);
+}
+sliders.forEach(([id])=>$('#'+id).addEventListener('input',e=>{S[id]=+e.target.value;onChange()}));
+$$('#planets button').forEach(b=>b.addEventListener('click',()=>{S.pl=b.dataset.g;if(S.chal)newTarget();onChange()}));
+$$('#balls button').forEach(b=>b.addEventListener('click',()=>{S.ball=b.dataset.b;onChange()}));
+const tog=(id,key,after)=>$('#'+id).addEventListener('click',()=>{S[key]=!S[key];after&&after();onChange()});
+tog('dragT','drag');tog('vecT','vec');tog('prevT','prev');
+tog('chalT','chal',()=>{if(S.chal){newTarget()}else chal.revealed=true});
+function onChange(){if(S.chal&&cur&&!cur.done){}; if(S.chal)chal.revealed=false; save();syncUI();computeView();readouts();formulas();if(!anim)draw();}
+
+// ---- target ----
+function newTarget(){
+  const G=g(), h=S.hgt; const reach=PHYS.analytic(40,45,h,G).R; // reachable with v0 ≤ 40 m/s at 45°
+  const x=Math.max(6, reach*(0.18+Math.random()*0.6));
+  chal.x=+x.toFixed(1); chal.w=Math.max(1.2,+(x*0.04).toFixed(1)); chal.revealed=false; chal.view=null;
+  // challenge view: fixed so the scale does not leak the answer
+  chal.view={xm:Math.max(chal.x*1.7,20)};
+  if(!anim)draw();
+}
+$('#newTarget').addEventListener('click',()=>{newTarget();computeView();readouts();formulas();syncUI();draw()});
+
+// ---- readouts / formulas ----
+function readouts(){
+  const A=PHYS.analytic(S.spd,S.ang,S.hgt,g()); const hide=S.chal&&!chal.revealed;
+  const set=(id,v,u)=>$('#'+id).innerHTML=hide?'<span style="color:var(--mute)">?</span>':`${v}<small>${u}</small>`;
+  set('oR',fx(A.R,1),' m');set('oH',fx(A.H,1),' m');set('oT',fx(A.T,2),' s');
+  const kk=k();
+  if(kk>0&&!hide){const D=PHYS.simulate(S.spd,S.ang,S.hgt,g(),kk);
+    const pc=(a,b)=>b>0?' ('+(a<b?'−':'+')+Math.abs((a-b)/b*100).toFixed(0)+'%)':'';
+    $('#dR').textContent='drag: '+fx(D.R,1)+' m'+pc(D.R,A.R);$('#dH').textContent='drag: '+fx(D.H,1)+' m'+pc(D.H,A.H);$('#dT').textContent='drag: '+fx(D.T,2)+' s'+pc(D.T,A.T);}
+  else{['dR','dH','dT'].forEach(i=>$('#'+i).textContent=hide?'hidden in challenge':'ideal, no air');}
+}
+function formulas(){
+  const v=S.spd,a=S.ang,h=S.hgt,G=g(); const A=PHYS.analytic(v,a,h,G);
+  const r=x=>fx(x,2);
+  const c=[
+   ['1','Split the velocity',`<div class="eq">v<sub>x</sub> = v₀ cos θ = ${r(v)} × cos ${a}° = <b>${r(A.vx)} m/s</b></div><div class="eq">v<sub>y</sub> = v₀ sin θ = ${r(v)} × sin ${a}° = <b>${r(A.vy)} m/s</b></div>`,'Horizontal and vertical motion are independent. Only v<sub>y</sub> is affected by gravity.'],
+   ['2','Time of flight',`<div class="eq">y(t) = h + v<sub>y</sub>t − ½gt² = 0</div><div class="eq">T = [v<sub>y</sub> + √(v<sub>y</sub>² + 2gh)] ÷ g</div><div class="eq sub2">= [${r(A.vy)} + √(${r(A.vy)}² + 2×${G}×${r(h)})] ÷ ${G} = <b>${r(A.T)} s</b></div>`,'Take the positive root of the quadratic. When h = 0 this becomes T = 2v₀ sin θ / g.'],
+   ['3','Maximum height',`<div class="eq">At the top v<sub>y</sub> = 0, at t = v<sub>y</sub>/g = ${r(A.tH)} s</div><div class="eq">H = h + v<sub>y</sub>² ÷ 2g</div><div class="eq sub2">= ${r(h)} + ${r(A.vy)}² ÷ (2×${G}) = <b>${r(A.H)} m</b></div>`,'Using v² = u² − 2gs with final vertical speed 0.'],
+   ['4','Horizontal range',`<div class="eq">R = v<sub>x</sub> × T</div><div class="eq sub2">= ${r(A.vx)} × ${r(A.T)} = <b>${r(A.R)} m</b></div>`+(h===0?`<div class="eq sub2">check: v₀² sin 2θ / g = ${r(v*v)} × sin ${2*a}° ÷ ${G} = <b>${r(v*v*Math.sin(2*a*Math.PI/180)/G)} m</b></div>`:`<div class="eq">(v₀² sin 2θ / g only works when h = 0)</div>`),'No horizontal force, so x grows at a constant rate for the whole flight.'],
+   ['5','Path equation',`<div class="eq">y = h + x tan θ − g x² ÷ (2 v₀² cos²θ)</div><div class="eq sub2">= ${r(h)} + ${r(Math.tan(a*Math.PI/180))}x − ${(G/(2*v*v*Math.cos(a*Math.PI/180)**2)).toPrecision(3)}x²</div>`,'Eliminate t from x = v<sub>x</sub>t and y = h + v<sub>y</sub>t − ½gt²: a parabola.'],
+   ['6','With air drag',`<div class="eq">a = −g ĵ − k|v|v &nbsp; k = ρC<sub>d</sub>A ÷ 2m</div><div class="eq">k = ${k()>0?k().toExponential(3):'0 (drag off or no air)'} m⁻¹</div>`,'No closed-form answer, so the lab steps it forward with fourth-order Runge–Kutta (RK4). Drag shortens range, lowers H and makes the path lopsided.'],
+  ];
+  $('#fgrid').innerHTML=c.map(([n,h3,b,p])=>`<div class="box f"><h3><i>${n}</i>${h3}</h3>${b}<p>${p}</p></div>`).join('');
+}
+
+// ---- canvas ----
+const cv=$('#cv'),cx=cv.getContext('2d'); let CW=800,CH=480,DPR=1;
+function resize(){
+  DPR=Math.min(1.5,devicePixelRatio||1); CW=cv.parentElement.clientWidth-4; CH=Math.round(Math.max(300,Math.min(540,CW*0.62)));
+  cv.width=CW*DPR;cv.height=CH*DPR;cv.style.height=CH+'px';cx.setTransform(DPR,0,0,DPR,0,0);computeView();draw();
+}
+const PAD={l:44,r:16,t:16,b:34};
+let V={sc:10,xm:50,ym:30};
+function computeView(){
+  let xm=10,ym=5;
+  const A=PHYS.analytic(S.spd,S.ang,S.hgt,g());
+  if(S.chal){xm=chal.view?chal.view.xm:Math.max(A.R*1.1,20);ym=Math.max(S.hgt*1.3+4,6);}
+  else{xm=Math.max(xm,A.R*1.08);ym=Math.max(ym,A.H*1.12);}
+  trails.forEach(t=>{if(!S.chal||t.R<xm*1.5){xm=Math.max(xm,Math.min(t.R*1.08,S.chal?xm*1.5:1e9));ym=Math.max(ym,t.H*1.12)}});
+  if(cur){xm=Math.max(xm,Math.min(cur.R*1.08,S.chal?xm*1.5:1e9));ym=Math.max(ym,cur.H*1.12)}
+  const w=CW-PAD.l-PAD.r,h=CH-PAD.t-PAD.b;
+  const sc=Math.min(w/xm,h/ym);
+  V={sc,xm:w/sc,ym:h/sc};
+}
+const X=x=>PAD.l+x*V.sc, Y=y=>CH-PAD.b-y*V.sc;
+function nice(raw){const p=Math.pow(10,Math.floor(Math.log10(raw)));const m=raw/p;return (m<1.5?1:m<3?2:m<7?5:10)*p}
+function arrow(x1,y1,x2,y2,col,w){const a=Math.atan2(y2-y1,x2-x1),L=Math.hypot(x2-x1,y2-y1);if(L<2)return;cx.strokeStyle=col;cx.fillStyle=col;cx.lineWidth=w;cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2-Math.cos(a)*6,y2-Math.sin(a)*6);cx.stroke();cx.beginPath();cx.moveTo(x2,y2);cx.lineTo(x2-Math.cos(a-.45)*10,y2-Math.sin(a-.45)*10);cx.lineTo(x2-Math.cos(a+.45)*10,y2-Math.sin(a+.45)*10);cx.closePath();cx.fill()}
+function poly(pts,upto){cx.beginPath();let first=true;for(const p of pts){if(upto!=null&&p.t>upto)break;const px=X(p.x),py=Y(p.y);if(first){cx.moveTo(px,py);first=false}else cx.lineTo(px,py)}}
+function analyticPts(v,a,h,G){const A=PHYS.analytic(v,a,h,G);const n=120,pts=[];for(let i=0;i<=n;i++){const t=A.T*i/n;pts.push({t,x:A.vx*t,y:Math.max(0,h+A.vy*t-0.5*G*t*t)})}return pts}
+function label(txt,x,y,col,align){cx.font='600 11px "Chivo Mono",monospace';const w=cx.measureText(txt).width+8;let lx=align==='right'?x-w:align==='center'?x-w/2:x;lx=Math.max(PAD.l+2,Math.min(CW-w-4,lx));cx.fillStyle='rgba(251,250,247,.92)';cx.fillRect(lx,y-12,w,16);cx.strokeStyle=col;cx.lineWidth=1.5;cx.strokeRect(lx,y-12,w,16);cx.fillStyle=col;cx.textAlign='left';cx.fillText(txt,lx+4,y)}
+let simT=null;
+function draw(){
+  cx.clearRect(0,0,CW,CH); cx.fillStyle='#fbfaf7';cx.fillRect(0,0,CW,CH);
+  // grid
+  const step=nice(Math.max(V.xm,V.ym)/8); cx.lineWidth=1; cx.font='500 10px "Chivo Mono",monospace';
+  for(let x=0;x<=V.xm+1e-6;x+=step/5){cx.strokeStyle=Math.abs(x/step-Math.round(x/step))<1e-6?'#d3cec4':'#ece8e0';cx.beginPath();cx.moveTo(X(x),PAD.t);cx.lineTo(X(x),Y(0));cx.stroke()}
+  for(let y=0;y<=V.ym+1e-6;y+=step/5){cx.strokeStyle=Math.abs(y/step-Math.round(y/step))<1e-6?'#d3cec4':'#ece8e0';cx.beginPath();cx.moveTo(PAD.l,Y(y));cx.lineTo(CW-PAD.r,Y(y));cx.stroke()}
+  cx.fillStyle='#77736b';cx.textAlign='center';
+  for(let x=0;x<=V.xm+1e-6;x+=step){cx.fillText(+x.toFixed(6)+'',X(x),Y(0)+14)}
+  cx.textAlign='right';for(let y=step;y<=V.ym+1e-6;y+=step){cx.fillText(+y.toFixed(6)+'',PAD.l-6,Y(y)+3)}
+  cx.textAlign='right';cx.fillStyle='#3d3b37';cx.fillText('x (m) →',CW-PAD.r,CH-6);cx.textAlign='left';cx.fillText('↑ y (m)',PAD.l+4,PAD.t+10);
+  // ground
+  cx.fillStyle='#111';cx.fillRect(PAD.l,Y(0),CW-PAD.l-PAD.r,2.5);
+  cx.strokeStyle='rgba(17,17,17,.25)';cx.lineWidth=1;for(let x=PAD.l;x<CW-PAD.r;x+=8){cx.beginPath();cx.moveTo(x,Y(0)+3);cx.lineTo(x-6,Y(0)+9);cx.stroke()}
+  // platform
+  if(S.hgt>0){cx.fillStyle='#111';cx.fillRect(PAD.l-10,Y(S.hgt),12,Y(0)-Y(S.hgt));cx.fillStyle='#ffd23f';for(let y=Y(S.hgt)+6;y<Y(0)-4;y+=14){cx.fillRect(PAD.l-8,y,8,5)}}
+  // target
+  if(S.chal){const x1=X(chal.x-chal.w),x2=X(chal.x+chal.w);cx.fillStyle='rgba(255,210,63,.55)';cx.fillRect(x1,Y(0)-34,x2-x1,34);cx.fillStyle='#ffd23f';cx.fillRect(x1,Y(0)-4,x2-x1,6);cx.strokeStyle='#111';cx.lineWidth=2;cx.strokeRect(x1,Y(0)-4,x2-x1,6);
+    cx.beginPath();cx.moveTo(X(chal.x),Y(0)-34);cx.lineTo(X(chal.x),Y(0)-52);cx.stroke();cx.fillStyle='#ff4f12';cx.beginPath();cx.moveTo(X(chal.x),Y(0)-52);cx.lineTo(X(chal.x)+16,Y(0)-46);cx.lineTo(X(chal.x),Y(0)-40);cx.fill();
+    label(chal.x.toFixed(1)+' m ± '+chal.w.toFixed(1),X(chal.x),Y(0)-58,'#111','center');}
+  cx.save();cx.beginPath();cx.rect(PAD.l-12,0,CW-PAD.l-PAD.r+12,Y(0)+1);cx.clip();
+  // ghost trails
+  trails.forEach((t,i)=>{cx.globalAlpha=.55;cx.strokeStyle=t.col;cx.lineWidth=2.5;poly(t.pts);cx.stroke();cx.globalAlpha=1;cx.fillStyle=t.col;cx.beginPath();cx.arc(X(t.R),Y(0),4,0,7);cx.fill()});
+  // preview / ideal path
+  const dash=ap=>{cx.setLineDash([6,6]);cx.strokeStyle='rgba(17,17,17,.55)';cx.lineWidth=1.6;poly(ap);cx.stroke();cx.setLineDash([])};
+  if(S.prev&&!S.chal&&(!cur||cur.done)) dash(analyticPts(S.spd,S.ang,S.hgt,g()));
+  if(cur&&cur.k>0&&(!S.chal||chal.revealed)) dash(cur.ideal);
+  // current
+  if(cur){const upto=simT==null?cur.T:simT;cx.strokeStyle=cur.col;cx.lineWidth=3.5;cx.lineJoin='round';poly(cur.pts,upto);
+    // extend to interpolated point
+    const p=sample(cur,upto);cx.lineTo(X(p.x),Y(p.y));cx.stroke();
+    if(cur.done){ // apex & landing
+      const ap=cur.pts.reduce((m,q)=>q.y>m.y?q:m,cur.pts[0]);
+      cx.setLineDash([3,4]);cx.strokeStyle=cur.col;cx.lineWidth=1.2;cx.beginPath();cx.moveTo(X(ap.x),Y(ap.y));cx.lineTo(X(ap.x),Y(0));cx.stroke();cx.setLineDash([]);
+      label('H '+cur.H.toFixed(1)+' m',X(ap.x),Y(ap.y)-10,cur.col,'center');
+      label('R '+cur.R.toFixed(1)+' m',X(cur.R),Y(0)-10,cur.col,X(cur.R)>CW*0.75?'right':'left');
+    }
+    cx.fillStyle='#111';cx.beginPath();cx.arc(X(p.x),Y(p.y),6.5,0,7);cx.fill();cx.fillStyle=cur.col;cx.beginPath();cx.arc(X(p.x),Y(p.y),4,0,7);cx.fill();
+    if(S.vec&&!cur.done){vectors(X(p.x),Y(p.y),p.vx,p.vy)}
+  }
+  cx.restore();
+  // launch aim
+  if(!cur||cur.done){const th=S.ang*Math.PI/180,x0=X(0),y0=Y(S.hgt);
+    cx.fillStyle='#111';cx.beginPath();cx.arc(x0,y0,6,0,7);cx.fill();
+    if(S.vec){vectors(x0,y0,S.spd*Math.cos(th),S.spd*Math.sin(th))}else{arrow(x0,y0,x0+Math.cos(th)*40,y0-Math.sin(th)*40,'#111',2.5)}
+    cx.strokeStyle='rgba(17,17,17,.4)';cx.lineWidth=1;cx.beginPath();cx.arc(x0,y0,24,-th,0);cx.stroke();cx.font='600 11px "Chivo Mono",monospace';cx.fillStyle='#111';cx.textAlign='left';cx.fillText(S.ang+'°',x0+28,y0-6);}
+  // legend for trails
+  let ly=PAD.t+28;cx.textAlign='right';cx.font='600 11px "Chivo Mono",monospace';
+  [...trails,cur&&cur.done?cur:null].filter(Boolean).forEach(t=>{cx.fillStyle=t.col;cx.fillRect(CW-PAD.r-10,ly-8,10,10);cx.fillStyle='#111';cx.fillText(t.lab,CW-PAD.r-16,ly+1);ly+=16});
+}
+function vectors(x,y,vx,vy){const s=Math.max(1.2,Math.min(3.2,70/Math.max(S.spd,1)));
+  cx.setLineDash([4,3]);arrow(x,y,x+vx*s,y,'#1f4bff',2);arrow(x,y,x,y-vy*s,'#0a9b62',2);cx.setLineDash([]);arrow(x,y,x+vx*s,y-vy*s,'#111',2.5);
+  cx.font='600 10px "Chivo Mono",monospace';cx.textAlign='left';cx.fillStyle='#1f4bff';cx.fillText('vx '+vx.toFixed(1),x+vx*s+4,y+12);cx.fillStyle='#0a9b62';cx.fillText('vy '+vy.toFixed(1),x+4,y-vy*s+(vy>0?-4:12));}
+function sample(c,t){const P=c.pts;if(t>=c.T)return P[P.length-1];let lo=0,hi=P.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(P[m].t<=t)lo=m;else hi=m}const a=P[lo],b=P[hi],f=(t-a.t)/((b.t-a.t)||1);return{x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f,vx:a.vx+(b.vx-a.vx)*f,vy:a.vy+(b.vy-a.vy)*f}}
+
+// ---- launch ----
+let anim=null;
+function makeShot(){
+  const G=g(),kk=k();
+  let pts,R,H,T;
+  if(kk>0){const D=PHYS.simulate(S.spd,S.ang,S.hgt,G,kk);pts=D.pts;R=D.R;H=D.H;T=D.T}
+  else{const A=PHYS.analytic(S.spd,S.ang,S.hgt,G);const n=240;pts=[];for(let i=0;i<=n;i++){const t=A.T*i/n;pts.push({t,x:A.vx*t,y:Math.max(0,S.hgt+A.vy*t-0.5*G*t*t),vx:A.vx,vy:A.vy-G*t})}R=A.R;H=A.H;T=A.T}
+  const col=COLS[colorIdx%COLS.length];colorIdx++;
+  return {pts,R,H,T,k:kk,col,ideal:analyticPts(S.spd,S.ang,S.hgt,G),done:false,lab:`${S.ang}° ${S.spd}m/s ${PLANETS[S.pl].n}${kk>0?' +air':''} → ${R.toFixed(1)}m`};
+}
+function launch(){
+  if(anim) return;
+  if(cur&&cur.done){trails.push(cur);if(trails.length>3)trails.shift();}
+  cur=makeShot(); computeView();
+  if(S.chal){chal.revealed=true;readouts();formulas();syncUI();}
+  $('#launch').disabled=true; $('#liveState').textContent='in flight';
+  const dur=Math.max(1100,Math.min(3200,cur.T*700));
+  if(RM||cur.T<=0){finish();return;}
+  anim={start:performance.now(),dur,paused:0};
+  requestAnimationFrame(tick);
+}
+function tick(now){
+  if(!anim)return;
+  if(document.hidden){anim.hiddenAt=anim.hiddenAt||now;return;}
+  const f=Math.min(1,(now-anim.start)/anim.dur); simT=f*cur.T;
+  const p=sample(cur,simT);
+  $('#lt').textContent=simT.toFixed(2);$('#lx').textContent=p.x.toFixed(1);$('#ly').textContent=p.y.toFixed(1);$('#lv').textContent=Math.hypot(p.vx,p.vy).toFixed(1);
+  draw(); if(f<1)requestAnimationFrame(tick);else finish();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&anim&&anim.hiddenAt){anim.start+=performance.now()-anim.hiddenAt;anim.hiddenAt=0;requestAnimationFrame(tick)}});
+function finish(){
+  anim=null;simT=null;cur.done=true;const p=cur.pts[cur.pts.length-1];
+  $('#lt').textContent=cur.T.toFixed(2);$('#lx').textContent=cur.R.toFixed(1);$('#ly').textContent='0.0';$('#lv').textContent=Math.hypot(p.vx,p.vy).toFixed(1);
+  $('#liveState').textContent='landed';$('#launch').disabled=false;
+  if(S.chal){chal.shots++;const hit=Math.abs(cur.R-chal.x)<=chal.w;if(hit)chal.hits++;
+    const off=cur.R-chal.x;banner(hit?'Hit! '+Math.abs(off).toFixed(1)+' m off centre':(off>0?'Long by ':'Short by ')+Math.abs(off).toFixed(1)+' m',!hit);save();syncUI();}
+  computeView();draw();
+}
+let bt;function banner(t,miss){const b=$('#banner');b.textContent=t;b.classList.toggle('miss',!!miss);b.classList.add('show');clearTimeout(bt);bt=setTimeout(()=>b.classList.remove('show'),2200)}
+$('#launch').addEventListener('click',launch);
+$('#clear').addEventListener('click',()=>{if(anim)return;trails=[];cur=null;colorIdx=0;$('#liveState').textContent='ready';['lt','lx','ly','lv'].forEach(i=>$('#'+i).textContent=i==='lt'?'0.00':'0.0');computeView();draw();});
+
+// ---- demos ----
+const demo={
+  '45':[{ang:45,spd:20,hgt:20,pl:'earth',drag:false},{ang:35,spd:20,hgt:20}],
+  comp:[{ang:30,spd:20,hgt:0,pl:'earth',drag:false},{ang:60,spd:20,hgt:0}],
+  vec:[{ang:60,spd:22,hgt:0,pl:'earth',drag:false,vec:true}],
+  moon:[{ang:45,spd:12,hgt:0,pl:'earth',drag:false},{pl:'moon'}],
+};
+let demoBusy=false;
+$$('[data-demo]').forEach(b=>b.addEventListener('click',async()=>{
+  if(demoBusy||anim)return;demoBusy=true;
+  S.chal=false;chal.revealed=true;trails=[];cur=null;colorIdx=0;
+  document.getElementById('lab').scrollIntoView({behavior:RM?'auto':'smooth'});
+  for(const step of demo[b.dataset.demo]){Object.assign(S,step);save();syncUI();computeView();readouts();formulas();draw();
+    await new Promise(r=>setTimeout(r,450));launch();await new Promise(r=>{const w=()=>anim?setTimeout(w,100):r();w()});}
+  demoBusy=false;
+}));
+
+// keyboard on canvas: arrows adjust angle/speed, space launches
+cv.tabIndex=0;cv.addEventListener('keydown',e=>{const m={ArrowUp:['ang',1],ArrowDown:['ang',-1],ArrowRight:['spd',0.5],ArrowLeft:['spd',-0.5]}[e.key];
+  if(m){e.preventDefault();const el=$('#'+m[0]);S[m[0]]=Math.max(+el.min,Math.min(+el.max,S[m[0]]+m[1]));onChange();}
+  else if(e.key===' '||e.key==='Enter'){e.preventDefault();launch()}});
+
+// ---- init ----
+if(S.chal)newTarget();
+syncUI();readouts();formulas();
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(resize,120)});
+resize();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>draw());
+})();
+</script>
+</body>
+</html>

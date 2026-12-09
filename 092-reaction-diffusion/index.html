@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Morphogen · Gray–Scott reaction–diffusion on the GPU</title>
+<meta name="description" content="Paint chemicals and watch coral, mitosis, fingerprints and worms grow. A live Gray–Scott reaction–diffusion simulation running on your GPU.">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230a0a0b'/%3E%3Cg fill='none' stroke='%23ff6a2b' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M14 20c8-6 14 6 22 0s12-4 14 2'/%3E%3Cpath d='M12 34c6 4 12-6 20-2s10 8 20 2'/%3E%3Cpath d='M16 48c6-4 10 2 16 0'/%3E%3C/g%3E%3Ccircle cx='46' cy='47' r='5' fill='%23ece6d9'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Mona+Sans:wght@400;500;600;700&family=Chivo+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0b;--panel:#111113;--panel2:#18181b;--line:#26262b;--line2:#34343a;--bone:#ece6d9;--bone2:#bdb7ab;--mute:#7f7b74;
+  --acc:#ff6a2b;--acc2:#ffc46b;
+  --disp:"Anybody",Impact,sans-serif;--sans:"Mona Sans",system-ui,sans-serif;--mono:"Chivo Mono",ui-monospace,monospace;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--bone);font:14px/1.5 var(--sans);min-height:100vh;overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);position:relative;z-index:2}
+.brand{display:flex;align-items:baseline;gap:12px;min-width:0}
+.logo{font:900 26px/1 var(--disp);font-stretch:150%;letter-spacing:-.02em;text-transform:uppercase;white-space:nowrap}
+.logo span{color:var(--acc);transition:color .6s}
+.sub{font:500 11px/1.2 var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font:500 11px var(--mono);color:var(--mute);white-space:nowrap}
+.layout{display:grid;grid-template-columns:minmax(0,1fr)}
+/* stage */
+.stagewrap{position:relative;padding:12px;display:flex;align-items:center;justify-content:center}
+.stage{position:relative;width:100%;aspect-ratio:1;max-width:min(100%,calc(100vh - 90px));background:#000;touch-action:none;cursor:none;overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage .tick{position:absolute;width:14px;height:14px;border-color:var(--bone);border-style:solid;opacity:.55;pointer-events:none}
+.tick.tl{left:6px;top:6px;border-width:1.5px 0 0 1.5px}.tick.tr{right:6px;top:6px;border-width:1.5px 1.5px 0 0}
+.tick.bl{left:6px;bottom:6px;border-width:0 0 1.5px 1.5px}.tick.br{right:6px;bottom:6px;border-width:0 1.5px 1.5px 0}
+.hud{position:absolute;font:500 10.5px/1.4 var(--mono);color:var(--bone);background:rgba(10,10,11,.66);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:5px 8px;pointer-events:none;letter-spacing:.03em}
+.hud.l{left:12px;top:12px}.hud.r{right:12px;top:12px;text-align:right;color:var(--bone2)}
+.hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;transition:opacity .5s}
+.hint b{display:block;font:800 clamp(22px,5vw,40px)/1 var(--disp);font-stretch:130%;text-transform:uppercase;letter-spacing:-.01em}
+.hint span{display:block;font:500 12px var(--mono);color:var(--bone2);margin-top:10px}
+.hint.hide{opacity:0}
+#cursor{position:absolute;border:1.5px solid rgba(236,230,217,.9);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);box-shadow:0 0 0 1px rgba(0,0,0,.4);opacity:0;transition:opacity .2s}
+#cursor.erase{border-style:dashed;border-color:var(--acc)}
+/* rail */
+.rail{border-top:1px solid var(--line);background:var(--panel)}
+.sec{padding:16px;border-bottom:1px solid var(--line)}
+.sh{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.sh i{font:500 11px var(--mono);font-style:normal;color:var(--acc);transition:color .6s}
+.sh h2{font:800 14px/1 var(--disp);font-stretch:125%;text-transform:uppercase;letter-spacing:.02em}
+.sh small{margin-left:auto;font:500 10.5px var(--mono);color:var(--mute)}
+.presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pre{position:relative;text-align:left;border:1px solid var(--line2);padding:9px 10px 8px;background:var(--panel2);transition:border-color .2s,background .2s,transform .2s var(--ease);overflow:hidden}
+.pre b{display:block;font:700 13px/1.1 var(--sans);text-transform:capitalize}
+.pre span{display:block;font:500 9.5px/1.3 var(--mono);color:var(--mute);margin-top:4px}
+.pre:hover{border-color:var(--bone2);transform:translateY(-1px)}
+.pre[aria-pressed=true]{border-color:var(--acc);background:#1d1612}
+.pre[aria-pressed=true]::after{content:"";position:absolute;right:8px;bottom:9px;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.mapbox{position:relative;border:1px solid var(--line2);background:#0d0d0f;touch-action:none;cursor:crosshair}
+#map{display:block;width:100%;height:150px}
+.ctl{margin-top:12px}
+.ctl label{display:flex;justify-content:space-between;font:600 12px var(--sans);color:var(--bone2);margin-bottom:4px}
+.ctl label output{font:500 12px var(--mono);color:var(--bone)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:linear-gradient(90deg,var(--acc) var(--p,50%),var(--line2) var(--p,50%))}
+input[type=range]::-moz-range-track{height:3px;background:var(--line2)}
+input[type=range]::-moz-range-progress{height:3px;background:var(--acc)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;background:var(--bone);margin-top:-6.5px;border:0;transition:transform .15s}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;background:var(--bone);border:0;border-radius:0}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2) rotate(45deg)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line2)}
+.seg button{height:38px;font:600 12.5px var(--sans);color:var(--bone2);transition:background .2s,color .2s}
+.seg button+button{border-left:1px solid var(--line2)}
+.seg button[aria-pressed=true]{background:var(--bone);color:var(--bg)}
+.maps{display:grid;gap:6px}
+.cm{display:grid;grid-template-columns:86px 1fr;align-items:center;gap:10px;padding:6px 8px;border:1px solid var(--line2);background:var(--panel2);transition:border-color .2s}
+.cm span{font:600 12px var(--sans);text-align:left}
+.cm i{height:14px;display:block}
+.cm:hover{border-color:var(--bone2)}
+.cm[aria-pressed=true]{border-color:var(--bone)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.btn{height:44px;border:1px solid var(--line2);background:var(--panel2);font:700 13px var(--sans);display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:border-color .2s,background .2s,color .2s,transform .15s}
+.btn:hover{border-color:var(--bone2)}
+.btn:active{transform:translateY(1px)}
+.btn svg{width:15px;height:15px}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#140a05;grid-column:1/-1;font-size:14px;transition:background .6s,border-color .6s}
+.btn.primary.paused{background:transparent;color:var(--bone);border-color:var(--bone)}
+.check{display:flex;align-items:center;gap:10px;font:600 12.5px var(--sans);color:var(--bone2);margin-top:12px;cursor:pointer}
+.check input{width:16px;height:16px;accent-color:var(--acc)}
+.eq{font:500 11.5px/1.75 var(--mono);color:var(--bone2);background:#0d0d0f;border:1px solid var(--line);padding:10px 12px;overflow-x:auto;white-space:nowrap}
+.about p{color:var(--bone2);font-size:13px;margin-top:10px}
+.foot{padding:14px 16px 22px;font:500 10.5px var(--mono);color:var(--mute);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,24px);background:var(--bone);color:var(--bg);padding:9px 14px;font:600 13px var(--sans);opacity:0;pointer-events:none;transition:opacity .3s,transform .4s var(--ease);z-index:9;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.kbd{font:500 10px var(--mono);color:var(--mute)}
+@media (max-width:560px){.tag{display:none}.logo{font-size:22px}.stagewrap{padding:0}.stage{max-width:100%}.sub{display:none}}
+@media (min-width:980px){
+  body{height:100vh;overflow:hidden}
+  .layout{grid-template-columns:minmax(0,1fr) 372px;height:calc(100vh - 51px)}
+  .stagewrap{padding:20px;height:100%}
+  .stage{width:auto;height:100%;max-width:100%;max-height:100%}
+  .rail{border-top:0;border-left:1px solid var(--line);overflow-y:auto;height:100%;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="logo">Morpho<span>gen</span></div><div class="sub">Gray–Scott reaction–diffusion</div></div>
+  <div class="tag">Build 092 / 100</div>
+</header>
+<div class="layout">
+  <div class="stagewrap">
+    <div class="stage" id="stage" aria-label="Simulation canvas. Drag to paint chemical B.">
+      <canvas id="gl"></canvas>
+      <div class="tick tl"></div><div class="tick tr"></div><div class="tick bl"></div><div class="tick br"></div>
+      <div class="hud l" id="hudL">F 0.0545 · k 0.0620</div>
+      <div class="hud r" id="hudR">—</div>
+      <div class="hint hide" id="hint"><b>Paint some B</b><span>drag on the dish · or hit Random seed</span></div>
+      <div id="cursor"></div>
+    </div>
+  </div>
+  <aside class="rail">
+    <section class="sec">
+      <div class="sh"><i>01</i><h2>Presets</h2><small>F / k</small></div>
+      <div class="presets" id="presets"></div>
+    </section>
+    <section class="sec">
+      <div class="sh"><i>02</i><h2>Parameter space</h2><small>drag to explore</small></div>
+      <div class="mapbox"><canvas id="map" aria-label="Feed and kill parameter map"></canvas></div>
+      <div class="ctl"><label for="feed">Feed rate F <output id="feedV"></output></label><input type="range" id="feed" min="0.010" max="0.090" step="0.0005"></div>
+      <div class="ctl"><label for="kill">Kill rate k <output id="killV"></output></label><input type="range" id="kill" min="0.045" max="0.070" step="0.0005"></div>
+    </section>
+    <section class="sec">
+      <div class="sh"><i>03</i><h2>Brush</h2><small class="kbd">shift = erase</small></div>
+      <div class="seg" id="mode"><button data-m="paint" aria-pressed="true">Paint B</button><button data-m="erase" aria-pressed="false">Erase</button></div>
+      <div class="ctl"><label for="brush">Brush size <output id="brushV"></output></label><input type="range" id="brush" min="1" max="12" step="0.5"></div>
+    </section>
+    <section class="sec">
+      <div class="sh"><i>04</i><h2>Colour</h2><small>map B → colour</small></div>
+      <div class="maps" id="maps"></div>
+      <label class="check"><input type="checkbox" id="relief"> Relief lighting</label>
+    </section>
+    <section class="sec">
+      <div class="sh"><i>05</i><h2>Run</h2><small class="kbd">space · c · r · s</small></div>
+      <div class="btns">
+        <button class="btn primary" id="pause"><svg id="pIco" viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="2.5" width="3" height="11"/><rect x="9.5" y="2.5" width="3" height="11"/></svg><span id="pTxt">Pause</span></button>
+        <button class="btn" id="clear"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 4.5h10M6 4.5V3h4v1.5M4.5 4.5l.7 9h5.6l.7-9"/></svg>Clear</button>
+        <button class="btn" id="seed"><svg viewBox="0 0 16 16" fill="currentColor"><circle cx="4" cy="5" r="1.6"/><circle cx="11" cy="4" r="1.6"/><circle cx="7.5" cy="9" r="1.6"/><circle cx="3.5" cy="12.5" r="1.6"/><circle cx="12" cy="12" r="1.6"/></svg>Random seed</button>
+        <button class="btn" id="export" style="grid-column:1/-1"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg>Export PNG</button>
+      </div>
+      <div class="ctl"><label for="speed">Speed <output id="speedV"></output></label><input type="range" id="speed" min="1" max="24" step="1"></div>
+    </section>
+    <section class="sec about">
+      <div class="sh"><i>06</i><h2>What you're seeing</h2></div>
+      <div class="eq">∂A/∂t = D<sub>A</sub>∇²A − AB² + F(1−A)<br>∂B/∂t = D<sub>B</sub>∇²B + AB² − (k+F)B</div>
+      <p>Two chemicals spread across the dish. B eats A to make more of itself (AB²), fresh A is fed in at rate F, and B is removed at rate k. Tiny changes to F and k flip the outcome from dividing cells to coral to labyrinths, the same maths Alan Turing proposed for leopard spots.</p>
+      <p id="engine" style="font:500 11px var(--mono);color:var(--mute)"></p>
+    </section>
+    <div class="foot"><span>Morphogen · runs entirely on your device</span><span>Build 092 / 100 · Concept build · 100 Builds Dare</span></div>
+  </aside>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MOBILE = Math.min(screen.width, innerWidth) < 760 || /Android|iPhone|iPad/i.test(navigator.userAgent);
+const PRESETS = {
+  coral:       { F: 0.0545, k: 0.0620 },
+  mitosis:     { F: 0.0367, k: 0.0649 },
+  fingerprint: { F: 0.0370, k: 0.0600 },
+  worms:       { F: 0.0780, k: 0.0610 },
+  spots:       { F: 0.0350, k: 0.0650 },
+  solitons:    { F: 0.0300, k: 0.0640 }
+};
+const MAPS = {
+  ember:   { name: 'Ember',   acc: '#ff6a2b', stops: ['#060403', '#3a0d06', '#b8300f', '#ff7a2b', '#ffe6a8'] },
+  bone:    { name: 'Bone',    acc: '#ece6d9', stops: ['#050505', '#1d1c1a', '#6f6a61', '#c9c2b4', '#f7f3ea'] },
+  lagoon:  { name: 'Lagoon',  acc: '#38d6c4', stops: ['#020a12', '#06304a', '#0b7a8a', '#38d6c4', '#e2fff3'] },
+  violet:  { name: 'Ultraviolet', acc: '#c58bff', stops: ['#07030d', '#2a0b4a', '#7a24b8', '#ff5fb7', '#fff0f6'] },
+  acid:    { name: 'Acid',    acc: '#c9ff3a', stops: ['#0b0e05', '#193d2a', '#1f8f6a', '#c9ff3a', '#fbffe0'] }
+};
+const KEY = 'morphogen092';
+const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
+const S = Object.assign({ preset: 'coral', F: 0.0545, k: 0.062, brush: 4, speed: MOBILE ? 6 : 10, cmap: 'ember', relief: false }, saved);
+if (RM && !saved.speed) S.speed = 3;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 1700); }
+
+/* ===================== ENGINES ===================== */
+// State convention (both engines): channel R = 1 − A (so the resting value is ~0, which keeps half-floats precise), channel G = B.
+const forceCPU = /[?&]cpu=1/.test(location.search);
+let canvas = $('#gl'), engine = null;
+
+function makeGPU(cv, N, probeSoft) {
+  const opts = { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, preserveDrawingBuffer: false, powerPreference: 'high-performance' };
+  let gl = cv.getContext('webgl2', opts), v2 = !!gl, halfType, internal, linear = true;
+  if (gl) {
+    const cbf = gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float');
+    if (!cbf) return null;
+    halfType = gl.HALF_FLOAT; internal = gl.RGBA16F;
+  } else {
+    gl = cv.getContext('webgl', opts) || cv.getContext('experimental-webgl', opts);
+    if (!gl) return null;
+    const hf = gl.getExtension('OES_texture_half_float'); if (!hf) return null;
+    gl.getExtension('EXT_color_buffer_half_float');
+    linear = !!gl.getExtension('OES_texture_half_float_linear');
+    halfType = hf.HALF_FLOAT_OES; internal = gl.RGBA;
+  }
+  const VS = 'attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
+  const SIM = `precision highp float;varying vec2 uv;uniform sampler2D s;uniform vec2 px;uniform float F,K,dt;
+uniform vec4 br;uniform vec2 bp;uniform float bm;
+float seg(vec2 p,vec2 a,vec2 b){vec2 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/max(dot(ba,ba),1e-9),0.,1.);return length(pa-ba*h);}
+void main(){
+  vec2 c=texture2D(s,uv).rg;
+  vec2 l=-c+.2*(texture2D(s,uv+vec2(px.x,0.)).rg+texture2D(s,uv-vec2(px.x,0.)).rg+texture2D(s,uv+vec2(0.,px.y)).rg+texture2D(s,uv-vec2(0.,px.y)).rg)
+    +.05*(texture2D(s,uv+px).rg+texture2D(s,uv-px).rg+texture2D(s,uv+vec2(px.x,-px.y)).rg+texture2D(s,uv+vec2(-px.x,px.y)).rg);
+  float A=1.-c.r,B=c.g,r=A*B*B;
+  float nA=A+dt*(1.0*(-l.r)-r+F*(1.-A));
+  float nB=B+dt*(.5*l.g+r-(K+F)*B);
+  if(bm>.5){float d=seg(uv,br.xy,br.zw);if(d<bp.x){if(bm<1.5){nB=max(nB,.9);nA=min(nA,.25);}else{nB=0.;nA=1.;}}}
+  gl_FragColor=vec4(clamp(1.-nA,0.,1.),clamp(nB,0.,1.),0.,1.);
+}`;
+  const SEED = `precision highp float;varying vec2 uv;uniform float seed,mode,cells;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7))+seed*17.13)*43758.5453);}
+void main(){
+  float B=0.;
+  if(mode>.5){vec2 g=uv*cells,id=floor(g),f=fract(g);float pr=h(id);
+    if(pr<.16){vec2 o=vec2(h(id+3.1),h(id+7.7))*.5+.25;vec2 d=abs(f-o);if(max(d.x,d.y)<.14+.1*h(id+1.3))B=1.;}
+    if(mode>1.5&&length(uv-.5)<.05)B=1.;}
+  gl_FragColor=vec4(B>0.?.5:0.,B,0.,1.);
+}`;
+  const DISP = `precision highp float;varying vec2 uv;uniform sampler2D s;uniform vec3 c0,c1,c2,c3,c4;uniform float relief;uniform vec2 px;
+vec3 ramp(float t){t=clamp(t,0.,1.)*4.;if(t<1.)return mix(c0,c1,t);if(t<2.)return mix(c1,c2,t-1.);if(t<3.)return mix(c2,c3,t-2.);return mix(c3,c4,t-3.);}
+void main(){
+  vec2 c=texture2D(s,uv).rg;float B=c.g,A=1.-c.r;
+  float t=smoothstep(0.,.42,B)*.86+(1.-A)*.14;
+  vec3 col=ramp(t);
+  if(relief>.5){float bx=texture2D(s,uv+vec2(px.x,0.)).g-texture2D(s,uv-vec2(px.x,0.)).g;float by=texture2D(s,uv+vec2(0.,px.y)).g-texture2D(s,uv-vec2(0.,px.y)).g;
+    vec3 n=normalize(vec3(-bx*6.,-by*6.,.35));float dif=clamp(dot(n,normalize(vec3(-.5,.6,.65))),0.,1.);
+    float sp=pow(clamp(dot(reflect(-normalize(vec3(-.5,.6,.65)),n),vec3(0.,0.,1.)),0.,1.),24.);
+    col=col*(.45+.75*dif)+sp*.35;}
+  vec2 q=uv-.5;col*=1.-dot(q,q)*.55;
+  gl_FragColor=vec4(col,1.);
+}`;
+  function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(s)); return null; } return s; }
+  function prog(fs) {
+    const p = gl.createProgram(), v = sh(gl.VERTEX_SHADER, VS), f = sh(gl.FRAGMENT_SHADER, fs); if (!v || !f) return null;
+    gl.attachShader(p, v); gl.attachShader(p, f); gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
+    const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+    for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); }
+    return { p, u };
+  }
+  const pSim = prog(SIM), pSeed = prog(SEED), pDisp = prog(DISP);
+  if (!pSim || !pSeed || !pDisp) return null;
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  function tex() {
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, internal, N, N, 0, gl.RGBA, halfType, null);
+    const f = linear ? gl.LINEAR : gl.NEAREST;
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+    const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+    const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    return ok ? { t, fb } : null;
+  }
+  // N must be power of two for REPEAT wrap in WebGL1
+  const T = [tex(), tex()]; if (!T[0] || !T[1]) return null;
+  let cur = 0; const px = [1 / N, 1 / N];
+  let brush = null; // {ax,ay,bx,by,r,mode}
+  function seed(mode, s) {
+    gl.useProgram(pSeed.p); gl.viewport(0, 0, N, N);
+    gl.uniform1f(pSeed.u.seed, s); gl.uniform1f(pSeed.u.mode, mode); gl.uniform1f(pSeed.u.cells, N / 16);
+    for (const t of T) { gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+  }
+  function step(n, F, K, dt) {
+    gl.useProgram(pSim.p); gl.viewport(0, 0, N, N);
+    gl.uniform2fv(pSim.u.px, px); gl.uniform1f(pSim.u.F, F); gl.uniform1f(pSim.u.K, K); gl.uniform1i(pSim.u.s, 0);
+    gl.activeTexture(gl.TEXTURE0);
+    for (let i = 0; i < n; i++) {
+      const b = i === 0 && brush ? brush : null;
+      gl.uniform1f(pSim.u.dt, dt);
+      gl.uniform1f(pSim.u.bm, b ? (b.mode === 'erase' ? 2 : 1) : 0);
+      if (b) { gl.uniform4f(pSim.u.br, b.ax, b.ay, b.bx, b.by); gl.uniform2f(pSim.u.bp, b.r, 0); }
+      gl.bindTexture(gl.TEXTURE_2D, T[cur].t); gl.bindFramebuffer(gl.FRAMEBUFFER, T[1 - cur].fb);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); cur = 1 - cur;
+    }
+    brush = null;
+  }
+  function draw(stops, relief) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height);
+    gl.useProgram(pDisp.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T[cur].t);
+    gl.uniform1i(pDisp.u.s, 0); stops.forEach((c, i) => gl.uniform3fv(pDisp.u['c' + i], c));
+    gl.uniform1f(pDisp.u.relief, relief ? 1 : 0); gl.uniform2fv(pDisp.u.px, px);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  let soft = false;
+  try { const di = gl.getExtension('WEBGL_debug_renderer_info'); soft = /swiftshader|llvmpipe|software|basic render/i.test(gl.getParameter(di ? di.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); } catch (e) {}
+  return { kind: 'gpu', soft, label: (v2 ? 'WebGL2' : 'WebGL1') + ' · half-float' + (soft ? ' · software GPU' : ''), N, seed, step, draw, setBrush: b => brush = brush && brush.mode === b.mode ? Object.assign({}, b, { ax: brush.ax, ay: brush.ay }) : b, cv, gl };
+}
+
+function makeCPU(cv, N) {
+  const ctx = cv.getContext('2d'); if (!ctx) return null;
+  let U = new Float32Array(N * N), V = new Float32Array(N * N), U2 = new Float32Array(N * N), V2 = new Float32Array(N * N);
+  const off = document.createElement('canvas'); off.width = off.height = N; const octx = off.getContext('2d'), img = octx.createImageData(N, N);
+  let brush = null;
+  function seed(mode, s) {
+    U.fill(1); V.fill(0); if (!mode) return;
+    let r = (s * 9301 + 49297) % 233280 || 7; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+    const cells = N / 16, cs = 16;
+    for (let cy = 0; cy < cells; cy++) for (let cx = 0; cx < cells; cx++) if (rnd() < .16) {
+      const ox = cx * cs + 4 + rnd() * 8, oy = cy * cs + 4 + rnd() * 8, h = 2 + rnd() * 2;
+      for (let y = Math.floor(oy - h); y <= oy + h; y++) for (let x = Math.floor(ox - h); x <= ox + h; x++) { const i = ((y + N) % N) * N + (x + N) % N; V[i] = 1; U[i] = .5; }
+    }
+    if (mode > 1.5) for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) { const i = (N / 2 + y) * N + N / 2 + x; V[i] = 1; U[i] = .5; }
+  }
+  function applyBrush(b) {
+    const r = b.r * N, ax = b.ax * N, ay = b.ay * N, bx = b.bx * N, by = b.by * N;
+    const x0 = Math.floor(Math.min(ax, bx) - r), x1 = Math.ceil(Math.max(ax, bx) + r), y0 = Math.floor(Math.min(ay, by) - r), y1 = Math.ceil(Math.max(ay, by) + r);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const pax = x - ax, pay = y - ay, bax = bx - ax, bay = by - ay, h = Math.max(0, Math.min(1, (pax * bax + pay * bay) / Math.max(1e-9, bax * bax + bay * bay)));
+      if (Math.hypot(pax - bax * h, pay - bay * h) < r) {
+        const i = ((y % N + N) % N) * N + ((x % N + N) % N);
+        if (b.mode === 'erase') { V[i] = 0; U[i] = 1; } else { V[i] = Math.max(V[i], .9); U[i] = Math.min(U[i], .25); }
+      }
+    }
+  }
+  function step(n, F, K, dt) {
+    if (brush) { applyBrush(brush); brush = null; }
+    for (let s = 0; s < n && dt > 0; s++) {
+      for (let y = 0; y < N; y++) {
+        const ym = ((y - 1 + N) % N) * N, y0 = y * N, yp = ((y + 1) % N) * N;
+        for (let x = 0; x < N; x++) {
+          const xm = (x - 1 + N) % N, xp = (x + 1) % N, i = y0 + x;
+          const lu = -U[i] + .2 * (U[y0 + xm] + U[y0 + xp] + U[ym + x] + U[yp + x]) + .05 * (U[ym + xm] + U[ym + xp] + U[yp + xm] + U[yp + xp]);
+          const lv = -V[i] + .2 * (V[y0 + xm] + V[y0 + xp] + V[ym + x] + V[yp + x]) + .05 * (V[ym + xm] + V[ym + xp] + V[yp + xm] + V[yp + xp]);
+          const u = U[i], v = V[i], r = u * v * v;
+          U2[i] = u + dt * (lu - r + F * (1 - u)); V2[i] = v + dt * (.5 * lv + r - (K + F) * v);
+        }
+      }
+      [U, U2] = [U2, U]; [V, V2] = [V2, V];
+    }
+  }
+  function draw(stops, relief) {
+    const d = img.data, cs = stops.map(c => c.map(v => v * 255));
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const i = y * N + x, B = V[i], A = U[i];
+      let t = Math.min(1, Math.max(0, B / .42)); t = t * t * (3 - 2 * t); t = t * .86 + (1 - A) * .14; t = Math.min(1, Math.max(0, t)) * 4;
+      const k = Math.min(3, Math.floor(t)), f = t - k, a = cs[k], b = cs[k + 1];
+      let sh = 1;
+      if (relief) { const bx = V[y * N + (x + 1) % N] - V[y * N + (x - 1 + N) % N], by = V[((y + 1) % N) * N + x] - V[((y - 1 + N) % N) * N + x]; sh = .8 + Math.max(-.35, Math.min(.35, (bx - by) * 3)); }
+      const o = ((N - 1 - y) * N + x) * 4;
+      d[o] = (a[0] + (b[0] - a[0]) * f) * sh; d[o + 1] = (a[1] + (b[1] - a[1]) * f) * sh; d[o + 2] = (a[2] + (b[2] - a[2]) * f) * sh; d[o + 3] = 255;
+    }
+    octx.putImageData(img, 0, 0);
+    ctx.imageSmoothingEnabled = true; ctx.drawImage(off, 0, 0, cv.width, cv.height);
+  }
+  return { kind: 'cpu', label: 'CPU fallback · ' + N + '²', N, seed, step, draw, setBrush: b => brush = brush && brush.mode === b.mode ? Object.assign({}, b, { ax: brush.ax, ay: brush.ay }) : b, cv };
+}
+
+/* ===================== SETUP ===================== */
+const stage = $('#stage');
+const SIMN = MOBILE ? 256 : 512;
+if (!forceCPU) {
+  engine = makeGPU(canvas, SIMN);
+  // software rasterisers (SwiftShader, llvmpipe) cannot push 512² at 60 fps: rebuild on the same context at 128²
+  if (engine && engine.soft) engine = makeGPU(canvas, 128) || engine;
+}
+if (!engine) {
+  const c2 = document.createElement('canvas'); c2.id = 'cpu'; canvas.replaceWith(c2); canvas = c2;
+  engine = makeCPU(canvas, 128);
+  if (!forceCPU) setTimeout(() => toast('No half-float WebGL here · running the slower CPU version'), 600);
+}
+$('#engine').textContent = 'Engine: ' + engine.label + (engine.kind === 'gpu' ? ' · ping-pong framebuffers' : '');
+const CPU_SPEED = s => Math.max(1, Math.round(s / 3));
+
+function sizeCanvas() {
+  const r = stage.getBoundingClientRect(), dpr = Math.min(1.5, devicePixelRatio || 1);
+  const cap = MOBILE ? 720 : 1400;
+  const w = Math.max(64, Math.min(cap, Math.round(r.width * dpr)));
+  if (canvas.width !== w) { canvas.width = w; canvas.height = w; }
+}
+sizeCanvas();
+let running = true, painted = false, frames = 0, fpsT = performance.now(), fps = 0, empty = false;
+const stops = () => MAPS[S.cmap].stops.map(hex);
+
+function setHint(show) { $('#hint').classList.toggle('hide', !show); empty = show; }
+function reseed(mode) { engine.seed(mode, Math.random() * 1000); setHint(mode === 0); render(); }
+function render() { engine.draw(stops(), S.relief); }
+function hud() {
+  $('#hudL').textContent = `F ${S.F.toFixed(4)} · k ${S.k.toFixed(4)}`;
+  $('#hudR').textContent = `${engine.N}² · ${engine.kind.toUpperCase()} · ${running ? fps + ' fps' : 'paused'}`;
+}
+
+/* ---------- loop ---------- */
+let raf = 0, lastT = 0, slow = 0, gov = engine.soft ? .3 : 1;
+function frame(t) {
+  raf = 0;
+  // frame-time governor: if frames take > 40 ms, run fewer sim steps per frame
+  if (lastT && running) { const dt = t - lastT; if (dt > 40) { if (++slow > 3) { gov = Math.max(.08, gov * .75); slow = 0; } } else if (dt < 22 && gov < 1) { gov = Math.min(1, gov * 1.03); slow = 0; } }
+  lastT = running ? t : 0;
+  const base = engine.kind === 'cpu' ? CPU_SPEED(S.speed) : S.speed, n = Math.max(1, Math.round(base * gov));
+  engine.step(running ? n : 1, S.F, S.k, running ? 1 : 0);
+  render();
+  frames++; if (t - fpsT > 800) { fps = Math.round(frames * 1000 / (t - fpsT)); frames = 0; fpsT = t; hud(); }
+  if (running && !document.hidden) raf = requestAnimationFrame(frame);
+}
+function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+function setRunning(on) {
+  running = on; const b = $('#pause');
+  b.classList.toggle('paused', !on);
+  $('#pTxt').textContent = on ? 'Pause' : 'Resume';
+  $('#pIco').innerHTML = on ? '<rect x="3.5" y="2.5" width="3" height="11"/><rect x="9.5" y="2.5" width="3" height="11"/>' : '<path d="M4 2.5v11l9.5-5.5z"/>';
+  hud(); kick();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
+
+/* ---------- presets ---------- */
+function applyFK(F, k, presetName) {
+  S.F = +(+F).toFixed(4); S.k = +(+k).toFixed(4); S.preset = presetName || '';
+  $('#feed').value = S.F; $('#kill').value = S.k; $('#feedV').textContent = S.F.toFixed(4); $('#killV').textContent = S.k.toFixed(4);
+  rangeFill($('#feed')); rangeFill($('#kill'));
+  $$('.pre').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === S.preset));
+  drawMap(); hud(); save();
+}
+const pbox = $('#presets');
+Object.entries(PRESETS).forEach(([name, p]) => {
+  const b = document.createElement('button'); b.className = 'pre'; b.id = 'p-' + name; b.dataset.p = name;
+  b.innerHTML = `<b>${name}</b><span>F ${p.F.toFixed(4)}<br>k ${p.k.toFixed(4)}</span>`;
+  b.onclick = () => { applyFK(p.F, p.k, name); reseed(name === 'mitosis' || name === 'solitons' ? 1 : 2); if (!running) setRunning(true); toast(name[0].toUpperCase() + name.slice(1) + ' · seeded'); };
+  pbox.append(b);
+});
+
+/* ---------- parameter map ---------- */
+const map = $('#map'), mctx = map.getContext('2d');
+const FR = [0.01, 0.09], KR = [0.045, 0.07];
+const LBL = { fingerprint: [-7, 3, 'right'], mitosis: [-3, -8, 'right'], spots: [7, -4, 'left'], solitons: [7, 9, 'left'], coral: [-8, -6, 'right'], worms: [7, 3, 'left'] };
+function drawMap() {
+  const dpr = Math.min(2, devicePixelRatio || 1), w = map.clientWidth || 300, h = map.clientHeight || 150;
+  if (map.width !== Math.round(w * dpr)) { map.width = Math.round(w * dpr); map.height = Math.round(h * dpr); }
+  const c = mctx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+  const X = k => 8 + (k - KR[0]) / (KR[1] - KR[0]) * (w - 16), Y = F => h - 8 - (F - FR[0]) / (FR[1] - FR[0]) * (h - 16);
+  // pattern-forming band (approximate saddle-node curve F = (1-4(k+F))... sketch): k = sqrt(F)/2 - F
+  c.beginPath(); for (let F = FR[0]; F <= 0.0625; F += 0.0005) { const k = Math.sqrt(F) / 2 - F; const x = X(k), y = Y(F); F === FR[0] ? c.moveTo(x, y) : c.lineTo(x, y); }
+  c.strokeStyle = 'rgba(236,230,217,.18)'; c.setLineDash([3, 4]); c.lineWidth = 1; c.stroke(); c.setLineDash([]);
+  c.strokeStyle = '#1e1e22'; for (let i = 1; i < 5; i++) { c.beginPath(); c.moveTo(8 + i * (w - 16) / 5, 4); c.lineTo(8 + i * (w - 16) / 5, h - 4); c.moveTo(4, 8 + i * (h - 16) / 5); c.lineTo(w - 4, 8 + i * (h - 16) / 5); c.stroke(); }
+  c.font = '500 9.5px "Chivo Mono",monospace';
+  for (const [n, p] of Object.entries(PRESETS)) {
+    const x = X(p.k), y = Y(p.F), on = n === S.preset;
+    c.fillStyle = on ? MAPS[S.cmap].acc : '#7f7b74'; c.beginPath(); c.arc(x, y, on ? 4 : 3, 0, 7); c.fill();
+    const L = LBL[n] || [7, 3, 'left'];
+    c.fillStyle = on ? '#ece6d9' : '#7f7b74'; c.textAlign = L[2]; c.fillText(n, x + L[0], y + L[1]);
+  }
+  const x = X(S.k), y = Y(S.F); c.strokeStyle = MAPS[S.cmap].acc; c.lineWidth = 1.5;
+  c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.moveTo(0, y); c.lineTo(w, y); c.globalAlpha = .35; c.stroke(); c.globalAlpha = 1;
+  c.beginPath(); c.arc(x, y, 6, 0, 7); c.stroke();
+  c.fillStyle = '#7f7b74'; c.textAlign = 'left'; c.fillText('k →', w - 26, h - 2); c.fillText('F ↑', 2, 10);
+}
+function mapPick(e) {
+  const r = map.getBoundingClientRect(), w = r.width, h = r.height;
+  const k = KR[0] + Math.max(0, Math.min(1, (e.clientX - r.left - 8) / (w - 16))) * (KR[1] - KR[0]);
+  const F = FR[0] + Math.max(0, Math.min(1, (h - 8 - (e.clientY - r.top)) / (h - 16))) * (FR[1] - FR[0]);
+  applyFK(Math.round(F / .0005) * .0005, Math.round(k / .0005) * .0005, '');
+}
+map.addEventListener('pointerdown', e => { map.setPointerCapture(e.pointerId); mapPick(e); });
+map.addEventListener('pointermove', e => { if (e.buttons) mapPick(e); });
+
+/* ---------- sliders ---------- */
+function rangeFill(el) { el.style.setProperty('--p', ((el.value - el.min) / (el.max - el.min) * 100) + '%'); }
+$('#feed').oninput = e => applyFK(+e.target.value, S.k, '');
+$('#kill').oninput = e => applyFK(S.F, +e.target.value, '');
+const brushEl = $('#brush'), speedEl = $('#speed');
+brushEl.value = S.brush; speedEl.value = S.speed;
+const syncB = () => { $('#brushV').textContent = (+S.brush).toFixed(1) + '%'; rangeFill(brushEl); };
+const syncS = () => { $('#speedV').textContent = S.speed + ' steps/frame'; rangeFill(speedEl); };
+brushEl.oninput = () => { S.brush = +brushEl.value; syncB(); save(); };
+speedEl.oninput = () => { S.speed = +speedEl.value; syncS(); save(); };
+syncB(); syncS();
+
+/* ---------- colour maps ---------- */
+const mbox = $('#maps');
+Object.entries(MAPS).forEach(([id, m]) => {
+  const b = document.createElement('button'); b.className = 'cm'; b.dataset.c = id;
+  b.innerHTML = `<span>${m.name}</span><i style="background:linear-gradient(90deg,${m.stops.join(',')})"></i>`;
+  b.onclick = () => { S.cmap = id; save(); syncMap(); render(); };
+  mbox.append(b);
+});
+function syncMap() {
+  $$('.cm').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === S.cmap));
+  document.documentElement.style.setProperty('--acc', MAPS[S.cmap].acc);
+  drawMap();
+}
+$('#relief').checked = S.relief;
+$('#relief').onchange = e => { S.relief = e.target.checked; save(); render(); };
+
+/* ---------- brush mode ---------- */
+let mode = 'paint';
+$$('#mode button').forEach(b => b.onclick = () => { mode = b.dataset.m; $$('#mode button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+
+/* ---------- painting ---------- */
+const cur = $('#cursor'); let last = null, down = false;
+function uvOf(e) { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height, r]; }
+function showCursor(e, erase) {
+  const [u, v, r] = uvOf(e), d = S.brush / 100 * r.width * 2;
+  cur.style.width = cur.style.height = d + 'px'; cur.style.left = u * r.width + 'px'; cur.style.top = (1 - v) * r.height + 'px';
+  cur.style.opacity = 1; cur.classList.toggle('erase', erase);
+}
+function paint(e) {
+  const [u, v] = uvOf(e), erase = mode === 'erase' || e.shiftKey || e.button === 2;
+  const from = last || [u, v];
+  engine.setBrush({ ax: from[0], ay: from[1], bx: u, by: v, r: S.brush / 100, mode: erase ? 'erase' : 'paint' });
+  last = [u, v];
+  if (!erase && empty) setHint(false);
+  if (!running) kick();
+}
+stage.addEventListener('contextmenu', e => e.preventDefault());
+stage.addEventListener('pointerdown', e => { down = true; last = null; stage.setPointerCapture(e.pointerId); paint(e); showCursor(e, mode === 'erase' || e.shiftKey || e.button === 2); });
+stage.addEventListener('pointermove', e => { showCursor(e, mode === 'erase' || e.shiftKey); if (down) paint(e); });
+const up = () => { down = false; last = null; };
+stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+stage.addEventListener('pointerleave', () => { cur.style.opacity = 0; });
+
+/* ---------- buttons ---------- */
+$('#pause').onclick = () => setRunning(!running);
+$('#clear').onclick = () => { reseed(0); toast('Dish cleared · paint to begin'); };
+$('#seed').onclick = () => { reseed(1); if (!running) setRunning(true); toast('Random seed planted'); };
+$('#export').onclick = () => {
+  render();
+  try {
+    const url = canvas.toDataURL('image/png'), a = document.createElement('a');
+    a.href = url; a.download = `morphogen-${S.preset || 'custom'}-F${S.F.toFixed(4)}-k${S.k.toFixed(4)}.png`;
+    document.body.append(a); a.click(); a.remove(); toast('PNG saved');
+  } catch (err) { toast('Export blocked by the browser'); }
+};
+addEventListener('keydown', e => {
+  if (e.target.closest('input')) return;
+  if (e.code === 'Space') { e.preventDefault(); setRunning(!running); }
+  else if (e.key === 'c') $('#clear').click();
+  else if (e.key === 'r') $('#seed').click();
+  else if (e.key === 's') $('#export').click();
+});
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { sizeCanvas(); drawMap(); render(); }, 120); });
+
+/* ---------- boot ---------- */
+syncMap();
+applyFK(S.F, S.k, S.preset);
+reseed(S.preset === 'mitosis' || S.preset === 'solitons' ? 1 : 2);
+// warm start so the first frame already shows structure
+engine.step(engine.kind === 'gpu' && !engine.soft ? (MOBILE ? 240 : 400) : 20, S.F, S.k, 1);
+render(); hud(); setRunning(true);
+document.fonts && document.fonts.ready.then(drawMap);
+})();
+</script>
+</body>
+</html>

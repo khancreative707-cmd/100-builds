@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Diff Lens · Text Diff Checker · Build 060</title>
+<meta name="description" content="Diff Lens compares two texts line by line with Myers' O(ND) algorithm, highlights changed words and characters, and exports a unified .diff patch. Runs fully in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2314150f'/%3E%3Ccircle cx='12.5' cy='16' r='7' fill='none' stroke='%23ff8e7a' stroke-width='2.4'/%3E%3Ccircle cx='19.5' cy='16' r='7' fill='none' stroke='%237fe0a2' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Sono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#14150f;--bg2:#191a13;--panel:#1d1e17;--panel2:#24251d;--line:#30322a;--line2:#3e4136;
+  --text:#ecebdf;--mute:#a3a392;--dim:#73746a;--acc:#d6f36b;--acc2:#b9d94d;
+  --add:#7fe0a2;--addbg:rgba(127,224,162,.10);--addhi:rgba(127,224,162,.34);
+  --del:#ff8e7a;--delbg:rgba(255,142,122,.10);--delhi:rgba(255,142,122,.36);
+  --sans:'Instrument Sans',system-ui,sans-serif;--mono:'Sono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --ease:cubic-bezier(.2,.8,.2,1);--lh:21px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh;
+  background-image:radial-gradient(900px 420px at 85% -10%,rgba(214,243,107,.07),transparent 60%),radial-gradient(700px 380px at -10% 10%,rgba(127,224,162,.05),transparent 60%)}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1360px;margin:0 auto;padding:0 18px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 6px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em;font-size:17px;text-decoration:none;color:var(--text)}
+.brand svg{width:30px;height:30px}
+.top nav{display:flex;gap:4px}
+.top nav a{color:var(--mute);text-decoration:none;font-size:14px;padding:6px 10px;border-radius:8px;transition:color .2s,background .2s}
+.top nav a:hover{color:var(--text);background:var(--panel)}
+.hero{padding:26px 0 18px;display:grid;grid-template-columns:1fr;gap:10px}
+.hero h1{font-size:clamp(34px,6vw,64px);line-height:.98;letter-spacing:-.035em;margin:0;font-weight:700;max-width:14ch}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--del),#f4c98a 45%,var(--add));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mute);max-width:60ch;margin:0;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips span{font:500 12px/1 var(--mono);color:var(--mute);border:1px solid var(--line);padding:7px 9px;border-radius:99px}
+
+.inputs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pane{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;position:relative;transition:border-color .2s,box-shadow .2s}
+.pane.drag{border-color:var(--acc);box-shadow:0 0 0 4px rgba(214,243,107,.12)}
+.pane-h{display:flex;align-items:center;gap:8px;padding:9px 10px 9px 14px;border-bottom:1px solid var(--line);background:var(--bg2)}
+.tag{font:600 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:5px 7px;border-radius:6px}
+.tag.a{color:var(--del);background:var(--delbg)}.tag.b{color:var(--add);background:var(--addbg)}
+.fname{flex:1;min-width:0;background:transparent;border:0;border-radius:6px;padding:4px 6px;font:500 13px var(--mono);color:var(--text);text-overflow:ellipsis}
+.fname:hover{background:var(--panel2)}
+.mini{background:transparent;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:12.5px;color:var(--mute);cursor:pointer;transition:all .2s var(--ease);white-space:nowrap}
+.mini:hover{color:var(--text);border-color:var(--line2);background:var(--panel2)}
+textarea.src{width:100%;height:230px;resize:vertical;background:transparent;border:0;outline:none;padding:12px 14px;font:13px/1.6 var(--mono);color:var(--text);white-space:pre;overflow:auto;tab-size:4}
+textarea.src::placeholder{color:var(--dim)}
+.pane-f{display:flex;justify-content:space-between;padding:6px 14px;border-top:1px solid var(--line);font:12px var(--mono);color:var(--dim)}
+.drop-hint{position:absolute;inset:44px 0 0;display:grid;place-items:center;background:rgba(20,21,15,.88);color:var(--acc);font-weight:600;pointer-events:none;opacity:0;transition:opacity .2s}
+.pane.drag .drop-hint{opacity:1}
+
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:16px;position:sticky;top:8px;z-index:5;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.btn{border:1px solid var(--line2);background:var(--panel2);border-radius:10px;padding:9px 13px;font-weight:600;font-size:14px;cursor:pointer;transition:transform .15s var(--ease),background .2s,border-color .2s;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.btn:hover{border-color:var(--dim)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--acc);color:#1a1c0c;border-color:var(--acc)}
+.btn.primary:hover{background:#e3fb86}
+.btn svg{width:16px;height:16px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.sep{width:1px;height:26px;background:var(--line);margin:0 2px}
+.opt{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;color:var(--mute);cursor:pointer;padding:6px 8px;border-radius:8px;user-select:none}
+.opt:hover{color:var(--text)}
+.opt input{appearance:none;width:30px;height:18px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;transition:background .2s;margin:0;flex:none}
+.opt input::after{content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:var(--mute);transition:transform .2s var(--ease),background .2s}
+.opt input:checked{background:var(--acc2)}
+.opt input:checked::after{transform:translateX(12px);background:#1a1c0c}
+select.sel{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px;color:var(--text);cursor:pointer}
+.grow{flex:1}
+
+.stats{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 10px}
+.stat{display:flex;align-items:baseline;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.stat b{font:600 18px var(--mono)}
+.stat span{font-size:12.5px;color:var(--mute)}
+.stat.add b{color:var(--add)}.stat.del b{color:var(--del)}.stat.mod b{color:#f4c98a}
+.simbar{flex:1;min-width:160px;display:flex;flex-direction:column;gap:5px;padding:8px 12px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.simbar .row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--mute)}
+.simbar .track{height:6px;border-radius:9px;background:var(--line);overflow:hidden;display:flex}
+.simbar .track i{display:block;height:100%;transition:width .6s var(--ease)}
+
+.out{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.out-h{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--bg2);flex-wrap:wrap}
+.out-h .nav{display:flex;align-items:center;gap:6px}
+.out-h .pos{font:500 12.5px var(--mono);color:var(--mute);min-width:62px;text-align:center}
+.split{display:grid;grid-template-columns:1fr 1fr}
+.split .sc + .sc{border-left:1px solid var(--line)}
+.sc{max-height:68vh;overflow:auto;font:12.5px/var(--lh) var(--mono);overscroll-behavior:contain}
+.sc .inner{display:inline-block;min-width:100%}
+.r{display:flex;min-height:var(--lh);white-space:pre}
+.r .n{flex:none;width:52px;padding:0 10px 0 0;text-align:right;color:var(--dim);user-select:none;position:sticky;left:0;background:var(--panel);border-right:1px solid var(--line);z-index:1}
+.r .n2{width:46px}
+.r .s{flex:none;width:20px;text-align:center;color:var(--dim);user-select:none}
+.r .c{padding-right:18px;flex:1}
+.r.del{background:var(--delbg)}.r.del .s{color:var(--del)}.r.del .n{color:var(--del);background:#2a1f1a}
+.r.ins{background:var(--addbg)}.r.ins .s{color:var(--add)}.r.ins .n{color:var(--add);background:#1c2a1f}
+.r.pad{background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(255,255,255,.025) 6px 12px)}
+.r.cur{box-shadow:inset 3px 0 0 var(--acc)}
+.r .c del,.r .c ins{text-decoration:none;border-radius:3px}
+.r .c del{background:var(--delhi);color:#ffd9d0}
+.r .c ins{background:var(--addhi);color:#dcffe8}
+.noeol{font:500 10.5px var(--sans);color:var(--dim);border:1px solid var(--line2);border-radius:5px;padding:0 5px;margin-left:8px;vertical-align:1px}
+.r.fold{cursor:pointer;color:var(--mute);background:var(--bg2);border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);font-family:var(--sans);font-size:12.5px;align-items:center;min-height:28px}
+.r.fold:hover{color:var(--acc);background:var(--panel2)}
+.r.fold .c{padding-left:12px}
+.empty{padding:56px 20px;text-align:center;color:var(--mute)}
+.empty svg{width:68px;height:68px;opacity:.9;margin-bottom:10px}
+.empty h3{margin:0 0 6px;color:var(--text);font-size:18px;letter-spacing:-.01em}
+.empty p{margin:0 auto;max-width:44ch;font-size:14px}
+
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:34px 0 10px}
+.how div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.how h4{margin:0 0 6px;font-size:15px}
+.how p{margin:0;color:var(--mute);font-size:13.5px}
+.how code{font-family:var(--mono);color:var(--acc);font-size:12.5px}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:22px 0 34px;color:var(--dim);font-size:12.5px;border-top:1px solid var(--line);margin-top:26px}
+footer a{color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--text);color:#16170f;padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:all .3s var(--ease);z-index:50}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.kbd{font:500 11px var(--mono);border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:var(--mute)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+@media (max-width:820px){
+  .inputs{grid-template-columns:1fr}
+  textarea.src{height:150px}
+  .how{grid-template-columns:1fr}
+  .top nav a.hide-m{display:none}
+  .bar{position:static}
+  .sep{display:none}
+  .r .n{width:38px;padding-right:6px}
+  .r .n2{width:34px}
+  .sc{font-size:11.5px}
+  .split .sc{max-height:60vh}
+  .stat{padding:7px 10px}
+  .stat b{font-size:16px}
+  .out-h{gap:6px}
+  .out-h .grow{display:none}
+  .out-h .opt{padding:4px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#top" id="top" aria-label="Diff Lens home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12.5" cy="16" r="8" fill="none" stroke="#ff8e7a" stroke-width="2.4"/><circle cx="19.5" cy="16" r="8" fill="none" stroke="#7fe0a2" stroke-width="2.4"/><path d="M16 9.8a8 8 0 0 1 0 12.4a8 8 0 0 1 0-12.4z" fill="#d6f36b"/></svg>
+      Diff Lens
+    </a>
+    <nav>
+      <a href="#compare-area">Compare</a>
+      <a href="#result">Result</a>
+      <a href="#how" class="hide-m">How it works</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>See exactly <em>what changed.</em></h1>
+    <p>Paste or drop two versions. Diff Lens lines them up with Myers' O(ND) algorithm, then zooms into each changed line down to the word or character. Nothing leaves your browser.</p>
+    <div class="chips"><span>side-by-side + unified</span><span>word / char highlights</span><span>.diff export</span><span>5,000-line ready</span></div>
+  </section>
+
+  <section id="compare-area" class="inputs" aria-label="Texts to compare">
+    <div class="pane" data-side="a">
+      <div class="pane-h">
+        <span class="tag a">Original</span>
+        <input class="fname" id="nameA" value="original.txt" aria-label="Original file name" spellcheck="false">
+        <button class="mini" data-open="a">Open file</button>
+        <button class="mini" data-clear="a">Clear</button>
+      </div>
+      <textarea class="src" id="srcA" spellcheck="false" placeholder="Paste the original text, or drop a file here…" aria-label="Original text"></textarea>
+      <div class="pane-f"><span id="infoA">0 lines</span><span>drop a file ↓</span></div>
+      <div class="drop-hint">Drop to load as Original</div>
+    </div>
+    <div class="pane" data-side="b">
+      <div class="pane-h">
+        <span class="tag b">Changed</span>
+        <input class="fname" id="nameB" value="changed.txt" aria-label="Changed file name" spellcheck="false">
+        <button class="mini" data-open="b">Open file</button>
+        <button class="mini" data-clear="b">Clear</button>
+      </div>
+      <textarea class="src" id="srcB" spellcheck="false" placeholder="Paste the changed text, or drop a file here…" aria-label="Changed text"></textarea>
+      <div class="pane-f"><span id="infoB">0 lines</span><span>drop a file ↓</span></div>
+      <div class="drop-hint">Drop to load as Changed</div>
+    </div>
+    <input type="file" id="file" class="sr" tabindex="-1" aria-hidden="true">
+  </section>
+
+  <div class="bar" role="toolbar" aria-label="Diff options">
+    <button class="btn primary" id="compare">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>Compare
+    </button>
+    <button class="btn" id="view" aria-pressed="false" title="Toggle side-by-side / unified">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg><span>Side-by-side</span>
+    </button>
+    <button class="btn" id="swap" title="Swap original and changed">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>Swap
+    </button>
+    <span class="sep"></span>
+    <label class="opt"><input type="checkbox" id="optWs">Ignore whitespace</label>
+    <label class="opt"><input type="checkbox" id="optCase">Ignore case</label>
+    <label class="opt"><input type="checkbox" id="optFold" checked>Collapse unchanged</label>
+    <label class="opt" title="Context lines around each change">Context
+      <select class="sel" id="optCtx" aria-label="Context lines"><option>0</option><option>1</option><option selected>3</option><option>5</option><option>10</option></select></label>
+    <label class="opt">Inline
+      <select class="sel" id="optInline" aria-label="Inline highlight granularity"><option value="word" selected>Words</option><option value="char">Characters</option><option value="none">Off</option></select></label>
+    <span class="grow"></span>
+    <button class="btn" id="sample">Load sample</button>
+    <button class="btn" id="stress" title="Generate two 5,000-line texts and diff them">Stress test</button>
+  </div>
+
+  <div class="stats" id="stats" aria-live="polite"></div>
+
+  <section class="out" id="result" aria-label="Diff result">
+    <div class="out-h">
+      <div class="nav">
+        <button class="mini" id="prev" title="Previous change (P)">↑ Prev</button>
+        <span class="pos" id="pos">– / –</span>
+        <button class="mini" id="next" title="Next change (N)">Next ↓</button>
+      </div>
+      <label class="opt"><input type="checkbox" id="optSync" checked>Sync scroll</label>
+      <span class="grow"></span>
+      <button class="mini" id="copyPatch">Copy patch</button>
+      <button class="mini" id="export">Export .diff</button>
+    </div>
+    <div id="body"></div>
+  </section>
+
+  <section class="how" id="how">
+    <div><h4>Lines, by Myers</h4><p>Each line is hashed to an id (after your whitespace/case rules) and diffed with the linear-space O(ND) "middle snake" variant, so a 5,000-line file with scattered edits diffs in milliseconds.</p></div>
+    <div><h4>Then words, then characters</h4><p>Removed and added lines that sit together are paired, and each pair is diffed again on word or character tokens to show precisely what moved.</p></div>
+    <div><h4>Keys</h4><p><span class="kbd">N</span> / <span class="kbd">P</span> next / previous change · <span class="kbd">Ctrl</span>+<span class="kbd">Enter</span> compare · <span class="kbd">U</span> toggle view. Export writes a standard <code>unified .diff</code> that <code>git apply</code> accepts.</p></div>
+  </section>
+
+  <footer>
+    <span>Diff Lens · runs locally, your text never leaves this tab</span>
+    <span>Concept build · 100 Builds Dare · Build 060 / 100</span>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/*CORE-START*/
+const Core = (() => {
+  // Linear-space Myers O(ND): returns split point of the middle snake (absolute indices) or null
+  function bisect(a, b, xo, xl, yo, yl) {
+    const len1 = xl - xo, len2 = yl - yo;
+    const maxD = Math.ceil((len1 + len2) / 2), off = maxD, vlen = 2 * maxD + 2;
+    const v1 = new Int32Array(vlen).fill(-1), v2 = new Int32Array(vlen).fill(-1);
+    v1[off + 1] = 0; v2[off + 1] = 0;
+    const delta = len1 - len2, front = (delta & 1) !== 0;
+    let k1s = 0, k1e = 0, k2s = 0, k2e = 0;
+    for (let d = 0; d < maxD; d++) {
+      for (let k1 = -d + k1s; k1 <= d - k1e; k1 += 2) {
+        const ko = off + k1;
+        let x1 = (k1 === -d || (k1 !== d && v1[ko - 1] < v1[ko + 1])) ? v1[ko + 1] : v1[ko - 1] + 1;
+        let y1 = x1 - k1;
+        while (x1 < len1 && y1 < len2 && a[xo + x1] === b[yo + y1]) { x1++; y1++; }
+        v1[ko] = x1;
+        if (x1 > len1) k1e += 2;
+        else if (y1 > len2) k1s += 2;
+        else if (front) {
+          const k2o = off + delta - k1;
+          if (k2o >= 0 && k2o < vlen && v2[k2o] !== -1) {
+            if (x1 >= len1 - v2[k2o]) return [xo + x1, yo + y1];
+          }
+        }
+      }
+      for (let k2 = -d + k2s; k2 <= d - k2e; k2 += 2) {
+        const ko = off + k2;
+        let x2 = (k2 === -d || (k2 !== d && v2[ko - 1] < v2[ko + 1])) ? v2[ko + 1] : v2[ko - 1] + 1;
+        let y2 = x2 - k2;
+        while (x2 < len1 && y2 < len2 && a[xl - 1 - x2] === b[yl - 1 - y2]) { x2++; y2++; }
+        v2[ko] = x2;
+        if (x2 > len1) k2e += 2;
+        else if (y2 > len2) k2s += 2;
+        else if (!front) {
+          const k1o = off + delta - k2;
+          if (k1o >= 0 && k1o < vlen && v1[k1o] !== -1) {
+            const x1 = v1[k1o], y1 = off + x1 - k1o;
+            if (x1 >= len1 - x2) return [xo + x1, yo + y1];
+          }
+        }
+      }
+    }
+    return null;
+  }
+  // a, b: arrays of comparable primitives (ints). Returns change flags.
+  function diffSeq(a, b) {
+    const n = a.length, m = b.length;
+    const da = new Uint8Array(n), db = new Uint8Array(m);
+    const stack = [[0, n, 0, m]];
+    while (stack.length) {
+      let [xo, xl, yo, yl] = stack.pop();
+      while (xo < xl && yo < yl && a[xo] === b[yo]) { xo++; yo++; }
+      while (xl > xo && yl > yo && a[xl - 1] === b[yl - 1]) { xl--; yl--; }
+      if (xo === xl) { for (let j = yo; j < yl; j++) db[j] = 1; continue; }
+      if (yo === yl) { for (let i = xo; i < xl; i++) da[i] = 1; continue; }
+      const s = bisect(a, b, xo, xl, yo, yl);
+      if (!s || (s[0] === xo && s[1] === yo) || (s[0] === xl && s[1] === yl)) {
+        for (let i = xo; i < xl; i++) da[i] = 1;
+        for (let j = yo; j < yl; j++) db[j] = 1;
+        continue;
+      }
+      stack.push([s[0], xl, s[1], yl]);
+      stack.push([xo, s[0], yo, s[1]]);
+    }
+    return { da, db };
+  }
+  // ops: array of [type, ai, bi]; type 0 equal, 1 delete (ai), 2 insert (bi)
+  function toOps(n, m, da, db) {
+    const ops = []; let i = 0, j = 0;
+    while (i < n || j < m) {
+      if (i < n && da[i]) ops.push([1, i++, -1]);
+      else if (j < m && db[j]) ops.push([2, -1, j++]);
+      else ops.push([0, i++, j++]);
+    }
+    return ops;
+  }
+  function splitLines(t) {
+    if (t === '') return { lines: [], eol: true };
+    const lines = t.split(/\r\n|\r|\n/);
+    let eol = false;
+    if (lines[lines.length - 1] === '') { lines.pop(); eol = true; }
+    return { lines, eol };
+  }
+  function keyer(ignoreWs, ignoreCase) {
+    return s => { if (ignoreWs) s = s.replace(/\s+/g, ''); if (ignoreCase) s = s.toLowerCase(); return s; };
+  }
+  function toIds(A, B, key) {
+    const map = new Map(); let next = 0;
+    const f = s => { const k = key(s); let v = map.get(k); if (v === undefined) { v = next++; map.set(k, v); } return v; };
+    return [A.map(f), B.map(f)];
+  }
+  function diffLines(textA, textB, opt = {}) {
+    const A = splitLines(textA), B = splitLines(textB);
+    const k = keyer(opt.ignoreWs, opt.ignoreCase);
+    // a last line without a trailing newline is not equal to the same text with one
+    const dec = (L, eol) => L.map((s, i) => k(s) + (i === L.length - 1 && !eol ? '\u0000' : ''));
+    const [ia, ib] = toIds(dec(A.lines, A.eol), dec(B.lines, B.eol), x => x);
+    const { da, db } = diffSeq(ia, ib);
+    return { a: A.lines, b: B.lines, eolA: A.eol, eolB: B.eol, ops: toOps(ia.length, ib.length, da, db) };
+  }
+  const WORD = /[\p{L}\p{N}_]+|\s+|[^\p{L}\p{N}_\s]/gu;
+  function tokenize(s, mode) { return mode === 'char' ? Array.from(s) : (s.match(WORD) || []); }
+  // inline diff of two strings → arrays of [text, changed]
+  function diffInline(sa, sb, mode, opt = {}) {
+    const ta = tokenize(sa, mode), tb = tokenize(sb, mode);
+    const key = s => { if (opt.ignoreWs && /^\s+$/.test(s)) return ' '; return opt.ignoreCase ? s.toLowerCase() : s; };
+    const [ia, ib] = toIds(ta, tb, key);
+    const { da, db } = diffSeq(ia, ib);
+    const seg = (t, d) => { const out = []; for (let i = 0; i < t.length; i++) { const c = !!d[i]; if (out.length && out[out.length - 1][1] === c) out[out.length - 1][0] += t[i]; else out.push([t[i], c]); } return out; };
+    return { a: seg(ta, da), b: seg(tb, db) };
+  }
+  // unified patch
+  function unified(res, ctx, nameA, nameB) {
+    const { ops, a, b } = res;
+    const out = [`--- a/${nameA}`, `+++ b/${nameB}`];
+    const ch = []; ops.forEach((o, k) => { if (o[0]) ch.push(k); });
+    if (!ch.length) return '';
+    let k = 0;
+    while (k < ch.length) {
+      let start = Math.max(0, ch[k] - ctx), end = ch[k];
+      while (k < ch.length && ch[k] - end <= 2 * ctx + 1) { end = ch[k]; k++; }
+      end = Math.min(ops.length - 1, end + ctx);
+      // old/new start positions
+      let oldStart = 0, newStart = 0;
+      for (let q = 0; q < start; q++) { if (ops[q][0] !== 2) oldStart++; if (ops[q][0] !== 1) newStart++; }
+      let ol = 0, nl = 0; const body = [];
+      for (let q = start; q <= end; q++) {
+        const o = ops[q];
+        if (o[0] === 0) { ol++; nl++; body.push(' ' + b[o[2]]); if (o[1] === a.length - 1 && !res.eolA) body.push('\\ No newline at end of file'); }
+        else if (o[0] === 1) { ol++; body.push('-' + a[o[1]]); if (o[1] === a.length - 1 && !res.eolA) body.push('\\ No newline at end of file'); }
+        else { nl++; body.push('+' + b[o[2]]); if (o[2] === b.length - 1 && !res.eolB) body.push('\\ No newline at end of file'); }
+      }
+      const os = ol ? oldStart + 1 : oldStart, ns = nl ? newStart + 1 : newStart;
+      out.push(`@@ -${os}${ol === 1 ? '' : ',' + ol} +${ns}${nl === 1 ? '' : ',' + nl} @@`);
+      out.push(...body);
+    }
+    return out.join('\n') + '\n';
+  }
+  return { diffSeq, diffLines, diffInline, unified, splitLines, tokenize };
+})();
+/*CORE-END*/
+
+(() => {
+const $ = s => document.querySelector(s);
+const srcA = $('#srcA'), srcB = $('#srcB'), body = $('#body'), statsEl = $('#stats');
+const LS = 'difflens.v1';
+const st = { view: 'split', res: null, rows: [], changes: [], cur: -1, expanded: new Set(), ms: 0 };
+const esc = s => s.replace(/[&<>]/g, c => c === '&' ? '&amp;' : c === '<' ? '&lt;' : '&gt;');
+const opts = () => ({ ignoreWs: $('#optWs').checked, ignoreCase: $('#optCase').checked, fold: $('#optFold').checked, ctx: +$('#optCtx').value, inline: $('#optInline').value, sync: $('#optSync').checked });
+
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1900); }
+function info() {
+  for (const [ta, el] of [[srcA, '#infoA'], [srcB, '#infoB']]) {
+    const n = Core.splitLines(ta.value).lines.length;
+    $(el).textContent = `${n.toLocaleString()} line${n === 1 ? '' : 's'} · ${(new Blob([ta.value]).size / 1024).toFixed(1)} KB`;
+  }
+}
+function save() {
+  try {
+    const o = opts();
+    const data = { view: st.view, o, nA: $('#nameA').value, nB: $('#nameB').value };
+    if (srcA.value.length + srcB.value.length < 600000) { data.a = srcA.value; data.b = srcB.value; }
+    localStorage.setItem(LS, JSON.stringify(data));
+  } catch (e) {}
+}
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(LS) || 'null'); if (!d) return false;
+    if (d.o) { $('#optWs').checked = d.o.ignoreWs; $('#optCase').checked = d.o.ignoreCase; $('#optFold').checked = d.o.fold; $('#optCtx').value = d.o.ctx; $('#optInline').value = d.o.inline; $('#optSync').checked = d.o.sync !== false; }
+    if (d.nA) $('#nameA').value = d.nA; if (d.nB) $('#nameB').value = d.nB;
+    if (d.view) st.view = d.view;
+    if (typeof d.a === 'string') { srcA.value = d.a; srcB.value = d.b || ''; return !!(d.a || d.b); }
+  } catch (e) {}
+  return false;
+}
+
+// ---- build display rows ----
+function buildRows(res) {
+  const { ops } = res; const rows = [];
+  let k = 0;
+  while (k < ops.length) {
+    if (ops[k][0] === 0) { rows.push({ t: 'eq', l: ops[k][1], r: ops[k][2] }); k++; continue; }
+    const dels = [], ins = [];
+    while (k < ops.length && ops[k][0] !== 0) { if (ops[k][0] === 1) dels.push(ops[k][1]); else ins.push(ops[k][2]); k++; }
+    const n = Math.max(dels.length, ins.length);
+    for (let i = 0; i < n; i++) {
+      const l = i < dels.length ? dels[i] : -1, r = i < ins.length ? ins[i] : -1;
+      rows.push({ t: l >= 0 && r >= 0 ? 'mod' : l >= 0 ? 'del' : 'ins', l, r, first: i === 0 });
+    }
+  }
+  return rows;
+}
+// decide visible rows: returns list of entries {row} or {fold:[from,to]}
+function visible(rows, o) {
+  if (!o.fold) return rows.map((r, i) => ({ i }));
+  const near = new Uint8Array(rows.length);
+  rows.forEach((r, i) => { if (r.t !== 'eq') for (let q = Math.max(0, i - o.ctx); q <= Math.min(rows.length - 1, i + o.ctx); q++) near[q] = 1; });
+  const out = []; let i = 0;
+  while (i < rows.length) {
+    if (near[i] || rows[i].t !== 'eq') { out.push({ i }); i++; continue; }
+    let j = i; while (j < rows.length && !near[j]) j++;
+    if (j - i < 4 || st.expanded.has(i)) { for (let q = i; q < j; q++) out.push({ i: q }); }
+    else out.push({ fold: [i, j] });
+    i = j;
+  }
+  return out;
+}
+function inlineHtml(sa, sb, o) {
+  if (o.inline === 'none' || sa.length + sb.length > 6000) return [esc(sa), esc(sb)];
+  const mode = (o.inline === 'char' && sa.length + sb.length < 3000) ? 'char' : 'word';
+  const d = Core.diffInline(sa, sb, mode, o);
+  // lines that share little are rewrites, not edits: leave them unmarked rather than confetti
+  const same = d.a.reduce((n, [t, c]) => n + (c || !t.trim() ? 0 : t.length), 0), tot = Math.max(sa.trim().length, sb.trim().length) || 1;
+  if (same / tot < 0.3) return [esc(sa), esc(sb)];
+  const f = (segs, tag) => segs.map(([t, c]) => c ? `<${tag}>${esc(t)}</${tag}>` : esc(t)).join('');
+  return [f(d.a, 'del'), f(d.b, 'ins')];
+}
+const noeol = (i, L, eol) => (i >= 0 && i === L.length - 1 && !eol) ? '<span class="noeol" title="No newline at end of file">⌀ no newline</span>' : '';
+function render() {
+  const res = st.res, o = opts();
+  if (!res) {
+    body.innerHTML = `<div class="empty"><svg viewBox="0 0 64 64" fill="none"><circle cx="25" cy="32" r="16" stroke="#ff8e7a" stroke-width="3"/><circle cx="39" cy="32" r="16" stroke="#7fe0a2" stroke-width="3"/><path d="M32 17.4a16 16 0 0 1 0 29.2a16 16 0 0 1 0-29.2z" fill="#d6f36b" opacity=".85"/></svg><h3>Nothing to compare yet</h3><p>Paste two versions above, drop files onto the panes, or try the sample. Then press <b>Compare</b>.</p></div>`;
+    statsEl.innerHTML = ''; $('#pos').textContent = '– / –'; return;
+  }
+  const rows = st.rows, vis = visible(rows, o);
+  st.changes = [];
+  const a = res.a, b = res.b;
+  if (!res.ops.some(x => x[0])) {
+    body.innerHTML = `<div class="empty"><svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="18" stroke="#d6f36b" stroke-width="3"/><path d="m24 32 6 6 11-12" stroke="#d6f36b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>No differences</h3><p>${a.length.toLocaleString()} lines, identical${o.ignoreWs || o.ignoreCase ? ' under your ignore rules' : ''}.</p></div>`;
+    $('#pos').textContent = '0 / 0'; return;
+  }
+  if (st.view === 'split') {
+    const L = [], R = [];
+    vis.forEach((v, vi) => {
+      if (v.fold) {
+        const h = `<div class="r fold" data-fold="${v.fold[0]}" role="button" tabindex="0"><span class="c">⋯ ${(v.fold[1] - v.fold[0]).toLocaleString()} unchanged lines · click to expand</span></div>`;
+        L.push(h); R.push(h); return;
+      }
+      const r = rows[v.i], id = `data-k="${L.length}"`;
+      if (r.t !== 'eq' && r.first) st.changes.push(L.length);
+      if (r.t === 'eq') {
+        const ta = esc(a[r.l]), tb = esc(b[r.r]);
+        L.push(`<div class="r" ${id}><span class="n">${r.l + 1}</span><span class="c"> ${ta}</span></div>`);
+        R.push(`<div class="r" ${id}><span class="n">${r.r + 1}</span><span class="c"> ${tb}</span></div>`);
+      } else {
+        let ha = r.l >= 0 ? esc(a[r.l]) : '', hb = r.r >= 0 ? esc(b[r.r]) : '';
+        if (r.t === 'mod') [ha, hb] = inlineHtml(a[r.l], b[r.r], o);
+        ha += noeol(r.l, a, res.eolA); hb += noeol(r.r, b, res.eolB);
+        L.push(r.l >= 0 ? `<div class="r del" ${id}><span class="n">${r.l + 1}</span><span class="c"> ${ha}</span></div>` : `<div class="r pad" ${id}><span class="n"></span><span class="c"> </span></div>`);
+        R.push(r.r >= 0 ? `<div class="r ins" ${id}><span class="n">${r.r + 1}</span><span class="c"> ${hb}</span></div>` : `<div class="r pad" ${id}><span class="n"></span><span class="c"> </span></div>`);
+      }
+    });
+    body.innerHTML = `<div class="split"><div class="sc" id="scL"><div class="inner">${L.join('')}</div></div><div class="sc" id="scR"><div class="inner">${R.join('')}</div></div></div>`;
+    const sl = $('#scL'), sr = $('#scR'); let lock = null;
+    const sync = (from, to) => () => { if (!opts().sync) return; if (lock && lock !== from) return; lock = from; to.scrollTop = from.scrollTop; to.scrollLeft = from.scrollLeft; cancelAnimationFrame(sync.f); sync.f = requestAnimationFrame(() => { lock = null; }); };
+    sl.addEventListener('scroll', sync(sl, sr), { passive: true }); sr.addEventListener('scroll', sync(sr, sl), { passive: true });
+  } else {
+    const U = [], Ud = [], Ui = [];
+    const flush = () => {
+      Ud.forEach(([n, h]) => U.push(`<div class="r del" data-k="${U.length}"><span class="n n2">${n + 1}</span><span class="n n2"></span><span class="s">−</span><span class="c">${h}</span></div>`));
+      Ui.forEach(([n, h]) => U.push(`<div class="r ins" data-k="${U.length}"><span class="n n2"></span><span class="n n2">${n + 1}</span><span class="s">+</span><span class="c">${h}</span></div>`));
+      Ud.length = 0; Ui.length = 0;
+    };
+    vis.forEach(v => {
+      if (v.fold) { flush(); U.push(`<div class="r fold" data-fold="${v.fold[0]}" role="button" tabindex="0"><span class="c">⋯ ${(v.fold[1] - v.fold[0]).toLocaleString()} unchanged lines · click to expand</span></div>`); return; }
+      const r = rows[v.i];
+      if (r.t === 'eq') { flush(); U.push(`<div class="r"><span class="n n2">${r.l + 1}</span><span class="n n2">${r.r + 1}</span><span class="s"> </span><span class="c">${esc(b[r.r])}</span></div>`); return; }
+      if (r.first) { flush(); st.changes.push(U.length); }
+      let ha = r.l >= 0 ? esc(a[r.l]) : '', hb = r.r >= 0 ? esc(b[r.r]) : '';
+      if (r.t === 'mod') [ha, hb] = inlineHtml(a[r.l], b[r.r], o);
+      ha += noeol(r.l, a, res.eolA); hb += noeol(r.r, b, res.eolB);
+      if (r.l >= 0) Ud.push([r.l, ha]);
+      if (r.r >= 0) Ui.push([r.r, hb]);
+    });
+    flush();
+    body.innerHTML = `<div class="sc" id="scU"><div class="inner">${U.join('')}</div></div>`;
+  }
+  st.cur = -1; updPos();
+}
+function stats() {
+  const res = st.res; if (!res) return;
+  let add = 0, del = 0, eq = 0, mod = 0, blocks = 0;
+  res.ops.forEach((o, i) => { if (o[0] === 0) eq++; else if (o[0] === 1) del++; else add++; if (o[0] && (i === 0 || !res.ops[i - 1][0])) blocks++; });
+  st.rows.forEach(r => { if (r.t === 'mod') mod++; });
+  const tot = res.a.length + res.b.length, sim = tot ? Math.round(200 * eq / tot) : 100;
+  const all = add + del + eq || 1;
+  statsEl.innerHTML = `
+    <div class="stat add"><b>+${add.toLocaleString()}</b><span>added</span></div>
+    <div class="stat del"><b>−${del.toLocaleString()}</b><span>removed</span></div>
+    <div class="stat mod"><b>${mod.toLocaleString()}</b><span>modified pairs</span></div>
+    <div class="stat"><b>${blocks.toLocaleString()}</b><span>change blocks</span></div>
+    <div class="simbar"><div class="row"><span>Similarity <b style="color:var(--text)">${sim}%</b></span><span>${res.a.length.toLocaleString()} → ${res.b.length.toLocaleString()} lines · ${st.ms < 1 ? '<1' : st.ms.toFixed(0)} ms</span></div>
+    <div class="track"><i style="width:${100 * eq / all}%;background:var(--line2)"></i><i style="width:${100 * del / all}%;background:var(--del)"></i><i style="width:${100 * add / all}%;background:var(--add)"></i></div></div>`;
+}
+function compare(silent) {
+  const o = opts();
+  if (!srcA.value && !srcB.value) { st.res = null; st.rows = []; render(); save(); if (!silent) toast('Both panes are empty'); return 0; }
+  const t0 = performance.now();
+  st.res = Core.diffLines(srcA.value, srcB.value, o);
+  st.ms = performance.now() - t0;
+  st.rows = buildRows(st.res); st.expanded.clear();
+  stats(); render(); save();
+  if (!silent) { const n = st.changes.length; toast(n ? `${n} change block${n === 1 ? '' : 's'} found in ${st.ms < 1 ? '<1' : st.ms.toFixed(0)} ms` : 'No differences'); }
+  return st.ms;
+}
+// navigation
+function scrollers() { return st.view === 'split' ? [$('#scL'), $('#scR')].filter(Boolean) : [$('#scU')].filter(Boolean); }
+function updPos() { $('#pos').textContent = st.changes.length ? `${st.cur < 0 ? '–' : st.cur + 1} / ${st.changes.length}` : '0 / 0'; }
+function go(dir) {
+  if (!st.res) { toast('Compare first'); return; }
+  if (!st.changes.length) { toast('No changes'); return; }
+  st.cur = st.cur < 0 ? (dir > 0 ? 0 : st.changes.length - 1) : (st.cur + dir + st.changes.length) % st.changes.length;
+  const k = st.changes[st.cur];
+  body.querySelectorAll('.r.cur').forEach(e => e.classList.remove('cur'));
+  const sc = scrollers();
+  sc.forEach(s => { const el = s.querySelector(`[data-k="${k}"]`); if (el) el.classList.add('cur'); });
+  const el = sc[0] && sc[0].querySelector(`[data-k="${k}"]`);
+  if (el) { sc[0].scrollTop = Math.max(0, el.offsetTop - 60); if (sc[1]) sc[1].scrollTop = sc[0].scrollTop; }
+  const rb = $('#result').getBoundingClientRect();
+  if (rb.top < 0 || rb.top > innerHeight * .6) $('#result').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  updPos();
+}
+body.addEventListener('click', e => { const f = e.target.closest('[data-fold]'); if (f) { st.expanded.add(+f.dataset.fold); const sc = scrollers()[0], top = sc ? sc.scrollTop : 0; render(); const s2 = scrollers(); s2.forEach(s => s.scrollTop = top); } });
+body.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset.fold) { e.preventDefault(); e.target.click(); } });
+
+function setView(v) {
+  st.view = v; const b = $('#view');
+  b.setAttribute('aria-pressed', v === 'unified');
+  b.querySelector('span').textContent = v === 'split' ? 'Side-by-side' : 'Unified';
+  b.querySelector('svg').innerHTML = v === 'split' ? '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/>' : '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/>';
+  $('#optSync').closest('label').style.opacity = v === 'split' ? 1 : .4;
+}
+$('#view').onclick = () => { setView(st.view === 'split' ? 'unified' : 'split'); if (!st.res) compare(true); else render(); save(); };
+$('#compare').onclick = () => compare();
+$('#swap').onclick = () => { [srcA.value, srcB.value] = [srcB.value, srcA.value]; const na = $('#nameA').value; $('#nameA').value = $('#nameB').value; $('#nameB').value = na; info(); compare(true); toast('Sides swapped'); };
+['#optWs', '#optCase'].forEach(s => $(s).onchange = () => { if (st.res) compare(true); save(); });
+['#optFold', '#optCtx', '#optInline'].forEach(s => $(s).onchange = () => { st.expanded.clear(); if (st.res) render(); save(); });
+$('#optSync').onchange = save;
+$('#prev').onclick = () => go(-1); $('#next').onclick = () => go(1);
+
+function patch() { if (!st.res) compare(true); return Core.unified(st.res, opts().ctx, $('#nameA').value || 'original.txt', $('#nameB').value || 'changed.txt'); }
+$('#export').onclick = () => {
+  const p = patch(); if (!p) { toast('No differences to export'); return; }
+  const url = URL.createObjectURL(new Blob([p], { type: 'text/x-diff' }));
+  const a = document.createElement('a'); a.href = url; a.download = ($('#nameB').value || 'changes').replace(/\.[^.]+$/, '') + '.diff';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500); toast('Patch downloaded');
+};
+$('#copyPatch').onclick = async () => {
+  const p = patch(); if (!p) { toast('No differences to copy'); return; }
+  try { await navigator.clipboard.writeText(p); toast('Unified patch copied'); } catch (e) { toast('Clipboard blocked: use Export'); }
+};
+
+// files
+let openSide = 'a';
+function readFile(f, side) {
+  if (!f) return;
+  if (f.size > 8 * 1024 * 1024) { toast('File too large (8 MB max)'); return; }
+  const r = new FileReader();
+  r.onload = () => { (side === 'a' ? srcA : srcB).value = r.result; $(side === 'a' ? '#nameA' : '#nameB').value = f.name; info(); save(); toast(`Loaded ${f.name}`); if (srcA.value && srcB.value) compare(true); };
+  r.onerror = () => toast('Could not read file');
+  r.readAsText(f);
+}
+document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { openSide = b.dataset.open; $('#file').value = ''; $('#file').click(); });
+$('#file').onchange = e => readFile(e.target.files[0], openSide);
+document.querySelectorAll('[data-clear]').forEach(b => b.onclick = () => { const s = b.dataset.clear; (s === 'a' ? srcA : srcB).value = ''; info(); save(); (s === 'a' ? srcA : srcB).focus(); });
+document.querySelectorAll('.pane').forEach(p => {
+  let depth = 0;
+  p.addEventListener('dragenter', e => { e.preventDefault(); depth++; p.classList.add('drag'); });
+  p.addEventListener('dragover', e => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
+  p.addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; p.classList.remove('drag'); } });
+  p.addEventListener('drop', e => { e.preventDefault(); depth = 0; p.classList.remove('drag'); const f = e.dataTransfer.files[0]; if (f) readFile(f, p.dataset.side); else { const t = e.dataTransfer.getData('text'); if (t) { (p.dataset.side === 'a' ? srcA : srcB).value = t; info(); } } });
+});
+let tIn; [srcA, srcB].forEach(t => t.addEventListener('input', () => { clearTimeout(tIn); tIn = setTimeout(() => { info(); save(); }, 250); }));
+[$('#nameA'), $('#nameB')].forEach(i => i.addEventListener('change', save));
+
+const SAMPLE_A = `// checkout.js: v1
+import { formatPrice } from './money.js';
+
+export function cartTotal(items) {
+  let total = 0;
+  for (const item of items) {
+    total += item.price * item.qty;
+  }
+  return total;
+}
+
+export function applyCoupon(total, code) {
+  if (code === 'WELCOME10') return total * 0.9;
+  return total;
+}
+
+export function shippingFor(total) {
+  return total > 500 ? 0 : 49;
+}
+
+export function summary(items, code) {
+  const sub = cartTotal(items);
+  const discounted = applyCoupon(sub, code);
+  return 'Total: ' + formatPrice(discounted + shippingFor(discounted));
+}
+`;
+const SAMPLE_B = `// checkout.js: v2
+import { formatPrice, roundPaise } from './money.js';
+
+export function cartTotal(items) {
+  return items.reduce((sum, item) => sum + item.price * item.qty, 0);
+}
+
+const COUPONS = { WELCOME10: 0.10, FESTIVE15: 0.15 };
+
+export function applyCoupon(total, code) {
+  const rate = COUPONS[code?.toUpperCase()] ?? 0;
+  return roundPaise(total * (1 - rate));
+}
+
+export function shippingFor(total) {
+  return total >= 499 ? 0 : 49;
+}
+
+export function summary(items, code) {
+  const sub = cartTotal(items);
+  const discounted = applyCoupon(sub, code);
+  return \`Total: \${formatPrice(discounted + shippingFor(discounted))}\`;
+}
+`;
+$('#sample').onclick = () => { srcA.value = SAMPLE_A; srcB.value = SAMPLE_B; $('#nameA').value = 'checkout.v1.js'; $('#nameB').value = 'checkout.v2.js'; info(); compare(); };
+
+// Stress test: two ~5,000-line texts with scattered edits
+function rnd(seed) { return () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296; }
+$('#stress').onclick = () => {
+  const r = rnd(Date.now() & 0xffff);
+  const W = ['const', 'let', 'value', 'return', 'items', 'total', 'await', 'fetch', 'user', 'order', 'price', 'map', 'filter', 'if', 'else', 'node', 'index', 'state', 'render', 'queue'];
+  const line = () => { const n = 2 + (r() * 9 | 0); let s = '  '.repeat(r() * 4 | 0); for (let i = 0; i < n; i++) s += W[r() * W.length | 0] + (i < n - 1 ? ' ' : ';'); return s + ' // ' + (r() * 1e6 | 0); };
+  const A = []; for (let i = 0; i < 5000; i++) A.push(line());
+  const B = [];
+  for (let i = 0; i < A.length; i++) {
+    const x = r();
+    if (x < .02) continue; // delete
+    if (x < .04) { B.push(A[i].replace(/\d+$/, m => String(+m + 1))); continue; } // modify
+    B.push(A[i]); if (x > .98) B.push(line()); // insert
+  }
+  srcA.value = A.join('\n') + '\n'; srcB.value = B.join('\n') + '\n';
+  $('#nameA').value = 'stress-a.txt'; $('#nameB').value = 'stress-b.txt'; info();
+  const ms = compare(true);
+  toast(`5,000 vs ${B.length.toLocaleString()} lines diffed in ${ms.toFixed(0)} ms`);
+};
+
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); compare(); return; }
+  if (e.target.closest('textarea,input,select') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'n' || e.key === 'j') go(1);
+  else if (e.key === 'p' || e.key === 'k') go(-1);
+  else if (e.key === 'u') $('#view').click();
+});
+
+const had = load(); setView(st.view); info();
+if (had) compare(true); else { srcA.value = SAMPLE_A; srcB.value = SAMPLE_B; $('#nameA').value = 'checkout.v1.js'; $('#nameB').value = 'checkout.v2.js'; info(); compare(true); }
+})();
+</script>
+</body>
+</html>

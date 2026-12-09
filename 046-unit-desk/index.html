@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unit Desk — tactile unit converter with Indian units</title>
+<meta name="description" content="Convert length, mass, temperature, area, volume, speed, data, time, pressure, energy, lakh/crore and Indian land units like bigha, guntha and cent. Two-way, offline, with favourites.">
+<meta name="theme-color" content="#d8d2c4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e9e4d8'/%3E%3Crect x='5' y='5' width='22' height='9' rx='2' fill='%23a9b48c'/%3E%3Ccircle cx='10' cy='21' r='3' fill='%233a3832'/%3E%3Ccircle cx='22' cy='21' r='3.5' fill='%23ef6a1f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--page:#d8d2c4;--body:#ebe6da;--body2:#e2dccd;--key:#f8f5ee;--keyd:#3a3832;--ink:#2a2824;--ink2:#6f6a5f;--ink3:#9a9486;--or:#ef6a1f;--or2:#d4560e;--lcd:#b4bf98;--lcd2:#a3ae86;--seg:#1f2719;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--page);color:var(--ink);font:400 15px/1.45 Rubik,system-ui,sans-serif;min-height:100vh;background-image:linear-gradient(180deg,#e0dacd,#d2cbbb)}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:22px 16px 36px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:18px;gap:10px}
+.top h1{font-weight:700;font-size:26px;letter-spacing:-.02em;line-height:1}
+.top h1 span{color:var(--or)}
+.top p{font-size:13px;color:var(--ink2);margin-top:5px}
+.badge{font:12px "Share Tech Mono",monospace;color:var(--ink2);border:1px solid #bdb5a3;border-radius:6px;padding:4px 8px;white-space:nowrap}
+.layout{display:grid;gap:20px;grid-template-columns:1fr}.layout>*{min-width:0}html,body{overflow-x:hidden}
+@media(min-width:920px){.layout{grid-template-columns:440px 1fr;align-items:start}.device{position:sticky;top:18px}}
+.device{background:linear-gradient(180deg,var(--body),var(--body2));border-radius:28px;padding:18px;box-shadow:0 1px 0 #fff9 inset,0 -2px 0 #0000000d inset,0 30px 50px -30px #4a422f99,0 2px 4px #0000001a}
+.cats{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cats::-webkit-scrollbar{display:none}
+.cat{flex:0 0 auto;border:0;cursor:pointer;background:var(--key);border-radius:9px;padding:7px 11px;font-size:12.5px;font-weight:600;color:var(--ink2);box-shadow:0 2px 0 #c9c1ae,0 3px 6px -3px #0003;transition:transform .12s var(--ease),box-shadow .12s,background .2s,color .2s}
+.cat:hover{color:var(--ink)}
+.cat:active{transform:translateY(2px);box-shadow:0 0 0 #c9c1ae}
+.cat.on{background:var(--keyd);color:#f1ece0;box-shadow:0 2px 0 #1b1a17,0 3px 6px -3px #0006}
+.lcd{background:linear-gradient(180deg,var(--lcd),var(--lcd2));border-radius:14px;padding:12px 14px;box-shadow:inset 0 3px 8px #0000003d,inset 0 -1px 0 #ffffff55,0 1px 0 #fff8;border:3px solid #4a473f;position:relative}
+.lcdhead{display:flex;justify-content:space-between;font:12px "Share Tech Mono",monospace;color:#3d4a31;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.row{display:grid;grid-template-columns:16px 1fr;align-items:center;gap:4px;padding:6px 0;cursor:text}
+.row+.row{border-top:1px dashed #5d6a4a66}
+.ind{font:14px "Share Tech Mono",monospace;color:var(--seg);opacity:.12;transition:opacity .2s}
+.row.act .ind{opacity:1}
+.val{width:100%;background:transparent;border:0;outline:none;font:400 34px/1.1 "Share Tech Mono",monospace;color:var(--seg);text-align:right;padding:0;min-width:0;text-shadow:1px 1px 0 #0000001a}
+.val::placeholder{color:#1f271933}
+.sub{grid-column:2;display:flex;justify-content:space-between;gap:8px;align-items:center;min-width:0}
+.usel{appearance:none;border:0;background:#1f27190f;border-radius:6px;padding:3px 22px 3px 7px;font:13px "Share Tech Mono",monospace;color:var(--seg);cursor:pointer;max-width:62%;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%231f2719' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 7px center}
+.usel:focus-visible{outline:1px solid var(--seg)}
+.grp{font:12px "Share Tech Mono",monospace;color:#33402a;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.words{font:12px "Share Tech Mono",monospace;color:#33402a;margin-top:4px;min-height:0}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.k{border:0;cursor:pointer;height:54px;border-radius:14px;background:var(--key);font-size:20px;font-weight:500;color:var(--ink);box-shadow:0 4px 0 #cbc3b0,0 6px 10px -4px #0000002e,inset 0 1px 0 #fff;transition:transform .08s,box-shadow .08s,background .2s;display:flex;align-items:center;justify-content:center;gap:5px;-webkit-tap-highlight-color:transparent;user-select:none}
+.k:hover{background:#fffdf8}
+.k:active,.k.press{transform:translateY(4px);box-shadow:0 0 0 #cbc3b0,0 2px 4px -2px #0003,inset 0 1px 0 #fff}
+.k.f{background:#d6cfbf;font-size:14px;font-weight:600;color:#4a463d;box-shadow:0 4px 0 #b2aa96,0 6px 10px -4px #0000002e,inset 0 1px 0 #ffffff88}
+.k.f:active,.k.f.press{box-shadow:0 0 0 #b2aa96}
+.k.d{background:var(--keyd);color:#f1ece0;font-size:15px;box-shadow:0 4px 0 #1c1b18,0 6px 10px -4px #0006,inset 0 1px 0 #ffffff22}
+.k.d:active,.k.d.press{box-shadow:0 0 0 #1c1b18}
+.k.o{background:var(--or);color:#fff;font-size:22px;box-shadow:0 4px 0 var(--or2),0 6px 12px -4px #ef6a1f88,inset 0 1px 0 #ffffff44}
+.k.o:hover{background:#f57a32}
+.k.o:active,.k.o.press{box-shadow:0 0 0 var(--or2)}
+.k.wide{grid-column:span 2}
+.k svg{width:20px;height:20px}
+.k:focus-visible,.cat:focus-visible,.chip:focus-visible,.res:focus-visible,.urow:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+.k.on svg{fill:currentColor}
+#swap svg{transition:transform .45s var(--ease)}
+#swap.spin svg{transform:rotate(180deg)}
+.prec{display:flex;align-items:center;justify-content:space-between;margin-top:16px;gap:10px;font:12px "Share Tech Mono",monospace;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em}
+.pseg{display:flex;background:#d6cfbf;border-radius:10px;padding:3px;gap:2px;box-shadow:inset 0 2px 4px #0000001f}
+.pseg button{border:0;background:transparent;border-radius:7px;padding:5px 9px;font:13px "Share Tech Mono",monospace;cursor:pointer;color:#5a554a}
+.pseg button[aria-pressed=true]{background:var(--key);color:var(--ink);box-shadow:0 1px 2px #0003}
+.brandline{display:flex;justify-content:space-between;margin-top:14px;font:11px "Share Tech Mono",monospace;color:var(--ink3);letter-spacing:.1em}
+.side{display:grid;gap:16px}
+.panel{background:#f3efe5;border-radius:20px;padding:18px;box-shadow:0 1px 0 #fff inset,0 14px 30px -24px #4a422f88}
+.ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px}
+.ph h2{font-size:15px;font-weight:600}
+.ph small{font:12px "Share Tech Mono",monospace;color:var(--ink3)}
+.search{position:relative}
+.search input{width:100%;border:0;border-radius:12px;background:var(--key);padding:13px 14px 13px 40px;outline:none;box-shadow:inset 0 2px 4px #0000001a,0 0 0 1px #d6cfbf;transition:box-shadow .2s}
+.search input:focus{box-shadow:inset 0 2px 4px #0000001a,0 0 0 2px var(--or)}
+.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--ink3)}
+.results{display:grid;gap:4px;margin-top:8px;max-height:260px;overflow:auto}
+.res{display:flex;justify-content:space-between;align-items:center;gap:8px;border:0;background:transparent;text-align:left;padding:9px 10px;border-radius:10px;cursor:pointer;transition:background .15s}
+.res:hover{background:#e6e0d1}
+.res b{font-weight:500}.res span{font:12px "Share Tech Mono",monospace;color:var(--ink2);white-space:nowrap}
+.empty{font-size:13px;color:var(--ink2);padding:10px 4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:0;cursor:pointer;background:var(--key);border-radius:10px;padding:8px 10px;font-size:13px;box-shadow:0 2px 0 #d1c9b6;transition:transform .12s,box-shadow .12s}
+.chip:hover{transform:translateY(-1px)}
+.chip:active{transform:translateY(2px);box-shadow:none}
+.chip em{font-style:normal;color:var(--ink3);font-size:11px}
+.chip .x{margin-left:2px;color:var(--ink3);padding:0 2px;border-radius:4px}
+.chip .x:hover{color:#b33;background:#f3d9d0}
+.rec{display:grid;gap:2px}
+.rec button{display:flex;justify-content:space-between;gap:10px;border:0;background:transparent;text-align:left;padding:8px 10px;border-radius:10px;cursor:pointer;font:13px "Share Tech Mono",monospace;color:var(--ink)}
+.rec button:hover{background:#e6e0d1}
+.rec button span:last-child{color:var(--ink3);flex:0 0 auto}
+.rec button span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.linkbtn{border:0;background:none;font:12px "Share Tech Mono",monospace;color:var(--or2);cursor:pointer;padding:4px;text-decoration:underline;text-underline-offset:3px}
+.table{display:grid;grid-template-columns:1fr;gap:2px;max-height:420px;overflow:auto}
+@media(min-width:620px){.table{grid-template-columns:1fr 1fr;column-gap:12px}}
+.urow{display:flex;justify-content:space-between;gap:10px;border:0;background:transparent;padding:8px 10px;border-radius:9px;cursor:pointer;text-align:left;border-bottom:1px solid #e3ddcf}
+.urow:hover{background:#e6e0d1}
+.urow.cur{background:#3a3832;color:#f1ece0}
+.urow.cur span{color:#cfc8b8}
+.urow b{font:14px "Share Tech Mono",monospace;font-weight:400;overflow:hidden;text-overflow:ellipsis}
+.urow span{font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.note{margin-top:12px;font-size:12.5px;color:#6b4d2c;background:#f7e5cf;border-radius:10px;padding:10px 12px;line-height:1.45;display:none}
+.note.on{display:block}
+footer{margin-top:24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font:12px "Share Tech Mono",monospace;color:#857e6f}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,24px);opacity:0;background:var(--keyd);color:#f1ece0;padding:10px 16px;border-radius:12px;font-size:13.5px;transition:.3s var(--ease);pointer-events:none;z-index:5;max-width:90vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:420px){.wrap{padding:14px 12px 30px}.device{padding:14px;border-radius:24px}.k{height:50px}.val{font-size:30px}.keys{gap:8px}.top p{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><div><h1>Unit<span>·</span>Desk</h1><p>Two-way converter · 12 categories · lakh, crore, bigha, guntha &amp; more</p></div><span class="badge">UD-46</span></div>
+<div class="layout">
+<section class="device" aria-label="Converter">
+ <div class="cats" id="cats" role="tablist"></div>
+ <div class="lcd">
+  <div class="lcdhead"><span id="lcat">Length</span><span id="lprec">AUTO</span></div>
+  <div class="row act" data-r="0"><span class="ind">▶</span><input class="val" id="v0" inputmode="decimal" autocomplete="off" aria-label="From value"><div class="sub"><select class="usel" id="u0" aria-label="From unit"></select><span class="grp" id="g0"></span></div></div>
+  <div class="row" data-r="1"><span class="ind">▶</span><input class="val" id="v1" inputmode="decimal" autocomplete="off" aria-label="To value"><div class="sub"><select class="usel" id="u1" aria-label="To unit"></select><span class="grp" id="g1"></span></div></div>
+  <div class="words" id="words"></div>
+ </div>
+ <div class="keys" id="keys">
+  <button class="k d" data-a="clear" aria-label="Clear">C</button>
+  <button class="k f" data-a="neg" aria-label="Plus minus">±</button>
+  <button class="k f" data-a="back" aria-label="Backspace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12z"/><path d="m13 9 5 6m0-6-5 6"/></svg></button>
+  <button class="k o" id="swap" data-a="swap" aria-label="Swap units"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16m0 0-4-4m4 4 4-4M17 20V4m0 0-4 4m4-4 4 4"/></svg></button>
+  <button class="k" data-n="7">7</button><button class="k" data-n="8">8</button><button class="k" data-n="9">9</button>
+  <button class="k f" data-a="fav" id="favk" aria-label="Favourite this pair"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg></button>
+  <button class="k" data-n="4">4</button><button class="k" data-n="5">5</button><button class="k" data-n="6">6</button>
+  <button class="k f" data-a="copy" aria-label="Copy result"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>
+  <button class="k" data-n="1">1</button><button class="k" data-n="2">2</button><button class="k" data-n="3">3</button>
+  <button class="k f" data-a="exp" aria-label="Times ten to the power">EXP</button>
+  <button class="k wide" data-n="0">0</button><button class="k" data-n=".">.</button>
+  <button class="k d" data-a="save" aria-label="Save to recent">=</button>
+ </div>
+ <div class="prec"><span>Precision</span><div class="pseg" id="prec"><button data-v="auto">AUTO</button><button data-v="0">0</button><button data-v="2">2</button><button data-v="4">4</button><button data-v="6">6</button><button data-v="8">8</button></div></div>
+ <div class="brandline"><span>UNIT·DESK</span><span>BUILD 046 / 100</span></div>
+</section>
+
+<div class="side">
+ <section class="panel" aria-label="Search units">
+  <div class="ph"><h2>Find any unit</h2><small id="ucount"></small></div>
+  <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="Try “bigha”, “psi”, “crore”, “GiB”…" autocomplete="off" aria-label="Search units"></label>
+  <div class="results" id="results"></div>
+ </section>
+ <section class="panel" aria-label="Favourites">
+  <div class="ph"><h2>Favourites</h2><small>★ key saves the current pair</small></div>
+  <div class="chips" id="favs"></div>
+ </section>
+ <section class="panel" aria-label="Every unit">
+  <div class="ph"><h2 id="alltitle">Every unit</h2><small id="allcat">tap to set as result</small></div>
+  <div class="table" id="all"></div>
+  <div class="note" id="note"></div>
+ </section>
+ <section class="panel" aria-label="Recent conversions">
+  <div class="ph"><h2>Recent</h2><button class="linkbtn" id="clrrec">Clear</button></div>
+  <div class="rec" id="recent"></div>
+ </section>
+</div>
+</div>
+<footer><span>Factors: SI / NIST exact definitions where defined · Indian land units vary by state</span><span>Build 046 / 100 · Concept build · 100 Builds Dare</span></footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const sqft=.09290304;
+const U=(id,name,sym,f,alias='')=>({id,name,sym,f,alias});
+const C=[
+{id:'length',name:'Length',units:[U('mm','Millimetre','mm',1e-3),U('cm','Centimetre','cm',1e-2),U('m','Metre','m',1),U('km','Kilometre','km',1e3),U('um','Micrometre','µm',1e-6,'micron'),U('nm','Nanometre','nm',1e-9),U('in','Inch','in',.0254),U('ft','Foot','ft',.3048,'feet'),U('yd','Yard','yd',.9144,'gaj'),U('mi','Mile','mi',1609.344),U('nmi','Nautical mile','NM',1852),U('au','Astronomical unit','AU',1.495978707e11),U('ly','Light-year','ly',9.4607304725808e15)],def:['km','mi']},
+{id:'mass',name:'Mass',units:[U('mg','Milligram','mg',1e-6),U('g','Gram','g',1e-3),U('kg','Kilogram','kg',1,'kilo'),U('t','Tonne','t',1e3,'metric ton'),U('q','Quintal','q',100),U('lb','Pound','lb',.45359237),U('oz','Ounce','oz',.028349523125),U('st','Stone','st',6.35029318),U('ct','Carat','ct',2e-4),U('tola','Tola','tola',.0116638038,'gold india'),U('ston','Short ton (US)','ton',907.18474),U('lton','Long ton (UK)','LT',1016.0469088)],def:['kg','lb']},
+{id:'temp',name:'Temperature',units:[{id:'c',name:'Celsius',sym:'°C',to:x=>x,from:x=>x,alias:'centigrade'},{id:'f',name:'Fahrenheit',sym:'°F',to:x=>(x-32)*5/9,from:x=>x*9/5+32},{id:'k',name:'Kelvin',sym:'K',to:x=>x-273.15,from:x=>x+273.15},{id:'r',name:'Rankine',sym:'°R',to:x=>(x-491.67)*5/9,from:x=>(x+273.15)*9/5}],def:['c','f']},
+{id:'area',name:'Area',units:[U('mm2','Square millimetre','mm²',1e-6),U('cm2','Square centimetre','cm²',1e-4),U('m2','Square metre','m²',1,'sqm'),U('km2','Square kilometre','km²',1e6),U('ha','Hectare','ha',1e4),U('ac','Acre','ac',4046.8564224),U('in2','Square inch','in²',.00064516),U('ft2','Square foot','ft²',sqft,'sqft'),U('yd2','Square yard','yd²',.83612736,'gaj'),U('mi2','Square mile','mi²',2589988.110336)],def:['m2','ft2']},
+{id:'land',name:'Land (India)',india:1,units:[U('ft2','Square foot','sq ft',sqft,'sqft'),U('m2','Square metre','sq m',1,'sqm'),U('gaj','Gaj / sq yard','gaj',9*sqft,'square yard'),U('ac','Acre','acre',43560*sqft),U('ha','Hectare','ha',1e4),U('cent','Cent','cent',435.6*sqft,'kerala tamil nadu karnataka'),U('guntha','Guntha','guntha',1089*sqft,'gunta maharashtra karnataka telangana'),U('ankanam','Ankanam (AP)','ankanam',72*sqft,'andhra'),U('ground','Ground (TN)','ground',2400*sqft,'chennai tamil'),U('marla','Marla (Punjab)','marla',272.25*sqft,'haryana'),U('kanal','Kanal (Punjab)','kanal',5445*sqft,'haryana'),U('biswa','Biswa (UP)','biswa',1350*sqft,'uttar pradesh'),U('bwb','Bigha (W. Bengal)','bigha WB',14400*sqft,'bengal kolkata'),U('bas','Bigha (Assam)','bigha AS',14400*sqft,'assam'),U('bup','Bigha (Uttar Pradesh)','bigha UP',27000*sqft,'up'),U('bbr','Bigha (Bihar)','bigha BR',27220*sqft,'bihar'),U('brj','Bigha (Rajasthan, pucca)','bigha RJ',27225*sqft,'rajasthan'),U('bgj','Bigha (Gujarat)','bigha GJ',17427*sqft,'gujarat'),U('bpb','Bigha (Punjab/Haryana)','bigha PB',9070*sqft,'punjab haryana'),U('bhp','Bigha (Himachal)','bigha HP',8712*sqft,'himachal')],def:['ac','guntha'],
+ note:'Heads-up: Indian land measures vary by state — and sometimes by district or village. Bigha especially ranges from about 8,700 to 27,000+ sq ft, so pick your state’s variant. Values shown are the commonly used standards (guntha = 1,089 sq ft, cent = 435.6 sq ft, acre = 43,560 sq ft). For a sale deed or loan, confirm against your land record (RTC / 7-12 / jamabandi) or the local revenue office.'},
+{id:'volume',name:'Volume',units:[U('ml','Millilitre','mL',1e-3),U('l','Litre','L',1,'liter'),U('m3','Cubic metre','m³',1e3),U('cm3','Cubic centimetre','cm³',1e-3,'cc'),U('galus','Gallon (US)','gal',3.785411784),U('galuk','Gallon (UK)','gal UK',4.54609,'imperial'),U('qt','Quart (US)','qt',.946352946),U('pt','Pint (US)','pt',.473176473),U('cup','Cup (US)','cup',.2365882365),U('floz','Fluid ounce (US)','fl oz',.0295735295625),U('tbsp','Tablespoon (US)','tbsp',.01478676478125),U('tsp','Teaspoon (US)','tsp',.00492892159375),U('ft3','Cubic foot','ft³',28.316846592),U('in3','Cubic inch','in³',.016387064),U('bbl','Barrel (oil)','bbl',158.987294928)],def:['l','galus']},
+{id:'speed',name:'Speed',units:[U('mps','Metre per second','m/s',1),U('kmh','Kilometre per hour','km/h',1/3.6,'kph'),U('mph','Mile per hour','mph',.44704),U('kn','Knot','kn',1852/3600),U('fps','Foot per second','ft/s',.3048),U('mach','Mach (sea level, 15°C)','Ma',340.29),U('c','Speed of light','c',299792458)],def:['kmh','mph']},
+{id:'data',name:'Data',units:[U('bit','Bit','b',.125),U('B','Byte','B',1),U('kB','Kilobyte','kB',1e3),U('MB','Megabyte','MB',1e6),U('GB','Gigabyte','GB',1e9),U('TB','Terabyte','TB',1e12),U('PB','Petabyte','PB',1e15),U('KiB','Kibibyte','KiB',1024),U('MiB','Mebibyte','MiB',1048576),U('GiB','Gibibyte','GiB',1073741824),U('TiB','Tebibyte','TiB',1099511627776),U('kbit','Kilobit','kb',125),U('Mbit','Megabit','Mb',125e3,'mbps'),U('Gbit','Gigabit','Gb',125e6)],def:['GB','GiB']},
+{id:'time',name:'Time',units:[U('ns','Nanosecond','ns',1e-9),U('us','Microsecond','µs',1e-6),U('ms','Millisecond','ms',1e-3),U('s','Second','s',1),U('min','Minute','min',60),U('h','Hour','h',3600),U('d','Day','d',86400),U('wk','Week','wk',604800),U('mo','Month (avg)','mo',2629746),U('yr','Year (Gregorian)','yr',31556952),U('dec','Decade','dec',315569520),U('cen','Century','c',3155695200)],def:['h','min']},
+{id:'pressure',name:'Pressure',units:[U('pa','Pascal','Pa',1),U('kpa','Kilopascal','kPa',1e3),U('mpa','Megapascal','MPa',1e6),U('bar','Bar','bar',1e5),U('mbar','Millibar','mbar',100,'hpa'),U('atm','Atmosphere','atm',101325),U('psi','Pound per sq inch','psi',6894.757293168,'tyre tire'),U('mmhg','Millimetre of mercury','mmHg',133.322387415,'blood pressure'),U('inhg','Inch of mercury','inHg',3386.389),U('torr','Torr','Torr',101325/760)],def:['psi','bar']},
+{id:'energy',name:'Energy',units:[U('j','Joule','J',1),U('kj','Kilojoule','kJ',1e3),U('cal','Calorie','cal',4.184),U('kcal','Kilocalorie','kcal',4184,'food calorie'),U('wh','Watt-hour','Wh',3600),U('kwh','Kilowatt-hour','kWh',3.6e6,'electricity unit'),U('ev','Electronvolt','eV',1.602176634e-19),U('btu','BTU','BTU',1055.05585262),U('ftlb','Foot-pound','ft·lbf',1.3558179483314),U('erg','Erg','erg',1e-7),U('therm','Therm','thm',1.05505585262e8)],def:['kcal','kj']},
+{id:'number',name:'Lakh / Crore',india:1,units:[U('one','Ones','×1',1,'units number'),U('hundred','Hundred','×10²',100),U('thousand','Thousand','×10³',1e3,'hazar'),U('lakh','Lakh','lakh',1e5,'lac'),U('million','Million','M',1e6),U('crore','Crore','Cr',1e7,'cr'),U('billion','Billion','B',1e9),U('arab','Arab','arab',1e9),U('kharab','Kharab','kharab',1e11),U('trillion','Trillion','T',1e12)],def:['crore','million']}
+];
+const CAT=Object.fromEntries(C.map(c=>[c.id,c]));
+const unit=(c,id)=>CAT[c].units.find(u=>u.id===id);
+const toB=(u,x)=>u.to?u.to(x):x*u.f, fromB=(u,x)=>u.from?u.from(x):x/u.f;
+const KEY='unitdesk.v1';
+let S={cat:'length',u0:'km',u1:'mi',v:'1',act:0,prec:'auto',favs:[{cat:'land',u0:'ac',u1:'guntha'},{cat:'number',u0:'crore',u1:'million'},{cat:'temp',u0:'c',u1:'f'}],recent:[]};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
+if(!CAT[S.cat])S.cat='length';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1700);};
+// number formatting
+function fmt(x){if(!isFinite(x))return '';const a=Math.abs(x);
+ if(S.prec==='auto'){if(a!==0&&(a>=1e16||a<1e-9))return x.toExponential(8).replace(/\.?0+e/,'e');return String(parseFloat(x.toPrecision(12)));}
+ const d=+S.prec;if(a>=1e21)return x.toExponential(d);if(a!==0&&a<Math.pow(10,-d)/2&&d>0)return x.toExponential(Math.max(d,2));return x.toFixed(d);}
+function grouped(s){if(!s||/e/i.test(s))return '';const n=Number(s);if(!isFinite(n)||Math.abs(n)<1e4)return '';const parts=s.replace('-','').split('.');const loc=CAT[S.cat].india?'en-IN':'en-US';const int=BigInt(parts[0]).toLocaleString(loc);return (n<0?'-':'')+int+(parts[1]?'.'+parts[1]:'');}
+function indianWords(n){if(!isFinite(n)||n<=0)return '';const parts=[['kharab',1e11],['arab',1e9],['crore',1e7],['lakh',1e5],['thousand',1e3]];let r=Math.round(n),out=[];
+ if(n>=1e15)return '';for(const[w,v]of parts){const q=Math.floor(r/v);if(q){out.push(q.toLocaleString('en-IN')+' '+w);r-=q*v;}}if(r)out.push(String(r));return out.join(' ');}
+// UI build
+const cats=$('#cats');C.forEach(c=>{const b=document.createElement('button');b.className='cat';b.textContent=c.name;b.dataset.c=c.id;b.setAttribute('role','tab');b.onclick=()=>setCat(c.id);cats.append(b);});
+const v=[$('#v0'),$('#v1')],u=[$('#u0'),$('#u1')];
+function fillSelects(){const c=CAT[S.cat];u.forEach((s,i)=>{s.innerHTML='';c.units.forEach(x=>s.add(new Option(`${x.sym} · ${x.name}`,x.id)));s.value=S['u'+i];});}
+function setCat(id,keep){S.cat=id;const c=CAT[id];if(!keep){S.u0=c.def[0];S.u1=c.def[1];}
+ [...cats.children].forEach(b=>{b.classList.toggle('on',b.dataset.c===id);b.setAttribute('aria-selected',String(b.dataset.c===id));});
+ const on=cats.querySelector('.on');cats.scrollTo({left:on.offsetLeft-cats.offsetLeft-(cats.clientWidth-on.offsetWidth)/2,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+ fillSelects();$('#lcat').textContent=c.name;fresh=true;compute();}
+function setAct(i){S.act=i;document.querySelectorAll('.row').forEach(r=>r.classList.toggle('act',+r.dataset.r===i));}
+function compute(from){ // from: which row holds the typed value
+ const i=from??S.act,o=1-i;const raw=(i===S.act?S.v:v[i].value);
+ const c=S.cat,ui=unit(c,S['u'+i]),uo=unit(c,S['u'+o]);
+ if(document.activeElement!==v[i])v[i].value=raw;
+ const x=parseFloat(raw);let out='';
+ if(raw!==''&&!isNaN(x))out=fmt(fromB(uo,toB(ui,x)));
+ v[o].value=out;
+ $('#g'+i).textContent=grouped(raw);$('#g'+o).textContent=grouped(out);
+ const base=(raw!==''&&!isNaN(x))?toB(ui,x):NaN;
+ $('#words').textContent=c==='number'&&isFinite(base)&&base>=1000?('= '+indianWords(base)):(c==='temp'&&isFinite(base)&&base<-273.15?'⚠ below absolute zero':'');
+ if(c==='land'&&isFinite(base))$('#words').textContent=`≈ ${fmt(base/(43560*sqft))} acre · ${fmt(base/sqft)} sq ft`;
+ $('#lprec').textContent=S.prec==='auto'?'AUTO':'FIX '+S.prec;
+ renderAll(base);syncFav();save();
+}
+function renderAll(base){const c=CAT[S.cat];$('#alltitle').textContent=isFinite(base)?`${S.v||'0'} ${unit(S.cat,S['u'+S.act]).sym} in every unit`:`Every unit`;
+ $('#allcat').textContent=c.name+' · tap to set as result';const box=$('#all');box.innerHTML='';const other=S['u'+(1-S.act)];
+ c.units.forEach(x=>{const b=document.createElement('button');b.className='urow'+(x.id===other?' cur':'');const val=isFinite(base)?fmt(fromB(x,base)):'—';b.innerHTML=`<b>${val}</b><span>${x.sym}</span>`;b.title=x.name;b.onclick=()=>{S['u'+(1-S.act)]=x.id;fillSelects();compute();};box.append(b);});
+ const n=$('#note');n.classList.toggle('on',!!c.note);n.textContent=c.note||'';}
+v.forEach((el,i)=>{el.addEventListener('focus',()=>{if(S.act!==i){S.v=el.value;setAct(i);}});
+ el.addEventListener('input',()=>{fresh=false;const s=el.value.replace(/,/g,'');S.v=s;setAct(i);compute(i);recentSoon();});});
+document.querySelectorAll('.row').forEach(r=>r.addEventListener('click',e=>{if(e.target.tagName==='SELECT')return;const i=+r.dataset.r;if(S.act!==i){S.v=v[i].value;setAct(i);compute();}}));
+u.forEach((s,i)=>s.onchange=()=>{S['u'+i]=s.value;compute();});
+// keypad
+let fresh=true;
+function edit(fn,digit){S.v=fn(digit&&fresh?'':(S.v||''));fresh=false;v[S.act].value=S.v;compute();recentSoon();}
+$('#keys').addEventListener('click',e=>{const b=e.target.closest('.k');if(!b)return;b.classList.add('press');setTimeout(()=>b.classList.remove('press'),110);if(navigator.vibrate)try{navigator.vibrate(8);}catch(_){}
+ const n=b.dataset.n,a=b.dataset.a;
+ if(n!=null)return edit(s=>{if(n==='.'){if(/[.e]/.test(s))return s;return (s===''||s==='-'?s+'0':s)+'.';}if(s==='0')return n;if(s==='-0')return '-'+n;return s+n;},true);
+ if(a==='clear')return edit(()=>'');
+ if(a==='back')return edit(s=>s.slice(0,-1));
+ if(a==='neg')return edit(s=>s.startsWith('-')?s.slice(1):(s?'-'+s:'-'));
+ if(a==='exp')return edit(s=>/e/.test(s)||!s?s:s+'e');
+ if(a==='swap'){const sw=$('#swap');sw.classList.toggle('spin');[S.u0,S.u1]=[S.u1,S.u0];fillSelects();compute();return toast('Swapped');}
+ if(a==='fav')return toggleFav();
+ if(a==='copy')return copy();
+ if(a==='save'){addRecent(true);}
+});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.metaKey||e.ctrlKey)return;const map={Backspace:'back',Escape:'clear','Enter':'save'};let sel=null;
+ if(/^[0-9.]$/.test(e.key))sel=`.k[data-n="${e.key}"]`;else if(map[e.key])sel=`.k[data-a="${map[e.key]}"]`;else if(e.key==='s')sel='#swap';
+ if(sel){e.preventDefault();$(sel).click();}});
+// precision
+const ps=$('#prec');const syncP=()=>ps.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(S.prec))));
+ps.onclick=e=>{const b=e.target.closest('button');if(!b)return;S.prec=b.dataset.v;syncP();if(S.act===1||S.act===0)compute();};syncP();
+// copy
+async function copy(){const o=1-S.act;const txt=`${v[S.act].value} ${unit(S.cat,S['u'+S.act]).sym} = ${v[o].value} ${unit(S.cat,S['u'+o]).sym}`;
+ if(!v[o].value)return toast('Nothing to copy yet');
+ try{await navigator.clipboard.writeText(txt);}catch(e){const t=document.createElement('textarea');t.value=txt;document.body.append(t);t.select();try{document.execCommand('copy');}catch(_){}t.remove();}toast('Copied: '+txt);}
+// favourites
+const isFav=f=>f.cat===S.cat&&f.u0===S.u0&&f.u1===S.u1;
+function syncFav(){$('#favk').classList.toggle('on',S.favs.some(isFav));const box=$('#favs');box.innerHTML='';
+ if(!S.favs.length){box.innerHTML='<div class="empty">No favourites yet — press ★ on the keypad to pin a pair.</div>';return;}
+ S.favs.forEach((f,i)=>{const b=document.createElement('button');b.className='chip';const a=unit(f.cat,f.u0),c=unit(f.cat,f.u1);if(!a||!c)return;b.innerHTML=`${a.sym} → ${c.sym} <em>${CAT[f.cat].name}</em><span class="x" title="Remove" aria-label="Remove favourite">✕</span>`;
+  b.onclick=e=>{if(e.target.classList.contains('x')){S.favs.splice(i,1);save();syncFav();return toast('Removed');}S.u0=f.u0;S.u1=f.u1;setCat(f.cat,true);setAct(0);if(!S.v)S.v='1';compute();};box.append(b);});}
+function toggleFav(){const i=S.favs.findIndex(isFav);if(i>=0){S.favs.splice(i,1);toast('Removed from favourites');}else{S.favs.unshift({cat:S.cat,u0:S.u0,u1:S.u1});S.favs=S.favs.slice(0,12);toast('★ Saved '+unit(S.cat,S.u0).sym+' → '+unit(S.cat,S.u1).sym);}save();syncFav();}
+// recent
+let rt=0;const recentSoon=()=>{clearTimeout(rt);rt=setTimeout(()=>addRecent(false),1600);};
+function addRecent(loud){const o=1-S.act;if(!v[o].value||!S.v){if(loud)toast('Type a value first');return;}
+ const r={cat:S.cat,u0:S['u'+S.act],u1:S['u'+o],v:S.v,res:v[o].value,t:Date.now()};
+ const top=S.recent[0];if(top&&top.cat===r.cat&&top.u0===r.u0&&top.u1===r.u1&&top.v===r.v){if(loud)toast('Already in recent');return;}
+ S.recent=[r,...S.recent.filter(x=>!(x.cat===r.cat&&x.u0===r.u0&&x.u1===r.u1&&x.v===r.v))].slice(0,10);save();renderRecent();if(loud)toast('Saved to recent');}
+const ago=t=>{const s=(Date.now()-t)/1000;return s<60?'now':s<3600?Math.floor(s/60)+'m':s<86400?Math.floor(s/3600)+'h':Math.floor(s/86400)+'d';};
+function renderRecent(){const box=$('#recent');box.innerHTML='';if(!S.recent.length){box.innerHTML='<div class="empty">Your last 10 conversions land here automatically.</div>';return;}
+ S.recent.forEach(r=>{const a=unit(r.cat,r.u0),c=unit(r.cat,r.u1);if(!a||!c)return;const b=document.createElement('button');b.innerHTML=`<span>${r.v} ${a.sym} = ${r.res} ${c.sym}</span><span>${ago(r.t)}</span>`;
+  b.onclick=()=>{S.u0=r.u0;S.u1=r.u1;S.v=r.v;setCat(r.cat,true);setAct(0);compute();};box.append(b);});}
+$('#clrrec').onclick=()=>{S.recent=[];save();renderRecent();toast('Recent cleared');};
+// search
+const ALL=C.flatMap(c=>c.units.map(x=>({c,x,hay:(x.name+' '+x.sym+' '+x.id+' '+(x.alias||'')+' '+c.name).toLowerCase()})));
+$('#ucount').textContent=ALL.length+' units';
+function search(){const q=$('#q').value.trim().toLowerCase(),box=$('#results');box.innerHTML='';if(!q)return;
+ const hits=ALL.map(h=>{const nm=h.x.name.toLowerCase(),sy=h.x.sym.toLowerCase();let s=-1;if(sy===q||h.x.id.toLowerCase()===q)s=0;else if(nm.startsWith(q))s=1;else if(nm.includes(q))s=2;else if(h.hay.includes(q))s=3;return[s,h];}).filter(a=>a[0]>=0).sort((a,b)=>a[0]-b[0]).slice(0,10);
+ if(!hits.length){box.innerHTML=`<div class="empty">No unit matches “${q.replace(/</g,'&lt;')}”. Try “bigha”, “psi”, “crore” or “kWh”.</div>`;return;}
+ hits.forEach(([,h])=>{const b=document.createElement('button');b.className='res';b.innerHTML=`<b>${h.x.name}</b><span>${h.x.sym} · ${h.c.name}</span>`;
+  b.onclick=()=>pick(h);box.append(b);});}
+function pick(h){const c=h.c;const keepTo=S.cat===c.id?S.u1:c.def.find(d=>d!==h.x.id)||c.units.find(x=>x.id!==h.x.id).id;S.u0=h.x.id;S.u1=keepTo===h.x.id?(c.def.find(d=>d!==h.x.id)||c.units.find(x=>x.id!==h.x.id).id):keepTo;setCat(c.id,true);setAct(0);if(!S.v)S.v='1';compute();toast(`${h.x.name} → ${unit(c.id,S.u1).name}`);if(innerWidth<920)document.querySelector('.device').scrollIntoView({behavior:'smooth'});}
+$('#q').addEventListener('input',search);
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){const f=$('#results .res');if(f)f.click();}});
+// init
+setCat(S.cat,true);setAct(S.act||0);v[S.act].value=S.v;compute();renderRecent();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderRecent();});
+})();
+</script>
+</body>
+</html>

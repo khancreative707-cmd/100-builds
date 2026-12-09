@@ -1,0 +1,967 @@
+<!doctype html><html lang="en" class="nojs"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Gallery · 100 Builds Dare · 100/100</title>
+<meta name="description" content="Build 100 of the 100 Builds Dare: a filterable index of every working web build — brand sites, 3D scenes, tools, games, explainers and generative art.">
+<meta name="theme-color" content="#060608">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23060608'/%3E%3Cg fill='%23ff6b4a'%3E%3Crect x='6' y='6' width='5' height='5'/%3E%3Crect x='13.5' y='6' width='5' height='5'/%3E%3Crect x='21' y='6' width='5' height='5'/%3E%3Crect x='6' y='13.5' width='5' height='5'/%3E%3Crect x='13.5' y='13.5' width='5' height='5'/%3E%3Crect x='6' y='21' width='5' height='5'/%3E%3C/g%3E%3Crect x='21' y='21' width='5' height='5' fill='%23f2efe8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@300;600;700&family=Afacad:wght@400;500;600&family=Xanh+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--c0:#ff6b4a;--c1:#7cc4ff;--c2:#ffd166;--c3:#8bf0b0;--c4:#c9a7ff;--c5:#ff8fc7;--c6:#f2efe8;--bg:#060608;--bg2:#0d0d11;--card:#0f0f14;--fg:#f2efe8;--mut:#8f8c96;--dim:#5b5963;--line:#1f1e26;--line2:#33313d;--acc:#ff6b4a;--cool:#7cc4ff;--ease:cubic-bezier(.16,1,.3,1);--pad:clamp(16px,4.5vw,56px);--max:1440px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--fg);font:400 16px/1.5 Afacad,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:6px}
+.mono{font-family:'Xanh Mono',ui-monospace,monospace}
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;isolation:isolate;padding:calc(env(safe-area-inset-top) + clamp(28px,6vw,72px)) var(--pad) clamp(28px,5vw,56px)}
+.hero::before{content:"";position:absolute;inset:-20% -10% auto;height:120%;z-index:-2;background:radial-gradient(60% 55% at 78% 18%,rgba(255,107,74,.22),transparent 60%),radial-gradient(45% 40% at 8% 90%,rgba(124,196,255,.14),transparent 65%);animation:drift 18s var(--ease) infinite alternate}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;opacity:.35;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);pointer-events:none}
+@keyframes drift{to{transform:translate3d(-4%,3%,0) scale(1.05)}}
+.hero-in{max-width:var(--max);margin:auto;display:grid;gap:clamp(24px,4vw,56px);grid-template-columns:1fr}
+.top{max-width:var(--max);margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;font:13px 'Xanh Mono',monospace;color:var(--mut);letter-spacing:.04em}
+.top .rec{display:inline-flex;align-items:center;gap:8px;color:var(--fg)}
+.top .rec i{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px var(--acc);animation:blink 1.6s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+h1{font:700 clamp(64px,19vw,220px)/.82 Antonio,Impact,sans-serif;letter-spacing:-.01em;text-transform:uppercase;margin-top:clamp(18px,4vw,40px)}
+h1 .l2{display:block;color:transparent;-webkit-text-stroke:1.5px var(--fg);font-weight:300}
+.lede{max-width:520px;color:#c9c6cf;font-size:clamp(17px,2vw,20px);line-height:1.45;margin-top:clamp(18px,2.4vw,32px)}
+.lede b{color:var(--fg);font-weight:600}
+.counter{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.big{font:600 clamp(88px,22vw,200px)/.8 Antonio,Impact,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.big small{font-size:.32em;color:var(--mut);font-weight:300;margin-left:.1em;letter-spacing:0}
+.counter .lab{font:13px/1.4 'Xanh Mono',monospace;color:var(--mut);padding-bottom:10px}
+.counter .lab b{display:block;color:var(--acc);font-weight:400}
+.cells{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;margin-top:22px;max-width:520px}
+.cells i{aspect-ratio:1;border-radius:2px;background:var(--line);transition:background .4s}
+.cells i.on{background:var(--fg);opacity:.85}
+.cells i.me{background:var(--acc);opacity:1;box-shadow:0 0 10px rgba(255,107,74,.7)}
+.cats{list-style:none;display:grid;gap:9px;margin-top:26px;max-width:520px}
+.cats li{display:grid;grid-template-columns:96px 1fr 28px;align-items:center;gap:12px;font-size:14px;color:#c9c6cf}
+.cats em{height:6px;border-radius:6px;background:var(--line);position:relative;overflow:hidden}
+.cats em::after{content:"";position:absolute;inset:0;width:var(--w);background:var(--ck);border-radius:6px;transform-origin:left;animation:grow 1.2s var(--ease) both .2s}
+@keyframes grow{from{transform:scaleX(0)}}
+.cats b{font:400 14px 'Xanh Mono',monospace;text-align:right;color:var(--fg)}
+.meta-line{font:12.5px 'Xanh Mono',monospace;color:var(--dim);margin-top:18px}
+@media(min-width:900px){.hero-in{grid-template-columns:1.2fr 1fr;align-items:end}h1{font-size:clamp(96px,10.5vw,168px)}.right{padding-bottom:8px}}
+/* ---------- toolbar ---------- */
+.bar{position:sticky;top:0;z-index:20;background:rgba(6,6,8,.82);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border-block:1px solid var(--line)}
+.bar-in{max-width:var(--max);margin:auto;padding:12px var(--pad);display:grid;gap:10px;grid-template-columns:1fr auto}
+.search{grid-column:1/-1;position:relative;display:flex;align-items:center}
+.search svg{position:absolute;left:14px;width:17px;height:17px;color:var(--mut);pointer-events:none}
+.search input{width:100%;height:46px;border-radius:12px;border:1px solid var(--line2);background:var(--bg2);padding:0 44px 0 42px;font-size:16px;transition:border-color .2s,box-shadow .2s}
+.search input::placeholder{color:var(--dim)}
+.search input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4px rgba(255,107,74,.15)}
+.search kbd,.search .clr{position:absolute;right:10px}
+kbd{font:12px 'Xanh Mono',monospace;border:1px solid var(--line2);border-bottom-width:2px;border-radius:6px;padding:1px 7px;color:var(--mut);background:var(--bg)}
+.search .clr{display:none;width:30px;height:30px;border-radius:8px;border:0;background:var(--line);cursor:pointer;font-size:16px;line-height:1}
+.search.has .clr{display:block}.search.has kbd{display:none}
+.ctrls{display:flex;gap:8px;align-items:center;min-width:0}
+.sel{position:relative}
+.sel select{appearance:none;-webkit-appearance:none;height:40px;border-radius:10px;border:1px solid var(--line2);background:var(--bg2);padding:0 30px 0 12px;font-size:14px;cursor:pointer}
+.sel::after{content:"";position:absolute;right:12px;top:50%;width:6px;height:6px;border-right:1.5px solid var(--mut);border-bottom:1.5px solid var(--mut);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.seg{display:flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden;background:var(--bg2)}
+.seg button{width:40px;height:38px;border:0;background:none;cursor:pointer;color:var(--mut);display:grid;place-items:center;transition:background .2s,color .2s}
+.seg button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.seg svg{width:16px;height:16px}
+.acts{display:flex;gap:8px;justify-content:flex-end}
+.btn{height:40px;border-radius:10px;border:1px solid var(--line2);background:var(--bg2);padding:0 12px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;font-size:14px;white-space:nowrap;transition:border-color .2s,background .2s,transform .2s var(--ease)}
+.btn:hover{border-color:var(--mut)}.btn:active{transform:scale(.96)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#1a0a05;font-weight:600}
+.btn.pri:hover{background:#ff8466}
+.btn svg{width:16px;height:16px}
+.btn .t{display:none}
+.chips{grid-column:1/-1;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--pad) * -1);padding:2px var(--pad);scroll-padding:var(--pad)}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:36px;border-radius:99px;border:1px solid var(--line2);background:none;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:14px;transition:all .25s var(--ease)}
+.chip i{width:7px;height:7px;border-radius:50%;background:var(--ck,var(--fg))}
+.chip b{font:400 12px 'Xanh Mono',monospace;color:var(--mut)}
+.chip:hover{border-color:var(--mut)}
+.chip[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.chip[aria-pressed=true] b{color:#55525c}
+@media(min-width:560px){.btn .t{display:inline}}
+@media(min-width:1000px){.bar-in{grid-template-columns:minmax(260px,420px) 1fr auto;align-items:center}.search{grid-column:auto}.chips{grid-column:1/-1;margin:0;padding:2px 0}.ctrls{justify-self:end}}
+.status{max-width:var(--max);margin:auto;padding:18px var(--pad) 6px;display:flex;justify-content:space-between;gap:12px;font:13px 'Xanh Mono',monospace;color:var(--mut)}
+.status b{color:var(--fg);font-weight:400}
+.keys{display:none;gap:14px}
+@media(hover:hover) and (min-width:900px){.keys{display:flex}}
+/* ---------- grid ---------- */
+.grid{max-width:var(--max);margin:auto;padding:10px var(--pad) 80px;display:grid;gap:clamp(14px,2vw,22px);grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.card{position:relative;border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden;transition:transform .45s var(--ease),border-color .3s,box-shadow .45s var(--ease);animation:rise .6s var(--ease) both;animation-delay:calc(var(--d,0) * 28ms)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.card:hover{transform:translateY(-4px);border-color:var(--line2);box-shadow:0 24px 48px -24px rgba(0,0,0,.9),0 0 0 1px color-mix(in srgb,var(--ck) 35%,transparent)}
+.card[hidden]{display:none}
+.hit{position:absolute;inset:0;z-index:2;border-radius:16px}
+.hit:focus-visible{outline-offset:-3px}
+.shot{position:relative;aspect-ratio:16/10;overflow:hidden;background:linear-gradient(100deg,#121218 30%,#1b1b23 50%,#121218 70%) 0 0/300% 100%;animation:shim 1.4s linear infinite}
+.shot.ok{animation:none;background:#121218}
+@keyframes shim{to{background-position:-150% 0}}
+.shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:top;transition:transform .9s var(--ease),opacity .5s}
+.js .shot img{opacity:0}.js .shot.ok img{opacity:1}
+.card:hover .shot img{transform:scale(1.045)}
+.nothumb{position:absolute;inset:0;display:grid;place-items:center;font:600 64px Antonio,sans-serif;color:var(--line2)}
+.peek-panel{position:absolute;inset:0;z-index:3;pointer-events:none;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;background:linear-gradient(180deg,rgba(6,6,8,.15),rgba(6,6,8,.94) 62%);opacity:0;transform:translateY(8px);transition:opacity .35s var(--ease),transform .45s var(--ease)}
+.peek-panel .pk{font:12px 'Xanh Mono',monospace;color:var(--ck);letter-spacing:.06em;text-transform:uppercase}
+.peek-panel p{font-size:17px;line-height:1.35;color:var(--fg)}
+.peek-panel .go{font:13px 'Xanh Mono',monospace;color:var(--mut)}
+@media(hover:hover){.card:hover .peek-panel{opacity:1;transform:none}}
+.card.open .peek-panel{opacity:1;transform:none}
+.info{padding:14px 16px 16px}
+.row{display:flex;align-items:center;gap:10px;font:13px 'Xanh Mono',monospace;color:var(--mut)}
+.num{color:var(--fg)}
+.cat{display:inline-flex;align-items:center;gap:6px}
+.cat i{width:6px;height:6px;border-radius:50%;background:var(--ck)}
+.kb{margin-left:auto;color:var(--dim)}
+.card h3{font:600 clamp(24px,2.3vw,28px)/1.08 Antonio,Impact,sans-serif;text-transform:uppercase;letter-spacing:.005em;margin-top:8px}
+.desc{display:none;color:var(--mut);font-size:15px;line-height:1.4;margin-top:4px}
+.peek{position:absolute;z-index:4;top:10px;right:10px;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(6,6,8,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font:italic 600 15px Georgia,serif;cursor:pointer;display:grid;place-items:center;transition:background .2s,transform .2s var(--ease)}
+.peek[aria-expanded=true]{background:var(--fg);color:var(--bg)}
+@media(hover:hover){.peek{opacity:0}.card:hover .peek,.peek:focus-visible{opacity:1}}
+/* list view */
+.grid.list{grid-template-columns:1fr;gap:0;padding-top:4px}
+.list .card{display:grid;grid-template-columns:104px 1fr;align-items:center;gap:14px;border-radius:0;border-width:0 0 1px;background:none;padding:12px 0;animation-name:fade}
+@keyframes fade{from{opacity:0}}
+.list .card:hover{transform:none;box-shadow:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.025),transparent)}
+.list .hit{border-radius:0}
+.list .shot{border-radius:8px;border:1px solid var(--line)}
+.list .peek-panel,.list .peek{display:none}
+.list .info{padding:0;min-width:0}
+.list .card h3{font-size:21px;margin-top:3px}
+.list .desc{display:block;font-size:14.5px}
+@media(min-width:760px){.list .card{grid-template-columns:150px 1fr;gap:22px;padding:14px 8px}.list .card h3{font-size:25px}}
+.empty{max-width:var(--max);margin:0 auto;padding:40px var(--pad) 120px;text-align:center;display:none}
+.empty.show{display:block}
+.empty .e1{font:700 clamp(56px,14vw,120px)/.9 Antonio,sans-serif;color:var(--line2);text-transform:uppercase}
+.empty p{color:var(--mut);margin:12px 0 20px}
+/* footer */
+footer{border-top:1px solid var(--line);padding:clamp(40px,6vw,72px) var(--pad) calc(40px + env(safe-area-inset-bottom))}
+.f-in{max-width:var(--max);margin:auto;display:grid;gap:28px}
+.sig{font:700 clamp(44px,11vw,120px)/.85 Antonio,sans-serif;text-transform:uppercase}
+.sig span{color:var(--acc)}
+.note{max-width:620px;color:var(--mut);font-size:15.5px;line-height:1.5}
+.note b{color:var(--fg);font-weight:500}
+.f-row{display:flex;flex-wrap:wrap;gap:10px 22px;font:13px 'Xanh Mono',monospace;color:var(--dim)}
+.f-row .c{color:var(--fg)}
+@media(min-width:900px){.f-in{grid-template-columns:1fr 1fr;align-items:end}.f-row{grid-column:1/-1}}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));z-index:50;transform:translate(-50%,30px);opacity:0;pointer-events:none;background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;font-weight:500;transition:all .4s var(--ease);max-width:calc(100vw - 32px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js .shot img{opacity:1}}
+</style>
+<script>document.documentElement.classList.replace('nojs','js')</script>
+</head><body>
+<header class="hero">
+<div class="top"><span class="rec"><i></i>100 Builds Dare</span><span>Khan × Hark</span></div>
+<div class="hero-in">
+<div class="left">
+<h1>The<br>Gallery<span class="l2">of 100</span></h1>
+<p class="lede">Every build in the dare, in one index: <b>brand sites, 3D scenes, tools, games, explainers and generative art</b>. Each one is a single HTML file that runs on its own. Filter, search, or let it pick one for you.</p>
+</div>
+<div class="right">
+<div class="counter"><div class="big" aria-label="100 of 100 builds live">100<small>/100</small></div><div class="lab">builds live<b>incl. this gallery</b></div></div>
+<div class="cells" aria-hidden="true"><i class="on" title="001"></i><i class="on" title="002"></i><i class="on" title="003"></i><i class="on" title="004"></i><i class="on" title="005"></i><i class="on" title="006"></i><i class="on" title="007"></i><i class="on" title="008"></i><i class="on" title="009"></i><i class="on" title="010"></i><i class="on" title="011"></i><i class="on" title="012"></i><i class="on" title="013"></i><i class="on" title="014"></i><i class="on" title="015"></i><i class="on" title="016"></i><i class="on" title="017"></i><i class="on" title="018"></i><i class="on" title="019"></i><i class="on" title="020"></i><i class="on" title="021"></i><i class="on" title="022"></i><i class="on" title="023"></i><i class="on" title="024"></i><i class="on" title="025"></i><i class="on" title="026"></i><i class="on" title="027"></i><i class="on" title="028"></i><i class="on" title="029"></i><i class="on" title="030"></i><i class="on" title="031"></i><i class="on" title="032"></i><i class="on" title="033"></i><i class="on" title="034"></i><i class="on" title="035"></i><i class="on" title="036"></i><i class="on" title="037"></i><i class="on" title="038"></i><i class="on" title="039"></i><i class="on" title="040"></i><i class="on" title="041"></i><i class="on" title="042"></i><i class="on" title="043"></i><i class="on" title="044"></i><i class="on" title="045"></i><i class="on" title="046"></i><i class="on" title="047"></i><i class="on" title="048"></i><i class="on" title="049"></i><i class="on" title="050"></i><i class="on" title="051"></i><i class="on" title="052"></i><i class="on" title="053"></i><i class="on" title="054"></i><i class="on" title="055"></i><i class="on" title="056"></i><i class="on" title="057"></i><i class="on" title="058"></i><i class="on" title="059"></i><i class="on" title="060"></i><i class="on" title="061"></i><i class="on" title="062"></i><i class="on" title="063"></i><i class="on" title="064"></i><i class="on" title="065"></i><i class="on" title="066"></i><i class="on" title="067"></i><i class="on" title="068"></i><i class="on" title="069"></i><i class="on" title="070"></i><i class="on" title="071"></i><i class="on" title="072"></i><i class="on" title="073"></i><i class="on" title="074"></i><i class="on" title="075"></i><i class="on" title="076"></i><i class="on" title="077"></i><i class="on" title="078"></i><i class="on" title="079"></i><i class="on" title="080"></i><i class="on" title="081"></i><i class="on" title="082"></i><i class="on" title="083"></i><i class="on" title="084"></i><i class="on" title="085"></i><i class="on" title="086"></i><i class="on" title="087"></i><i class="on" title="088"></i><i class="on" title="089"></i><i class="on" title="090"></i><i class="on" title="091"></i><i class="on" title="092"></i><i class="on" title="093"></i><i class="on" title="094"></i><i class="on" title="095"></i><i class="on" title="096"></i><i class="on" title="097"></i><i class="on" title="098"></i><i class="on" title="099"></i><i class="on me" title="100"></i></div>
+<ul class="cats" aria-label="Builds per category"><li style="--ck:var(--c0);--w:76.9%"><span>Brand site</span><em></em><b>20</b></li><li style="--ck:var(--c1);--w:46.2%"><span>3D</span><em></em><b>12</b></li><li style="--ck:var(--c2);--w:100.0%"><span>Tool</span><em></em><b>26</b></li><li style="--ck:var(--c3);--w:65.4%"><span>Game</span><em></em><b>17</b></li><li style="--ck:var(--c4);--w:46.2%"><span>Explainer</span><em></em><b>12</b></li><li style="--ck:var(--c5);--w:42.3%"><span>Generative</span><em></em><b>11</b></li><li style="--ck:var(--c6);--w:7.7%"><span>Wildcard</span><em></em><b>2</b></li></ul>
+<p class="meta-line">99 builds · 7 categories · 3,976 KB of HTML</p>
+</div>
+</div>
+</header>
+
+<div class="bar" role="search">
+<div class="bar-in">
+<label class="search" id="sbox"><span class="sr">Search builds</span>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+<input id="q" type="search" placeholder="Search title, idea or number…" autocomplete="off" enterkeyhint="search">
+<kbd aria-hidden="true">/</kbd><button class="clr" type="button" id="clr" aria-label="Clear search">×</button></label>
+<div class="ctrls">
+<div class="sel"><label class="sr" for="sort">Sort builds</label><select id="sort">
+<option value="n">Number</option><option value="nd">Newest first</option><option value="cat">Category</option><option value="size">Size: small → large</option><option value="sized">Size: large → small</option><option value="az">Title A–Z</option><option value="shuf" hidden>Shuffled</option></select></div>
+<div class="seg" role="group" aria-label="View">
+<button type="button" id="vg" aria-pressed="true" aria-label="Grid view"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></button>
+<button type="button" id="vl" aria-pressed="false" aria-label="List view"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="18" height="3" rx="1.5"/><rect x="3" y="10.5" width="18" height="3" rx="1.5"/><rect x="3" y="17" width="18" height="3" rx="1.5"/></svg></button>
+</div>
+</div>
+<div class="acts">
+<button class="btn" type="button" id="shuf" title="Shuffle the order (S)" aria-label="Surprise me: shuffle the order"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span class="t">Surprise me</span></button>
+<button class="btn pri" type="button" id="rnd" title="Open a random build (R)" aria-label="Open a random build in a new tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg><span class="t">Random build</span></button>
+</div>
+<div class="chips" role="group" aria-label="Filter by category"><button class="chip" type="button" data-f="all" aria-pressed="true">All<b>99</b></button><button class="chip" type="button" data-f="Brand site" aria-pressed="false" style="--ck:var(--c0)"><i></i>Brand site<b>20</b></button><button class="chip" type="button" data-f="3D" aria-pressed="false" style="--ck:var(--c1)"><i></i>3D<b>12</b></button><button class="chip" type="button" data-f="Tool" aria-pressed="false" style="--ck:var(--c2)"><i></i>Tool<b>26</b></button><button class="chip" type="button" data-f="Game" aria-pressed="false" style="--ck:var(--c3)"><i></i>Game<b>17</b></button><button class="chip" type="button" data-f="Explainer" aria-pressed="false" style="--ck:var(--c4)"><i></i>Explainer<b>12</b></button><button class="chip" type="button" data-f="Generative" aria-pressed="false" style="--ck:var(--c5)"><i></i>Generative<b>11</b></button><button class="chip" type="button" data-f="Wildcard" aria-pressed="false" style="--ck:var(--c6)"><i></i>Wildcard<b>1</b></button></div>
+</div>
+</div>
+
+<div class="status"><span id="stat" aria-live="polite">Showing <b>99</b> of 99</span><span class="keys"><span><kbd>/</kbd> search</span><span><kbd>V</kbd> view</span><span><kbd>R</kbd> random</span><span><kbd>S</kbd> shuffle</span><span><kbd>Esc</kbd> clear</span></span></div>
+<main class="grid" id="grid">
+<article class="card" data-n="1" data-cat="Brand site" data-size="45.4" data-k="0" data-q="1 001 obsidian motors cinematic dubai car-auction house: scroll-driven hero, live lot countdowns, bid modal brand site 001-obsidian-motors" style="--ck:var(--c0)">
+<a class="hit" href="001-obsidian-motors/" target="_blank" rel="noopener" aria-label="Open build 001, Obsidian Motors (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/001.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Cinematic Dubai car-auction house: scroll-driven hero, live lot countdowns, bid modal</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">001</span><span class="cat"><i></i>Brand site</span><span class="kb">45 KB</span></div>
+<h3>Obsidian Motors</h3><p class="desc">Cinematic Dubai car-auction house: scroll-driven hero, live lot countdowns, bid modal</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Obsidian Motors">i</button>
+</article>
+<article class="card" data-n="2" data-cat="Brand site" data-size="49.0" data-k="1" data-q="2 002 saffron &amp; smoke editorial hyderabadi biryani kitchen: filterable menu, veg toggle, cart drawer, checkout brand site 002-saffron-and-smoke" style="--ck:var(--c0)">
+<a class="hit" href="002-saffron-and-smoke/" target="_blank" rel="noopener" aria-label="Open build 002, Saffron &amp; Smoke (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/002.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Editorial Hyderabadi biryani kitchen: filterable menu, veg toggle, cart drawer, checkout</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">002</span><span class="cat"><i></i>Brand site</span><span class="kb">49 KB</span></div>
+<h3>Saffron &amp; Smoke</h3><p class="desc">Editorial Hyderabadi biryani kitchen: filterable menu, veg toggle, cart drawer, checkout</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Saffron &amp; Smoke">i</button>
+</article>
+<article class="card" data-n="3" data-cat="Brand site" data-size="63.2" data-k="2" data-q="3 003 nimbus air boutique india–gulf airline: fare search, sortable fake flights, seat map, booking brand site 003-nimbus-air" style="--ck:var(--c0)">
+<a class="hit" href="003-nimbus-air/" target="_blank" rel="noopener" aria-label="Open build 003, Nimbus Air (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/003.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Boutique India–Gulf airline: fare search, sortable fake flights, seat map, booking</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">003</span><span class="cat"><i></i>Brand site</span><span class="kb">63 KB</span></div>
+<h3>Nimbus Air</h3><p class="desc">Boutique India–Gulf airline: fare search, sortable fake flights, seat map, booking</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Nimbus Air">i</button>
+</article>
+<article class="card" data-n="4" data-cat="Brand site" data-size="46.1" data-k="3" data-q="4 004 kiln studio calm ceramics shop: svg pottery in glazes, masonry grid, quick-view swatches, wishlist + bag brand site 004-kiln-studio" style="--ck:var(--c0)">
+<a class="hit" href="004-kiln-studio/" target="_blank" rel="noopener" aria-label="Open build 004, Kiln Studio (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/004.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Calm ceramics shop: SVG pottery in glazes, masonry grid, quick-view swatches, wishlist + bag</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">004</span><span class="cat"><i></i>Brand site</span><span class="kb">46 KB</span></div>
+<h3>Kiln Studio</h3><p class="desc">Calm ceramics shop: SVG pottery in glazes, masonry grid, quick-view swatches, wishlist + bag</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Kiln Studio">i</button>
+</article>
+<article class="card" data-n="5" data-cat="Brand site" data-size="48.2" data-k="4" data-q="5 005 orbital labs space-tech launch startup: starfield hero, mission timeline, payload cost estimator brand site 005-orbital-labs" style="--ck:var(--c0)">
+<a class="hit" href="005-orbital-labs/" target="_blank" rel="noopener" aria-label="Open build 005, Orbital Labs (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/005.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Space-tech launch startup: starfield hero, mission timeline, payload cost estimator</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">005</span><span class="cat"><i></i>Brand site</span><span class="kb">48 KB</span></div>
+<h3>Orbital Labs</h3><p class="desc">Space-tech launch startup: starfield hero, mission timeline, payload cost estimator</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Orbital Labs">i</button>
+</article>
+<article class="card" data-n="6" data-cat="Brand site" data-size="46.9" data-k="5" data-q="6 006 monsoon tea co. single-estate indian teas: rain-and-mist hero, region filter, chiming brew timer brand site 006-monsoon-tea" style="--ck:var(--c0)">
+<a class="hit" href="006-monsoon-tea/" target="_blank" rel="noopener" aria-label="Open build 006, Monsoon Tea Co. (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/006.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Single-estate Indian teas: rain-and-mist hero, region filter, chiming brew timer</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">006</span><span class="cat"><i></i>Brand site</span><span class="kb">47 KB</span></div>
+<h3>Monsoon Tea Co.</h3><p class="desc">Single-estate Indian teas: rain-and-mist hero, region filter, chiming brew timer</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Monsoon Tea Co.">i</button>
+</article>
+<article class="card" data-n="7" data-cat="Brand site" data-size="45.7" data-k="6" data-q="7 007 atelier noor couture house in bodoni on ivory: swipe lookbook, cm/inch size guide, fitting booking brand site 007-atelier-noor" style="--ck:var(--c0)">
+<a class="hit" href="007-atelier-noor/" target="_blank" rel="noopener" aria-label="Open build 007, Atelier Noor (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/007.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Couture house in Bodoni on ivory: swipe lookbook, cm/inch size guide, fitting booking</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">007</span><span class="cat"><i></i>Brand site</span><span class="kb">46 KB</span></div>
+<h3>Atelier Noor</h3><p class="desc">Couture house in Bodoni on ivory: swipe lookbook, cm/inch size guide, fitting booking</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Atelier Noor">i</button>
+</article>
+<article class="card" data-n="8" data-cat="Brand site" data-size="48.0" data-k="7" data-q="8 008 pulse fitness neon brutalist gym: bmi meter, 4-step plan quiz, filterable class grid, trial pass brand site 008-pulse-fitness" style="--ck:var(--c0)">
+<a class="hit" href="008-pulse-fitness/" target="_blank" rel="noopener" aria-label="Open build 008, PULSE Fitness (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/008.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Neon brutalist gym: BMI meter, 4-step plan quiz, filterable class grid, trial pass</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">008</span><span class="cat"><i></i>Brand site</span><span class="kb">48 KB</span></div>
+<h3>PULSE Fitness</h3><p class="desc">Neon brutalist gym: BMI meter, 4-step plan quiz, filterable class grid, trial pass</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview PULSE Fitness">i</button>
+</article>
+<article class="card" data-n="9" data-cat="Brand site" data-size="62.3" data-k="8" data-q="9 009 verde architects greige editorial architecture studio: drag slider, cursor reveals, routed case studies brand site 009-verde-architects" style="--ck:var(--c0)">
+<a class="hit" href="009-verde-architects/" target="_blank" rel="noopener" aria-label="Open build 009, Verde Architects (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/009.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Greige editorial architecture studio: drag slider, cursor reveals, routed case studies</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">009</span><span class="cat"><i></i>Brand site</span><span class="kb">62 KB</span></div>
+<h3>Verde Architects</h3><p class="desc">Greige editorial architecture studio: drag slider, cursor reveals, routed case studies</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Verde Architects">i</button>
+</article>
+<article class="card" data-n="10" data-cat="Brand site" data-size="58.2" data-k="9" data-q="10 010 ledgerly light fintech saas: animated dashboard, roi sliders, inr/usd/eur switch, billing toggle brand site 010-ledgerly" style="--ck:var(--c0)">
+<a class="hit" href="010-ledgerly/" target="_blank" rel="noopener" aria-label="Open build 010, Ledgerly (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/010.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Light fintech SaaS: animated dashboard, ROI sliders, INR/USD/EUR switch, billing toggle</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">010</span><span class="cat"><i></i>Brand site</span><span class="kb">58 KB</span></div>
+<h3>Ledgerly</h3><p class="desc">Light fintech SaaS: animated dashboard, ROI sliders, INR/USD/EUR switch, billing toggle</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Ledgerly">i</button>
+</article>
+<article class="card" data-n="11" data-cat="Brand site" data-size="43.5" data-k="10" data-q="11 011 deep blue dive andaman scuba resort: page darkens with depth, bubbles, gear cart, 4-step booking brand site 011-deep-blue-dive" style="--ck:var(--c0)">
+<a class="hit" href="011-deep-blue-dive/" target="_blank" rel="noopener" aria-label="Open build 011, Deep Blue Dive (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/011.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Andaman scuba resort: page darkens with depth, bubbles, gear cart, 4-step booking</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">011</span><span class="cat"><i></i>Brand site</span><span class="kb">44 KB</span></div>
+<h3>Deep Blue Dive</h3><p class="desc">Andaman scuba resort: page darkens with depth, bubbles, gear cart, 4-step booking</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Deep Blue Dive">i</button>
+</article>
+<article class="card" data-n="12" data-cat="Brand site" data-size="45.2" data-k="11" data-q="12 012 paper crane books indie bookstore: a bookshelf nav of pull-out spines, filters, reading list, rsvps brand site 012-paper-crane-books" style="--ck:var(--c0)">
+<a class="hit" href="012-paper-crane-books/" target="_blank" rel="noopener" aria-label="Open build 012, Paper Crane Books (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/012.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Indie bookstore: a bookshelf nav of pull-out spines, filters, reading list, RSVPs</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">012</span><span class="cat"><i></i>Brand site</span><span class="kb">45 KB</span></div>
+<h3>Paper Crane Books</h3><p class="desc">Indie bookstore: a bookshelf nav of pull-out spines, filters, reading list, RSVPs</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Paper Crane Books">i</button>
+</article>
+<article class="card" data-n="13" data-cat="Brand site" data-size="60.4" data-k="12" data-q="13 013 ember coffee roasters chikmagalur coffee roaster: roast slider re-colours the site, subscription builder, cart brand site 013-ember-coffee" style="--ck:var(--c0)">
+<a class="hit" href="013-ember-coffee/" target="_blank" rel="noopener" aria-label="Open build 013, Ember Coffee Roasters (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/013.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Chikmagalur coffee roaster: roast slider re-colours the site, subscription builder, cart</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">013</span><span class="cat"><i></i>Brand site</span><span class="kb">60 KB</span></div>
+<h3>Ember Coffee Roasters</h3><p class="desc">Chikmagalur coffee roaster: roast slider re-colours the site, subscription builder, cart</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Ember Coffee Roasters">i</button>
+</article>
+<article class="card" data-n="14" data-cat="Brand site" data-size="56.4" data-k="13" data-q="14 014 sonic forge headphone brand: drag-to-spin 360 canvas view, spec diff table, webaudio eq lab brand site 014-sonic-forge" style="--ck:var(--c0)">
+<a class="hit" href="014-sonic-forge/" target="_blank" rel="noopener" aria-label="Open build 014, Sonic Forge (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/014.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Headphone brand: drag-to-spin 360 canvas view, spec diff table, WebAudio EQ lab</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">014</span><span class="cat"><i></i>Brand site</span><span class="kb">56 KB</span></div>
+<h3>Sonic Forge</h3><p class="desc">Headphone brand: drag-to-spin 360 canvas view, spec diff table, WebAudio EQ lab</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Sonic Forge">i</button>
+</article>
+<article class="card" data-n="15" data-cat="Brand site" data-size="62.2" data-k="14" data-q="15 015 mehendi by zara henna artist: self-drawing svg mandala, design lightbox, whatsapp-style chat enquiry brand site 015-mehendi-zara" style="--ck:var(--c0)">
+<a class="hit" href="015-mehendi-zara/" target="_blank" rel="noopener" aria-label="Open build 015, Mehendi by Zara (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/015.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Henna artist: self-drawing SVG mandala, design lightbox, WhatsApp-style chat enquiry</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">015</span><span class="cat"><i></i>Brand site</span><span class="kb">62 KB</span></div>
+<h3>Mehendi by Zara</h3><p class="desc">Henna artist: self-drawing SVG mandala, design lightbox, WhatsApp-style chat enquiry</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Mehendi by Zara">i</button>
+</article>
+<article class="card" data-n="16" data-cat="Brand site" data-size="46.2" data-k="15" data-q="16 016 glacier cloud dev hosting: typed deploy terminal, latency map by city, $/₹ plan builder, status bars brand site 016-glacier-cloud" style="--ck:var(--c0)">
+<a class="hit" href="016-glacier-cloud/" target="_blank" rel="noopener" aria-label="Open build 016, Glacier Cloud (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/016.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Dev hosting: typed deploy terminal, latency map by city, $/₹ plan builder, status bars</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">016</span><span class="cat"><i></i>Brand site</span><span class="kb">46 KB</span></div>
+<h3>Glacier Cloud</h3><p class="desc">Dev hosting: typed deploy terminal, latency map by city, $/₹ plan builder, status bars</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Glacier Cloud">i</button>
+</article>
+<article class="card" data-n="17" data-cat="Brand site" data-size="62.6" data-k="16" data-q="17 017 little sprout montessori tumakuru kindergarten: sun-tracked day timeline, fees, 3-step enquiry with age check brand site 017-little-sprout" style="--ck:var(--c0)">
+<a class="hit" href="017-little-sprout/" target="_blank" rel="noopener" aria-label="Open build 017, Little Sprout Montessori (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/017.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Tumakuru kindergarten: sun-tracked day timeline, fees, 3-step enquiry with age check</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">017</span><span class="cat"><i></i>Brand site</span><span class="kb">63 KB</span></div>
+<h3>Little Sprout Montessori</h3><p class="desc">Tumakuru kindergarten: sun-tracked day timeline, fees, 3-step enquiry with age check</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Little Sprout Montessori">i</button>
+</article>
+<article class="card" data-n="18" data-cat="Brand site" data-size="55.5" data-k="17" data-q="18 018 rove camper rentals campervan rentals in india: fleet layouts, date-range picker, live ₹ quote with gst, routes brand site 018-rove-camper" style="--ck:var(--c0)">
+<a class="hit" href="018-rove-camper/" target="_blank" rel="noopener" aria-label="Open build 018, Rove Camper Rentals (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/018.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Campervan rentals in India: fleet layouts, date-range picker, live ₹ quote with GST, routes</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">018</span><span class="cat"><i></i>Brand site</span><span class="kb">56 KB</span></div>
+<h3>Rove Camper Rentals</h3><p class="desc">Campervan rentals in India: fleet layouts, date-range picker, live ₹ quote with GST, routes</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Rove Camper Rentals">i</button>
+</article>
+<article class="card" data-n="19" data-cat="Brand site" data-size="60.8" data-k="18" data-q="19 019 mirage hotel dubai desert-coast hotel: living sky hero, room configurator, floor plans, aed/₹ pricing brand site 019-mirage-hotel" style="--ck:var(--c0)">
+<a class="hit" href="019-mirage-hotel/" target="_blank" rel="noopener" aria-label="Open build 019, Mirage Hotel Dubai (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/019.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Desert-coast hotel: living sky hero, room configurator, floor plans, AED/₹ pricing</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">019</span><span class="cat"><i></i>Brand site</span><span class="kb">61 KB</span></div>
+<h3>Mirage Hotel Dubai</h3><p class="desc">Desert-coast hotel: living sky hero, room configurator, floor plans, AED/₹ pricing</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Mirage Hotel Dubai">i</button>
+</article>
+<article class="card" data-n="20" data-cat="Brand site" data-size="48.4" data-k="19" data-q="20 020 pixel foundry swiss-grid design agency: kinetic type hero, flip work filter, cases, budget estimator brand site 020-pixel-foundry" style="--ck:var(--c0)">
+<a class="hit" href="020-pixel-foundry/" target="_blank" rel="noopener" aria-label="Open build 020, Pixel Foundry (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/020.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Swiss-grid design agency: kinetic type hero, FLIP work filter, cases, budget estimator</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">020</span><span class="cat"><i></i>Brand site</span><span class="kb">48 KB</span></div>
+<h3>Pixel Foundry</h3><p class="desc">Swiss-grid design agency: kinetic type hero, FLIP work filter, cases, budget estimator</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Pixel Foundry">i</button>
+</article>
+<article class="card" data-n="21" data-cat="3D" data-size="30.5" data-k="20" data-q="21 021 isla — procedural low-poly island noise-grown low-poly island with living water, trees and a day/night slider 3d 021-lowpoly-isle" style="--ck:var(--c1)">
+<a class="hit" href="021-lowpoly-isle/" target="_blank" rel="noopener" aria-label="Open build 021, Isla — Procedural Low-Poly Island (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/021.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Noise-grown low-poly island with living water, trees and a day/night slider</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">021</span><span class="cat"><i></i>3D</span><span class="kb">30 KB</span></div>
+<h3>Isla — Procedural Low-Poly Island</h3><p class="desc">Noise-grown low-poly island with living water, trees and a day/night slider</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Isla — Procedural Low-Poly Island">i</button>
+</article>
+<article class="card" data-n="22" data-cat="3D" data-size="34.2" data-k="21" data-q="22 022 helios-8 orrery console live solar-system orrery from today’s date, procedural planets and real facts 3d 022-orrery-console" style="--ck:var(--c1)">
+<a class="hit" href="022-orrery-console/" target="_blank" rel="noopener" aria-label="Open build 022, HELIOS-8 Orrery Console (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/022.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Live solar-system orrery from today’s date, procedural planets and real facts</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">022</span><span class="cat"><i></i>3D</span><span class="kb">34 KB</span></div>
+<h3>HELIOS-8 Orrery Console</h3><p class="desc">Live solar-system orrery from today’s date, procedural planets and real facts</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview HELIOS-8 Orrery Console">i</button>
+</article>
+<article class="card" data-n="23" data-cat="3D" data-size="35.7" data-k="22" data-q="23 023 kestrel gt-9 atelier procedural supercar configurator: paint, 3 rim designs, finishes, lights, live price 3d 023-atelier-configurator" style="--ck:var(--c1)">
+<a class="hit" href="023-atelier-configurator/" target="_blank" rel="noopener" aria-label="Open build 023, Kestrel GT-9 Atelier (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/023.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Procedural supercar configurator: paint, 3 rim designs, finishes, lights, live price</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">023</span><span class="cat"><i></i>3D</span><span class="kb">36 KB</span></div>
+<h3>Kestrel GT-9 Atelier</h3><p class="desc">Procedural supercar configurator: paint, 3 rim designs, finishes, lights, live price</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Kestrel GT-9 Atelier">i</button>
+</article>
+<article class="card" data-n="24" data-cat="3D" data-size="24.8" data-k="23" data-q="24 024 voxel flight endless seeded voxel terrain flyover: 5 biomes, 4 palettes, steer by touch, fog, pause 3d 024-voxel-flight" style="--ck:var(--c1)">
+<a class="hit" href="024-voxel-flight/" target="_blank" rel="noopener" aria-label="Open build 024, Voxel Flight (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/024.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Endless seeded voxel terrain flyover: 5 biomes, 4 palettes, steer by touch, fog, pause</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">024</span><span class="cat"><i></i>3D</span><span class="kb">25 KB</span></div>
+<h3>Voxel Flight</h3><p class="desc">Endless seeded voxel terrain flyover: 5 biomes, 4 palettes, steer by touch, fog, pause</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Voxel Flight">i</button>
+</article>
+<article class="card" data-n="25" data-cat="Game" data-size="22.9" data-k="24" data-q="25 025 twisty — 3×3 cube playable 3d cube: buttons, keys or swipe to turn, scramble, undo, timer, solve confetti game 025-twisty-cube" style="--ck:var(--c3)">
+<a class="hit" href="025-twisty-cube/" target="_blank" rel="noopener" aria-label="Open build 025, Twisty — 3×3 Cube (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/025.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Playable 3D cube: buttons, keys or swipe to turn, scramble, undo, timer, solve confetti</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">025</span><span class="cat"><i></i>Game</span><span class="kb">23 KB</span></div>
+<h3>Twisty — 3×3 Cube</h3><p class="desc">Playable 3D cube: buttons, keys or swipe to turn, scramble, undo, timer, solve confetti</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Twisty — 3×3 Cube">i</button>
+</article>
+<article class="card" data-n="26" data-cat="Explainer" data-size="36.0" data-k="25" data-q="26 026 helix — dna explorer type dna, get a 3d double helix with h-bonds, then unzip it to watch replication explainer 026-dna-helix" style="--ck:var(--c4)">
+<a class="hit" href="026-dna-helix/" target="_blank" rel="noopener" aria-label="Open build 026, Helix — DNA Explorer (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/026.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Type DNA, get a 3D double helix with H-bonds, then unzip it to watch replication</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">026</span><span class="cat"><i></i>Explainer</span><span class="kb">36 KB</span></div>
+<h3>Helix — DNA Explorer</h3><p class="desc">Type DNA, get a 3D double helix with H-bonds, then unzip it to watch replication</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Helix — DNA Explorer">i</button>
+</article>
+<article class="card" data-n="27" data-cat="Generative" data-size="26.4" data-k="26" data-q="27 027 galaxy generator grow a particle spiral galaxy: arms, spin, bar, colours, 4 presets, seeded png snapshots generative 027-galaxy-generator" style="--ck:var(--c5)">
+<a class="hit" href="027-galaxy-generator/" target="_blank" rel="noopener" aria-label="Open build 027, Galaxy Generator (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/027.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Grow a particle spiral galaxy: arms, spin, bar, colours, 4 presets, seeded PNG snapshots</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">027</span><span class="cat"><i></i>Generative</span><span class="kb">26 KB</span></div>
+<h3>Galaxy Generator</h3><p class="desc">Grow a particle spiral galaxy: arms, spin, bar, colours, 4 presets, seeded PNG snapshots</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Galaxy Generator">i</button>
+</article>
+<article class="card" data-n="28" data-cat="3D" data-size="37.8" data-k="27" data-q="28 028 sneaker studio procedural 3d sneaker: colour 6 parts, 4 finishes, presets, shareable design codes 3d 028-sneaker-studio" style="--ck:var(--c1)">
+<a class="hit" href="028-sneaker-studio/" target="_blank" rel="noopener" aria-label="Open build 028, Sneaker Studio (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/028.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Procedural 3D sneaker: colour 6 parts, 4 finishes, presets, shareable design codes</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">028</span><span class="cat"><i></i>3D</span><span class="kb">38 KB</span></div>
+<h3>Sneaker Studio</h3><p class="desc">Procedural 3D sneaker: colour 6 parts, 4 finishes, presets, shareable design codes</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Sneaker Studio">i</button>
+</article>
+<article class="card" data-n="29" data-cat="3D" data-size="42.2" data-k="28" data-q="29 029 gridwork — procedural city block seeded city grid: lit towers, cycling traffic lights, cars that stop at red, day to night 3d 029-city-block" style="--ck:var(--c1)">
+<a class="hit" href="029-city-block/" target="_blank" rel="noopener" aria-label="Open build 029, Gridwork — Procedural City Block (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/029.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Seeded city grid: lit towers, cycling traffic lights, cars that stop at red, day to night</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">029</span><span class="cat"><i></i>3D</span><span class="kb">42 KB</span></div>
+<h3>Gridwork — Procedural City Block</h3><p class="desc">Seeded city grid: lit towers, cycling traffic lights, cars that stop at red, day to night</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Gridwork — Procedural City Block">i</button>
+</article>
+<article class="card" data-n="30" data-cat="3D" data-size="30.8" data-k="29" data-q="30 030 swell — ocean &amp; boat gerstner-wave ocean shader with a boat riding the true wave height; calm to storm 3d 030-ocean-boat" style="--ck:var(--c1)">
+<a class="hit" href="030-ocean-boat/" target="_blank" rel="noopener" aria-label="Open build 030, Swell — Ocean &amp; Boat (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/030.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Gerstner-wave ocean shader with a boat riding the true wave height; calm to storm</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">030</span><span class="cat"><i></i>3D</span><span class="kb">31 KB</span></div>
+<h3>Swell — Ocean &amp; Boat</h3><p class="desc">Gerstner-wave ocean shader with a boat riding the true wave height; calm to storm</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Swell — Ocean &amp; Boat">i</button>
+</article>
+<article class="card" data-n="31" data-cat="3D" data-size="35.9" data-k="30" data-q="31 031 gem forge — procedural gemstones forge gems in code: 6 cuts, 6 stones, carat, facets, refraction, sparkle, png export 3d 031-gem-forge" style="--ck:var(--c1)">
+<a class="hit" href="031-gem-forge/" target="_blank" rel="noopener" aria-label="Open build 031, Gem Forge — Procedural Gemstones (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/031.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Forge gems in code: 6 cuts, 6 stones, carat, facets, refraction, sparkle, PNG export</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">031</span><span class="cat"><i></i>3D</span><span class="kb">36 KB</span></div>
+<h3>Gem Forge — Procedural Gemstones</h3><p class="desc">Forge gems in code: 6 cuts, 6 stones, carat, facets, refraction, sparkle, PNG export</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Gem Forge — Procedural Gemstones">i</button>
+</article>
+<article class="card" data-n="32" data-cat="Explainer" data-size="37.1" data-k="31" data-q="32 032 specimen — 3d molecule viewer ten real molecules in 3d: ball-and-stick or space-fill, atom info, mass, bond angles explainer 032-molecule-viewer" style="--ck:var(--c4)">
+<a class="hit" href="032-molecule-viewer/" target="_blank" rel="noopener" aria-label="Open build 032, Specimen — 3D Molecule Viewer (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/032.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Ten real molecules in 3D: ball-and-stick or space-fill, atom info, mass, bond angles</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">032</span><span class="cat"><i></i>Explainer</span><span class="kb">37 KB</span></div>
+<h3>Specimen — 3D Molecule Viewer</h3><p class="desc">Ten real molecules in 3D: ball-and-stick or space-fill, atom info, mass, bond angles</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Specimen — 3D Molecule Viewer">i</button>
+</article>
+<article class="card" data-n="33" data-cat="3D" data-size="40.2" data-k="32" data-q="33 033 sahn — a moonlit courtyard procedural mosque courtyard: arcades, pool, lanterns, girih tiles, dusk to fajr 3d 033-moonlit-courtyard" style="--ck:var(--c1)">
+<a class="hit" href="033-moonlit-courtyard/" target="_blank" rel="noopener" aria-label="Open build 033, Sahn — A Moonlit Courtyard (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/033.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Procedural mosque courtyard: arcades, pool, lanterns, girih tiles, dusk to Fajr</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">033</span><span class="cat"><i></i>3D</span><span class="kb">40 KB</span></div>
+<h3>Sahn — A Moonlit Courtyard</h3><p class="desc">Procedural mosque courtyard: arcades, pool, lanterns, girih tiles, dusk to Fajr</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Sahn — A Moonlit Courtyard">i</button>
+</article>
+<article class="card" data-n="34" data-cat="Tool" data-size="46.2" data-k="33" data-q="34 034 columnar — csv to 3d bars paste or upload csv for an animated 3d bar grid: tooltips, scales, log, heatmap, png tool 034-csv-bars-3d" style="--ck:var(--c2)">
+<a class="hit" href="034-csv-bars-3d/" target="_blank" rel="noopener" aria-label="Open build 034, Columnar — CSV to 3D Bars (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/034.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Paste or upload CSV for an animated 3D bar grid: tooltips, scales, log, heatmap, PNG</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">034</span><span class="cat"><i></i>Tool</span><span class="kb">46 KB</span></div>
+<h3>Columnar — CSV to 3D Bars</h3><p class="desc">Paste or upload CSV for an animated 3D bar grid: tooltips, scales, log, heatmap, PNG</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Columnar — CSV to 3D Bars">i</button>
+</article>
+<article class="card" data-n="35" data-cat="3D" data-size="37.1" data-k="34" data-q="35 035 marble.run — procedural marble run seeded 3d marble track with loops, spirals and a funnel; glassy marbles, ride-along cam 3d 035-marble-run" style="--ck:var(--c1)">
+<a class="hit" href="035-marble-run/" target="_blank" rel="noopener" aria-label="Open build 035, marble.run — Procedural Marble Run (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/035.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Seeded 3D marble track with loops, spirals and a funnel; glassy marbles, ride-along cam</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">035</span><span class="cat"><i></i>3D</span><span class="kb">37 KB</span></div>
+<h3>marble.run — Procedural Marble Run</h3><p class="desc">Seeded 3D marble track with loops, spirals and a funnel; glassy marbles, ride-along cam</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview marble.run — Procedural Marble Run">i</button>
+</article>
+<article class="card" data-n="36" data-cat="Generative" data-size="46.2" data-k="35" data-q="36 036 arbor — l-system forest grow 3d trees from l-system grammars, write your own, plant a forest, turn seasons generative 036-lsystem-forest" style="--ck:var(--c5)">
+<a class="hit" href="036-lsystem-forest/" target="_blank" rel="noopener" aria-label="Open build 036, Arbor — L-system Forest (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/036.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Grow 3D trees from L-system grammars, write your own, plant a forest, turn seasons</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">036</span><span class="cat"><i></i>Generative</span><span class="kb">46 KB</span></div>
+<h3>Arbor — L-system Forest</h3><p class="desc">Grow 3D trees from L-system grammars, write your own, plant a forest, turn seasons</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Arbor — L-system Forest">i</button>
+</article>
+<article class="card" data-n="37" data-cat="3D" data-size="32.9" data-k="36" data-q="37 037 halo — 3d ring audio visualiser instanced 3d bar ring + noise core driven by a built-in synth, your mic or an audio file 3d 037-ring-visualiser" style="--ck:var(--c1)">
+<a class="hit" href="037-ring-visualiser/" target="_blank" rel="noopener" aria-label="Open build 037, HALO — 3D Ring Audio Visualiser (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/037.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Instanced 3D bar ring + noise core driven by a built-in synth, your mic or an audio file</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">037</span><span class="cat"><i></i>3D</span><span class="kb">33 KB</span></div>
+<h3>HALO — 3D Ring Audio Visualiser</h3><p class="desc">Instanced 3D bar ring + noise core driven by a built-in synth, your mic or an audio file</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview HALO — 3D Ring Audio Visualiser">i</button>
+</article>
+<article class="card" data-n="38" data-cat="Game" data-size="37.3" data-k="37" data-q="38 038 neon highway synthwave grid drive: dodge glitch blocks, grab orbs, striped sun, generated music game 038-neon-highway" style="--ck:var(--c3)">
+<a class="hit" href="038-neon-highway/" target="_blank" rel="noopener" aria-label="Open build 038, Neon Highway (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/038.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Synthwave grid drive: dodge glitch blocks, grab orbs, striped sun, generated music</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">038</span><span class="cat"><i></i>Game</span><span class="kb">37 KB</span></div>
+<h3>Neon Highway</h3><p class="desc">Synthwave grid drive: dodge glitch blocks, grab orbs, striped sun, generated music</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Neon Highway">i</button>
+</article>
+<article class="card" data-n="39" data-cat="Tool" data-size="52.7" data-k="38" data-q="39 039 floorwise — room planner plan a room in metres: drag real-size furniture in 2d plan or 3d, clashes, saves, png tool 039-room-planner" style="--ck:var(--c2)">
+<a class="hit" href="039-room-planner/" target="_blank" rel="noopener" aria-label="Open build 039, Floorwise — Room Planner (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/039.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Plan a room in metres: drag real-size furniture in 2D plan or 3D, clashes, saves, PNG</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">039</span><span class="cat"><i></i>Tool</span><span class="kb">53 KB</span></div>
+<h3>Floorwise — Room Planner</h3><p class="desc">Plan a room in metres: drag real-size furniture in 2D plan or 3D, clashes, saves, PNG</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Floorwise — Room Planner">i</button>
+</article>
+<article class="card" data-n="40" data-cat="3D" data-size="30.1" data-k="39" data-q="40 040 surface — parametric sculpture room sculpt 6 math surfaces with live equations, 4 finishes, morph mode, stl and png export 3d 040-param-sculptor" style="--ck:var(--c1)">
+<a class="hit" href="040-param-sculptor/" target="_blank" rel="noopener" aria-label="Open build 040, Surface — Parametric Sculpture Room (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/040.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Sculpt 6 math surfaces with live equations, 4 finishes, morph mode, STL and PNG export</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">040</span><span class="cat"><i></i>3D</span><span class="kb">30 KB</span></div>
+<h3>Surface — Parametric Sculpture Room</h3><p class="desc">Sculpt 6 math surfaces with live equations, 4 finishes, morph mode, STL and PNG export</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Surface — Parametric Sculpture Room">i</button>
+</article>
+<article class="card" data-n="41" data-cat="Tool" data-size="42.7" data-k="40" data-q="41 041 featherweight — image compressor in-browser image compress + resize with before/after slider and zip download tool 041-featherweight" style="--ck:var(--c2)">
+<a class="hit" href="041-featherweight/" target="_blank" rel="noopener" aria-label="Open build 041, Featherweight — Image Compressor (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/041.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>In-browser image compress + resize with before/after slider and zip download</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">041</span><span class="cat"><i></i>Tool</span><span class="kb">43 KB</span></div>
+<h3>Featherweight — Image Compressor</h3><p class="desc">In-browser image compress + resize with before/after slider and zip download</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Featherweight — Image Compressor">i</button>
+</article>
+<article class="card" data-n="42" data-cat="Tool" data-size="39.8" data-k="41" data-q="42 042 bracket — json formatter &amp; validator format, minify, validate json with exact line/col errors and a searchable tree tool 042-bracket-json" style="--ck:var(--c2)">
+<a class="hit" href="042-bracket-json/" target="_blank" rel="noopener" aria-label="Open build 042, Bracket — JSON Formatter &amp; Validator (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/042.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Format, minify, validate JSON with exact line/col errors and a searchable tree</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">042</span><span class="cat"><i></i>Tool</span><span class="kb">40 KB</span></div>
+<h3>Bracket — JSON Formatter &amp; Validator</h3><p class="desc">Format, minify, validate JSON with exact line/col errors and a searchable tree</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Bracket — JSON Formatter &amp; Validator">i</button>
+</article>
+<article class="card" data-n="43" data-cat="Tool" data-size="22.4" data-k="42" data-q="43 043 palette lab — colour palette generator 5-colour harmony generator with locks, wcag contrast matrix and css/tailwind/json export tool 043-palette-lab" style="--ck:var(--c2)">
+<a class="hit" href="043-palette-lab/" target="_blank" rel="noopener" aria-label="Open build 043, Palette Lab — Colour Palette Generator (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/043.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>5-colour harmony generator with locks, WCAG contrast matrix and CSS/Tailwind/JSON export</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">043</span><span class="cat"><i></i>Tool</span><span class="kb">22 KB</span></div>
+<h3>Palette Lab — Colour Palette Generator</h3><p class="desc">5-colour harmony generator with locks, WCAG contrast matrix and CSS/Tailwind/JSON export</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Palette Lab — Colour Palette Generator">i</button>
+</article>
+<article class="card" data-n="44" data-cat="Tool" data-size="31.9" data-k="43" data-q="44 044 quire — markdown editor split-pane markdown editor with own parser, live preview, autosave and .md/.html export tool 044-quire-markdown" style="--ck:var(--c2)">
+<a class="hit" href="044-quire-markdown/" target="_blank" rel="noopener" aria-label="Open build 044, Quire — Markdown Editor (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/044.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Split-pane markdown editor with own parser, live preview, autosave and .md/.html export</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">044</span><span class="cat"><i></i>Tool</span><span class="kb">32 KB</span></div>
+<h3>Quire — Markdown Editor</h3><p class="desc">Split-pane markdown editor with own parser, live preview, autosave and .md/.html export</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Quire — Markdown Editor">i</button>
+</article>
+<article class="card" data-n="45" data-cat="Tool" data-size="36.8" data-k="44" data-q="45 045 qr studio qr generator with its own encoder: wi-fi, vcard, upi, l–h, masks, rounded styles, png/svg tool 045-qr-studio" style="--ck:var(--c2)">
+<a class="hit" href="045-qr-studio/" target="_blank" rel="noopener" aria-label="Open build 045, QR Studio (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/045.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>QR generator with its own encoder: Wi-Fi, vCard, UPI, L–H, masks, rounded styles, PNG/SVG</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">045</span><span class="cat"><i></i>Tool</span><span class="kb">37 KB</span></div>
+<h3>QR Studio</h3><p class="desc">QR generator with its own encoder: Wi-Fi, vCard, UPI, L–H, masks, rounded styles, PNG/SVG</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview QR Studio">i</button>
+</article>
+<article class="card" data-n="46" data-cat="Tool" data-size="32.6" data-k="45" data-q="46 046 unit desk tactile two-way unit converter: 12 categories incl. lakh/crore and bigha/guntha/cent tool 046-unit-desk" style="--ck:var(--c2)">
+<a class="hit" href="046-unit-desk/" target="_blank" rel="noopener" aria-label="Open build 046, Unit Desk (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/046.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Tactile two-way unit converter: 12 categories incl. lakh/crore and bigha/guntha/cent</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">046</span><span class="cat"><i></i>Tool</span><span class="kb">33 KB</span></div>
+<h3>Unit Desk</h3><p class="desc">Tactile two-way unit converter: 12 categories incl. lakh/crore and bigha/guntha/cent</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Unit Desk">i</button>
+</article>
+<article class="card" data-n="47" data-cat="Tool" data-size="43.1" data-k="46" data-q="47 047 paisa indian money suite: emi + amortisation, step-up sip, gst split, fd in lakh/crore tool 047-paisa" style="--ck:var(--c2)">
+<a class="hit" href="047-paisa/" target="_blank" rel="noopener" aria-label="Open build 047, Paisa (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/047.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Indian money suite: EMI + amortisation, step-up SIP, GST split, FD in lakh/crore</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">047</span><span class="cat"><i></i>Tool</span><span class="kb">43 KB</span></div>
+<h3>Paisa</h3><p class="desc">Indian money suite: EMI + amortisation, step-up SIP, GST split, FD in lakh/crore</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Paisa">i</button>
+</article>
+<article class="card" data-n="48" data-cat="Tool" data-size="43.3" data-k="47" data-q="48 048 focus room night-desk pomodoro + study planner: task estimates, session log, 7-day chart, rain/noise tool 048-focus-room" style="--ck:var(--c2)">
+<a class="hit" href="048-focus-room/" target="_blank" rel="noopener" aria-label="Open build 048, Focus Room (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/048.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Night-desk Pomodoro + study planner: task estimates, session log, 7-day chart, rain/noise</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">048</span><span class="cat"><i></i>Tool</span><span class="kb">43 KB</span></div>
+<h3>Focus Room</h3><p class="desc">Night-desk Pomodoro + study planner: task estimates, session log, 7-day chart, rain/noise</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Focus Room">i</button>
+</article>
+<article class="card" data-n="49" data-cat="Tool" data-size="44.2" data-k="48" data-q="49 049 regex lab live regex tester: group highlights, replace/split, plain-english explainer, safe worker tool 049-regex-lab" style="--ck:var(--c2)">
+<a class="hit" href="049-regex-lab/" target="_blank" rel="noopener" aria-label="Open build 049, Regex Lab (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/049.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Live regex tester: group highlights, replace/split, plain-English explainer, safe worker</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">049</span><span class="cat"><i></i>Tool</span><span class="kb">44 KB</span></div>
+<h3>Regex Lab</h3><p class="desc">Live regex tester: group highlights, replace/split, plain-English explainer, safe worker</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Regex Lab">i</button>
+</article>
+<article class="card" data-n="50" data-cat="Tool" data-size="41.7" data-k="49" data-q="50 050 shadow &amp; gradient forge gradient + layered box-shadow designer with presets, css and tailwind export tool 050-shadow-forge" style="--ck:var(--c2)">
+<a class="hit" href="050-shadow-forge/" target="_blank" rel="noopener" aria-label="Open build 050, Shadow &amp; Gradient Forge (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/050.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Gradient + layered box-shadow designer with presets, CSS and Tailwind export</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">050</span><span class="cat"><i></i>Tool</span><span class="kb">42 KB</span></div>
+<h3>Shadow &amp; Gradient Forge</h3><p class="desc">Gradient + layered box-shadow designer with presets, CSS and Tailwind export</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Shadow &amp; Gradient Forge">i</button>
+</article>
+<article class="card" data-n="51" data-cat="Tool" data-size="29.6" data-k="50" data-q="51 051 lekh word &amp; character counter with readability scores, platform limits, hindi support tool 051-lekh-counter" style="--ck:var(--c2)">
+<a class="hit" href="051-lekh-counter/" target="_blank" rel="noopener" aria-label="Open build 051, Lekh (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/051.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Word &amp; character counter with readability scores, platform limits, Hindi support</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">051</span><span class="cat"><i></i>Tool</span><span class="kb">30 KB</span></div>
+<h3>Lekh</h3><p class="desc">Word &amp; character counter with readability scores, platform limits, Hindi support</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Lekh">i</button>
+</article>
+<article class="card" data-n="52" data-cat="Tool" data-size="40.1" data-k="51" data-q="52 052 bahi indian gst invoice maker: cgst/sgst or igst, upi qr, amount in words, print to pdf tool 052-bahi-invoice" style="--ck:var(--c2)">
+<a class="hit" href="052-bahi-invoice/" target="_blank" rel="noopener" aria-label="Open build 052, Bahi (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/052.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Indian GST invoice maker: CGST/SGST or IGST, UPI QR, amount in words, print to PDF</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">052</span><span class="cat"><i></i>Tool</span><span class="kb">40 KB</span></div>
+<h3>Bahi</h3><p class="desc">Indian GST invoice maker: CGST/SGST or IGST, UPI QR, amount in words, print to PDF</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Bahi">i</button>
+</article>
+<article class="card" data-n="53" data-cat="Tool" data-size="54.5" data-k="52" data-q="53 053 keysmith unbiased password &amp; passphrase forge with a pattern-aware strength tester, all local tool 053-keysmith" style="--ck:var(--c2)">
+<a class="hit" href="053-keysmith/" target="_blank" rel="noopener" aria-label="Open build 053, Keysmith (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/053.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Unbiased password &amp; passphrase forge with a pattern-aware strength tester, all local</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">053</span><span class="cat"><i></i>Tool</span><span class="kb">54 KB</span></div>
+<h3>Keysmith</h3><p class="desc">Unbiased password &amp; passphrase forge with a pattern-aware strength tester, all local</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Keysmith">i</button>
+</article>
+<article class="card" data-n="54" data-cat="Tool" data-size="38.7" data-k="53" data-q="54 054 overlap time-zone meeting planner: 24h grid, overlap band, drag scrubber, dst-safe, shareable link tool 054-overlap-tz" style="--ck:var(--c2)">
+<a class="hit" href="054-overlap-tz/" target="_blank" rel="noopener" aria-label="Open build 054, Overlap (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/054.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Time-zone meeting planner: 24h grid, overlap band, drag scrubber, DST-safe, shareable link</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">054</span><span class="cat"><i></i>Tool</span><span class="kb">39 KB</span></div>
+<h3>Overlap</h3><p class="desc">Time-zone meeting planner: 24h grid, overlap band, drag scrubber, DST-safe, shareable link</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Overlap">i</button>
+</article>
+<article class="card" data-n="55" data-cat="Tool" data-size="52.1" data-k="54" data-q="55 055 hisaab — group expense splitter split trip/flat/dinner bills 4 ways in exact paise, then settle up in fewest transfers tool 055-hisaab-split" style="--ck:var(--c2)">
+<a class="hit" href="055-hisaab-split/" target="_blank" rel="noopener" aria-label="Open build 055, Hisaab — Group Expense Splitter (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/055.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Split trip/flat/dinner bills 4 ways in exact paise, then settle up in fewest transfers</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">055</span><span class="cat"><i></i>Tool</span><span class="kb">52 KB</span></div>
+<h3>Hisaab — Group Expense Splitter</h3><p class="desc">Split trip/flat/dinner bills 4 ways in exact paise, then settle up in fewest transfers</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Hisaab — Group Expense Splitter">i</button>
+</article>
+<article class="card" data-n="56" data-cat="Tool" data-size="40.4" data-k="55" data-q="56 056 byte bench — encoder &amp; hash workbench utf-8 base64, url, hex, md5/sha/hmac and jwt decoding, live and fully local tool 056-byte-bench" style="--ck:var(--c2)">
+<a class="hit" href="056-byte-bench/" target="_blank" rel="noopener" aria-label="Open build 056, Byte Bench — Encoder &amp; Hash Workbench (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/056.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>UTF-8 Base64, URL, hex, MD5/SHA/HMAC and JWT decoding, live and fully local</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">056</span><span class="cat"><i></i>Tool</span><span class="kb">40 KB</span></div>
+<h3>Byte Bench — Encoder &amp; Hash Workbench</h3><p class="desc">UTF-8 Base64, URL, hex, MD5/SHA/HMAC and JWT decoding, live and fully local</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Byte Bench — Encoder &amp; Hash Workbench">i</button>
+</article>
+<article class="card" data-n="57" data-cat="Tool" data-size="41.6" data-k="56" data-q="57 057 streaks habit tracker: 52-week heatmaps, streaks, weekly chart, drag reorder, json backup tool 057-streaks-heatmap" style="--ck:var(--c2)">
+<a class="hit" href="057-streaks-heatmap/" target="_blank" rel="noopener" aria-label="Open build 057, Streaks (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/057.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Habit tracker: 52-week heatmaps, streaks, weekly chart, drag reorder, JSON backup</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">057</span><span class="cat"><i></i>Tool</span><span class="kb">42 KB</span></div>
+<h3>Streaks</h3><p class="desc">Habit tracker: 52-week heatmaps, streaks, weekly chart, drag reorder, JSON backup</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Streaks">i</button>
+</article>
+<article class="card" data-n="58" data-cat="Tool" data-size="57.8" data-k="57" data-q="58 058 glyph grid — svg icon &amp; favicon maker pixel/shape icon editor with optimised svg, png and multi-size .ico export tool 058-glyph-grid" style="--ck:var(--c2)">
+<a class="hit" href="058-glyph-grid/" target="_blank" rel="noopener" aria-label="Open build 058, Glyph Grid — SVG Icon &amp; Favicon Maker (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/058.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Pixel/shape icon editor with optimised SVG, PNG and multi-size .ico export</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">058</span><span class="cat"><i></i>Tool</span><span class="kb">58 KB</span></div>
+<h3>Glyph Grid — SVG Icon &amp; Favicon Maker</h3><p class="desc">Pixel/shape icon editor with optimised SVG, PNG and multi-size .ico export</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Glyph Grid — SVG Icon &amp; Favicon Maker">i</button>
+</article>
+<article class="card" data-n="59" data-cat="Tool" data-size="56.0" data-k="58" data-q="59 059 recall deck — spaced-repetition flashcards sm-2 flashcards with csv import, forecast, heatmap and a 2nd puc formula deck tool 059-recall-deck" style="--ck:var(--c2)">
+<a class="hit" href="059-recall-deck/" target="_blank" rel="noopener" aria-label="Open build 059, Recall Deck — Spaced-Repetition Flashcards (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/059.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>SM-2 flashcards with CSV import, forecast, heatmap and a 2nd PUC formula deck</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">059</span><span class="cat"><i></i>Tool</span><span class="kb">56 KB</span></div>
+<h3>Recall Deck — Spaced-Repetition Flashcards</h3><p class="desc">SM-2 flashcards with CSV import, forecast, heatmap and a 2nd PUC formula deck</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Recall Deck — Spaced-Repetition Flashcards">i</button>
+</article>
+<article class="card" data-n="60" data-cat="Tool" data-size="42.6" data-k="59" data-q="60 060 diff lens — text diff checker myers o(nd) line diff with word/char highlights, split/unified views and .diff export tool 060-diff-lens" style="--ck:var(--c2)">
+<a class="hit" href="060-diff-lens/" target="_blank" rel="noopener" aria-label="Open build 060, Diff Lens — Text Diff Checker (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/060.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Myers O(ND) line diff with word/char highlights, split/unified views and .diff export</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">060</span><span class="cat"><i></i>Tool</span><span class="kb">43 KB</span></div>
+<h3>Diff Lens — Text Diff Checker</h3><p class="desc">Myers O(ND) line diff with word/char highlights, split/unified views and .diff export</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Diff Lens — Text Diff Checker">i</button>
+</article>
+<article class="card" data-n="61" data-cat="Game" data-size="23.1" data-k="60" data-q="61 061 neon snake glowing neon snake with smooth motion, golden fruit, swipe + d-pad, saved best score game 061-neon-snake" style="--ck:var(--c3)">
+<a class="hit" href="061-neon-snake/" target="_blank" rel="noopener" aria-label="Open build 061, Neon Snake (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/061.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Glowing neon snake with smooth motion, golden fruit, swipe + d-pad, saved best score</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">061</span><span class="cat"><i></i>Game</span><span class="kb">23 KB</span></div>
+<h3>Neon Snake</h3><p class="desc">Glowing neon snake with smooth motion, golden fruit, swipe + d-pad, saved best score</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Neon Snake">i</button>
+</article>
+<article class="card" data-n="62" data-cat="Game" data-size="15.8" data-k="61" data-q="62 062 clay 2048 hand-pressed clay 2048: smooth slide/merge, swipe + keys, 3 undos, saved best and game game 062-clay-2048" style="--ck:var(--c3)">
+<a class="hit" href="062-clay-2048/" target="_blank" rel="noopener" aria-label="Open build 062, Clay 2048 (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/062.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Hand-pressed clay 2048: smooth slide/merge, swipe + keys, 3 undos, saved best and game</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">062</span><span class="cat"><i></i>Game</span><span class="kb">16 KB</span></div>
+<h3>Clay 2048</h3><p class="desc">Hand-pressed clay 2048: smooth slide/merge, swipe + keys, 3 undos, saved best and game</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Clay 2048">i</button>
+</article>
+<article class="card" data-n="63" data-cat="Game" data-size="31.0" data-k="62" data-q="63 063 brickfall crt arcade breakout: 5 hand-built stages, power-ups, multi-hit bricks, chiptune sfx game 063-crt-breakout" style="--ck:var(--c3)">
+<a class="hit" href="063-crt-breakout/" target="_blank" rel="noopener" aria-label="Open build 063, Brickfall (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/063.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>CRT arcade breakout: 5 hand-built stages, power-ups, multi-hit bricks, chiptune SFX</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">063</span><span class="cat"><i></i>Game</span><span class="kb">31 KB</span></div>
+<h3>Brickfall</h3><p class="desc">CRT arcade breakout: 5 hand-built stages, power-ups, multi-hit bricks, chiptune SFX</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Brickfall">i</button>
+</article>
+<article class="card" data-n="64" data-cat="Game" data-size="27.0" data-k="63" data-q="64 064 jodi memory match glassy memory match: spice/space/animal decks, 3 sizes, stars, best times, 2p mode game 064-jodi-memory" style="--ck:var(--c3)">
+<a class="hit" href="064-jodi-memory/" target="_blank" rel="noopener" aria-label="Open build 064, Jodi Memory Match (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/064.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Glassy memory match: spice/space/animal decks, 3 sizes, stars, best times, 2P mode</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">064</span><span class="cat"><i></i>Game</span><span class="kb">27 KB</span></div>
+<h3>Jodi Memory Match</h3><p class="desc">Glassy memory match: spice/space/animal decks, 3 sizes, stars, best times, 2P mode</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Jodi Memory Match">i</button>
+</article>
+<article class="card" data-n="65" data-cat="Game" data-size="39.4" data-k="64" data-q="65 065 tempo. typing test quiet monochrome typing test: 4 word lists, live wpm, wpm chart, key heatmap, bests game 065-tempo-type" style="--ck:var(--c3)">
+<a class="hit" href="065-tempo-type/" target="_blank" rel="noopener" aria-label="Open build 065, tempo. Typing Test (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/065.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Quiet monochrome typing test: 4 word lists, live WPM, WPM chart, key heatmap, bests</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">065</span><span class="cat"><i></i>Game</span><span class="kb">39 KB</span></div>
+<h3>tempo. Typing Test</h3><p class="desc">Quiet monochrome typing test: 4 word lists, live WPM, WPM chart, key heatmap, bests</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview tempo. Typing Test">i</button>
+</article>
+<article class="card" data-n="66" data-cat="Game" data-size="27.6" data-k="65" data-q="66 066 the daily grid newspaper-print sudoku: unique-solution generator, 4 levels, notes, hints, undo, autosave game 066-daily-grid-sudoku" style="--ck:var(--c3)">
+<a class="hit" href="066-daily-grid-sudoku/" target="_blank" rel="noopener" aria-label="Open build 066, The Daily Grid (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/066.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Newspaper-print sudoku: unique-solution generator, 4 levels, notes, hints, undo, autosave</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">066</span><span class="cat"><i></i>Game</span><span class="kb">28 KB</span></div>
+<h3>The Daily Grid</h3><p class="desc">Newspaper-print sudoku: unique-solution generator, 4 levels, notes, hints, undo, autosave</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview The Daily Grid">i</button>
+</article>
+<article class="card" data-n="67" data-cat="Game" data-size="30.0" data-k="66" data-q="67 067 patang one-tap kite flyer over a sankranti rooftop city: dawn-to-dusk sky, til-gul, rival kites game 067-kite-runner" style="--ck:var(--c3)">
+<a class="hit" href="067-kite-runner/" target="_blank" rel="noopener" aria-label="Open build 067, Patang (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/067.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>One-tap kite flyer over a Sankranti rooftop city: dawn-to-dusk sky, til-gul, rival kites</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">067</span><span class="cat"><i></i>Game</span><span class="kb">30 KB</span></div>
+<h3>Patang</h3><p class="desc">One-tap kite flyer over a Sankranti rooftop city: dawn-to-dusk sky, til-gul, rival kites</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Patang">i</button>
+</article>
+<article class="card" data-n="68" data-cat="Game" data-size="29.0" data-k="67" data-q="68 068 mine field survey-map minesweeper: safe first dig, chording, flag mode, long-press, keys, best times game 068-mine-field" style="--ck:var(--c3)">
+<a class="hit" href="068-mine-field/" target="_blank" rel="noopener" aria-label="Open build 068, Mine Field (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/068.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Survey-map minesweeper: safe first dig, chording, flag mode, long-press, keys, best times</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">068</span><span class="cat"><i></i>Game</span><span class="kb">29 KB</span></div>
+<h3>Mine Field</h3><p class="desc">Survey-map minesweeper: safe first dig, chording, flag mode, long-press, keys, best times</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Mine Field">i</button>
+</article>
+<article class="card" data-n="69" data-cat="Game" data-size="33.0" data-k="68" data-q="69 069 plonk walnut-board connect four vs a minimax ai (3 levels) or a friend, with undo and scores game 069-connect-four" style="--ck:var(--c3)">
+<a class="hit" href="069-connect-four/" target="_blank" rel="noopener" aria-label="Open build 069, Plonk (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/069.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Walnut-board Connect Four vs a minimax AI (3 levels) or a friend, with undo and scores</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">069</span><span class="cat"><i></i>Game</span><span class="kb">33 KB</span></div>
+<h3>Plonk</h3><p class="desc">Walnut-board Connect Four vs a minimax AI (3 levels) or a friend, with undo and scores</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Plonk">i</button>
+</article>
+<article class="card" data-n="70" data-cat="Game" data-size="29.8" data-k="69" data-q="70 070 nine ultimate tic-tac-toe: nine boards in one, mcts ai in a worker, 2p mode, undo, history game 070-ultimate-ttt" style="--ck:var(--c3)">
+<a class="hit" href="070-ultimate-ttt/" target="_blank" rel="noopener" aria-label="Open build 070, Nine (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/070.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Ultimate Tic-Tac-Toe: nine boards in one, MCTS AI in a worker, 2P mode, undo, history</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">070</span><span class="cat"><i></i>Game</span><span class="kb">30 KB</span></div>
+<h3>Nine</h3><p class="desc">Ultimate Tic-Tac-Toe: nine boards in one, MCTS AI in a worker, 2P mode, undo, history</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Nine">i</button>
+</article>
+<article class="card" data-n="71" data-cat="Game" data-size="52.0" data-k="70" data-q="71 071 akshar five five-letter word game: ist daily word, practice, hard mode, colour-blind palette, stats game 071-akshar-five" style="--ck:var(--c3)">
+<a class="hit" href="071-akshar-five/" target="_blank" rel="noopener" aria-label="Open build 071, Akshar Five (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/071.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Five-letter word game: IST daily word, practice, hard mode, colour-blind palette, stats</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">071</span><span class="cat"><i></i>Game</span><span class="kb">52 KB</span></div>
+<h3>Akshar Five</h3><p class="desc">Five-letter word game: IST daily word, practice, hard mode, colour-blind palette, stats</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Akshar Five">i</button>
+</article>
+<article class="card" data-n="72" data-cat="Game" data-size="23.4" data-k="71" data-q="72 072 grain box falling-sand toybox: sand, water, fire, oil, plants and acid, with snapshots game 072-grain-box" style="--ck:var(--c3)">
+<a class="hit" href="072-grain-box/" target="_blank" rel="noopener" aria-label="Open build 072, Grain Box (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/072.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Falling-sand toybox: sand, water, fire, oil, plants and acid, with snapshots</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">072</span><span class="cat"><i></i>Game</span><span class="kb">23 KB</span></div>
+<h3>Grain Box</h3><p class="desc">Falling-sand toybox: sand, water, fire, oil, plants and acid, with snapshots</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Grain Box">i</button>
+</article>
+<article class="card" data-n="73" data-cat="Game" data-size="41.8" data-k="72" data-q="73 073 reflex lab reaction, aim, tracking and choice tests with histograms, bests and history game 073-reflex-lab" style="--ck:var(--c3)">
+<a class="hit" href="073-reflex-lab/" target="_blank" rel="noopener" aria-label="Open build 073, Reflex Lab (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/073.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Reaction, aim, tracking and choice tests with histograms, bests and history</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">073</span><span class="cat"><i></i>Game</span><span class="kb">42 KB</span></div>
+<h3>Reflex Lab</h3><p class="desc">Reaction, aim, tracking and choice tests with histograms, bests and history</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Reflex Lab">i</button>
+</article>
+<article class="card" data-n="74" data-cat="Game" data-size="19.9" data-k="73" data-q="74 074 stack tower isometric timing stacker: slice the overhang, chain perfects, climb into night game 074-stack-tower" style="--ck:var(--c3)">
+<a class="hit" href="074-stack-tower/" target="_blank" rel="noopener" aria-label="Open build 074, Stack Tower (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/074.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Isometric timing stacker: slice the overhang, chain perfects, climb into night</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">074</span><span class="cat"><i></i>Game</span><span class="kb">20 KB</span></div>
+<h3>Stack Tower</h3><p class="desc">Isometric timing stacker: slice the overhang, chain perfects, climb into night</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Stack Tower">i</button>
+</article>
+<article class="card" data-n="75" data-cat="Game" data-size="30.8" data-k="74" data-q="75 075 echo pads — memory sequence game radial 4/6-pad memory game: bell tones, strict/relaxed, practice, shapes, saved bests game 075-echo-pads" style="--ck:var(--c3)">
+<a class="hit" href="075-echo-pads/" target="_blank" rel="noopener" aria-label="Open build 075, Echo Pads — Memory Sequence Game (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/075.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Radial 4/6-pad memory game: bell tones, strict/relaxed, practice, shapes, saved bests</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">075</span><span class="cat"><i></i>Game</span><span class="kb">31 KB</span></div>
+<h3>Echo Pads — Memory Sequence Game</h3><p class="desc">Radial 4/6-pad memory game: bell tones, strict/relaxed, practice, shapes, saved bests</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Echo Pads — Memory Sequence Game">i</button>
+</article>
+<article class="card" data-n="76" data-cat="Explainer" data-size="29.1" data-k="75" data-q="76 076 the agent loop step through how an ai agent thinks, calls tools, remembers and loops to an answer explainer 076-ai-agent-loop" style="--ck:var(--c4)">
+<a class="hit" href="076-ai-agent-loop/" target="_blank" rel="noopener" aria-label="Open build 076, The Agent Loop (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/076.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Step through how an AI agent thinks, calls tools, remembers and loops to an answer</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">076</span><span class="cat"><i></i>Explainer</span><span class="kb">29 KB</span></div>
+<h3>The Agent Loop</h3><p class="desc">Step through how an AI agent thinks, calls tools, remembers and loops to an answer</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview The Agent Loop">i</button>
+</article>
+<article class="card" data-n="77" data-cat="Explainer" data-size="38.0" data-k="76" data-q="77 077 how upi moves money type an amount, tap pay, and follow a upi payment through npci and both banks explainer 077-upi-money-flow" style="--ck:var(--c4)">
+<a class="hit" href="077-upi-money-flow/" target="_blank" rel="noopener" aria-label="Open build 077, How UPI Moves Money (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/077.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Type an amount, tap Pay, and follow a UPI payment through NPCI and both banks</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">077</span><span class="cat"><i></i>Explainer</span><span class="kb">38 KB</span></div>
+<h3>How UPI Moves Money</h3><p class="desc">Type an amount, tap Pay, and follow a UPI payment through NPCI and both banks</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview How UPI Moves Money">i</button>
+</article>
+<article class="card" data-n="78" data-cat="Explainer" data-size="43.4" data-k="77" data-q="78 078 packet&#x27;s journey dns, tcp, tls, routing ttl &amp; packet reassembly, animated step-by-step with a latency waterfall explainer 078-packets-journey" style="--ck:var(--c4)">
+<a class="hit" href="078-packets-journey/" target="_blank" rel="noopener" aria-label="Open build 078, Packet&#x27;s Journey (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/078.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>DNS, TCP, TLS, routing TTL &amp; packet reassembly, animated step-by-step with a latency waterfall</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">078</span><span class="cat"><i></i>Explainer</span><span class="kb">43 KB</span></div>
+<h3>Packet&#x27;s Journey</h3><p class="desc">DNS, TCP, TLS, routing TTL &amp; packet reassembly, animated step-by-step with a latency waterfall</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Packet&#x27;s Journey">i</button>
+</article>
+<article class="card" data-n="79" data-cat="Explainer" data-size="23.2" data-k="78" data-q="79 079 sort/blueprint six sorting algorithms animated on a blueprint: step, speed, live counters, sound, big-o explainer 079-sort-blueprint" style="--ck:var(--c4)">
+<a class="hit" href="079-sort-blueprint/" target="_blank" rel="noopener" aria-label="Open build 079, Sort/Blueprint (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/079.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Six sorting algorithms animated on a blueprint: step, speed, live counters, sound, Big-O</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">079</span><span class="cat"><i></i>Explainer</span><span class="kb">23 KB</span></div>
+<h3>Sort/Blueprint</h3><p class="desc">Six sorting algorithms animated on a blueprint: step, speed, live counters, sound, Big-O</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Sort/Blueprint">i</button>
+</article>
+<article class="card" data-n="80" data-cat="Explainer" data-size="34.3" data-k="79" data-q="80 080 wayfinder graph-paper pathfinding lab: a*, dijkstra, bfs, dfs, greedy, mazes, weights, live stats explainer 080-wayfinder-grid" style="--ck:var(--c4)">
+<a class="hit" href="080-wayfinder-grid/" target="_blank" rel="noopener" aria-label="Open build 080, Wayfinder (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/080.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Graph-paper pathfinding lab: A*, Dijkstra, BFS, DFS, Greedy, mazes, weights, live stats</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">080</span><span class="cat"><i></i>Explainer</span><span class="kb">34 KB</span></div>
+<h3>Wayfinder</h3><p class="desc">Graph-paper pathfinding lab: A*, Dijkstra, BFS, DFS, Greedy, mazes, weights, live stats</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Wayfinder">i</button>
+</article>
+<article class="card" data-n="81" data-cat="Explainer" data-size="49.2" data-k="80" data-q="81 081 the ₹100 that grew scrollytelling compound interest story: rule of 72, aisha vs rahul, inflation, playground explainer 081-compounding-story" style="--ck:var(--c4)">
+<a class="hit" href="081-compounding-story/" target="_blank" rel="noopener" aria-label="Open build 081, The ₹100 That Grew (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/081.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Scrollytelling compound interest story: rule of 72, Aisha vs Rahul, inflation, playground</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">081</span><span class="cat"><i></i>Explainer</span><span class="kb">49 KB</span></div>
+<h3>The ₹100 That Grew</h3><p class="desc">Scrollytelling compound interest story: rule of 72, Aisha vs Rahul, inflation, playground</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview The ₹100 That Grew">i</button>
+</article>
+<article class="card" data-n="82" data-cat="Explainer" data-size="43.3" data-k="81" data-q="82 082 neural net playground a tiny network learns live: 5 datasets, 1–3 layers, weight diagram, loss curve, backprop explainer 082-neural-net-playground" style="--ck:var(--c4)">
+<a class="hit" href="082-neural-net-playground/" target="_blank" rel="noopener" aria-label="Open build 082, Neural Net Playground (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/082.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>A tiny network learns live: 5 datasets, 1–3 layers, weight diagram, loss curve, backprop</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">082</span><span class="cat"><i></i>Explainer</span><span class="kb">43 KB</span></div>
+<h3>Neural Net Playground</h3><p class="desc">A tiny network learns live: 5 datasets, 1–3 layers, weight diagram, loss curve, backprop</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Neural Net Playground">i</button>
+</article>
+<article class="card" data-n="83" data-cat="Explainer" data-size="47.8" data-k="82" data-q="83 083 market curves drag supply &amp; demand: surplus, tax incidence, dwl, ceilings, msp floors, quiz explainer 083-market-curves" style="--ck:var(--c4)">
+<a class="hit" href="083-market-curves/" target="_blank" rel="noopener" aria-label="Open build 083, Market Curves (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/083.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Drag supply &amp; demand: surplus, tax incidence, DWL, ceilings, MSP floors, quiz</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">083</span><span class="cat"><i></i>Explainer</span><span class="kb">48 KB</span></div>
+<h3>Market Curves</h3><p class="desc">Drag supply &amp; demand: surplus, tax incidence, DWL, ceilings, MSP floors, quiz</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Market Curves">i</button>
+</article>
+<article class="card" data-n="84" data-cat="Explainer" data-size="36.3" data-k="83" data-q="84 084 projectile lab launch on earth/moon/mars/jupiter: rk4 air drag, live formulas, trails, target game explainer 084-projectile-lab" style="--ck:var(--c4)">
+<a class="hit" href="084-projectile-lab/" target="_blank" rel="noopener" aria-label="Open build 084, Projectile Lab (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/084.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Launch on Earth/Moon/Mars/Jupiter: RK4 air drag, live formulas, trails, target game</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">084</span><span class="cat"><i></i>Explainer</span><span class="kb">36 KB</span></div>
+<h3>Projectile Lab</h3><p class="desc">Launch on Earth/Moon/Mars/Jupiter: RK4 air drag, live formulas, trails, target game</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Projectile Lab">i</button>
+</article>
+<article class="card" data-n="85" data-cat="Explainer" data-size="62.4" data-k="84" data-q="85 085 cipher ladder climb from caesar to rsa &amp; real aes-gcm: wheel, freq crack, xor, dh paint, toy rsa explainer 085-cipher-ladder" style="--ck:var(--c4)">
+<a class="hit" href="085-cipher-ladder/" target="_blank" rel="noopener" aria-label="Open build 085, Cipher Ladder (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/085.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Climb from Caesar to RSA &amp; real AES-GCM: wheel, freq crack, XOR, DH paint, toy RSA</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">085</span><span class="cat"><i></i>Explainer</span><span class="kb">62 KB</span></div>
+<h3>Cipher Ladder</h3><p class="desc">Climb from Caesar to RSA &amp; real AES-GCM: wheel, freq crack, XOR, DH paint, toy RSA</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Cipher Ladder">i</button>
+</article>
+<article class="card" data-n="86" data-cat="Generative" data-size="21.7" data-k="85" data-q="86 086 flow field painter thousands of particles trace a seeded curl-noise field; 5 palettes, paper/night, png export generative 086-flow-field-painter" style="--ck:var(--c5)">
+<a class="hit" href="086-flow-field-painter/" target="_blank" rel="noopener" aria-label="Open build 086, Flow Field Painter (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/086.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Thousands of particles trace a seeded curl-noise field; 5 palettes, paper/night, PNG export</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">086</span><span class="cat"><i></i>Generative</span><span class="kb">22 KB</span></div>
+<h3>Flow Field Painter</h3><p class="desc">Thousands of particles trace a seeded curl-noise field; 5 palettes, paper/night, PNG export</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Flow Field Painter">i</button>
+</article>
+<article class="card" data-n="87" data-cat="Generative" data-size="31.1" data-k="86" data-q="87 087 girih pattern studio hankin-method islamic star tilings (6/8/10/12-pt), interlace weave, 4 palettes, svg+png export generative 087-girih-pattern-studio" style="--ck:var(--c5)">
+<a class="hit" href="087-girih-pattern-studio/" target="_blank" rel="noopener" aria-label="Open build 087, Girih Pattern Studio (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/087.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Hankin-method Islamic star tilings (6/8/10/12-pt), interlace weave, 4 palettes, SVG+PNG export</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">087</span><span class="cat"><i></i>Generative</span><span class="kb">31 KB</span></div>
+<h3>Girih Pattern Studio</h3><p class="desc">Hankin-method Islamic star tilings (6/8/10/12-pt), interlace weave, 4 palettes, SVG+PNG export</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Girih Pattern Studio">i</button>
+</article>
+<article class="card" data-n="88" data-cat="Tool" data-size="29.1" data-k="87" data-q="88 088 pulse-16 drum machine 16-step sequencer, 8 web audio-synth voices, swing, presets, 4 saved pattern slots tool 088-pulse16-drum-machine" style="--ck:var(--c2)">
+<a class="hit" href="088-pulse16-drum-machine/" target="_blank" rel="noopener" aria-label="Open build 088, PULSE-16 Drum Machine (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/088.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>16-step sequencer, 8 Web Audio-synth voices, swing, presets, 4 saved pattern slots</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">088</span><span class="cat"><i></i>Tool</span><span class="kb">29 KB</span></div>
+<h3>PULSE-16 Drum Machine</h3><p class="desc">16-step sequencer, 8 Web Audio-synth voices, swing, presets, 4 saved pattern slots</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview PULSE-16 Drum Machine">i</button>
+</article>
+<article class="card" data-n="89" data-cat="Generative" data-size="30.5" data-k="88" data-q="89 089 dusk drift endless web audio ambient music: raga &amp; modal scales, 4 layers, reverb, sleep timer generative 089-dusk-drift" style="--ck:var(--c5)">
+<a class="hit" href="089-dusk-drift/" target="_blank" rel="noopener" aria-label="Open build 089, Dusk Drift (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/089.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Endless Web Audio ambient music: raga &amp; modal scales, 4 layers, reverb, sleep timer</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">089</span><span class="cat"><i></i>Generative</span><span class="kb">30 KB</span></div>
+<h3>Dusk Drift</h3><p class="desc">Endless Web Audio ambient music: raga &amp; modal scales, 4 layers, reverb, sleep timer</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Dusk Drift">i</button>
+</article>
+<article class="card" data-n="90" data-cat="Generative" data-size="27.0" data-k="89" data-q="90 090 kaleido 2–24-fold mirrored kaleidoscope drawing: hue-cycling brush, glow, undo/redo, spin, demo, png generative 090-kaleido-draw" style="--ck:var(--c5)">
+<a class="hit" href="090-kaleido-draw/" target="_blank" rel="noopener" aria-label="Open build 090, Kaleido (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/090.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>2–24-fold mirrored kaleidoscope drawing: hue-cycling brush, glow, undo/redo, spin, demo, PNG</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">090</span><span class="cat"><i></i>Generative</span><span class="kb">27 KB</span></div>
+<h3>Kaleido</h3><p class="desc">2–24-fold mirrored kaleidoscope drawing: hue-cycling brush, glow, undo/redo, spin, demo, PNG</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Kaleido">i</button>
+</article>
+<article class="card" data-n="91" data-cat="Generative" data-size="36.0" data-k="90" data-q="91 091 fractal explorer gpu mandelbrot &amp; julia explorer: 6 palettes, pinch zoom, bookmarks, julia preview, png generative 091-fractal-explorer" style="--ck:var(--c5)">
+<a class="hit" href="091-fractal-explorer/" target="_blank" rel="noopener" aria-label="Open build 091, Fractal Explorer (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/091.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>GPU Mandelbrot &amp; Julia explorer: 6 palettes, pinch zoom, bookmarks, Julia preview, PNG</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">091</span><span class="cat"><i></i>Generative</span><span class="kb">36 KB</span></div>
+<h3>Fractal Explorer</h3><p class="desc">GPU Mandelbrot &amp; Julia explorer: 6 palettes, pinch zoom, bookmarks, Julia preview, PNG</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Fractal Explorer">i</button>
+</article>
+<article class="card" data-n="92" data-cat="Generative" data-size="37.3" data-k="91" data-q="92 092 morphogen gpu gray–scott reaction–diffusion: 6 presets, f/k map, paint, 5 colour maps, png export generative 092-reaction-diffusion" style="--ck:var(--c5)">
+<a class="hit" href="092-reaction-diffusion/" target="_blank" rel="noopener" aria-label="Open build 092, Morphogen (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/092.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>GPU Gray–Scott reaction–diffusion: 6 presets, F/k map, paint, 5 colour maps, PNG export</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">092</span><span class="cat"><i></i>Generative</span><span class="kb">37 KB</span></div>
+<h3>Morphogen</h3><p class="desc">GPU Gray–Scott reaction–diffusion: 6 presets, F/k map, paint, 5 colour maps, PNG export</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Morphogen">i</button>
+</article>
+<article class="card" data-n="93" data-cat="Generative" data-size="27.6" data-k="92" data-q="93 093 raster: swiss poster engine seeded swiss-style posters on a modular grid: locks, share links, print-res png generative 093-swiss-poster" style="--ck:var(--c5)">
+<a class="hit" href="093-swiss-poster/" target="_blank" rel="noopener" aria-label="Open build 093, Raster: Swiss Poster Engine (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/093.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Seeded Swiss-style posters on a modular grid: locks, share links, print-res PNG</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">093</span><span class="cat"><i></i>Generative</span><span class="kb">28 KB</span></div>
+<h3>Raster: Swiss Poster Engine</h3><p class="desc">Seeded Swiss-style posters on a modular grid: locks, share links, print-res PNG</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Raster: Swiss Poster Engine">i</button>
+</article>
+<article class="card" data-n="94" data-cat="Tool" data-size="41.1" data-k="93" data-q="94 094 nocturne piano studio 3-octave web audio piano: 4 voices, record, piano roll, learn mode, takes, wav export tool 094-piano-roll" style="--ck:var(--c2)">
+<a class="hit" href="094-piano-roll/" target="_blank" rel="noopener" aria-label="Open build 094, Nocturne Piano Studio (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/094.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>3-octave Web Audio piano: 4 voices, record, piano roll, learn mode, takes, WAV export</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">094</span><span class="cat"><i></i>Tool</span><span class="kb">41 KB</span></div>
+<h3>Nocturne Piano Studio</h3><p class="desc">3-octave Web Audio piano: 4 voices, record, piano roll, learn mode, takes, WAV export</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Nocturne Piano Studio">i</button>
+</article>
+<article class="card" data-n="95" data-cat="Generative" data-size="32.4" data-k="94" data-q="95 095 murmur · a flocking study boids murmuration at dusk: rule sliders, presets, hawk/seed/pillar tools, png export generative 095-murmur-boids" style="--ck:var(--c5)">
+<a class="hit" href="095-murmur-boids/" target="_blank" rel="noopener" aria-label="Open build 095, Murmur · a flocking study (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/095.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Boids murmuration at dusk: rule sliders, presets, hawk/seed/pillar tools, PNG export</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">095</span><span class="cat"><i></i>Generative</span><span class="kb">32 KB</span></div>
+<h3>Murmur · a flocking study</h3><p class="desc">Boids murmuration at dusk: rule sliders, presets, hawk/seed/pillar tools, PNG export</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Murmur · a flocking study">i</button>
+</article>
+<article class="card" data-n="96" data-cat="Wildcard" data-size="40.9" data-k="95" data-q="96 096 folio · switchable portfolio template editable dev/designer portfolio: 4 themes, command palette, project filters, contact form wildcard 096-folio-switch" style="--ck:var(--c6)">
+<a class="hit" href="096-folio-switch/" target="_blank" rel="noopener" aria-label="Open build 096, Folio · switchable portfolio template (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/096.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Editable dev/designer portfolio: 4 themes, command palette, project filters, contact form</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">096</span><span class="cat"><i></i>Wildcard</span><span class="kb">41 KB</span></div>
+<h3>Folio · switchable portfolio template</h3><p class="desc">Editable dev/designer portfolio: 4 themes, command palette, project filters, contact form</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Folio · switchable portfolio template">i</button>
+</article>
+<article class="card" data-n="97" data-cat="Tool" data-size="57.6" data-k="96" data-q="97 097 ascent — exam countdown board-exam countdown + chapter tracker with an auto revision calendar and .ics export tool 097-exam-countdown" style="--ck:var(--c2)">
+<a class="hit" href="097-exam-countdown/" target="_blank" rel="noopener" aria-label="Open build 097, Ascent — Exam Countdown (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/097.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Board-exam countdown + chapter tracker with an auto revision calendar and .ics export</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">097</span><span class="cat"><i></i>Tool</span><span class="kb">58 KB</span></div>
+<h3>Ascent — Exam Countdown</h3><p class="desc">Board-exam countdown + chapter tracker with an auto revision calendar and .ics export</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Ascent — Exam Countdown">i</button>
+</article>
+<article class="card" data-n="98" data-cat="Tool" data-size="40.1" data-k="97" data-q="98 098 résumé forge live a4 résumé builder: 3 templates + ats plain, accents, fonts, fit meter, print to pdf tool 098-resume-forge" style="--ck:var(--c2)">
+<a class="hit" href="098-resume-forge/" target="_blank" rel="noopener" aria-label="Open build 098, Résumé Forge (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/098.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Live A4 résumé builder: 3 templates + ATS plain, accents, fonts, fit meter, print to PDF</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">098</span><span class="cat"><i></i>Tool</span><span class="kb">40 KB</span></div>
+<h3>Résumé Forge</h3><p class="desc">Live A4 résumé builder: 3 templates + ATS plain, accents, fonts, fit meter, print to PDF</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Résumé Forge">i</button>
+</article>
+<article class="card" data-n="99" data-cat="Generative" data-size="59.4" data-k="98" data-q="99 099 khidki · a weather window canvas rooftop view: 6 weathers, time-of-day slider, rain on glass, synth rain &amp; thunder generative 099-weather-mood" style="--ck:var(--c5)">
+<a class="hit" href="099-weather-mood/" target="_blank" rel="noopener" aria-label="Open build 099, Khidki · A Weather Window (new tab)"></a>
+<div class="shot"><img loading="lazy" decoding="async" src="thumbs/099.webp" alt="" width="640" height="400"><div class="peek-panel" aria-hidden="true"><span class="pk">Preview</span><p>Canvas rooftop view: 6 weathers, time-of-day slider, rain on glass, synth rain &amp; thunder</p><span class="go">Open build ↗</span></div></div>
+<div class="info"><div class="row"><span class="num">099</span><span class="cat"><i></i>Generative</span><span class="kb">59 KB</span></div>
+<h3>Khidki · A Weather Window</h3><p class="desc">Canvas rooftop view: 6 weathers, time-of-day slider, rain on glass, synth rain &amp; thunder</p></div>
+<button class="peek" type="button" aria-expanded="false" aria-label="Preview Khidki · A Weather Window">i</button>
+</article>
+</main>
+<div class="empty" id="empty"><div class="e1">Nothing here</div><p>No build matches that search and filter.</p><button class="btn pri" type="button" id="reset">Clear filters</button></div>
+
+<footer>
+<div class="f-in">
+<div class="sig">Build <span>100</span> / 100</div>
+<p class="note"><b>Concept builds.</b> Every brand, business, price and dataset in these builds is fictional, made for the dare. Each was tested headless in Chromium at 390px and 1280px with zero console errors, <b>not on a real phone</b>, so a few 3D scenes may run slower on older devices than the screenshots suggest.</p>
+<div class="f-row"><span class="c">Concept build · 100 Builds Dare</span><span>Single-file HTML · no backend</span><span>Built December 2026</span></div>
+</div>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const grid=$('#grid'),cards=$$('.card'),q=$('#q'),sbox=$('#sbox'),sort=$('#sort'),stat=$('#stat'),empty=$('#empty'),toast=$('#toast');
+const total=cards.length;let cat='all',tt;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+// thumbnails: skeleton until loaded
+cards.forEach(c=>{const s=c.querySelector('.shot'),i=s.querySelector('img');if(!i){s.classList.add('ok');return}
+ const done=()=>s.classList.add('ok');if(i.complete&&i.naturalWidth)done();else{i.addEventListener('load',done);i.addEventListener('error',()=>{s.classList.add('ok');i.remove()})}});
+function say(t){toast.textContent=t;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),2200)}
+function visible(){return cards.filter(c=>!c.hidden)}
+function apply(){
+ const t=q.value.trim().toLowerCase(),terms=t.split(/\s+/).filter(Boolean);
+ sbox.classList.toggle('has',!!t);
+ let n=0;
+ cards.forEach(c=>{let ok=cat==='all'||c.dataset.cat===cat;
+  if(ok&&terms.length){const d=c.dataset.q,num=String(+c.dataset.n);ok=terms.every(w=>/^\d+$/.test(w)?(num===String(+w)||d.includes(w)):d.includes(w))}
+  c.hidden=!ok;if(ok){c.style.setProperty('--d',Math.min(n,14));n++}});
+ stat.innerHTML=n===total?`Showing <b>${n}</b> of ${total}`:`Showing <b>${n}</b> of ${total}`+(cat!=='all'?` · ${cat}`:'')+(t?` · “${t.replace(/[<>&"]/g,'')}”`:'');
+ empty.classList.toggle('show',n===0);
+}
+function order(mode){
+ const by={n:(a,b)=>a.dataset.n-b.dataset.n,nd:(a,b)=>b.dataset.n-a.dataset.n,
+  cat:(a,b)=>a.dataset.cat.localeCompare(b.dataset.cat)||a.dataset.n-b.dataset.n,
+  size:(a,b)=>a.dataset.size-b.dataset.size,sized:(a,b)=>b.dataset.size-a.dataset.size,
+  az:(a,b)=>a.querySelector('h3').textContent.localeCompare(b.querySelector('h3').textContent)};
+ let arr=cards.slice();
+ if(mode==='shuf'){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}}
+ else arr.sort(by[mode]||by.n);
+ const f=document.createDocumentFragment();arr.forEach(c=>f.appendChild(c));grid.appendChild(f);
+ apply();
+}
+q.addEventListener('input',apply);
+$('#clr').onclick=()=>{q.value='';apply();q.focus()};
+sort.onchange=()=>{order(sort.value);store.set('g100-sort',sort.value==='shuf'?'n':sort.value)};
+$$('.chip').forEach(b=>b.onclick=()=>{cat=b.dataset.f;$$('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));apply();
+ if(grid.getBoundingClientRect().top<0)$('.status').scrollIntoView({block:'start'})});
+function view(v){grid.classList.toggle('list',v==='list');$('#vg').setAttribute('aria-pressed',v!=='list');$('#vl').setAttribute('aria-pressed',v==='list');store.set('g100-view',v)}
+$('#vg').onclick=()=>view('grid');$('#vl').onclick=()=>view('list');
+function shuffle(){sort.value='shuf';order('shuf');say('Shuffled — fresh order, same builds')}
+$('#shuf').onclick=shuffle;
+function random(){const v=visible();if(!v.length){say('No builds match — clear the filters first');return}
+ const c=v[Math.floor(Math.random()*v.length)],a=c.querySelector('.hit');
+ say('Opening '+c.querySelector('.num').textContent+' · '+c.querySelector('h3').textContent);
+ c.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+ c.classList.add('open');setTimeout(()=>c.classList.remove('open'),1600);
+ window.open(a.href,'_blank','noopener')}
+$('#rnd').onclick=random;
+$('#reset').onclick=()=>{q.value='';cat='all';$$('.chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f==='all'));apply()};
+// tap/click preview
+grid.addEventListener('click',e=>{const p=e.target.closest('.peek');if(!p)return;e.preventDefault();const c=p.closest('.card'),open=!c.classList.contains('open');
+ $$('.card.open').forEach(x=>{x.classList.remove('open');x.querySelector('.peek').setAttribute('aria-expanded','false')});
+ if(open){c.classList.add('open');p.setAttribute('aria-expanded','true')}});
+document.addEventListener('click',e=>{if(!e.target.closest('.card'))$$('.card.open').forEach(x=>{x.classList.remove('open');x.querySelector('.peek').setAttribute('aria-expanded','false')})});
+// keyboard
+document.addEventListener('keydown',e=>{
+ const typing=/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
+ if(e.key==='Escape'){if(q.value||cat!=='all'){$('#reset').click()}q.blur();return}
+ if(typing||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(e.key==='/'){e.preventDefault();q.focus();q.select()}
+ else if(e.key==='v'||e.key==='V')view(grid.classList.contains('list')?'grid':'list');
+ else if(e.key==='r'||e.key==='R')random();
+ else if(e.key==='s'||e.key==='S')shuffle();
+});
+view(store.get('g100-view')||'grid');
+const s0=store.get('g100-sort');if(s0&&s0!=='n'&&[...sort.options].some(o=>o.value===s0)){sort.value=s0;order(s0)}else apply();
+})();
+</script>
+</body></html>

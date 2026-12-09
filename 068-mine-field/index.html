@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mine Field · Survey Minesweeper · Build 068</title>
+<meta name="description" content="Mine Field: a calm, survey-map Minesweeper. Beginner, Intermediate, Expert and custom boards, safe first click with an opening, chording, flag mode, long-press, keyboard play and best times.">
+<meta name="theme-color" content="#eceee6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23eceee6'/%3E%3Crect x='4' y='4' width='11' height='11' rx='2' fill='%23b9c6b3'/%3E%3Crect x='17' y='4' width='11' height='11' rx='2' fill='%23fbfcf8'/%3E%3Crect x='4' y='17' width='11' height='11' rx='2' fill='%23fbfcf8'/%3E%3Crect x='17' y='17' width='11' height='11' rx='2' fill='%23b9c6b3'/%3E%3Cpath d='M20 26V19l6 2.5-6 2.5' fill='%23e5482d'/%3E%3Ctext x='9.5' y='13.2' font-family='monospace' font-weight='700' font-size='9' text-anchor='middle' fill='%232d5bd3'%3E1%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Sometype+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#eceee6;--paper2:#e2e6da;--ink:#1c2420;--ink2:#56605a;--ink3:#8a948c;--line:#cfd5c8;
+  --tile:#b9c6b3;--tileHi:#c9d4c3;--tileLo:#9fae99;--open:#fbfcf8;--flag:#e5482d;--mine:#1c2420;--boom:#e5482d;--ok:#2f8f5b;--focus:#2d5bd3;
+  --n1:#2d5bd3;--n2:#2f8f5b;--n3:#e5482d;--n4:#5a3fb0;--n5:#9b3b1c;--n6:#1a8a8a;--n7:#1c2420;--n8:#7b847e;
+  --sans:'Familjen Grotesk',system-ui,sans-serif;--mono:'Sometype Mono',ui-monospace,monospace;--ease:cubic-bezier(.2,.9,.25,1);
+  --cell:30px;--gap:2px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--paper)}
+body{min-height:100vh;color:var(--ink);font-family:var(--sans);background:var(--paper);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600' viewBox='0 0 600 600' fill='none' stroke='%23d9ddd1' stroke-width='1'%3E%3Cpath d='M-20 120c80-40 160 30 250-10s170-60 250-20 120 40 140 30'/%3E%3Cpath d='M-20 160c90-30 150 40 240 0s180-50 260-10 110 30 140 25'/%3E%3Cpath d='M-20 420c70 30 150-30 240 10s170 50 260 10 110-30 140-20'/%3E%3Cpath d='M-20 460c80 25 160-25 250 15s170 40 250 5 110-25 140-15'/%3E%3Ccircle cx='470' cy='300' r='40'/%3E%3Ccircle cx='470' cy='300' r='70'/%3E%3Ccircle cx='120' cy='290' r='30'/%3E%3C/svg%3E");
+  -webkit-tap-highlight-color:transparent}
+.wrap{max-width:1180px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px 28px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:1.5px solid var(--ink);padding-bottom:12px}
+.brand{display:flex;flex-direction:column;gap:2px}
+.eyebrow{font:500 11px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--ink2)}
+h1{font-weight:700;font-size:clamp(34px,7vw,56px);letter-spacing:-.035em;line-height:.92}
+h1 span{color:var(--flag)}
+.coords{font:400 11px var(--mono);color:var(--ink3);text-align:right;line-height:1.5}
+nav.levels{display:flex;gap:0;margin:16px 0 0;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden;width:max-content;max-width:100%}
+nav.levels button{appearance:none;border:0;background:transparent;font:600 14px var(--sans);color:var(--ink);padding:9px 16px;cursor:pointer;border-right:1.5px solid var(--ink);transition:background .2s,color .2s;white-space:nowrap}
+nav.levels button:last-child{border-right:0}
+nav.levels button:hover{background:var(--paper2)}
+nav.levels button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+nav.levels small{font:400 10.5px var(--mono);opacity:.65;margin-left:5px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 12px;flex-wrap:wrap}
+.readouts{display:flex;gap:10px}
+.ro{background:var(--open);border:1.5px solid var(--ink);border-radius:12px;padding:6px 12px 5px;min-width:96px}
+.ro label{display:block;font:500 10px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
+.ro output{display:block;font:700 26px/1.05 var(--mono);letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.ro.mines output{color:var(--flag)}
+.actions{display:flex;gap:8px;align-items:center}
+.btn{appearance:none;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--ink);background:var(--open);color:var(--ink);font:600 14.5px var(--sans);cursor:pointer;transition:transform .15s var(--ease),background .2s,color .2s,box-shadow .2s;box-shadow:0 3px 0 var(--ink)}
+.btn:hover{background:var(--paper2)}
+.btn:active{transform:translateY(3px);box-shadow:0 0 0 var(--ink)}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.primary:hover{background:#2c3832}
+.btn svg{width:18px;height:18px}
+#flagmode[aria-pressed=true]{background:var(--flag);border-color:var(--flag);color:#fff;box-shadow:0 3px 0 #9e2a16}
+button:focus-visible,input:focus-visible{outline:2.5px solid var(--focus);outline-offset:2px}
+.stage{display:grid;grid-template-columns:1fr 280px;gap:22px;align-items:start}
+.boardWrap{position:relative;overflow:auto;padding:4px 2px 10px;-webkit-overflow-scrolling:touch;max-width:100%}
+.frame{position:relative;width:max-content;margin:0 auto;padding:10px;background:var(--paper2);border:1.5px solid var(--ink);border-radius:16px}
+.frame::before,.frame::after{content:attr(data-cols);position:absolute;top:-9px;left:16px;font:500 10px var(--mono);background:var(--paper);padding:0 6px;color:var(--ink2);letter-spacing:.08em}
+.frame::after{content:attr(data-rows);left:auto;right:16px}
+#board{display:grid;gap:var(--gap);grid-template-columns:repeat(var(--cols),var(--cell));touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.c{width:var(--cell);height:var(--cell);border-radius:calc(var(--cell)*.18);background:var(--tile);box-shadow:inset 0 2px 0 var(--tileHi),inset 0 -2px 0 var(--tileLo);display:grid;place-items:center;font:700 calc(var(--cell)*.56)/1 var(--mono);cursor:pointer;position:relative;transition:background .12s,transform .12s var(--ease)}
+.c:hover{background:var(--tileHi)}
+.c.press{transform:scale(.9);background:var(--tileHi)}
+.kbmode .c.kb{outline:2.5px solid var(--focus);outline-offset:1px;z-index:2}
+.c.o{background:var(--open);box-shadow:inset 0 0 0 1px var(--line);cursor:default;animation:pop .28s var(--ease) both;animation-delay:var(--d,0ms)}
+.c.o.num{cursor:pointer}
+@keyframes pop{from{transform:scale(.6);opacity:.2}to{transform:none;opacity:1}}
+.c.n1{color:var(--n1)}.c.n2{color:var(--n2)}.c.n3{color:var(--n3)}.c.n4{color:var(--n4)}.c.n5{color:var(--n5)}.c.n6{color:var(--n6)}.c.n7{color:var(--n7)}.c.n8{color:var(--n8)}
+.c svg{width:62%;height:62%;pointer-events:none}
+.c.f svg{animation:plant .3s var(--ease)}
+@keyframes plant{from{transform:translateY(-30%) scale(.4);opacity:0}}
+.c.m{background:var(--open);box-shadow:inset 0 0 0 1px var(--line);animation:mine .35s var(--ease) both;animation-delay:var(--d,0ms)}
+.c.boom{background:var(--boom)!important;box-shadow:none}
+.c.boom svg circle{fill:#fff}
+.c.wrong{background:var(--open)}
+.c.wrong::after{content:'';position:absolute;inset:18%;background:linear-gradient(45deg,transparent 45%,var(--flag) 45% 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,var(--flag) 45% 55%,transparent 55%)}
+@keyframes mine{from{transform:scale(1.4);opacity:0}}
+.c.win{animation:wave .6s var(--ease) both;animation-delay:var(--d,0ms)}
+@keyframes wave{40%{transform:translateY(-4px);background:#d6efe0}}
+.banner{position:absolute;left:50%;top:50%;transform:translate(-50%,-40%);opacity:0;pointer-events:none;background:var(--ink);color:var(--paper);padding:16px 22px;border-radius:16px;text-align:center;box-shadow:0 20px 50px rgba(28,36,32,.3);transition:opacity .35s,transform .45s var(--ease);min-width:220px;z-index:5}
+.banner.on{opacity:1;transform:translate(-50%,-50%);pointer-events:auto}
+.banner b{display:block;font-size:24px;letter-spacing:-.02em}
+.banner span{display:block;font:400 12.5px var(--mono);opacity:.75;margin:4px 0 12px}
+.banner .btn{height:38px;background:var(--paper);color:var(--ink);box-shadow:0 3px 0 #000}
+aside{display:flex;flex-direction:column;gap:14px}
+.panel{background:var(--open);border:1.5px solid var(--ink);border-radius:16px;padding:14px 16px}
+.panel h3{font:500 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.panel h3 button{appearance:none;border:0;background:none;font:500 11px var(--mono);color:var(--ink2);text-decoration:underline;cursor:pointer;letter-spacing:.06em;text-transform:none}
+.panel h3 button:hover{color:var(--flag)}
+.bests{list-style:none}
+.bests li{display:flex;justify-content:space-between;padding:7px 0;border-top:1px dashed var(--line);font-size:14.5px}
+.bests li:first-child{border-top:0}
+.bests b{font:700 14px var(--mono)}
+.bests .none{color:var(--ink3);font-weight:400}
+.bests li.hl b{color:var(--flag)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+.stats div{background:var(--paper);border-radius:10px;padding:7px 2px}
+.stats b{display:block;font:700 18px var(--mono)}
+.stats span{font:500 9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+.help{font-size:13.5px;line-height:1.5;color:var(--ink2)}
+.help dt{font-weight:600;color:var(--ink);margin-top:6px}
+.help kbd{font:500 11px var(--mono);border:1px solid var(--ink3);border-bottom-width:2px;border-radius:5px;padding:0 5px;color:var(--ink)}
+.note{font-size:12.5px;line-height:1.45;color:var(--ink2);border-left:3px solid var(--flag);padding:2px 0 2px 10px}
+dialog{border:1.5px solid var(--ink);border-radius:18px;padding:20px;background:var(--open);color:var(--ink);width:min(360px,92vw);box-shadow:0 30px 80px rgba(28,36,32,.35)}
+dialog::backdrop{background:rgba(28,36,32,.35);backdrop-filter:blur(2px)}
+dialog h2{font-size:24px;letter-spacing:-.02em;margin-bottom:4px}
+dialog p{font-size:13px;color:var(--ink2);margin-bottom:14px}
+.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.fields label{font:500 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+.fields input{display:block;width:100%;margin-top:4px;height:42px;border:1.5px solid var(--ink);border-radius:10px;padding:0 10px;font:700 16px var(--mono);background:var(--paper);color:var(--ink)}
+.fields input[aria-invalid=true]{border-color:var(--flag);background:#fde9e4}
+.err{min-height:18px;font-size:12.5px;color:var(--flag);margin:8px 0 10px}
+.drow{display:flex;gap:8px;justify-content:flex-end}
+footer{margin-top:26px;padding-top:12px;border-top:1.5px solid var(--ink);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font:400 11.5px var(--mono);color:var(--ink2)}
+@media (max-width:900px){.stage{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr}.panel.helpP{grid-column:1/-1}}
+@media (max-width:560px){
+  .wrap{padding-left:12px;padding-right:12px}
+  .coords{display:none}
+  nav.levels{width:100%}nav.levels button{flex:1;padding:9px 6px;font-size:13px}nav.levels small{display:none}
+  .ro{min-width:0;padding:5px 10px 4px}.ro output{font-size:22px}
+  .btn{padding:0 12px}.btn .lbl{display:none}
+  .bar{gap:8px}
+  aside{grid-template-columns:1fr}
+  .frame{padding:6px;border-radius:12px}.boardWrap{padding-left:0;padding-right:0}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><span class="eyebrow">Field survey · Sheet 068</span><h1>Mine Field<span>.</span></h1></div>
+  <div class="coords">GRID <span id="gridLabel">9 × 9</span><br>CHARGES <span id="mineLabel">10</span><br>FIRST STEP ALWAYS SAFE</div>
+</header>
+
+<nav class="levels" aria-label="Difficulty">
+  <button data-level="beginner" aria-pressed="true">Beginner<small>9×9</small></button>
+  <button data-level="intermediate" aria-pressed="false">Intermediate<small>16×16</small></button>
+  <button data-level="expert" aria-pressed="false">Expert<small>30×16</small></button>
+  <button data-level="custom" aria-pressed="false">Custom<small id="customSmall">…</small></button>
+</nav>
+
+<div class="bar">
+  <div class="readouts">
+    <div class="ro mines"><label for="mines">Mines</label><output id="mines" aria-live="polite">010</output></div>
+    <div class="ro"><label for="timer">Time</label><output id="timer">000</output></div>
+  </div>
+  <div class="actions">
+    <button class="btn" id="flagmode" aria-pressed="false" title="Flag mode (F toggles when no cell is focused)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 21V3h2v1.2l10 3.8-10 3.8V21z"/></svg><span class="lbl">Flag mode</span></button>
+    <button class="btn primary" id="new" title="New game (N)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"/></svg><span class="lbl">New game</span></button>
+  </div>
+</div>
+
+<div class="stage">
+  <div class="boardWrap" id="boardWrap">
+    <div class="frame" id="frame" data-cols="9 COLS" data-rows="9 ROWS">
+      <div id="board" role="grid" aria-label="Minefield" tabindex="0"></div>
+      <div class="banner" id="banner" role="status"><b id="bTitle">Cleared</b><span id="bSub"></span><button class="btn" id="again">Play again</button></div>
+    </div>
+  </div>
+  <aside>
+    <div class="panel">
+      <h3>Best times <button id="resetBests" title="Clear saved best times">reset</button></h3>
+      <ul class="bests" id="bests"></ul>
+    </div>
+    <div class="panel">
+      <h3>This level</h3>
+      <div class="stats"><div><b id="sPlayed">0</b><span>Played</span></div><div><b id="sWon">0</b><span>Won</span></div><div><b id="sRate">–</b><span>Win %</span></div></div>
+    </div>
+    <div class="panel helpP">
+      <h3>Field manual</h3>
+      <dl class="help">
+        <dt>Reveal / flag</dt><dd>Click to dig, right-click to flag. On touch, long-press to flag, or switch on Flag mode.</dd>
+        <dt>Chord</dt><dd>Click a number whose flags are all placed to dig its neighbours.</dd>
+        <dt>Keyboard</dt><dd><kbd>←↑→↓</kbd> move · <kbd>Space</kbd> dig/chord · <kbd>F</kbd> flag · <kbd>N</kbd> new · <kbd>1</kbd>–<kbd>4</kbd> level</dd>
+      </dl>
+      <p class="note" style="margin-top:10px">Your first dig always opens a clear patch. After that, boards are classic random layouts and are <b>not</b> guaranteed guess-free: a 50/50 now and then is part of the game.</p>
+    </div>
+  </aside>
+</div>
+
+<footer><span>Build 068 / 100</span><span>Mine Field · Concept build · 100 Builds Dare</span></footer>
+</div>
+
+<dialog id="customDlg" aria-labelledby="cTitle">
+  <form method="dialog" id="customForm" novalidate>
+    <h2 id="cTitle">Custom field</h2>
+    <p>Rows 5–30, columns 5–40. Mines from 1 up to the cell count minus 9.</p>
+    <div class="fields">
+      <label>Rows<input id="cRows" type="number" inputmode="numeric" min="5" max="30" value="12"></label>
+      <label>Cols<input id="cCols" type="number" inputmode="numeric" min="5" max="40" value="12"></label>
+      <label>Mines<input id="cMines" type="number" inputmode="numeric" min="1" value="24"></label>
+    </div>
+    <div class="err" id="cErr" role="alert"></div>
+    <div class="drow"><button type="button" class="btn" id="cCancel">Cancel</button><button type="submit" class="btn primary" id="cGo">Start field</button></div>
+  </form>
+</dialog>
+
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const LEVELS={beginner:{r:9,c:9,m:10,name:'Beginner'},intermediate:{r:16,c:16,m:40,name:'Intermediate'},expert:{r:16,c:30,m:99,name:'Expert'}};
+const store={get(k,d){try{const v=localStorage.getItem('minefield.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('minefield.'+k,JSON.stringify(v))}catch(e){}}};
+const FLAG='<svg viewBox="0 0 24 24"><path d="M7 21V3" stroke="#1c2420" stroke-width="2.2" stroke-linecap="round"/><path d="M8 3.6l11 4.6L8 12.8z" fill="#e5482d"/><path d="M4 21h7" stroke="#1c2420" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const MINE='<svg viewBox="0 0 24 24"><g stroke="#1c2420" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></g><circle cx="12" cy="12" r="6.2" fill="#1c2420"/><circle cx="10" cy="10" r="1.6" fill="#fbfcf8"/></svg>';
+
+/* ---------- pure engine (also used by the self-test) ---------- */
+const Engine={
+  neighbors(i,R,C){const r=(i/C)|0,c=i%C,out=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const rr=r+dr,cc=c+dc;if(rr>=0&&rr<R&&cc>=0&&cc<C)out.push(rr*C+cc)}return out},
+  // place mines avoiding the first click and (when room allows) its whole neighbourhood, so the first dig opens an area
+  place(R,C,M,first,rand=Math.random){
+    const N=R*C,ban=new Set([first]);
+    if(M<=N-9)for(const j of Engine.neighbors(first,R,C))ban.add(j);
+    const pool=[];for(let i=0;i<N;i++)if(!ban.has(i))pool.push(i);
+    for(let i=pool.length-1;i>0;i--){const j=(rand()*(i+1))|0;[pool[i],pool[j]]=[pool[j],pool[i]]}
+    const mines=new Uint8Array(N);for(let k=0;k<M&&k<pool.length;k++)mines[pool[k]]=1;
+    const adj=new Uint8Array(N);for(let i=0;i<N;i++)if(!mines[i]){let n=0;for(const j of Engine.neighbors(i,R,C))n+=mines[j];adj[i]=n}
+    return {mines,adj};
+  },
+  flood(start,R,C,mines,adj,open,flag){ // returns list of newly opened in BFS order with depth
+    const out=[],q=[[start,0]];if(open[start]||flag[start])return out;open[start]=1;
+    while(q.length){const [i,d]=q.shift();out.push([i,d]);if(adj[i]===0&&!mines[i])for(const j of Engine.neighbors(i,R,C))if(!open[j]&&!flag[j]&&!mines[j]){open[j]=1;q.push([j,d+1])}}
+    return out;
+  }
+};
+
+
+/* ---------- state ---------- */
+let level=store.get('level','beginner'), custom=store.get('custom',{r:12,c:12,m:24});
+let R,C,M,N,mines,adj,open,flag,started,over,flags,opened,t0,timerId,elapsed,cells=[],kb=-1,flagMode=false,transposed=false;
+const board=$('board');
+
+function dims(){const L=level==='custom'?custom:LEVELS[level];let r=L.r,c=L.c;
+  // on narrow portrait screens, stand the wide Expert board upright (same cells, same mines)
+  transposed=false;if(c>r&&innerWidth<700&&c*20>innerWidth-40){[r,c]=[c,r];transposed=true}
+  return {r,c,m:L.m}}
+function pad(n){return String(Math.max(-99,Math.min(999,n))).padStart(3,'0').replace(/^0(-)/,'-$1')}
+
+function newGame(){
+  const d=dims();R=d.r;C=d.c;M=d.m;N=R*C;
+  mines=new Uint8Array(N);adj=new Uint8Array(N);open=new Uint8Array(N);flag=new Uint8Array(N);
+  started=false;over=false;flags=0;opened=0;elapsed=0;clearInterval(timerId);
+  $('timer').textContent='000';$('mines').textContent=pad(M);
+  $('banner').classList.remove('on');
+  sizeCells();
+  board.style.setProperty('--cols',C);
+  const frag=document.createDocumentFragment();cells=[];
+  for(let i=0;i<N;i++){const el=document.createElement('div');el.className='c';el.dataset.i=i;el.setAttribute('role','gridcell');el.setAttribute('aria-label',`Row ${((i/C)|0)+1}, column ${i%C+1}, hidden`);frag.appendChild(el);cells.push(el)}
+  board.replaceChildren(frag);
+  if(kb>=N)kb=-1;if(kb>=0)cells[kb].classList.add('kb');
+  $('frame').dataset.cols=C+' COLS';$('frame').dataset.rows=R+' ROWS'+(transposed?' ↻':'');
+  $('gridLabel').textContent=`${R} × ${C}`;$('mineLabel').textContent=M;
+  document.querySelectorAll('nav.levels button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.level===level));
+  $('customSmall').textContent=`${custom.r}×${custom.c}`;
+  renderBests();renderStats();
+}
+function sizeCells(){
+  const fr=innerWidth<560?16:28,avail=Math.min($('boardWrap').clientWidth||innerWidth,1180)-fr;
+  let s=Math.floor((avail-(C-1)*2)/C);s=Math.max(18,Math.min(innerWidth<560?38:(C<=9?46:C<=16?38:34),s));
+  document.documentElement.style.setProperty('--cell',s+'px');
+}
+
+function startTimer(){t0=performance.now();timerId=setInterval(()=>{elapsed=(performance.now()-t0)/1000;$('timer').textContent=pad(Math.floor(elapsed))},250)}
+
+function paint(i,delay=0){
+  const el=cells[i];
+  if(open[i]){el.className='c o'+(adj[i]?' num n'+adj[i]:'');el.textContent=adj[i]||'';el.style.setProperty('--d',delay+'ms');el.setAttribute('aria-label',`${adj[i]?adj[i]+' adjacent':'empty'}`)}
+  else if(flag[i]){el.className='c f';el.innerHTML=FLAG;el.setAttribute('aria-label','flagged')}
+  else{el.className='c';el.textContent='';el.setAttribute('aria-label','hidden')}
+  if(i===kb)el.classList.add('kb');
+}
+
+function reveal(i){
+  if(over||open[i]||flag[i])return;
+  if(!started){const p=Engine.place(R,C,M,i);mines=p.mines;adj=p.adj;started=true;startTimer();bump('played')}
+  if(mines[i]){lose(i);return}
+  const list=Engine.flood(i,R,C,mines,adj,open,flag);
+  for(const [j,d] of list){opened++;paint(j,Math.min(d*28,500))}
+  checkWin();
+}
+function chord(i){
+  if(over||!open[i]||!adj[i])return;
+  const nb=Engine.neighbors(i,R,C);let f=0;for(const j of nb)f+=flag[j];
+  if(f!==adj[i]){nb.forEach(j=>{if(!open[j]&&!flag[j]){cells[j].classList.add('press');setTimeout(()=>cells[j]&&cells[j].classList.remove('press'),160)}});return}
+  for(const j of nb)if(!open[j]&&!flag[j]){if(mines[j]){lose(j);return}reveal(j);if(over)return}
+}
+function toggleFlag(i){
+  if(over||open[i])return;
+  if(!flag[i]&&flags>=N)return;
+  flag[i]^=1;flags+=flag[i]?1:-1;$('mines').textContent=pad(M-flags);paint(i);
+  if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}
+}
+function act(i,asFlag){
+  if(over)return;
+  if(open[i]){chord(i);return}
+  if(asFlag)toggleFlag(i);else reveal(i);
+}
+
+function lose(i){
+  over=true;clearInterval(timerId);if(started){elapsed=(performance.now()-t0)/1000;$('timer').textContent=pad(Math.floor(elapsed))}
+  const r0=(i/C)|0,c0=i%C;
+  for(let j=0;j<N;j++){
+    const d=Math.hypot(((j/C)|0)-r0,j%C-c0);
+    if(mines[j]&&!flag[j]){const el=cells[j];el.className='c m'+(j===i?' boom':'');el.innerHTML=MINE;el.style.setProperty('--d',(j===i?0:Math.min(60+d*45,1400))+'ms')}
+    else if(flag[j]&&!mines[j]){cells[j].classList.add('wrong')}
+  }
+  setTimeout(()=>showBanner('Charge tripped',`${opened} of ${N-M} safe cells cleared · ${Math.floor(elapsed)}s`),reducedOr(900,100));
+}
+function checkWin(){
+  if(opened!==N-M)return;
+  over=true;clearInterval(timerId);elapsed=(performance.now()-t0)/1000;$('timer').textContent=pad(Math.floor(elapsed));
+  for(let j=0;j<N;j++)if(mines[j]&&!flag[j]){flag[j]=1;paint(j)}
+  flags=M;$('mines').textContent=pad(0);
+  for(let j=0;j<N;j++){const el=cells[j];el.style.setProperty('--d',(((j/C)|0)+(j%C))*22+'ms');el.classList.add('win')}
+  bump('won');
+  const key=bestKey(),bests=store.get('bests',{}),prev=bests[key],t=Math.max(.1,Math.round(elapsed*10)/10);let isBest=false;
+  if(prev==null||t<prev){bests[key]=t;store.set('bests',bests);isBest=true}
+  renderBests(isBest?key:null);renderStats();
+  setTimeout(()=>showBanner(isBest?'New best time':'Field cleared',`${t.toFixed(1)}s${prev!=null&&!isBest?' · best '+prev.toFixed(1)+'s':''}`),reducedOr(700,100));
+}
+function reducedOr(a,b){return matchMedia('(prefers-reduced-motion: reduce)').matches?b:a}
+function showBanner(t,s){$('bTitle').textContent=t;$('bSub').textContent=s;$('banner').classList.add('on');setTimeout(()=>$('again').focus({preventScroll:true}),30)}
+
+function bestKey(){const L=level==='custom'?custom:LEVELS[level];return level==='custom'?`custom ${L.r}×${L.c}·${L.m}`:level}
+function renderBests(hl){
+  const b=store.get('bests',{});const keys=['beginner','intermediate','expert'];
+  const customKeys=Object.keys(b).filter(k=>k.startsWith('custom')).slice(-2);
+  $('bests').innerHTML=[...keys,...customKeys].map(k=>{const name=LEVELS[k]?LEVELS[k].name:k.replace('custom','Custom');const v=b[k];return `<li class="${k===hl||k===bestKey()?'hl':''}"><span>${name}</span>${v!=null?`<b>${v.toFixed(1)}s</b>`:'<b class="none">—</b>'}</li>`}).join('');
+}
+function bump(what){const k=bestKey(),s=store.get('stats',{});s[k]=s[k]||{played:0,won:0};s[k][what]++;store.set('stats',s);renderStats()}
+function renderStats(){const s=(store.get('stats',{}))[bestKey()]||{played:0,won:0};$('sPlayed').textContent=s.played;$('sWon').textContent=s.won;$('sRate').textContent=s.played?Math.round(s.won/s.played*100)+'%':'–'}
+
+/* ---------- pointer input: click, right-click, long-press, middle-click chord ---------- */
+let lp=null,lpFired=false,downIdx=-1;
+board.addEventListener('contextmenu',e=>e.preventDefault());
+board.addEventListener('pointerdown',e=>{
+  board.classList.remove('kbmode');
+  const el=e.target.closest('.c');if(!el)return;const i=+el.dataset.i;downIdx=i;lpFired=false;
+  if(e.button===2){toggleFlag(i);downIdx=-1;return}
+  if(e.button===1){e.preventDefault();chord(i);downIdx=-1;return}
+  if(e.button!==0)return;
+  if(!open[i]&&!over)el.classList.add('press');
+  clearTimeout(lp);lp=setTimeout(()=>{if(downIdx===i&&!open[i]&&!over){lpFired=true;el.classList.remove('press');toggleFlag(i)}},380);
+});
+function cancelPress(){clearTimeout(lp);if(downIdx>=0&&cells[downIdx])cells[downIdx].classList.remove('press')}
+board.addEventListener('pointerup',e=>{
+  const el=e.target.closest('.c');clearTimeout(lp);
+  if(downIdx<0){return}
+  const i=downIdx;cells[i]&&cells[i].classList.remove('press');downIdx=-1;
+  if(!el||+el.dataset.i!==i||lpFired)return;
+  if(e.button!==0)return;
+  setKb(i,false);act(i,flagMode);
+});
+board.addEventListener('pointerleave',()=>{cancelPress();downIdx=-1});
+board.addEventListener('pointercancel',()=>{cancelPress();downIdx=-1});
+
+/* ---------- keyboard ---------- */
+function setKb(i,scroll=true){if(kb>=0&&cells[kb])cells[kb].classList.remove('kb');kb=i;if(i>=0&&cells[i]){cells[i].classList.add('kb');if(scroll)cells[i].scrollIntoView({block:'nearest',inline:'nearest'})}}
+board.addEventListener('focus',()=>{if(kb<0)setKb(((R/2)|0)*C+((C/2)|0))});
+document.addEventListener('keydown',e=>{
+  if($('customDlg').open||e.metaKey||e.ctrlKey||e.altKey)return;
+  const tag=(document.activeElement||{}).tagName;if(tag==='INPUT')return;
+  const k=e.key.toLowerCase();
+  const mv={arrowleft:[0,-1],arrowright:[0,1],arrowup:[-1,0],arrowdown:[1,0],h:[0,-1],l:[0,1],k:[-1,0],j:[1,0]}[k];
+  if(mv){e.preventDefault();board.classList.add('kbmode');if(document.activeElement!==board)board.focus({preventScroll:true});let i=kb<0?0:kb;let r=((i/C)|0)+mv[0],c=i%C+mv[1];r=(r+R)%R;c=(c+C)%C;setKb(r*C+c);return}
+  if((k===' '||k==='enter')&&document.activeElement===board&&kb>=0){e.preventDefault();board.classList.add('kbmode');act(kb,flagMode);return}
+  if(k==='f'){if(document.activeElement===board&&kb>=0){e.preventDefault();open[kb]?chord(kb):toggleFlag(kb)}else setFlagMode(!flagMode);return}
+  if(k==='c'&&kb>=0){chord(kb);return}
+  if(k==='n'){newGame();return}
+  if(['1','2','3','4'].includes(k)){const l=['beginner','intermediate','expert','custom'][+k-1];pickLevel(l)}
+});
+
+/* ---------- controls ---------- */
+function setFlagMode(on){flagMode=on;$('flagmode').setAttribute('aria-pressed',on);$('flagmode').title=on?'Flag mode on: taps place flags':'Flag mode off: taps dig'}
+$('flagmode').addEventListener('click',()=>setFlagMode(!flagMode));
+$('new').addEventListener('click',newGame);
+$('again').addEventListener('click',()=>{newGame();board.focus({preventScroll:true})});
+function pickLevel(l){if(l==='custom'){openCustom();return}level=l;store.set('level',l);newGame()}
+document.querySelectorAll('nav.levels button').forEach(b=>b.addEventListener('click',()=>pickLevel(b.dataset.level)));
+$('resetBests').addEventListener('click',()=>{if(confirm('Clear all saved best times and stats?')){store.set('bests',{});store.set('stats',{});renderBests();renderStats()}});
+
+const dlg=$('customDlg');
+function openCustom(){$('cRows').value=custom.r;$('cCols').value=custom.c;$('cMines').value=custom.m;$('cErr').textContent='';['cRows','cCols','cMines'].forEach(id=>$(id).removeAttribute('aria-invalid'));if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','')}
+$('cCancel').addEventListener('click',()=>dlg.close());
+$('customForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const r=+$('cRows').value,c=+$('cCols').value,m=+$('cMines').value;let err='',bad=null;
+  if(!Number.isInteger(r)||r<5||r>30){err='Rows must be a whole number from 5 to 30.';bad='cRows'}
+  else if(!Number.isInteger(c)||c<5||c>40){err='Columns must be a whole number from 5 to 40.';bad='cCols'}
+  else if(!Number.isInteger(m)||m<1||m>r*c-9){err=`Mines must be from 1 to ${r*c-9} for a ${r}×${c} field.`;bad='cMines'}
+  ['cRows','cCols','cMines'].forEach(id=>$(id).setAttribute('aria-invalid',id===bad));
+  if(err){$('cErr').textContent=err;$(bad).focus();return}
+  custom={r,c,m};store.set('custom',custom);level='custom';store.set('level','custom');dlg.close();newGame();
+});
+
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const was=transposed;dims();if(was!==transposed&&!started)newGame();else sizeCells()},150)});
+document.addEventListener('visibilitychange',()=>{if(!started||over)return;if(document.hidden){clearInterval(timerId);elapsed=(performance.now()-t0)/1000}else{t0=performance.now()-elapsed*1000;clearInterval(timerId);timerId=setInterval(()=>{elapsed=(performance.now()-t0)/1000;$('timer').textContent=pad(Math.floor(elapsed))},250)}});
+
+newGame();
+})();
+</script>
+</body>
+</html>

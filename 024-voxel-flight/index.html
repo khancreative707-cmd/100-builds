@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Voxel Flight — Infinite Procedural Flyover · Build 024</title>
+<meta name="description" content="Glide over endless seeded voxel terrain: water, sand, grass, stone and snow biomes, four palettes, steer with touch or mouse.">
+<meta name="theme-color" content="#0f1418">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f1418'/%3E%3Crect x='10' y='38' width='11' height='11' fill='%235aa9d6'/%3E%3Crect x='21' y='30' width='11' height='19' fill='%237fbf5a'/%3E%3Crect x='32' y='22' width='11' height='27' fill='%238b8f95'/%3E%3Crect x='32' y='16' width='11' height='6' fill='%23f4f4f0'/%3E%3Crect x='43' y='34' width='11' height='15' fill='%23e6cf8f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#f3efe4; --mut:rgba(243,239,228,.62); --line:rgba(243,239,228,.16);
+  --glass:rgba(12,16,20,.78); --acc:#ffb347; --acc-ink:#2b1700; --ok:#8fe3a1;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0f1418;color:var(--ink);font-family:'Chakra Petch',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+canvas#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+button,input,select{font:inherit;color:inherit}
+.top{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:14px 16px;pointer-events:none;gap:10px}
+.brand{pointer-events:auto}
+.brand h1{font-family:'Pixelify Sans',monospace;font-weight:700;font-size:clamp(22px,5vw,34px);letter-spacing:.02em;line-height:1;text-shadow:0 2px 18px rgba(0,0,0,.35)}
+.brand h1 span{color:var(--acc)}
+.brand p{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--mut);margin-top:6px}
+.hud{display:grid;grid-template-columns:repeat(3,auto);gap:4px 14px;background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:9px 12px;pointer-events:auto}
+.hud div{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.hud b{display:block;font-size:16px;letter-spacing:.02em;color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
+.reticle{position:fixed;left:50%;top:50%;width:54px;height:54px;transform:translate(-50%,-50%);pointer-events:none;opacity:.55}
+.reticle::before,.reticle::after{content:"";position:absolute;background:var(--ink)}
+.reticle::before{left:50%;top:0;bottom:0;width:1px;transform:translateX(-50%);mask:linear-gradient(#000 30%,transparent 30% 70%,#000 70%);-webkit-mask:linear-gradient(#000 30%,transparent 30% 70%,#000 70%)}
+.reticle::after{top:50%;left:0;right:0;height:1px;transform:translateY(-50%);mask:linear-gradient(90deg,#000 30%,transparent 30% 70%,#000 70%);-webkit-mask:linear-gradient(90deg,#000 30%,transparent 30% 70%,#000 70%)}
+.steer{position:fixed;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;border:2px solid var(--acc);pointer-events:none;transition:opacity .3s;opacity:0}
+.panel{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(940px,calc(100% - 20px));background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:1fr 1fr 1.7fr auto auto;gap:12px 18px;align-items:end;transition:transform .5s var(--ease),opacity .4s}
+.panel.hide{transform:translate(-50%,calc(100% - 44px))}
+.f label,.f .lab{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
+.f label output{color:var(--ink);letter-spacing:.06em}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--acc) var(--p,50%),rgba(255,255,255,.18) var(--p,50%))}
+input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:rgba(255,255,255,.18)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:4px;background:var(--acc)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:4px;background:var(--ink);border:3px solid var(--acc);box-shadow:0 2px 8px rgba(0,0,0,.4)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:4px;background:var(--ink);border:3px solid var(--acc)}
+input[type=range]:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:4px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:rgba(0,0,0,.25);padding:3px;border-radius:10px;border:1px solid var(--line)}
+.seg button{border:0;background:transparent;padding:7px 4px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:background .25s,color .25s}
+.seg button i{width:9px;height:9px;border-radius:2px;display:inline-block;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+.seg button:hover{background:rgba(255,255,255,.08)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#11161a}
+.row{display:flex;gap:6px;align-items:center}
+.seed{width:96px;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:9px;padding:8px 9px;font-size:13px;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.seed:focus{outline:2px solid var(--acc);outline-offset:1px}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.06);border-radius:9px;padding:8px 11px;font-size:12px;font-weight:600;letter-spacing:.06em;cursor:pointer;white-space:nowrap;transition:background .2s,transform .15s,border-color .2s}
+.btn:hover{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.3)}
+.btn:active{transform:scale(.96)}
+.btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.btn.pri:hover{background:#ffc470}
+.btn[aria-pressed=true]{background:rgba(143,227,161,.18);border-color:rgba(143,227,161,.55);color:var(--ok)}
+.acts{display:flex;gap:6px}
+.toggle{position:absolute;top:-34px;right:12px;border:1px solid var(--line);background:var(--glass);border-radius:9px 9px 0 0;border-bottom:0;padding:6px 12px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;color:var(--mut)}
+.toggle:hover{color:var(--ink)}
+.hint{position:fixed;left:50%;top:62%;transform:translateX(-50%);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);background:rgba(0,0,0,.35);padding:7px 12px;border-radius:999px;pointer-events:none;transition:opacity .8s;white-space:nowrap}
+.sign{position:fixed;right:12px;top:auto;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 6px);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut);pointer-events:none;writing-mode:vertical-rl;transform:translateY(-120px)}
+.toast{position:fixed;left:50%;top:84px;transform:translate(-50%,-10px);opacity:0;background:var(--ink);color:#11161a;font-weight:600;font-size:13px;padding:8px 14px;border-radius:9px;transition:opacity .35s,transform .35s var(--ease);pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.paused-badge{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-family:'Pixelify Sans';font-size:28px;letter-spacing:.1em;padding:10px 18px;background:rgba(0,0,0,.45);border-radius:12px;display:none}
+.paused .paused-badge{display:block}
+body.light .brand h1{color:#18222b;text-shadow:none}
+body.light .brand p,body.light .sign{color:rgba(24,34,43,.7)}
+body.light .reticle::before,body.light .reticle::after{background:#18222b}
+@media (max-width:1100px){.panel{grid-template-columns:1fr 1fr 1.6fr auto}.acts{grid-column:1/-1;justify-content:flex-end}}
+@media (max-width:820px){
+  .panel{grid-template-columns:1fr 1fr;gap:10px 14px;padding:12px}
+  .f.pal{grid-column:1/-1}
+  .f.seedf{grid-column:1/-1}
+  .acts{grid-column:1/-1}
+  .acts .btn{flex:1}
+  .seed{flex:1;width:auto}
+  .hud{grid-template-columns:repeat(3,auto);gap:2px 10px;padding:7px 9px}
+  .hud b{font-size:13px}
+  .hud div{font-size:9px}
+  .sign{writing-mode:horizontal-tb;transform:none;right:auto;left:16px;top:76px;bottom:auto}
+  .brand p{font-size:9px;letter-spacing:.12em;white-space:nowrap}
+  .panel{gap:8px 12px;padding:10px 12px}
+  .seg button{padding:6px 2px}
+}
+@media (max-width:420px){.hud .fpsc{display:none}.hud{grid-template-columns:repeat(2,auto)}}
+@media (prefers-reduced-motion:reduce){.panel,.toast,.hint{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="Voxel terrain flyover. Drag or hold to steer."></canvas>
+<div class="reticle" aria-hidden="true"></div>
+<div class="steer" id="steer" aria-hidden="true"></div>
+<div class="paused-badge" aria-hidden="true">PAUSED</div>
+
+<header class="top">
+  <div class="brand">
+    <h1>VOXEL<span>·</span>FLIGHT</h1>
+    <p>Infinite procedural flyover</p>
+  </div>
+  <div class="hud" aria-live="off">
+    <div>Distance<b id="hDist">0 m</b></div>
+    <div>Altitude<b id="hAlt">0 m</b></div>
+    <div class="fpsc">FPS<b id="hFps">–</b></div>
+    <div>Heading<b id="hHead">N</b></div>
+    <div>Biome<b id="hBiome">–</b></div>
+    <div class="fpsc">Blocks<b id="hBlocks">0</b></div>
+  </div>
+</header>
+
+<div class="sign">Build 024 / 100 · Concept build · 100 Builds Dare</div>
+<div class="hint" id="hint">Drag or hold to steer · ← → keys</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<section class="panel" id="panel" aria-label="Flight controls">
+  <button class="toggle" id="toggle" aria-expanded="true" aria-controls="panel">Hide controls</button>
+  <div class="f">
+    <label for="speed">Speed <output id="oSpeed">24 m/s</output></label>
+    <input type="range" id="speed" min="0" max="60" step="1" value="24">
+  </div>
+  <div class="f">
+    <label for="alt">Altitude <output id="oAlt">14 m</output></label>
+    <input type="range" id="alt" min="5" max="40" step="1" value="14">
+  </div>
+  <div class="f pal">
+    <span class="lab" id="palLab">Biome palette</span>
+    <div class="seg" role="group" aria-labelledby="palLab" id="pal"></div>
+  </div>
+  <div class="f seedf">
+    <span class="lab"><span>Seed</span><span id="seedMsg"></span></span>
+    <div class="row">
+      <input class="seed" id="seed" inputmode="numeric" maxlength="9" aria-label="World seed" value="1024">
+      <button class="btn" id="dice" title="Random seed" aria-label="Random seed">🎲</button>
+      <button class="btn pri" id="regen">Regenerate</button>
+    </div>
+  </div>
+  <div class="acts">
+    <button class="btn" id="fog" aria-pressed="true">Fog</button>
+    <button class="btn" id="pause" aria-pressed="false">Pause</button>
+  </div>
+</section>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+const $ = id => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const lowEnd = Math.min(innerWidth, innerHeight) < 700 || (navigator.hardwareConcurrency || 4) <= 4;
+
+/* ---------- Palettes ---------- */
+const PALETTES = {
+  Classic:{sky:0x9fd0ee, fog:0xbfdcef, sun:0xfff2d6, ground:0x5a6b4a, water:0x3f8fc9, deep:0x2a6aa6, sand:0xe6d39a, grass:0x6fb04e, grass2:0x4f8f3a, stone:0x8a8d92, snow:0xf4f6f8, swatch:'#6fb04e'},
+  Desert:{sky:0xf3c99a, fog:0xf0d2ae, sun:0xffe0b0, ground:0x9a6b45, water:0x2fa8a6, deep:0x1f7f86, sand:0xf2cf8a, grass:0xd9a35f, grass2:0xc98a4a, stone:0xa85d3c, snow:0xf7e7c8, swatch:'#d9a35f'},
+  Alien:{sky:0x241a3d, fog:0x2d2050, sun:0xc9a6ff, ground:0x2c1d47, water:0x15e0c0, deep:0x0a9e98, sand:0xff6fa8, grass:0x8a3cff, grass2:0x5d22c4, stone:0x2b3a6b, snow:0xb6ff4a, swatch:'#8a3cff'},
+  Winter:{sky:0xcfdbe6, fog:0xdfe7ee, sun:0xffffff, ground:0x7d8a96, water:0x6b9fc4, deep:0x4b7fa6, sand:0xc9d3db, grass:0xe8eef2, grass2:0xd5dfe6, stone:0x6e7a86, snow:0xffffff, swatch:'#cfe3f0'}
+};
+
+/* ---------- State ---------- */
+const saved = JSON.parse(localStorage.getItem('vf024') || '{}');
+const S = Object.assign({speed: reduce ? 10 : 24, alt:14, pal:'Classic', fog:true, seed:1024}, saved);
+const save = () => localStorage.setItem('vf024', JSON.stringify({speed:S.speed, alt:S.alt, pal:S.pal, fog:S.fog, seed:S.seed}));
+let paused = false;
+
+/* ---------- Seeded noise ---------- */
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let perm = new Uint8Array(512);
+const G = [[1,1],[-1,1],[1,-1],[-1,-1],[1,0],[-1,0],[0,1],[0,-1]];
+function seedNoise(s){const r=mulberry(s*9973+17);const p=[...Array(256).keys()];for(let i=255;i>0;i--){const j=Math.floor(r()*(i+1));[p[i],p[j]]=[p[j],p[i]]}for(let i=0;i<512;i++)perm[i]=p[i&255]}
+const F2=0.5*(Math.sqrt(3)-1), G2=(3-Math.sqrt(3))/6;
+function simplex(x,y){
+  const s=(x+y)*F2, i=Math.floor(x+s), j=Math.floor(y+s), t=(i+j)*G2;
+  const x0=x-(i-t), y0=y-(j-t); const i1=x0>y0?1:0, j1=x0>y0?0:1;
+  const x1=x0-i1+G2, y1=y0-j1+G2, x2=x0-1+2*G2, y2=y0-1+2*G2;
+  const ii=i&255, jj=j&255; let n=0;
+  let t0=.5-x0*x0-y0*y0; if(t0>0){const g=G[perm[ii+perm[jj]]&7];t0*=t0;n+=t0*t0*(g[0]*x0+g[1]*y0)}
+  let t1=.5-x1*x1-y1*y1; if(t1>0){const g=G[perm[ii+i1+perm[jj+j1]]&7];t1*=t1;n+=t1*t1*(g[0]*x1+g[1]*y1)}
+  let t2=.5-x2*x2-y2*y2; if(t2>0){const g=G[perm[ii+1+perm[jj+1]]&7];t2*=t2;n+=t2*t2*(g[0]*x2+g[1]*y2)}
+  return 70*n;
+}
+const WATER = 3;
+function height(x,z){
+  const c = simplex(x*0.006, z*0.006);               // continent
+  let h = 0, a = 1, f = 0.018, tot = 0;
+  for(let o=0;o<4;o++){h+=a*simplex(x*f+o*31.7,z*f-o*17.3);tot+=a;a*=.5;f*=2.05}
+  h/=tot;
+  const ridge = 1-Math.abs(simplex(x*0.011+100,z*0.011-50));
+  let H = 6 + c*7 + h*9 + Math.max(0,c)*ridge*ridge*16;
+  return Math.max(0, Math.round(H));
+}
+
+/* ---------- Renderer / scene ---------- */
+const canvas = $('scene');
+const renderer = new THREE.WebGLRenderer({canvas, antialias: !lowEnd, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.setSize(innerWidth, innerHeight, false);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(62, innerWidth/innerHeight, 0.5, 400);
+const hemi = new THREE.HemisphereLight(0xffffff, 0x445533, 1.15);
+const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+sun.position.set(0.5, 1, 0.35);
+scene.add(hemi, sun, sun.target);
+scene.fog = new THREE.Fog(0xbfdcef, 60, 150);
+
+const CH = 16, MAXSTACK = 3;
+let R = lowEnd ? 4 : 5;                         // chunk radius (adaptive)
+let pr = Math.min(devicePixelRatio, 1.5), slowT = 0, quality = 5;
+const geo = new THREE.BoxGeometry(1,1,1);
+const mat = new THREE.MeshLambertMaterial({color:0xffffff});
+const pool = [], active = new Map();
+const dummy = new THREE.Object3D(), col = new THREE.Color();
+
+function makeMesh(){
+  const m = new THREE.InstancedMesh(geo, mat, CH*CH*(MAXSTACK+1));
+  m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(CH*CH*(MAXSTACK+1)*3),3);
+  m.frustumCulled = true;
+  return m;
+}
+function biomeOf(h){ if(h<=WATER) return 'water'; if(h<=WATER+1) return 'sand'; if(h<=13) return 'grass'; if(h<=19) return 'stone'; return 'snow'; }
+function colorFor(h, y, x, z, P){
+  const jitter = ((x*73856093 ^ z*19349663 ^ y*83492791)>>>0)%1000/1000;
+  let c;
+  if(h<=WATER){ c = col.setHex(h<WATER-1 ? P.deep : P.water); }
+  else if(h<=WATER+1) c = col.setHex(P.sand);
+  else if(h<=13) c = col.setHex(y<h ? P.ground : (jitter>.5?P.grass:P.grass2));
+  else if(h<=19) c = col.setHex(P.stone);
+  else c = col.setHex(y>=h ? P.snow : P.stone);
+  c.offsetHSL(0,0,(jitter-.5)*0.05);
+  return c;
+}
+function buildChunk(cx, cz){
+  const m = pool.pop() || makeMesh();
+  const P = PALETTES[S.pal];
+  let n = 0;
+  const x0 = cx*CH, z0 = cz*CH;
+  // heights incl. 1-cell border
+  const hs = new Int16Array((CH+2)*(CH+2));
+  for(let j=0;j<CH+2;j++) for(let i=0;i<CH+2;i++) hs[j*(CH+2)+i] = height(x0+i-1, z0+j-1);
+  for(let j=0;j<CH;j++) for(let i=0;i<CH;i++){
+    const k=(j+1)*(CH+2)+(i+1), raw=hs[k];
+    const top = Math.max(raw, WATER);
+    const water = raw<=WATER;
+    let minN = top;
+    if(!water){
+      for(const d of [-1,1,-(CH+2),CH+2]) minN = Math.min(minN, Math.max(hs[k+d],WATER));
+    }
+    const depth = Math.min(MAXSTACK, top-minN);
+    const x = x0+i, z = z0+j;
+    for(let s=0;s<=depth;s++){
+      const y = top - s;
+      dummy.position.set(x, water ? y-0.15 : y, z);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      m.setMatrixAt(n, dummy.matrix);
+      m.setColorAt(n, colorFor(water? raw : top, y, x, z, P));
+      n++;
+    }
+  }
+  m.count = n;
+  m.instanceMatrix.needsUpdate = true;
+  m.instanceColor.needsUpdate = true;
+  m.computeBoundingSphere();
+  m.userData = {cx, cz, n};
+  scene.add(m);
+  return m;
+}
+function clearAll(){ for(const [k,m] of active){ scene.remove(m); pool.push(m);} active.clear(); }
+
+/* ---------- Flight ---------- */
+const pos = new THREE.Vector3(8, 20, 8);
+let yaw = 0, yawVel = 0, bank = 0, dist = 0, curAlt = 20, steerTarget = 0;
+let pointerDown = false;
+
+function applyPalette(){
+  const P = PALETTES[S.pal];
+  scene.background = new THREE.Color(S.pal==='Alien' ? P.sky : P.sky);
+  scene.fog.color.setHex(P.fog);
+  scene.background.setHex(S.fog ? P.fog : P.sky);
+  sun.color.setHex(P.sun);
+  document.body.classList.toggle('light', S.pal==='Winter' || S.pal==='Desert' || (S.pal==='Classic' && S.fog));
+  hemi.color.setHex(S.pal==='Alien' ? 0xb7a0ff : 0xffffff);
+  hemi.groundColor.setHex(P.ground);
+  hemi.intensity = S.pal==='Alien' ? 0.9 : 1.15;
+  document.querySelector('meta[name=theme-color]').content = '#'+new THREE.Color(S.fog?P.fog:P.sky).getHexString();
+}
+function applyFog(){
+  const far = (R+0.3)*CH;
+  scene.fog.near = S.fog ? far*0.35 : 1e5;
+  scene.fog.far = S.fog ? far*0.95 : 1e5+1;
+  camera.far = far*1.4; camera.updateProjectionMatrix();
+  applyPalette();
+}
+function regenerate(){
+  seedNoise(S.seed); clearAll(); dist = 0;
+  pos.set(8, 20, 8); yaw = 0;
+  curAlt = height(pos.x,pos.z)+S.alt+2;
+}
+
+function updateChunks(budget){
+  const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+  const ax = pos.x + fx*CH*R*0.55, az = pos.z + fz*CH*R*0.55;
+  const ccx = Math.floor(ax/CH), ccz = Math.floor(az/CH);
+  const need = new Set(), list = [];
+  for(let dz=-R;dz<=R;dz++) for(let dx=-R;dx<=R;dx++){
+    if(dx*dx+dz*dz > R*R+1) continue;
+    const k=(ccx+dx)+','+(ccz+dz); need.add(k);
+    if(!active.has(k)) list.push([ccx+dx,ccz+dz,dx*dx+dz*dz]);
+  }
+  for(const [k,m] of active) if(!need.has(k)){ scene.remove(m); pool.push(m); active.delete(k); }
+  list.sort((a,b)=>a[2]-b[2]);
+  for(let i=0;i<Math.min(budget,list.length);i++){ const [x,z]=list[i]; active.set(x+','+z, buildChunk(x,z)); }
+}
+
+/* ---------- UI ---------- */
+const palEl = $('pal');
+for(const name of Object.keys(PALETTES)){
+  const b = document.createElement('button');
+  b.innerHTML = `<i style="background:${PALETTES[name].swatch}"></i>${name}`;
+  b.dataset.pal = name; b.setAttribute('aria-pressed', String(name===S.pal));
+  b.onclick = () => { S.pal = name; [...palEl.children].forEach(c=>c.setAttribute('aria-pressed', String(c===b))); applyPalette(); clearAll(); save(); toast(name+' palette'); };
+  palEl.appendChild(b);
+}
+function syncRange(el){ el.style.setProperty('--p', ((el.value-el.min)/(el.max-el.min)*100)+'%'); }
+const sp=$('speed'), al=$('alt');
+sp.value=S.speed; al.value=S.alt; syncRange(sp); syncRange(al);
+$('oSpeed').textContent=S.speed+' m/s'; $('oAlt').textContent=S.alt+' m';
+sp.oninput=()=>{S.speed=+sp.value;$('oSpeed').textContent=S.speed+' m/s';syncRange(sp);save()};
+al.oninput=()=>{S.alt=+al.value;$('oAlt').textContent=S.alt+' m';syncRange(al);save()};
+$('seed').value=S.seed;
+$('fog').setAttribute('aria-pressed', String(S.fog));
+$('fog').onclick=()=>{S.fog=!S.fog;$('fog').setAttribute('aria-pressed',String(S.fog));applyFog();save();toast(S.fog?'Fog on':'Fog off — clear skies')};
+function setPause(p){paused=p;$('pause').setAttribute('aria-pressed',String(p));$('pause').textContent=p?'Resume':'Pause';document.body.classList.toggle('paused',p)}
+$('pause').onclick=()=>setPause(!paused);
+$('dice').onclick=()=>{$('seed').value=Math.floor(Math.random()*999999)+1;doRegen()};
+function doRegen(){
+  const v=$('seed').value.trim();
+  if(!/^\d{1,9}$/.test(v)){ $('seedMsg').textContent='numbers only'; $('seedMsg').style.color='#ff8f7a'; $('seed').focus(); return; }
+  $('seedMsg').textContent=''; S.seed=+v; save(); regenerate(); toast('World #'+v+' generated');
+}
+$('regen').onclick=doRegen;
+$('seed').addEventListener('keydown',e=>{if(e.key==='Enter')doRegen()});
+$('seed').addEventListener('input',()=>{$('seedMsg').textContent=''});
+$('toggle').onclick=()=>{const h=$('panel').classList.toggle('hide');$('toggle').textContent=h?'Show controls':'Hide controls';$('toggle').setAttribute('aria-expanded',String(!h))};
+let tt; function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),1600)}
+
+// steering
+const steerDot = $('steer');
+function pointerSteer(e){
+  const nx = (e.clientX/innerWidth)*2-1;
+  steerTarget = Math.max(-1,Math.min(1,nx*1.4));
+  steerDot.style.left=e.clientX+'px'; steerDot.style.top=e.clientY+'px'; steerDot.style.opacity=1;
+}
+canvas.addEventListener('pointerdown',e=>{pointerDown=true;canvas.setPointerCapture(e.pointerId);pointerSteer(e);$('hint').style.opacity=0});
+canvas.addEventListener('pointermove',e=>{if(pointerDown)pointerSteer(e)});
+const endP=()=>{pointerDown=false;steerTarget=0;steerDot.style.opacity=0};
+canvas.addEventListener('pointerup',endP); canvas.addEventListener('pointercancel',endP);
+const keys={};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type!=='range')return;keys[e.key]=true;if(e.key===' '){e.preventDefault();setPause(!paused)}if(['ArrowLeft','ArrowRight','a','d'].includes(e.key))$('hint').style.opacity=0});
+addEventListener('keyup',e=>{keys[e.key]=false});
+setTimeout(()=>$('hint').style.opacity=0, 6000);
+
+/* ---------- Loop ---------- */
+const clock = new THREE.Clock();
+let fpsAcc=0, fpsN=0, hudT=0;
+const DIRS=['N','NW','W','SW','S','SE','E','NE'];
+function frame(){
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if(!paused){
+    let st = steerTarget;
+    if(keys.ArrowLeft||keys.a) st=-1; if(keys.ArrowRight||keys.d) st=1;
+    yawVel += ((-st*0.9) - yawVel)*Math.min(1,dt*3);
+    yaw += yawVel*dt;
+    const fx=-Math.sin(yaw), fz=-Math.cos(yaw);
+    const v = S.speed*dt;
+    pos.x += fx*v; pos.z += fz*v; dist += v;
+    // terrain look-ahead for altitude
+    let g = 0;
+    for(let i=0;i<4;i++) g = Math.max(g, height(pos.x+fx*i*6, pos.z+fz*i*6), WATER);
+    const targetAlt = g + S.alt;
+    curAlt += (targetAlt-curAlt)*Math.min(1,dt*1.2);
+    pos.y = curAlt;
+    bank += ((reduce?0:-yawVel*0.35) - bank)*Math.min(1,dt*3);
+  }
+  updateChunks(paused?2:3);
+  camera.position.copy(pos);
+  camera.rotation.set(-0.3, yaw, 0, 'YXZ');
+  camera.rotateZ(bank);
+  sun.position.set(pos.x+40, pos.y+80, pos.z+25); sun.target.position.copy(pos);
+  renderer.render(scene, camera);
+
+  // adaptive quality: drop resolution, then view radius, if frames are slow
+  slowT = dt > 0.045 ? slowT + dt : Math.max(0, slowT - dt*0.5);
+  if(slowT > 0.6 && quality > 0){
+    slowT = 0; quality--;
+    if(pr > 0.6){ pr = Math.max(0.5, pr*0.7); renderer.setPixelRatio(pr); renderer.setSize(innerWidth,innerHeight,false); }
+    else if(R > 3){ R--; applyFog(); }
+  }
+  fpsAcc+=dt; fpsN++; hudT+=dt;
+  if(hudT>0.25){
+    const gh = height(pos.x,pos.z);
+    $('hDist').textContent = dist<1000 ? Math.round(dist)+' m' : (dist/1000).toFixed(2)+' km';
+    $('hAlt').textContent = Math.round(pos.y - Math.max(gh,WATER))+' m';
+    $('hFps').textContent = Math.round(fpsN/fpsAcc);
+    const a = ((yaw%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
+    $('hHead').textContent = DIRS[Math.round(a/(Math.PI/4))%8];
+    $('hBiome').textContent = biomeOf(gh).replace(/^./,c=>c.toUpperCase());
+    let b=0; for(const m of active.values()) b+=m.count;
+    $('hBlocks').textContent = b.toLocaleString();
+    hudT=0; fpsAcc=0; fpsN=0;
+  }
+  // on very slow devices, leave breathing room for input between frames
+  if(dt > 0.15){ raf = setTimeout(()=>{ raf = requestAnimationFrame(frame); }, 120); }
+  else raf = requestAnimationFrame(frame);
+}
+let raf;
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){cancelAnimationFrame(raf);clearTimeout(raf);raf=null} else if(!raf){clock.getDelta();raf=requestAnimationFrame(frame)} });
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight,false)});
+
+applyFog(); regenerate();
+updateChunks(8);
+raf = requestAnimationFrame(frame);
+</script>
+</body>
+</html>

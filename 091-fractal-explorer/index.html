@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fractal Explorer: Mandelbrot &amp; Julia sets</title>
+<meta name="description" content="Dive into the Mandelbrot and Julia sets: GPU-rendered, smooth colouring, six palettes, pinch zoom, famous bookmarks, shareable links and PNG export.">
+<meta name="theme-color" content="#07080a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307080a'/%3E%3Ccircle cx='36' cy='32' r='14' fill='none' stroke='%23d4ff3a' stroke-width='5'/%3E%3Ccircle cx='17' cy='32' r='6' fill='none' stroke='%23d4ff3a' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700;800&family=Fragment+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07080a;--panel:rgba(13,14,17,.78);--panel2:rgba(255,255,255,.04);--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.18);
+  --ink:#f1f2ec;--dim:#9b9e97;--faint:#62655f;--acid:#d4ff3a;--warn:#ffb35c;
+  --disp:'Syne',system-ui,sans-serif;--mono:'Fragment Mono',ui-monospace,monospace;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:400 13px/1.5 var(--mono);overflow:hidden;overscroll-behavior:none}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acid);outline-offset:2px}
+#view{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block;touch-action:none;cursor:crosshair;background:#000}
+#view.grab{cursor:grabbing}
+.brand{position:fixed;top:12px;left:12px;z-index:5;pointer-events:none;background:rgba(7,8,10,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:9px 12px;border-radius:12px;border:1px solid var(--line);text-shadow:0 1px 12px rgba(0,0,0,.6)}
+.brand h1{margin:0;font:800 20px/1 var(--disp);letter-spacing:-.02em}
+.brand h1 span{color:var(--acid)}
+.brand p{margin:4px 0 0;font-size:11px;color:var(--dim)}
+.hud{position:fixed;left:12px;bottom:12px;background:rgba(7,8,10,.62);padding:6px 10px;border-radius:9px;z-index:5;font-size:11px;color:var(--dim);display:flex;gap:14px;flex-wrap:wrap;pointer-events:none;text-shadow:0 1px 8px #000;max-width:calc(100vw - 380px)}
+.hud b{color:var(--ink);font-weight:400}
+.warn{position:fixed;left:calc(50% - 172px);top:14px;transform:translate(-50%,-8px);z-index:6;background:rgba(40,24,6,.9);border:1px solid rgba(255,179,92,.45);color:var(--warn);padding:7px 12px;border-radius:999px;font-size:11px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s var(--ease);max-width:min(92vw,420px);text-align:center}
+.warn.show{opacity:1;transform:translate(-50%,0)}
+.marker{position:fixed;z-index:4;width:18px;height:18px;margin:-9px 0 0 -9px;border:2px solid var(--acid);border-radius:50%;pointer-events:none;box-shadow:0 0 0 2px rgba(0,0,0,.5);display:none}
+.marker::after{content:"";position:absolute;inset:5px;background:var(--acid);border-radius:50%}
+/* panel */
+.panel{position:fixed;top:12px;right:12px;bottom:12px;width:332px;z-index:10;background:var(--panel);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;overflow:hidden;transition:max-height .45s var(--ease)}
+.pscroll{overflow-y:auto;padding:14px 14px 16px;flex:1;scrollbar-width:thin;scrollbar-color:#333 transparent}
+.sec{padding:12px 0;border-top:1px solid var(--line)}
+.sec:first-child{border-top:0;padding-top:0}
+.sec h2{margin:0 0 9px;font:700 11px/1 var(--disp);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);display:flex;justify-content:space-between;align-items:center}
+.sec h2 output{font:400 12px var(--mono);letter-spacing:0;color:var(--ink);text-transform:none}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;border-radius:7px;padding:8px 6px;font:700 13px/1 var(--disp);cursor:pointer;color:var(--dim);transition:background .2s,color .2s}
+.seg button[aria-pressed=true]{background:var(--acid);color:#0b0c08}
+.btn{border:1px solid var(--line2);background:var(--panel2);border-radius:10px;padding:9px 10px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;font:600 12px/1 var(--disp);letter-spacing:.02em;transition:background .2s,border-color .2s,transform .15s}
+.btn:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.3)}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--acid);color:#0b0c08;border-color:var(--acid)}
+.btn.pri:hover{background:#e2ff74}
+.btn svg{width:14px;height:14px;flex:none}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.more{display:none}
+.bms{display:flex;flex-wrap:wrap;gap:6px}
+.bm{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:6px 10px;cursor:pointer;font:500 12px/1.1 var(--disp);white-space:nowrap;transition:all .2s}
+.bm:hover{border-color:var(--acid);color:var(--acid)}
+.bm.j{border-style:dashed}
+.bm.on{background:rgba(212,255,58,.12);border-color:var(--acid);color:var(--acid)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;background:transparent;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--acid) var(--p,30%),#2a2c2f var(--p,30%))}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:#2a2c2f}
+input[type=range]::-moz-range-progress{height:4px;background:var(--acid);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#0b0c08;border:2px solid var(--acid);margin-top:-6px}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#0b0c08;border:2px solid var(--acid)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;color:var(--dim);font-size:12px}
+.tog{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.tog input{appearance:none;-webkit-appearance:none;width:30px;height:18px;border-radius:999px;background:#2a2c2f;position:relative;cursor:pointer;transition:background .2s;margin:0}
+.tog input::after{content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:#bbb;transition:transform .2s var(--ease),background .2s}
+.tog input:checked{background:var(--acid)}.tog input:checked::after{transform:translateX(12px);background:#0b0c08}
+.pals{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pal{border:1px solid var(--line);border-radius:9px;padding:0;background:none;cursor:pointer;overflow:hidden;text-align:left;transition:border-color .2s,transform .2s}
+.pal i{display:block;height:22px}
+.pal span{display:block;padding:4px 7px;font:600 11px/1.2 var(--disp);color:var(--dim)}
+.pal[aria-pressed=true]{border-color:var(--acid)}.pal[aria-pressed=true] span{color:var(--acid)}
+.pal:hover{transform:translateY(-1px)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:11.5px}
+.kv dt{color:var(--faint)}.kv dd{margin:0;text-align:right;word-break:break-all}
+.note{color:var(--dim);font-size:11.5px;margin:8px 0 0}
+.note b{color:var(--warn);font-weight:400}
+.help{margin:0;padding-left:16px;color:var(--dim);font-size:11.5px}
+.help li{margin:2px 0}
+.foot{padding:10px 14px;border-top:1px solid var(--line);font-size:10.5px;color:var(--faint);display:flex;justify-content:space-between;gap:8px}
+.handle{display:none}
+/* julia preview card */
+.jcard{position:fixed;left:12px;bottom:52px;z-index:9;width:196px;background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:14px;padding:8px;opacity:0;transform:translateY(10px) scale(.98);pointer-events:none;transition:opacity .3s,transform .35s var(--ease)}
+.jcard.show{opacity:1;transform:none;pointer-events:auto}
+.jcard canvas{display:block;width:100%;aspect-ratio:1;border-radius:9px;background:#000;cursor:pointer}
+.jcard .t{display:flex;justify-content:space-between;align-items:center;margin:2px 2px 6px;font:700 11px/1 var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.jcard .t button{background:none;border:0;color:var(--dim);cursor:pointer;font-size:16px;line-height:1;padding:2px 4px}
+.jcard .t button:hover{color:var(--ink)}
+.jcard .c{font-size:11px;color:var(--dim);margin:6px 2px;word-break:break-all}
+.jcard .btn{width:100%}
+.toast{position:fixed;left:50%;top:16px;bottom:auto;transform:translate(-50%,12px);z-index:20;background:var(--acid);color:#0b0c08;padding:8px 14px;border-radius:999px;font:700 12px/1 var(--disp);opacity:0;transition:opacity .25s,transform .3s var(--ease);pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.sig{position:fixed;right:356px;bottom:12px;background:rgba(7,8,10,.62);padding:5px 9px;border-radius:9px;z-index:5;font-size:10.5px;color:var(--faint);pointer-events:none;text-shadow:0 1px 6px #000}
+@media(max-width:760px){
+  .brand{top:10px;left:12px}.brand h1{font-size:17px}.brand p{display:none}
+  .panel{top:auto;left:8px;right:8px;bottom:8px;width:auto;max-height:178px;border-radius:16px}
+  .panel.open{max-height:62vh;max-height:62dvh}
+  .handle{display:block;width:100%;border:0;background:none;padding:8px 0 2px;cursor:pointer}
+  .handle i{display:block;width:40px;height:4px;border-radius:2px;background:var(--line2);margin:auto}
+  .pscroll{padding:4px 12px 12px;overflow-y:hidden}
+  .panel.open .pscroll{overflow-y:auto}
+  .tools{grid-template-columns:2.3fr 1fr 1fr 1fr 1fr}.seg .lg{display:none}
+  .seg{grid-column:auto}.seg button{padding:8px 2px;font-size:11.5px}
+  .panel:not(.open) .foot{display:none}
+  .tools .btn .lbl{display:none}
+  .more{display:flex}
+  .bms{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px}
+  .bms::-webkit-scrollbar{display:none}
+  .hud{display:none}
+  .jcard{left:auto;right:10px;top:52px;bottom:auto;width:132px;padding:6px}
+  .jcard .c{display:none}
+  .jcard .btn{padding:7px 4px;font-size:11px}
+  .sig{right:10px;bottom:auto;top:12px}
+  .toast{top:58px}
+  .brand{padding:7px 10px}
+  .warn{top:auto;bottom:196px;left:50%}
+}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Fractal view. Drag to pan, scroll or pinch to zoom, double-tap to zoom in."></canvas>
+<div class="marker" id="marker"></div>
+<div class="brand"><h1>Fractal<span>/</span>Explorer</h1><p id="engineNote">Mandelbrot &amp; Julia sets</p></div>
+<div class="sig">Build 091 / 100</div>
+<div class="warn" id="warn" role="status"></div>
+<div class="hud" id="hud" aria-live="off"><span>zoom <b id="hZoom">1×</b></span><span>iter <b id="hIt">300</b></span><span id="hPt">re <b>–</b> im <b>–</b></span><span id="hMs"></span></div>
+
+<div class="jcard" id="jcard" aria-label="Julia set preview">
+  <div class="t"><span id="jTitle">Julia preview</span><button type="button" id="jClose" aria-label="Close preview">×</button></div>
+  <canvas id="mini" width="180" height="180" title="Open this Julia set"></canvas>
+  <div class="c" id="jC">c = –</div>
+  <button type="button" class="btn pri" id="jOpen">Open Julia set →</button>
+</div>
+
+<aside class="panel" id="panel" aria-label="Controls">
+  <button class="handle" type="button" id="handle" aria-label="Expand controls" aria-expanded="false"><i></i></button>
+  <div class="pscroll">
+    <div class="sec">
+      <div class="tools">
+        <div class="seg" role="group" aria-label="Fractal"><button type="button" id="mM" aria-pressed="true">Mandel<span class="lg">brot</span></button><button type="button" id="mJ" aria-pressed="false">Julia</button></div>
+        <button type="button" class="btn" id="reset" title="Reset view (R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span class="lbl">Reset</span></button>
+        <button type="button" class="btn" id="png" title="Export PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg><span class="lbl">PNG</span></button>
+        <button type="button" class="btn" id="share" title="Copy link to this view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><span class="lbl">Link</span></button>
+        <button type="button" class="btn more" id="moreBtn" aria-expanded="false" title="More controls"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+      </div>
+    </div>
+    <div class="sec">
+      <h2>Famous places</h2>
+      <div class="bms" id="bms"></div>
+    </div>
+    <div class="sec">
+      <h2>Iterations <output id="itO">300</output></h2>
+      <input type="range" id="iter" min="50" max="2500" step="10" value="300" aria-label="Maximum iterations">
+      <div class="row"><label class="tog"><input type="checkbox" id="auto" checked> Auto-raise with zoom</label><span id="itHint"></span></div>
+    </div>
+    <div class="sec">
+      <h2>Palette</h2>
+      <div class="pals" id="pals"></div>
+      <h2 style="margin-top:12px">Colour offset <output id="shO">0.00</output></h2>
+      <input type="range" id="shift" min="0" max="1" step="0.01" value="0" aria-label="Colour offset">
+      <div class="row"><label class="tog"><input type="checkbox" id="cycle"> Cycle colours</label><label class="tog"><input type="checkbox" id="hq" checked> Full resolution</label></div>
+    </div>
+    <div class="sec">
+      <h2>View</h2>
+      <dl class="kv"><dt>centre re</dt><dd id="vX">–</dd><dt>centre im</dt><dd id="vY">–</dd><dt>zoom</dt><dd id="vZ">–</dd><dt id="vCl">julia c</dt><dd id="vC">–</dd><dt>engine</dt><dd id="vE">–</dd></dl>
+      <p class="note" id="precNote">WebGL renders with 32-bit floats, so detail turns blocky past about <b>100,000× zoom</b>. That's a hardware limit, not a bug.</p>
+    </div>
+    <div class="sec">
+      <h2>How to explore</h2>
+      <ul class="help">
+        <li>Drag to pan · wheel or pinch to zoom</li>
+        <li>Double-tap / double-click to zoom in (Shift to zoom out)</li>
+        <li>In Mandelbrot, tap a point to preview its Julia set</li>
+        <li>Keys: + − arrows, R reset, J switch set</li>
+        <li>The link in your address bar always saves this exact view</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Concept build · 100 Builds Dare</span><span id="fEng">GPU</span></div>
+</aside>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ===================== palettes (Inigo Quilez cosine form: a + b·cos(2π(c·t + d))) ===================== */
+const PALS=[
+  {k:'aurora',n:'Aurora',a:[.5,.5,.5],b:[.5,.5,.5],c:[1,1,1],d:[.30,.20,.20],in:[.01,.01,.03]},
+  {k:'ember',n:'Ember',a:[.6,.3,.12],b:[.5,.35,.15],c:[1,1,1],d:[0,.06,.12],in:[.03,.0,.0]},
+  {k:'abyss',n:'Abyss',a:[.5,.5,.5],b:[.5,.5,.5],c:[1,1,1],d:[.50,.60,.70],in:[0,.01,.03]},
+  {k:'neon',n:'Neon',a:[.5,.5,.5],b:[.5,.5,.5],c:[2,1,0],d:[.50,.20,.25],in:[.02,0,.04]},
+  {k:'gilt',n:'Gilt',a:[.8,.5,.4],b:[.2,.4,.2],c:[2,1,1],d:[0,.25,.25],in:[.04,.02,.01]},
+  {k:'ink',n:'Ink',a:[.5,.5,.5],b:[.5,.5,.5],c:[1,1,1],d:[0,0,0],in:[.96,.95,.92]},
+];
+const BMS=[
+  {k:'full',n:'Whole set',m:0,x:-0.5,y:0,r:1.35},
+  {k:'seahorse',n:'Seahorse Valley',m:0,x:-0.7453,y:0.1127,r:0.0065},
+  {k:'elephant',n:'Elephant Valley',m:0,x:0.285,y:0.01,r:0.012},
+  {k:'misiurewicz',n:'Misiurewicz point',m:0,x:-0.77568377,y:0.13646737,r:0.0006},
+  {k:'triple',n:'Triple spiral',m:0,x:-0.088,y:0.654,r:0.008},
+  {k:'minibrot',n:'Mini Mandelbrot',m:0,x:-1.7549,y:0,r:0.012},
+  {k:'spiral',n:'Deep spiral',m:0,x:-0.7746806,y:-0.1374169,r:0.0004},
+  {k:'rabbit',n:'Douady rabbit',m:1,x:0,y:0,r:1.4,cx:-0.123,cy:0.745},
+  {k:'dendrite',n:'Dendrite',m:1,x:0,y:0,r:1.5,cx:0,cy:1},
+  {k:'sanmarco',n:'San Marco',m:1,x:0,y:0,r:1.6,cx:-0.75,cy:0},
+  {k:'siegel',n:'Siegel disk',m:1,x:0,y:0,r:1.3,cx:-0.390541,cy:-0.586788},
+  {k:'galaxy',n:'Galaxy',m:1,x:0,y:0,r:1.4,cx:-0.8,cy:0.156},
+];
+const DEF={0:{x:-0.5,y:0,r:1.35},1:{x:0,y:0,r:1.5}};
+const R0={0:1.35,1:1.5};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=s=>document.querySelector(s);
+
+/* ===================== state ===================== */
+const S={m:0,x:-0.5,y:0,r:1.35,it:300,p:0,sh:0,cx:-0.123,cy:0.745,auto:true};
+let preview=null;           // {cx,cy} while a Julia preview is showing (Mandelbrot mode)
+let lastMandel={x:-0.5,y:0,r:1.35};
+
+/* ===================== WebGL renderer ===================== */
+const VS='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+const FS=`precision highp float;
+uniform vec2 uRes;uniform vec2 uCen;uniform float uS;uniform int uIt;uniform int uMode;uniform vec2 uC;
+uniform vec3 pa;uniform vec3 pb;uniform vec3 pc;uniform vec3 pd;uniform vec3 uIn;uniform float uShift;
+const int MAXI=2500;
+void main(){
+  vec2 q=(gl_FragCoord.xy-0.5*uRes)*uS+uCen;
+  vec2 z=uMode==0?vec2(0.0):q; vec2 c=uMode==0?q:uC;
+  if(uMode==0){float xq=q.x-0.25;float qq=xq*xq+q.y*q.y;
+    if(qq*(qq+xq)<0.25*q.y*q.y||(q.x+1.0)*(q.x+1.0)+q.y*q.y<0.0625){gl_FragColor=vec4(uIn,1.0);return;}}
+  float n=0.0;bool esc=false;
+  for(int i=0;i<MAXI;i++){if(i>=uIt)break;z=vec2(z.x*z.x-z.y*z.y,2.0*z.x*z.y)+c;if(dot(z,z)>256.0){esc=true;break;}n+=1.0;}
+  if(!esc){gl_FragColor=vec4(uIn,1.0);return;}
+  float sn=n+1.0-log2(0.5*log(dot(z,z)));
+  float t=sqrt(max(sn,0.0))*0.16+uShift;
+  vec3 col=pa+pb*cos(6.2831853*(pc*t+pd));
+  gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);
+}`;
+function makeGL(cv){
+  let gl;try{gl=cv.getContext('webgl',{preserveDrawingBuffer:true,antialias:false,alpha:false})||cv.getContext('experimental-webgl',{preserveDrawingBuffer:true})}catch(e){}
+  if(!gl)return null;
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){console.warn(gl.getShaderInfoLog(o));return null}return o};
+  const v=sh(gl.VERTEX_SHADER,VS),f=sh(gl.FRAGMENT_SHADER,FS);if(!v||!f)return null;
+  const pr=gl.createProgram();gl.attachShader(pr,v);gl.attachShader(pr,f);gl.linkProgram(pr);
+  if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return null;
+  const hp=gl.getShaderPrecisionFormat&&gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT);
+  gl.useProgram(pr);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  const U={};['uRes','uCen','uS','uIt','uMode','uC','pa','pb','pc','pd','uIn','uShift'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
+  let lost=false;cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true});
+  return{kind:'webgl',eps:hp&&hp.precision?Math.pow(2,-hp.precision):1.19e-7,
+    draw(st){if(lost)return;const W=cv.width,H=cv.height,P=PALS[st.p];gl.viewport(0,0,W,H);
+      gl.uniform2f(U.uRes,W,H);gl.uniform2f(U.uCen,st.x,st.y);gl.uniform1f(U.uS,st.s);gl.uniform1i(U.uIt,st.it);gl.uniform1i(U.uMode,st.m);
+      gl.uniform2f(U.uC,st.cx,st.cy);gl.uniform3fv(U.pa,P.a);gl.uniform3fv(U.pb,P.b);gl.uniform3fv(U.pc,P.c);gl.uniform3fv(U.pd,P.d);gl.uniform3fv(U.uIn,P.in);gl.uniform1f(U.uShift,st.sh);
+      gl.drawArrays(gl.TRIANGLES,0,3);gl.flush()}}
+}
+/* ===================== CPU progressive fallback ===================== */
+function colorAt(px,py,st,out){
+  let zx,zy,cx,cy;if(st.m===0){zx=0;zy=0;cx=px;cy=py;const xq=px-.25,qq=xq*xq+py*py;
+    if(qq*(qq+xq)<.25*py*py||(px+1)*(px+1)+py*py<.0625){const P=PALS[st.p];out[0]=P.in[0]*255;out[1]=P.in[1]*255;out[2]=P.in[2]*255;return}}
+  else{zx=px;zy=py;cx=st.cx;cy=st.cy}
+  let n=0,d=0;for(;n<st.it;n++){const t=zx*zx-zy*zy+cx;zy=2*zx*zy+cy;zx=t;d=zx*zx+zy*zy;if(d>256)break}
+  const P=PALS[st.p];if(n>=st.it){out[0]=P.in[0]*255;out[1]=P.in[1]*255;out[2]=P.in[2]*255;return}
+  const sn=n+2-Math.log2(.5*Math.log(d)),t=Math.sqrt(Math.max(sn,0))*.16+st.sh;
+  for(let k=0;k<3;k++)out[k]=Math.max(0,Math.min(1,P.a[k]+P.b[k]*Math.cos(6.2831853*(P.c[k]*t+P.d[k]))))*255}
+function makeCPU(cv){const ctx=cv.getContext('2d');let job=0;
+  return{kind:'canvas',eps:2.2e-16,draw(st,done){const id=++job,W=cv.width,H=cv.height;if(!W||!H)return;
+    const img=ctx.createImageData(W,H),D=img.data,col=[0,0,0];const passes=[8,4,2,1];let pi=0,y=0;
+    const frame=()=>{if(id!==job)return;const t0=performance.now();
+      while(performance.now()-t0<12){const b=passes[pi];
+        for(let x=0;x<W;x+=b){const px=st.x+(x+b/2-W/2)*st.s,py=st.y-(y+b/2-H/2)*st.s;colorAt(px,py,st,col);
+          for(let yy=y;yy<Math.min(H,y+b);yy++)for(let xx=x;xx<Math.min(W,x+b);xx++){const o=(yy*W+xx)*4;D[o]=col[0];D[o+1]=col[1];D[o+2]=col[2];D[o+3]=255}}
+        y+=b;if(y>=H){ctx.putImageData(img,0,0);pi++;y=0;if(pi>=passes.length){done&&done();return}}}
+      ctx.putImageData(img,0,0);requestAnimationFrame(frame)};frame()}}}
+
+/* ===================== setup ===================== */
+const cv=$('#view'),mini=$('#mini');
+const forceCPU=/[?&]cpu\b/.test(location.search);
+let R=forceCPU?null:makeGL(cv);if(!R)R=makeCPU(cv);
+let RMini=(R.kind==='webgl'&&makeGL(mini))||makeCPU(mini);
+$('#fEng').textContent=R.kind==='webgl'?'GPU':'CPU';$('#vE').textContent=R.kind==='webgl'?'WebGL shader':'Canvas (progressive)';
+if(R.kind!=='webgl'){$('#precNote').innerHTML='WebGL isn\'t available, so this view renders on the CPU, progressively (blocky first, then sharp). It uses 64-bit numbers, so it can zoom deeper but slower.';$('#engineNote').textContent='Canvas fallback renderer'}
+const lowEnd=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3;
+const DPR_MAX=R.kind==='webgl'?(lowEnd?1.25:1.5):1;
+let interacting=false,idleT=0,raf=0;
+function cssSize(){return{w:cv.clientWidth||innerWidth,h:cv.clientHeight||innerHeight}}
+function resize(){const{w,h}=cssSize();const q=$('#hq').checked?1:.6;const k=Math.min(devicePixelRatio||1,DPR_MAX)*(interacting&&R.kind==='webgl'&&lowEnd?.55:interacting&&R.kind!=='webgl'?.5:1)*q;
+  const W=Math.max(1,Math.round(w*k)),H=Math.max(1,Math.round(h*k));if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}}
+function pxPerCss(){return cv.width/cssSize().w}
+function cssScale(){const{w,h}=cssSize();return 2*S.r/Math.min(w,h)}       // complex units per CSS px
+function minR(){const{w,h}=cssSize();const m=Math.max(Math.abs(S.x),Math.abs(S.y),.25);return m*R.eps*0.6*Math.min(w,h)/2*Math.min(devicePixelRatio||1,DPR_MAX)}
+function zoomVal(){return R0[S.m]/S.r}
+function autoIt(){const z=Math.max(1,zoomVal());return Math.round(Math.min(2500,Math.max(150,150+95*Math.log10(z)*Math.max(1,Math.log10(z)/3))))}
+function request(){cancelAnimationFrame(raf);raf=requestAnimationFrame(render)}
+function render(){resize();const t0=performance.now();
+  if(S.auto){S.it=autoIt();syncIter()}
+  R.draw({m:S.m,x:S.x,y:S.y,s:cssScale()/pxPerCss(),it:S.it,p:S.p,sh:S.sh,cx:S.cx,cy:S.cy});
+  if(R.kind==='webgl')$('#hMs').textContent='';
+  updateUI();saveHash()}
+function renderMini(){const pc=S.m===0?(preview||null):{cx:S.cx,cy:S.cy};if(!pc)return;
+  const st=S.m===0?{m:1,x:0,y:0,s:3.2/mini.width,it:220,p:S.p,sh:S.sh,cx:pc.cx,cy:pc.cy}:{m:0,x:-0.6,y:0,s:3.0/mini.width,it:200,p:S.p,sh:S.sh,cx:0,cy:0};
+  RMini.draw(st)}
+
+/* ===================== coordinates & view ops ===================== */
+function toWorld(sx,sy){const{w,h}=cssSize(),s=cssScale();return[S.x+(sx-w/2)*s,S.y-(sy-h/2)*s]}
+function toScreen(x,y){const{w,h}=cssSize(),s=cssScale();return[(x-S.x)/s+w/2,h/2-(y-S.y)/s]}
+let warnShown=false;
+function zoomAt(sx,sy,f){const[wx,wy]=toWorld(sx,sy);let nr=S.r*f;const lim=minR();
+  if(nr<lim){nr=lim;warn('You\'ve hit the float precision limit for this renderer. Zooming further would only show blocks.',true)}
+  nr=Math.min(nr,6);const{w,h}=cssSize();const s=2*nr/Math.min(w,h);S.r=nr;S.x=wx-(sx-w/2)*s;S.y=wy+(sy-h/2)*s;clearBm();request()}
+function pan(dx,dy){const s=cssScale();S.x-=dx*s;S.y+=dy*s;clearBm();request()}
+let anim=0;
+function flyTo(t,done){cancelAnimationFrame(anim);const f={x:S.x,y:S.y,r:S.r},D=RM?0:1100,t0=performance.now();
+  const step=now=>{const k=D?Math.min(1,(now-t0)/D):1,e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+    // interpolate in log-zoom space; keep centre moving proportionally to zoom for a smoother dive
+    const lr=Math.log(f.r)+(Math.log(t.r)-Math.log(f.r))*e;S.r=Math.exp(lr);
+    const w=(Math.log(f.r)===Math.log(t.r))?e:(Math.exp(lr)-f.r)/(t.r-f.r);const ww=Math.max(0,Math.min(1,isFinite(w)?w:e));
+    S.x=f.x+(t.x-f.x)*ww;S.y=f.y+(t.y-f.y)*ww;render();if(k<1)anim=requestAnimationFrame(step);else{S.x=t.x;S.y=t.y;S.r=t.r;render();done&&done()}};
+  anim=requestAnimationFrame(step)}
+
+/* ===================== UI sync ===================== */
+const fmtZ=z=>z<1000?(z<10?z.toFixed(2):Math.round(z))+'×':z.toExponential(1).replace('e+','e')+'×';
+function setP(i){i.style.setProperty('--p',((i.value-i.min)/(i.max-i.min)*100)+'%')}
+function syncIter(){const i=$('#iter');i.value=S.it;$('#itO').textContent=S.it;$('#hIt').textContent=S.it;setP(i)}
+function updateUI(){const z=zoomVal();$('#hZoom').textContent=fmtZ(z);$('#vZ').textContent=fmtZ(z);$('#vX').textContent=S.x.toPrecision(12);$('#vY').textContent=S.y.toPrecision(12);
+  $('#vCl').textContent=S.m===0?'preview c':'julia c';const cc=S.m===0?preview:{cx:S.cx,cy:S.cy};$('#vC').textContent=cc?fmtC(cc.cx,cc.cy):'tap the set';
+  $('#mM').setAttribute('aria-pressed',S.m===0);$('#mJ').setAttribute('aria-pressed',S.m===1);
+  document.querySelectorAll('.pal').forEach((b,i)=>b.setAttribute('aria-pressed',i===S.p));
+  const lim=minR();if(S.r<lim*12)warn(R.kind==='webgl'?'Near the 32-bit float limit: expect blocky pixels from here.':'Near the 64-bit precision limit.');else hideWarn();
+  // marker
+  const mk=$('#marker');if(S.m===0&&preview){const[sx,sy]=toScreen(preview.cx,preview.cy);mk.style.display='block';mk.style.left=sx+'px';mk.style.top=sy+'px'}else mk.style.display='none';
+  $('#itHint').textContent=S.auto?'auto':'';}
+const fmtC=(a,b)=>a.toFixed(6)+(b<0?' − ':' + ')+Math.abs(b).toFixed(6)+'i';
+let wt;function warn(m){const w=$('#warn');w.textContent=m;w.classList.add('show');clearTimeout(wt);wt=setTimeout(hideWarn,4200)}
+function hideWarn(){$('#warn').classList.remove('show')}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1700)}
+
+/* palettes UI */
+(function(){const box=$('#pals');PALS.forEach((P,i)=>{const stops=[];for(let k=0;k<=8;k++){const t=k/8*1.2,c=[0,1,2].map(j=>Math.round(Math.max(0,Math.min(1,P.a[j]+P.b[j]*Math.cos(6.2831853*(P.c[j]*t+P.d[j]))))*255));stops.push(`rgb(${c})`)}
+  const b=document.createElement('button');b.type='button';b.className='pal';b.innerHTML=`<i style="background:linear-gradient(90deg,${stops.join(',')})"></i><span>${P.n}</span>`;
+  b.onclick=()=>{S.p=i;request();renderMini()};box.appendChild(b)})})();
+/* bookmarks UI */
+(function(){const box=$('#bms');BMS.forEach(B=>{const b=document.createElement('button');b.type='button';b.className='bm'+(B.m?' j':'');b.dataset.k=B.k;b.textContent=B.n;b.title=B.m?'Julia set':'Mandelbrot set';
+  b.onclick=()=>goBm(B);box.appendChild(b)})})();
+let activeBm=null;
+function clearBm(){if(activeBm){activeBm=null;document.querySelectorAll('.bm').forEach(b=>b.classList.remove('on'))}}
+function goBm(B){const was=S.m;if(B.m===0&&was===1){preview=null;$('#jcard').classList.remove('show')}if(B.m===1){S.cx=B.cx;S.cy=B.cy;preview=null;$('#jcard').classList.remove('show')}
+  if(was!==B.m){if(was===0)lastMandel={x:S.x,y:S.y,r:S.r};S.m=B.m;S.x=B.x;S.y=B.y;S.r=B.r;render();renderMiniIfJulia()}
+  else flyTo({x:B.x,y:B.y,r:B.r});if(B.m===1)renderMiniIfJulia();
+  activeBm=B.k;document.querySelectorAll('.bm').forEach(b=>b.classList.toggle('on',b.dataset.k===B.k));closeSheetMobile()}
+function renderMiniIfJulia(){if(S.m===1){$('#jTitle').textContent='Map';$('#jOpen').textContent='← Mandelbrot';$('#jC').textContent='c = '+fmtC(S.cx,S.cy);$('#jcard').classList.add('show');renderMini()}}
+
+/* mode switching */
+function showPreview(cx,cy){preview={cx,cy};$('#jTitle').textContent='Julia';$('#jOpen').textContent='Open Julia →';$('#jC').textContent='c = '+fmtC(cx,cy);$('#jcard').classList.add('show');renderMini();updateUI();saveHash()}
+function toJulia(c){lastMandel={x:S.x,y:S.y,r:S.r};if(c){S.cx=c.cx;S.cy=c.cy}S.m=1;Object.assign(S,DEF[1]);preview=null;clearBm();render();renderMiniIfJulia();toast('Julia set for c = '+fmtC(S.cx,S.cy))}
+function toMandel(){S.m=0;Object.assign(S,lastMandel);preview={cx:S.cx,cy:S.cy};clearBm();render();showPreview(S.cx,S.cy)}
+$('#mM').onclick=()=>{if(S.m!==0)toMandel()};
+$('#mJ').onclick=()=>{if(S.m!==1)toJulia(preview)};
+$('#jOpen').onclick=()=>S.m===0?toJulia(preview):toMandel();
+mini.onclick=()=>$('#jOpen').click();
+$('#jClose').onclick=()=>{$('#jcard').classList.remove('show');if(S.m===0){preview=null;updateUI();saveHash()}};
+
+/* controls */
+$('#reset').onclick=()=>{cancelAnimationFrame(anim);Object.assign(S,DEF[S.m]);clearBm();hideWarn();request();toast('View reset')};
+$('#iter').addEventListener('input',e=>{S.auto=false;$('#auto').checked=false;S.it=+e.target.value;syncIter();request()});
+$('#auto').addEventListener('change',e=>{S.auto=e.target.checked;request()});
+$('#shift').addEventListener('input',e=>{S.sh=+e.target.value;$('#shO').textContent=S.sh.toFixed(2);setP(e.target);request();renderMini()});
+$('#hq').addEventListener('change',()=>request());
+let cyc=0,cycOn=false;
+$('#cycle').addEventListener('change',e=>{cycOn=e.target.checked;if(cycOn)cycle();});
+function cycle(){if(!cycOn||document.hidden)return;S.sh=(S.sh+.004)%1;const i=$('#shift');i.value=S.sh;$('#shO').textContent=S.sh.toFixed(2);setP(i);
+  if(R.kind==='webgl'){R.draw({m:S.m,x:S.x,y:S.y,s:cssScale()/pxPerCss(),it:S.it,p:S.p,sh:S.sh,cx:S.cx,cy:S.cy});setTimeout(()=>requestAnimationFrame(cycle),lowEnd?60:30)}
+  else{cycOn=false;$('#cycle').checked=false;toast('Colour cycling needs WebGL')}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cycOn)cycle()});
+if(RM)$('#cycle').disabled=true;
+
+$('#png').onclick=()=>{render();const name=`fractal-${S.m?'julia':'mandelbrot'}-${S.x.toFixed(5)}_${S.y.toFixed(5)}.png`;
+  const go=()=>cv.toBlob(b=>{if(!b){toast('Export failed');return}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('PNG saved')},'image/png');
+  if(R.kind==='webgl')go();else{toast('Rendering full image…');R.draw({m:S.m,x:S.x,y:S.y,s:cssScale()/pxPerCss(),it:S.it,p:S.p,sh:S.sh,cx:S.cx,cy:S.cy},go)}};
+$('#share').onclick=async()=>{saveHash(true);try{await navigator.clipboard.writeText(location.href);toast('Link copied')}catch(e){toast('Link is in your address bar')}};
+
+/* mobile sheet */
+const panel=$('#panel');
+function setSheet(o){panel.classList.toggle('open',o);$('#handle').setAttribute('aria-expanded',o);$('#moreBtn').setAttribute('aria-expanded',o)}
+$('#handle').onclick=()=>setSheet(!panel.classList.contains('open'));$('#moreBtn').onclick=()=>setSheet(!panel.classList.contains('open'));
+function closeSheetMobile(){if(innerWidth<=760){setSheet(false);$('.pscroll').scrollTop=0}}
+
+/* ===================== gestures ===================== */
+const ptrs=new Map();let pinch=null,down=null,lastTap=null;
+function beginInteract(){interacting=true;clearTimeout(idleT)}
+function endInteractSoon(){clearTimeout(idleT);idleT=setTimeout(()=>{interacting=false;request()},180)}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});cancelAnimationFrame(anim);beginInteract();
+  if(ptrs.size===1)down={x:e.clientX,y:e.clientY,t:performance.now(),moved:false};
+  if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2};if(down)down.moved=true}});
+cv.addEventListener('pointermove',e=>{
+  if(e.pointerType==='mouse'&&!ptrs.size){const[x,y]=toWorld(e.clientX,e.clientY);$('#hPt').innerHTML=`re <b>${x.toPrecision(9)}</b> im <b>${y.toPrecision(9)}</b>`}
+  if(!ptrs.has(e.pointerId))return;const p=ptrs.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+  if(ptrs.size===1){if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>6)down.moved=true;if(down&&down.moved){cv.classList.add('grab');pan(dx,dy)}}
+  else if(ptrs.size===2&&pinch){const[a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+    pan(mx-pinch.mx,my-pinch.my);if(d>0&&pinch.d>0)zoomAt(mx,my,pinch.d/d);pinch={d,mx,my}}});
+function up(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);cv.classList.remove('grab');if(ptrs.size<2)pinch=null;
+  if(ptrs.size===0){endInteractSoon();if(down&&!down.moved&&performance.now()-down.t<450)tap(e.clientX,e.clientY,e.shiftKey);down=null}}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+function tap(x,y,shift){const now=performance.now();
+  if(lastTap&&now-lastTap.t<320&&Math.hypot(x-lastTap.x,y-lastTap.y)<30){lastTap=null;smoothZoom(x,y,shift?2.5:1/2.5);return}
+  lastTap={x,y,t:now};if(S.m===0){const[cx,cy]=toWorld(x,y);showPreview(cx,cy)}}
+function smoothZoom(x,y,f){if(RM){zoomAt(x,y,f);return}let k=0;const n=12,step=Math.pow(f,1/n);const go=()=>{zoomAt(x,y,step);if(++k<n)requestAnimationFrame(go)};go()}
+cv.addEventListener('wheel',e=>{e.preventDefault();beginInteract();const d=e.deltaMode===1?e.deltaY*16:e.deltaY;zoomAt(e.clientX,e.clientY,Math.exp(Math.max(-120,Math.min(120,d))*0.0022));endInteractSoon()},{passive:false});
+cv.addEventListener('mouseleave',()=>{$('#hPt').innerHTML='re <b>–</b> im <b>–</b>'});
+addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;const{w,h}=cssSize();
+  const k=e.key;if(k==='+'||k==='=')zoomAt(w/2,h/2,1/1.5);else if(k==='-'||k==='_')zoomAt(w/2,h/2,1.5);
+  else if(k==='ArrowLeft')pan(60,0);else if(k==='ArrowRight')pan(-60,0);else if(k==='ArrowUp')pan(0,60);else if(k==='ArrowDown')pan(0,-60);
+  else if(k==='r'||k==='R')$('#reset').click();else if(k==='j'||k==='J')(S.m===0?toJulia(preview):toMandel());else return;e.preventDefault()});
+addEventListener('resize',()=>{request();updateUI()});
+
+/* ===================== URL hash ===================== */
+let ht;function saveHash(now){clearTimeout(ht);const f=()=>{const h=`m=${S.m?'julia':'mandel'}&x=${S.x.toPrecision(15)}&y=${S.y.toPrecision(15)}&r=${S.r.toPrecision(8)}&it=${S.auto?'auto':S.it}&p=${PALS[S.p].k}&sh=${S.sh.toFixed(2)}`+
+  (S.m===1?`&cx=${S.cx.toPrecision(10)}&cy=${S.cy.toPrecision(10)}`:preview?`&cx=${preview.cx.toPrecision(10)}&cy=${preview.cy.toPrecision(10)}`:'');
+  if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h)};if(now)f();else ht=setTimeout(f,250)}
+function loadHash(){const q=new URLSearchParams(location.hash.slice(1));if(!q.has('x'))return false;const num=(k,d)=>{const v=parseFloat(q.get(k));return isFinite(v)?v:d};
+  S.m=q.get('m')==='julia'?1:0;S.x=num('x',DEF[S.m].x);S.y=num('y',DEF[S.m].y);S.r=Math.max(1e-15,Math.min(6,num('r',DEF[S.m].r)));
+  const it=q.get('it');S.auto=it==='auto'||!it;if(!S.auto)S.it=Math.max(50,Math.min(2500,Math.round(num('it',300))));$('#auto').checked=S.auto;
+  const pi=PALS.findIndex(p=>p.k===q.get('p'));S.p=pi<0?0:pi;S.sh=Math.max(0,Math.min(1,num('sh',0)));$('#shift').value=S.sh;$('#shO').textContent=S.sh.toFixed(2);
+  if(S.r<minR()){S.r=minR();setTimeout(()=>warn('That link zooms past this renderer\'s float precision, so it opens at the deepest sharp zoom instead.'),300)}
+  if(q.has('cx')){const cx=num('cx',-0.123),cy=num('cy',0.745);if(S.m===1){S.cx=cx;S.cy=cy}else preview={cx,cy}}return true}
+addEventListener('hashchange',()=>{const cur=location.hash;if(loadHash()){render();S.m===0&&preview?showPreview(preview.cx,preview.cy):renderMiniIfJulia()}});
+
+/* ===================== boot ===================== */
+setP($('#shift'));
+if(loadHash()){render();if(S.m===0&&preview)showPreview(preview.cx,preview.cy);else renderMiniIfJulia()}else{render()}
+syncIter();
+</script>
+</body>
+</html>

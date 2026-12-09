@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Paper Crane Books · An independent bookshop on Lavelle Lane</title>
+<meta name="description" content="Paper Crane Books is a small independent bookstore. Browse the shelf, keep a reading list, see staff picks and RSVP to readings and book clubs.">
+<meta name="theme-color" content="#f2e8d5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23f2e8d5'/%3E%3Cpath d='M8 38 L30 30 L36 12 L40 30 L56 26 L42 36 L30 52 Z' fill='%237d2a2a'/%3E%3Cpath d='M30 30 L36 12 L40 30 Z' fill='%23b5583b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f2e8d5;--paper2:#eadcc2;--ink:#2a211b;--mute:#6b5d50;--line:rgba(42,33,27,.16);
+  --ox:#7d2a2a;--forest:#2f4a3a;--mustard:#c49a3a;--wood:#8a5a36;--wood2:#5e3b22;
+  --disp:'Gloock',Georgia,serif;--body:'Literata',Georgia,serif;--hand:'Caveat',cursive;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;opacity:.35;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .36 0 0 0 0 .25 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ox);outline-offset:3px;border-radius:3px}
+.wrap{width:min(1180px,100% - 40px);margin-inline:auto}
+/* top bar */
+.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0 10px;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand svg{width:40px;height:40px}
+.brand b{font-family:var(--disp);font-weight:400;font-size:24px;letter-spacing:-.01em;line-height:1}
+.brand small{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);margin-top:3px}
+.rl-btn{position:relative;display:flex;align-items:center;gap:8px;border:1px solid var(--ink);background:transparent;border-radius:99px;padding:9px 16px;cursor:pointer;font-size:14px;font-weight:600;transition:.2s}
+.rl-btn:hover{background:var(--ink);color:var(--paper)}
+.rl-btn svg{width:16px;height:16px}
+.badge{min-width:22px;height:22px;border-radius:99px;background:var(--ox);color:#fff;font-size:12px;display:grid;place-items:center;padding:0 6px;font-family:system-ui,sans-serif;transition:transform .3s var(--ease)}
+.badge.pop{transform:scale(1.35)}
+@media (max-width:520px){.rl-btn span.t{display:none}.brand small{display:none}.brand b{font-size:20px}}
+/* nav shelf */
+.navshelf{position:sticky;top:0;z-index:30;background:linear-gradient(var(--paper) 70%,rgba(242,232,213,.0));padding-top:8px}
+.navshelf .row{display:flex;align-items:flex-end;gap:4px;padding:0 10px;height:118px;border-bottom:12px solid var(--wood);box-shadow:0 8px 0 -2px var(--wood2),0 14px 18px -10px rgba(0,0,0,.35);border-radius:2px;overflow:hidden}
+.navspine{position:relative;border:0;cursor:pointer;width:46px;writing-mode:vertical-rl;text-orientation:mixed;font-family:var(--disp);font-size:15px;letter-spacing:.04em;display:flex;align-items:center;justify-content:center;border-radius:3px 3px 0 0;box-shadow:inset -4px 0 0 rgba(0,0,0,.12),inset 3px 0 0 rgba(255,255,255,.12);transition:transform .35s var(--ease)}
+.navspine::before,.navspine::after{content:"";position:absolute;left:5px;right:5px;height:2px;background:currentColor;opacity:.5}
+.navspine::before{top:10px}.navspine::after{bottom:10px}
+.navspine:hover,.navspine.pull{transform:translateY(-14px)}
+.navshelf .lean{width:44px;height:96px;background:#d9c7a3;border-radius:3px 3px 0 0;transform:rotate(9deg);transform-origin:bottom left;margin-left:6px;box-shadow:inset -4px 0 0 rgba(0,0,0,.08)}
+.navshelf .end{margin-left:auto;align-self:flex-end;font-family:var(--hand);font-size:22px;color:var(--mute);padding:0 8px 8px;transform:rotate(-3deg)}
+.navshelf .crane{width:40px;height:40px;align-self:flex-end;margin-bottom:4px}
+@media (max-width:520px){.navshelf .row{height:104px;gap:3px}.navspine{width:40px;font-size:13px}.navshelf .end,.navshelf .lean{display:none}}
+.navshelf .row{transition:height .35s var(--ease)}
+.navshelf.compact .row{height:58px;border-bottom-width:8px;gap:6px}
+.navshelf.compact .navspine{writing-mode:horizontal-tb;height:auto!important;width:auto;padding:7px 12px;font-size:13px;border-radius:2px;margin-bottom:0;white-space:nowrap}
+.navshelf.compact .navspine::before,.navshelf.compact .navspine::after{top:3px;bottom:3px;left:auto;right:4px;width:2px;height:auto}
+.navshelf.compact .navspine::after{left:4px;right:auto}
+.navshelf.compact .navspine:hover,.navshelf.compact .navspine.pull{transform:translateY(-4px)}
+.navshelf.compact .lean,.navshelf.compact .end{display:none}
+.navshelf.compact .crane{width:28px;height:28px}
+@media (max-width:520px){.navshelf.compact .navspine{padding:6px 7px;font-size:11.5px}.navshelf.compact .crane{display:none}.navshelf.compact .row{gap:3px;padding:0 4px}}
+/* hero */
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:40px;padding:60px 0 50px;align-items:center}
+.kick{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--ox);font-weight:600}
+h1{font-family:var(--disp);font-weight:400;font-size:clamp(44px,7.4vw,96px);line-height:.98;letter-spacing:-.025em;margin:16px 0 20px}
+h1 i{font-family:var(--body);font-style:italic;font-weight:400;color:var(--ox)}
+.hero p.lede{font-size:clamp(17px,2vw,20px);max-width:520px;color:var(--mute)}
+.hero .acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--ink);border-radius:99px;padding:12px 20px;font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;background:transparent;transition:.25s var(--ease)}
+.btn:hover{transform:translateY(-2px)}
+.btn.dark{background:var(--ink);color:var(--paper)}
+.btn.dark:hover{background:var(--ox);border-color:var(--ox)}
+.btn.sm{padding:8px 14px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+.card-note{position:relative;background:#fbf5e8;border:1px solid var(--line);padding:28px 26px;transform:rotate(1.5deg);box-shadow:0 20px 40px -24px rgba(60,40,20,.5)}
+.card-note::before{content:"";position:absolute;top:-12px;left:50%;width:90px;height:24px;margin-left:-45px;background:rgba(196,154,58,.45);transform:rotate(-3deg)}
+.card-note h3{font-family:var(--hand);font-size:30px;font-weight:600;color:var(--ox);line-height:1.1;margin-bottom:8px}
+.card-note p{font-size:15px;color:var(--mute)}
+.card-note dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin-top:16px;font-size:14px}
+.card-note dt{color:var(--mute)}.card-note dd{font-weight:600}
+.open{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;margin-top:14px}
+.open i{width:8px;height:8px;border-radius:50%;background:#3d8a56;display:inline-block}
+.open.closed i{background:var(--ox)}
+@media (max-width:860px){.hero{grid-template-columns:1fr;padding-top:36px}}
+/* sections */
+section{padding:70px 0}
+.sh{display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:26px;border-bottom:1px solid var(--line);padding-bottom:18px}
+h2{font-family:var(--disp);font-weight:400;font-size:clamp(34px,5vw,58px);line-height:1;letter-spacing:-.02em}
+h2 small{display:block;font-family:var(--body);font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--ox);margin-bottom:10px;font-weight:600}
+.sh p{max-width:380px;color:var(--mute);font-size:15px}
+/* tools */
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px}
+.search{position:relative;flex:1 1 260px}
+.search input{width:100%;border:1px solid var(--ink);background:#fbf5e8;border-radius:99px;padding:12px 18px 12px 44px;font-size:15px}
+.search input:focus{outline:none;box-shadow:0 0 0 3px rgba(125,42,42,.2)}
+.search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:18px;height:18px;opacity:.6}
+.tools select{border:1px solid var(--ink);background:#fbf5e8;border-radius:99px;padding:12px 16px;font-size:15px;cursor:pointer}
+.genres{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px}
+.genre{border:1px solid var(--line);background:transparent;border-radius:99px;padding:6px 14px;font-size:14px;cursor:pointer;transition:.2s}
+.genre:hover{border-color:var(--ink)}
+.genre[aria-pressed=true]{background:var(--forest);border-color:var(--forest);color:#f2e8d5}
+.count{font-size:14px;color:var(--mute);margin-bottom:10px;font-style:italic}
+/* shelf */
+.case{background:#e3d2b2;padding:18px 16px 0;border:10px solid var(--wood);border-bottom-width:14px;box-shadow:inset 0 10px 30px -10px rgba(60,30,10,.45),0 30px 40px -30px rgba(60,30,10,.6);border-radius:4px}
+.shelf{display:flex;flex-wrap:wrap;align-items:flex-end;gap:0 3px;min-height:232px;
+  background:repeating-linear-gradient(to bottom,transparent 0 220px,var(--wood) 220px 232px)}
+.slot{height:232px;display:flex;align-items:flex-end;padding-bottom:12px}
+.spine{position:relative;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:12px 0 10px;border-radius:2px 2px 0 0;box-shadow:inset -5px 0 0 rgba(0,0,0,.14),inset 3px 0 0 rgba(255,255,255,.14),2px 0 3px rgba(0,0,0,.18);transition:transform .45s var(--ease),box-shadow .3s;transform-origin:bottom center}
+.spine .t{writing-mode:vertical-rl;font-family:var(--disp);font-size:13px;line-height:1.05;letter-spacing:.02em;max-height:calc(100% - 46px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spine .a{font-size:9px;letter-spacing:.12em;font-weight:600;opacity:.85}
+.spine .bd{position:absolute;left:4px;right:6px;height:3px;border-top:1px solid currentColor;border-bottom:1px solid currentColor;opacity:.45}
+.spine .bd.t1{top:6px}.spine .bd.b1{bottom:26px}
+.spine:hover{transform:translateY(-8px)}
+.spine.pulled{transform:translateY(-30px) rotate(-3deg);box-shadow:inset -5px 0 0 rgba(0,0,0,.14),8px 14px 18px rgba(0,0,0,.3);z-index:2}
+.spine.saved::after{content:"";position:absolute;top:-1px;right:7px;width:8px;height:16px;background:var(--mustard);clip-path:polygon(0 0,100% 0,100% 100%,50% 70%,0 100%)}
+.empty{display:none;text-align:center;padding:50px 20px 60px}
+.empty.show{display:block}
+.empty svg{width:120px;height:90px;margin-bottom:10px}
+.empty h3{font-family:var(--disp);font-weight:400;font-size:28px}
+.empty p{color:var(--mute);margin:6px 0 16px}
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(30,20,12,.45);z-index:60;opacity:0;pointer-events:none;transition:opacity .35s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--paper);z-index:61;transform:translateX(105%);transition:transform .5s var(--ease);display:flex;flex-direction:column;box-shadow:-20px 0 40px -20px rgba(0,0,0,.4)}
+.drawer.on{transform:none}
+.drawer header{display:flex;justify-content:space-between;align-items:center;padding:16px 22px;border-bottom:1px solid var(--line)}
+.drawer header span{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.x{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:20px;line-height:1}
+.x:hover{background:var(--ink);color:var(--paper)}
+.dbody{overflow:auto;padding:24px 22px 30px;flex:1}
+.dcover{width:170px;margin:0 auto 20px;filter:drop-shadow(0 18px 22px rgba(40,25,10,.35));transform:rotate(-2deg)}
+.dcover svg{display:block;width:100%;height:auto;border-radius:2px 6px 6px 2px}
+.dbody h3{font-family:var(--disp);font-weight:400;font-size:30px;line-height:1.05;text-align:center}
+.dbody .by{text-align:center;font-style:italic;color:var(--mute);margin:6px 0 16px}
+.facts{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.facts span{font-size:12.5px;border:1px solid var(--line);border-radius:99px;padding:3px 10px}
+.dbody .blurb{font-size:16px;margin-bottom:20px}
+.price{font-family:var(--disp);font-size:28px;text-align:center;margin-bottom:14px}
+.dacts{display:grid;gap:10px}
+.dacts .btn{justify-content:center}
+.rlitem{display:grid;grid-template-columns:54px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.rlitem svg{width:54px;height:auto;display:block;border-radius:1px 3px 3px 1px}
+.rlitem b{font-family:var(--disp);font-weight:400;font-size:18px;line-height:1.1;display:block;cursor:pointer}
+.rlitem small{color:var(--mute);font-style:italic}
+.rlitem button{background:none;border:0;cursor:pointer;color:var(--ox);font-size:13px;text-decoration:underline}
+.rlempty{text-align:center;color:var(--mute);padding:40px 10px}
+.rlempty b{display:block;font-family:var(--hand);font-size:30px;color:var(--ox);font-weight:600}
+.rltotal{display:flex;justify-content:space-between;padding:16px 0;font-weight:600}
+@media (max-width:600px){.drawer{top:auto;width:100%;height:88vh;border-radius:18px 18px 0 0;transform:translateY(105%)}.drawer.on{transform:none}.dcover{width:140px}}
+/* picks carousel */
+.picks{position:relative}
+.track{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 4px 24px;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.pick{flex:0 0 min(340px,82%);scroll-snap-align:start;display:grid;grid-template-columns:110px 1fr;gap:16px;background:#fbf5e8;border:1px solid var(--line);padding:18px;cursor:pointer;transition:transform .3s var(--ease),box-shadow .3s;text-align:left}
+.pick:hover{transform:translateY(-4px);box-shadow:0 18px 30px -20px rgba(60,40,20,.5)}
+.pick svg{width:110px;height:auto;display:block;box-shadow:0 8px 14px -8px rgba(0,0,0,.4)}
+.pick .note{font-family:var(--hand);font-size:22px;line-height:1.15;color:var(--ink)}
+.pick .who{font-size:13px;color:var(--mute);margin-top:10px}
+.pick .who b{color:var(--ox)}
+.pick .h4{display:block;font-family:var(--disp);font-weight:400;font-size:18px;line-height:1.1;margin-bottom:8px}
+@media (max-width:520px){.pick{grid-template-columns:84px 1fr;gap:12px;padding:14px;align-items:start}.pick svg{width:84px}.pick .note{font-size:19px}}
+.cnav{display:flex;align-items:center;gap:12px}
+.cnav button.arr{width:44px;height:44px;border-radius:50%;border:1px solid var(--ink);background:transparent;cursor:pointer;font-size:18px;transition:.2s}
+.cnav button.arr:hover{background:var(--ink);color:var(--paper)}
+.dots{display:flex;gap:6px}
+.dots button{width:8px;height:8px;border-radius:99px;border:0;background:var(--line);cursor:pointer;padding:0;transition:width .3s,background .3s}
+.dots button.on{width:22px;background:var(--ox)}
+/* events */
+.events{display:grid;gap:0;border-top:1px solid var(--ink)}
+.ev{display:grid;grid-template-columns:96px 1fr auto;gap:22px;padding:22px 0;border-bottom:1px solid var(--line);align-items:start}
+.ev .date{text-align:center;border:1px solid var(--ink);padding:8px 0}
+.ev .date b{display:block;font-family:var(--disp);font-size:34px;line-height:1;font-weight:400}
+.ev .date span{font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+.ev h3{font-family:var(--disp);font-weight:400;font-size:24px;line-height:1.15}
+.ev .meta{font-size:13px;color:var(--ox);font-weight:600;letter-spacing:.04em;margin:4px 0 6px}
+.ev p{color:var(--mute);font-size:15px;max-width:560px}
+.ev .seats{font-size:13px;color:var(--mute);margin-top:6px;font-style:italic}
+.rsvp{display:none;grid-column:2/-1;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.rsvp.on{display:flex}
+.rsvp input{flex:1 1 180px;border:1px solid var(--ink);background:#fbf5e8;border-radius:8px;padding:10px 12px;font-size:15px}
+.rsvp input.bad{border-color:var(--ox);box-shadow:0 0 0 3px rgba(125,42,42,.15)}
+.rsvp .msg{flex-basis:100%;font-size:13px;color:var(--ox);min-height:18px}
+.going{color:var(--forest);font-weight:600;font-size:14px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.going button{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;font-size:13px}
+@media (max-width:640px){.ev{grid-template-columns:70px 1fr;gap:14px}.ev .date b{font-size:26px}.ev .act{grid-column:2}.going{align-items:flex-start}.rsvp{grid-column:1/-1}}
+/* visit */
+.visit{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.visit .map{border:1px solid var(--ink);background:#fbf5e8;aspect-ratio:4/3;position:relative;overflow:hidden}
+.visit .map svg{width:100%;height:100%}
+.visit h3{font-family:var(--disp);font-weight:400;font-size:26px;margin-bottom:10px}
+.hours{width:100%;border-collapse:collapse;font-size:15px;margin:10px 0 20px}
+.hours td{padding:7px 0;border-bottom:1px dashed var(--line)}
+.hours td:last-child{text-align:right}
+.hours tr.today td{font-weight:600;color:var(--ox)}
+.news{display:flex;gap:8px;flex-wrap:wrap}
+.news input{flex:1 1 200px;border:1px solid var(--ink);background:#fbf5e8;border-radius:99px;padding:11px 16px;font-size:15px}
+.news .msg{flex-basis:100%;font-size:14px;min-height:20px}
+@media (max-width:760px){.visit{grid-template-columns:1fr}}
+footer{padding:50px 0 40px;border-top:1px solid var(--ink);margin-top:40px}
+.fg{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:end}
+.fg .big{font-family:var(--disp);font-size:clamp(28px,4vw,44px);line-height:1}
+.fg nav{display:flex;gap:18px;flex-wrap:wrap}.fg nav a{font-size:14px;text-decoration:none;border-bottom:1px solid var(--line)}
+.fg nav a:hover{border-color:var(--ink)}
+.sig{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:30px;font-size:12px;color:var(--mute);letter-spacing:.06em}
+.toast{position:fixed;left:50%;bottom:22px;z-index:90;transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--paper);padding:11px 18px;border-radius:99px;font-size:14px;transition:.35s var(--ease);pointer-events:none;max-width:calc(100% - 40px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition-duration:.01ms!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap top">
+  <a class="brand" href="#top" aria-label="Paper Crane Books home">
+    <svg viewBox="0 0 48 48"><path d="M4 28 L22 22 L27 6 L30 22 L44 19 L32 27 L22 40 Z" fill="#7d2a2a"/><path d="M22 22 L27 6 L30 22 Z" fill="#b5583b"/><path d="M22 22 L32 27 L22 40 Z" fill="#5a1d1d"/></svg>
+    <span><b>Paper Crane</b><small>Books · Est. 1998</small></span>
+  </a>
+  <button class="rl-btn" id="rlOpen" aria-label="Open reading list"><svg viewBox="0 0 16 16" fill="none"><path d="M3 1.5h10v13l-5-3.5-5 3.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span class="t">Reading list</span><span class="badge" id="badge">0</span></button>
+</div>
+
+<nav class="navshelf" aria-label="Main">
+  <div class="wrap row">
+    <button class="navspine" data-go="#stacks" style="height:96px;background:#7d2a2a;color:#f2e8d5">The Stacks</button>
+    <button class="navspine" data-go="#picks" style="height:104px;background:#2f4a3a;color:#f2e8d5">Staff Picks</button>
+    <button class="navspine" data-go="#events" style="height:88px;background:#c49a3a;color:#2a211b">Events</button>
+    <button class="navspine" data-go="#visit" style="height:80px;background:#253047;color:#f2e8d5">Visit</button>
+    <button class="navspine" data-go="rl" style="height:100px;background:#e8dcc0;color:#2a211b">My List</button>
+    <div class="lean" aria-hidden="true"></div>
+    <span class="end">mind the gaps…</span>
+    <svg class="crane" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 28 L22 22 L27 6 L30 22 L44 19 L32 27 L22 40 Z" fill="#7d2a2a" opacity=".85"/></svg>
+  </div>
+</nav>
+
+<header class="wrap hero" id="top">
+  <div>
+    <span class="kick">Independent · Lavelle Lane · Bengaluru</span>
+    <h1>Every book here was <i>chosen</i> by a person.</h1>
+    <p class="lede">Four thousand titles, three armchairs, one very opinionated cat. We don't stock bestseller walls. We stock the books we'd press into your hands.</p>
+    <div class="acts"><a class="btn dark" href="#stacks">Browse the shelf</a><a class="btn" href="#events">This month's readings</a></div>
+  </div>
+  <aside class="card-note">
+    <h3>Pull a spine, see what happens.</h3>
+    <p>The shelf below is our real front table. Tap any book to slide it out, read the jacket, and save it to your list for your next visit.</p>
+    <dl><dt>Address</dt><dd>14 Lavelle Lane, Bengaluru</dd><dt>Hours</dt><dd>10:00–21:00, closed Mondays</dd></dl>
+    <div class="open" id="openNow"><i></i><span>Checking hours…</span></div>
+  </aside>
+</header>
+
+<main>
+<section id="stacks">
+  <div class="wrap">
+    <div class="sh"><h2><small>The Stacks</small>On the front shelf</h2><p>Twenty-four titles we can't stop recommending. Search, filter, or just let your eye wander.</p></div>
+    <div class="tools">
+      <label class="search"><svg viewBox="0 0 20 20" fill="none"><circle cx="8.5" cy="8.5" r="6" stroke="currentColor" stroke-width="1.8"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Search title or author" aria-label="Search books" autocomplete="off"></label>
+      <select id="price" aria-label="Filter by price"><option value="any">Any price</option><option value="0-399">Under ₹400</option><option value="400-600">₹400 – ₹600</option><option value="601-9999">Over ₹600</option></select>
+    </div>
+    <div class="genres" id="genres" role="group" aria-label="Filter by genre"></div>
+    <p class="count" id="count" aria-live="polite"></p>
+    <div class="case">
+      <div class="shelf" id="shelf"></div>
+      <div class="empty" id="empty">
+        <svg viewBox="0 0 120 90" fill="none"><path d="M10 80h100" stroke="#8a5a36" stroke-width="6"/><rect x="30" y="34" width="14" height="44" fill="#7d2a2a" opacity=".25"/><rect x="76" y="44" width="12" height="34" fill="#2f4a3a" opacity=".25" transform="rotate(14 82 78)"/><path d="M50 50 L62 46 L66 34 L68 46 L78 44 L70 50 L62 60 Z" fill="#7d2a2a"/></svg>
+        <h3>An empty shelf.</h3>
+        <p>Nothing matches that. Try a shorter search, or ask us: we can usually order it in three days.</p>
+        <button class="btn dark sm" id="reset">Clear all filters</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="picks">
+  <div class="wrap">
+    <div class="sh"><h2><small>Staff Picks</small>Handwritten, honestly</h2>
+      <div class="cnav"><button class="arr" id="prev" aria-label="Previous pick">←</button><div class="dots" id="dots"></div><button class="arr" id="nextPick" aria-label="Next pick">→</button></div></div>
+    <div class="picks"><div class="track" id="track"></div></div>
+  </div>
+</section>
+
+<section id="events">
+  <div class="wrap">
+    <div class="sh"><h2><small>Events</small>Readings &amp; book clubs</h2><p>All events are free. Seats are limited to our armchairs and a few folding stools, so please RSVP.</p></div>
+    <div class="events" id="evList"></div>
+  </div>
+</section>
+
+<section id="visit">
+  <div class="wrap visit">
+    <div class="map" aria-label="Illustrated map of Lavelle Lane">
+      <svg viewBox="0 0 400 300" fill="none">
+        <rect width="400" height="300" fill="#f6eedd"/>
+        <path d="M0 190 C120 170 260 210 400 180" stroke="#d9c7a3" stroke-width="28"/>
+        <path d="M150 0 C160 100 140 200 170 300" stroke="#d9c7a3" stroke-width="22"/>
+        <path d="M0 190 C120 170 260 210 400 180" stroke="#fff" stroke-width="1.5" stroke-dasharray="6 8"/>
+        <g fill="#2f4a3a" opacity=".55"><circle cx="60" cy="80" r="16"/><circle cx="86" cy="70" r="12"/><circle cx="320" cy="90" r="20"/><circle cx="290" cy="250" r="14"/><circle cx="60" cy="260" r="12"/></g>
+        <g fill="#e3d2b2" stroke="#8a5a36"><rect x="200" y="110" width="50" height="40"/><rect x="260" y="120" width="40" height="34"/><rect x="40" y="120" width="60" height="36"/><rect x="200" y="220" width="56" height="40"/></g>
+        <rect x="190" y="200" width="2" height="2"/>
+        <path d="M216 128 L228 124 L232 112 L234 124 L244 122 L236 128 L228 138 Z" fill="#7d2a2a"/>
+        <text x="186" y="104" font-family="Caveat,cursive" font-size="22" fill="#7d2a2a">we're here!</text>
+        <text x="20" y="214" font-family="Georgia,serif" font-size="11" fill="#6b5d50" letter-spacing="2">LAVELLE LANE</text>
+        <text x="176" y="40" font-family="Georgia,serif" font-size="11" fill="#6b5d50" letter-spacing="2" transform="rotate(84 176 40)">MUSEUM RD</text>
+      </svg>
+    </div>
+    <div>
+      <h3>Come in, stay a while</h3>
+      <p style="color:var(--mute)">14 Lavelle Lane, off Museum Road, Bengaluru 560001. Five minutes' walk from Cubbon Park metro. Filter coffee is free if you're reading.</p>
+      <table class="hours" id="hours"></table>
+      <h3 style="font-size:20px">The Folded Letter</h3>
+      <p style="color:var(--mute);font-size:15px;margin-bottom:10px">One email a month: new arrivals, events, one book we love.</p>
+      <form class="news" id="news" novalidate><input type="email" id="nemail" placeholder="you@example.com" aria-label="Email address"><button class="btn dark" type="submit">Subscribe</button><p class="msg" id="nmsg" role="status"></p></form>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fg"><p class="big">Read slowly.<br>Return often.</p><nav><a href="#stacks">Stacks</a><a href="#picks">Picks</a><a href="#events">Events</a><a href="#top">Top ↑</a></nav></div>
+    <div class="sig"><span>© Paper Crane Books · Concept build · 100 Builds Dare</span><span>Build 012 / 100</span></div>
+  </div>
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dtitle">
+  <header><span id="dtitle">Book</span><button class="x" id="dclose" aria-label="Close">×</button></header>
+  <div class="dbody" id="dbody"></div>
+</aside>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const inr=n=>'₹'+n.toLocaleString('en-IN');
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2300)};
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const C={ox:['#7d2a2a','#f2e8d5'],forest:['#2f4a3a','#efe4cc'],navy:['#253047','#efe4cc'],mustard:['#c49a3a','#2a211b'],terra:['#b5583b','#fbefe0'],teal:['#4d7a78','#f2e8d5'],plum:['#5a3b55','#f2e2dc'],cream:['#e8dcc0','#2a211b'],sage:['#8d9a72','#1f2a1a'],char:['#2b2a28','#e8c27a']};
+const B=[
+ ["The Salt Archivist","Meera Kalyan","Fiction",499,312,"ox","A widowed clerk in a coastal records office finds her own name in a ledger dated a century before her birth."],
+ ["A Lantern for Small Hours","Tomas Arvelo","Poetry",349,96,"mustard","Fifty short poems written between midnight and dawn on a night-shift ferry."],
+ ["The Monsoon Ledger","Ishaan Varde","Mystery",450,288,"navy","A missing accountant, a flooded godown in Mangaluru, and a column of numbers that doesn't add up."],
+ ["Orchard of Clocks","Lise Haldane","Fiction",599,402,"forest","Three generations of watchmakers, one apple orchard, and a family that never quite runs on time."],
+ ["Ninety Paper Birds","Aiko Merriweather","Fiction",399,240,"cream","A girl folds a crane for every day her brother is away at sea. Tender, funny and quietly devastating."],
+ ["The Quiet Cartographer","Rafael Oduya","History",699,456,"teal","The untold story of the surveyors who mapped the Deccan on foot, and what they chose to leave off."],
+ ["Notes from the Fern Line","Hazel Moorcroft","Nature",549,264,"sage","A botanist spends a year above the cloud line in the Nilgiris, cataloguing ferns and her own grief."],
+ ["Signal at Kestrel Station","Dev Malhotra","Sci-Fi",475,350,"char","A lone relay operator on a moon receives a message in her late mother's voice."],
+ ["What the River Kept","Nandini Iyer","Mystery",425,298,"plum","When the Kaveri runs low, a drowned village resurfaces, along with a body that shouldn't be there."],
+ ["Inkwell Weather","Corin Ashby","Essays",375,190,"terra","Essays on letters, handwriting and the lost art of waiting for the post."],
+ ["The Glass Orbit","Yusuf Karim","Sci-Fi",525,380,"navy","A generation ship where the only crime is remembering Earth."],
+ ["Small Gods of the Kitchen","Priya Desouza","Essays",449,224,"mustard","On pickles, grandmothers, steel tiffins and the rituals that keep a family fed."],
+ ["Low Tide Hymnal","Saoirse Fennimore","Poetry",299,84,"teal","Sea-salted poems from the west coast of Ireland, written to be read aloud."],
+ ["The Tea Merchant's Cipher","Arjun Bellamy","Mystery",499,336,"forest","Darjeeling, 1931. A coded tea ledger and a planter's daughter with a talent for puzzles."],
+ ["Atlas of Lost Railways","Edmund Kaur-Liddell","History",899,512,"ox","Gorgeously drawn routes of the narrow-gauge lines that vanished from the subcontinent."],
+ ["Moth Hours","Leena Sorvari","Poetry",325,110,"plum","Finnish summer nights, translated into soft and strange English verse."],
+ ["The Last Lighthouse Keeper of Ardra","Felix Navarro","Fiction",549,368,"cream","An old keeper refuses to leave the island when the light is automated. Then the light goes dark."],
+ ["Birds of the Western Ghats, Briefly","Kavya Raman","Nature",650,208,"sage","A pocket-sized, opinionated guide to 120 birds, with notes on where to sit and wait."],
+ ["Copper Sun Protocol","Zara Okonjo","Sci-Fi",499,344,"terra","Lagos, 2091. A solar engineer discovers the city's power grid is learning."],
+ ["The Lending Library at the End of the Lane","Rumi Aldana","Fiction",425,276,"teal","A library that lends out memories, and the borrower who never brings hers back."],
+ ["Seed, Stone, Silence","Anwar Haque","Nature",575,232,"forest","A farmer's year of restoring a dry Karnataka hillside, one check-dam at a time."],
+ ["A Brief History of Ink","Margot Lindqvist","History",599,304,"char","From cuttlefish to the ballpoint: four thousand years of the stuff that made us remember."],
+ ["On Walking Slowly","Teodor Brandt","Essays",350,168,"cream","Short essays from a man who walked from Kraków to the sea and refused to hurry."],
+ ["The Nine Doors of Mysore","Sunita Chari","Mystery",475,320,"mustard","A palace archivist, nine locked doors, and a killer who leaves sandalwood behind."],
+].map((b,i)=>({id:i,t:b[0],a:b[1],g:b[2],p:b[3],pg:b[4],c:b[5],blurb:b[6],h:150+((i*37)%7)*9,w:30+((i*53)%5)*4}));
+
+/* covers */
+function wrapT(t,n){const w=t.split(' '),L=[];let l='';for(const x of w){if((l+' '+x).trim().length>n){if(l)L.push(l);l=x}else l=(l+' '+x).trim()}L.push(l);return L.slice(0,4)}
+function cover(b,uid){
+  const [bg,fg]=C[b.c],m=b.id%6,id='c'+uid+b.id;let art='';
+  if(m===0)art=`<circle cx="100" cy="190" r="70" fill="${fg}" opacity=".15"/><circle cx="100" cy="190" r="46" fill="${fg}" opacity=".22"/><circle cx="100" cy="190" r="22" fill="${fg}" opacity=".5"/>`;
+  if(m===1)art=Array.from({length:9},(_,k)=>`<rect x="0" y="${150+k*12}" width="200" height="5" fill="${fg}" opacity="${.1+k*.05}"/>`).join('');
+  if(m===2)art=`<path d="M30 220 L95 196 L112 140 L122 196 L172 186 L130 214 L95 262 Z" fill="${fg}" opacity=".75"/><path d="M95 196 L112 140 L122 196Z" fill="${fg}" opacity=".45"/>`;
+  if(m===3)art=Array.from({length:5},(_,k)=>`<path d="M0 ${170+k*18} q25 -14 50 0 t50 0 t50 0 t50 0" stroke="${fg}" stroke-width="2.5" fill="none" opacity="${.3+k*.12}"/>`).join('');
+  if(m===4)art=Array.from({length:30},(_,k)=>`<circle cx="${25+(k%6)*30}" cy="${150+Math.floor(k/6)*24}" r="${3+(k*7%5)}" fill="${fg}" opacity=".35"/>`).join('');
+  if(m===5)art=`<circle cx="120" cy="190" r="48" fill="${fg}" opacity=".8"/><circle cx="140" cy="178" r="44" fill="${bg}"/><g fill="${fg}" opacity=".6"><circle cx="40" cy="160" r="2"/><circle cx="70" cy="240" r="1.5"/><circle cx="170" cy="250" r="2"/><circle cx="60" cy="200" r="1.2"/></g>`;
+  const lines=wrapT(b.t,b.t.length>26?13:12);
+  const tt=lines.map((l,k)=>`<tspan x="18" dy="${k?24:0}">${esc(l)}</tspan>`).join('');
+  return `<svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cover of ${esc(b.t)}"><rect width="200" height="300" fill="${bg}"/><rect x="0" y="0" width="10" height="300" fill="#000" opacity=".15"/>${art}<text y="46" font-family="Gloock,Georgia,serif" font-size="22" fill="${fg}">${tt}</text><line x1="18" x2="80" y1="${62+(lines.length-1)*24}" y2="${62+(lines.length-1)*24}" stroke="${fg}" opacity=".6"/><text x="18" y="284" font-family="Literata,Georgia,serif" font-size="11" letter-spacing="2" fill="${fg}" opacity=".85">${esc(b.a.toUpperCase())}</text></svg>`;
+}
+
+/* reading list */
+let list=store.get('pcb-list',[]),reserved=store.get('pcb-reserved',[]);
+function setBadge(pop){const b=$('#badge');b.textContent=list.length;if(pop){b.classList.add('pop');setTimeout(()=>b.classList.remove('pop'),250)}}
+function toggleList(id){const i=list.indexOf(id);if(i>-1){list.splice(i,1);toast('Removed from your reading list')}else{list.push(id);toast('Saved to your reading list')}store.set('pcb-list',list);setBadge(true);renderShelf()}
+
+/* shelf + filters */
+const genres=['All',...new Set(B.map(b=>b.g))];let genre='All';
+$('#genres').innerHTML=genres.map(g=>`<button class="genre" data-g="${g}" aria-pressed="${g==='All'}">${g}</button>`).join('');
+$('#genres').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;genre=b.dataset.g;$$('.genre').forEach(x=>x.setAttribute('aria-pressed',x===b));renderShelf()});
+$('#q').addEventListener('input',renderShelf);$('#price').addEventListener('change',renderShelf);
+$('#reset').onclick=()=>{$('#q').value='';$('#price').value='any';genre='All';$$('.genre').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g==='All'));renderShelf();$('#q').focus()};
+let pulled=null;
+function filtered(){const q=$('#q').value.trim().toLowerCase(),pr=$('#price').value;let lo=0,hi=1e9;if(pr!=='any')[lo,hi]=pr.split('-').map(Number);
+  return B.filter(b=>(genre==='All'||b.g===genre)&&b.p>=lo&&b.p<=hi&&(!q||b.t.toLowerCase().includes(q)||b.a.toLowerCase().includes(q)))}
+function renderShelf(){
+  const r=filtered();
+  $('#shelf').innerHTML=r.map(b=>{const [bg,fg]=C[b.c];const ini=b.a.split(' ').map(x=>x[0]).join('');return `<div class="slot"><button class="spine${list.includes(b.id)?' saved':''}${pulled===b.id?' pulled':''}" data-id="${b.id}" style="height:${b.h}px;width:${b.w}px;background:${bg};color:${fg}" aria-label="${esc(b.t)} by ${esc(b.a)}, ${inr(b.p)}"><span class="bd t1"></span><span class="t">${esc(b.t)}</span><span class="bd b1"></span><span class="a">${ini}</span></button></div>`}).join('');
+  $('#shelf').style.display=r.length?'flex':'none';
+  $('#empty').classList.toggle('show',!r.length);
+  $('#count').textContent=r.length===B.length?`All ${B.length} books on the shelf`:`${r.length} of ${B.length} books`;
+}
+$('#shelf').addEventListener('click',e=>{const s=e.target.closest('.spine');if(!s)return;const id=+s.dataset.id;$$('.spine.pulled').forEach(x=>x.classList.remove('pulled'));s.classList.add('pulled');pulled=id;setTimeout(()=>openBook(id),RM?0:280)});
+
+/* drawer */
+const drawer=$('#drawer'),scrim=$('#scrim');let lastFocus=null;
+function openD(title,html){lastFocus=document.activeElement;$('#dtitle').textContent=title;$('#dbody').innerHTML=html;$('#dbody').scrollTop=0;drawer.classList.add('on');scrim.classList.add('on');setTimeout(()=>$('#dclose').focus(),50)}
+function closeD(){drawer.classList.remove('on');scrim.classList.remove('on');pulled=null;$$('.spine.pulled').forEach(x=>x.classList.remove('pulled'));if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true})}
+$('#dclose').onclick=closeD;scrim.onclick=closeD;addEventListener('keydown',e=>{if(e.key==='Escape'&&drawer.classList.contains('on'))closeD()});
+function openBook(id){
+  const b=B[id],inL=list.includes(id),res=reserved.includes(id);
+  openD(b.g,`<div class="dcover">${cover(b,'d')}</div><h3>${esc(b.t)}</h3><p class="by">by ${esc(b.a)}</p><div class="facts"><span>${b.g}</span><span>${b.pg} pages</span><span>Paperback</span><span>In stock</span></div><p class="blurb">${esc(b.blurb)}</p><p class="price">${inr(b.p)}</p><div class="dacts"><button class="btn dark" id="dSave">${inL?'✓ On your reading list':'Add to reading list'}</button><button class="btn" id="dRes" ${res?'disabled':''}>${res?'Held at the counter for 48 h':'Hold a copy at the counter'}</button></div>`);
+  $('#dSave').onclick=()=>{toggleList(id);$('#dSave').textContent=list.includes(id)?'✓ On your reading list':'Add to reading list'};
+  $('#dRes').onclick=()=>{reserved.push(id);store.set('pcb-reserved',reserved);$('#dRes').disabled=true;$('#dRes').textContent='Held at the counter for 48 h';toast(`We'll keep "${b.t}" aside for you`)};
+}
+function openList(){
+  const items=list.map(i=>B[i]);
+  const tot=items.reduce((t,b)=>t+b.p,0);
+  openD('Reading list',items.length?`${items.map(b=>`<div class="rlitem">${cover(b,'l')}<div><b data-open="${b.id}">${esc(b.t)}</b><small>${esc(b.a)} · ${inr(b.p)}</small></div><button data-rm="${b.id}">Remove</button></div>`).join('')}<div class="rltotal"><span>${items.length} book${items.length>1?'s':''}</span><span>${inr(tot)}</span></div><button class="btn dark" id="rlClear" style="width:100%;justify-content:center">Clear list</button>`:`<div class="rlempty"><b>Nothing saved yet.</b>Pull a book off the shelf and tap "Add to reading list". It stays on this device.</div><button class="btn dark" id="rlBrowse" style="width:100%;justify-content:center">Browse the shelf</button>`);
+  const body=$('#dbody');
+  body.onclick=e=>{const rm=e.target.closest('[data-rm]'),op=e.target.closest('[data-open]');if(rm){toggleList(+rm.dataset.rm);openList()}else if(op)openBook(+op.dataset.open);else if(e.target.id==='rlClear'){list=[];store.set('pcb-list',list);setBadge(true);renderShelf();openList()}else if(e.target.id==='rlBrowse'){closeD();$('#stacks').scrollIntoView({behavior:RM?'auto':'smooth'})}};
+}
+$('#rlOpen').onclick=openList;
+// clear handler from list when opening a book
+const _ob=openBook;openBook=function(id){$('#dbody').onclick=null;_ob(id)};
+
+/* nav spines */
+$$('.navspine').forEach(s=>s.onclick=()=>{s.classList.add('pull');setTimeout(()=>s.classList.remove('pull'),500);const g=s.dataset.go;if(g==='rl')openList();else{const el=$(g),y=el.getBoundingClientRect().top+scrollY-84;scrollTo({top:y,behavior:RM?'auto':'smooth'})}});
+$$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const h=a.getAttribute('href');if(h==='#top')return;const el=$(h);if(!el)return;e.preventDefault();scrollTo({top:el.getBoundingClientRect().top+scrollY-84,behavior:RM?'auto':'smooth'})}));
+
+/* staff picks */
+const picks=[[3,'Asha','Read it in one sitting on the bus and missed my stop. Twice.'],[8,'Vikram','The best last chapter I have read in years. Don\'t skip to it.'],[17,'Meenal','I underlined half of it and then bought three more copies for friends.'],[12,'Joel','Read these aloud. The poems want to be in a room with people.'],[21,'Asha','It made me want to write letters again. I did. Nobody wrote back. Worth it.'],[7,'Ravi','Gets the loneliness of space exactly right, without a single laser.']];
+$('#track').innerHTML=picks.map(([i,w,n])=>`<button class="pick" data-id="${i}"><span>${cover(B[i],'p')}</span><span><span class="h4">${esc(B[i].t)}</span><span class="note">“${esc(n)}”</span><span class="who" style="display:block">— <b>${w}</b>, bookseller</span></span></button>`).join('');
+$('#dots').innerHTML=picks.map((_,i)=>`<button aria-label="Go to pick ${i+1}" data-i="${i}" class="${i?'':'on'}"></button>`).join('');
+const track=$('#track');
+const cardW=()=>track.querySelector('.pick').offsetWidth+18;
+const idx=()=>Math.round(track.scrollLeft/cardW());
+$('#prev').onclick=()=>track.scrollBy({left:-cardW(),behavior:RM?'auto':'smooth'});
+$('#nextPick').onclick=()=>{if(track.scrollLeft+track.clientWidth>=track.scrollWidth-4)track.scrollTo({left:0,behavior:RM?'auto':'smooth'});else track.scrollBy({left:cardW(),behavior:RM?'auto':'smooth'})};
+$('#dots').onclick=e=>{const d=e.target.closest('[data-i]');if(d)track.scrollTo({left:d.dataset.i*cardW(),behavior:RM?'auto':'smooth'})};
+track.addEventListener('scroll',()=>{const n=Math.min(picks.length-1,idx());$$('#dots button').forEach((d,i)=>d.classList.toggle('on',i===n))},{passive:true});
+track.addEventListener('click',e=>{const p=e.target.closest('.pick');if(p)openBook(+p.dataset.id)});
+
+/* events */
+const evs=[
+ {id:'e1',d:'2026-12-13',time:'Sat · 18:30',t:'An evening with Meera Kalyan',p:'The author of The Salt Archivist reads from the novel and talks about archives, inheritance and the sea.',seats:24},
+ {id:'e2',d:'2026-12-17',time:'Wed · 19:00',t:'Slow Readers Book Club: Orchard of Clocks',p:'Our monthly club. No pressure to finish; tea, biscuits and good arguments guaranteed.',seats:14},
+ {id:'e3',d:'2026-12-20',time:'Sun · 11:00',t:'Paper crane folding for kids (6–11)',p:'Learn to fold a crane, hear a story, take home a string of birds. Parents welcome to browse.',seats:16},
+ {id:'e4',d:'2027-01-08',time:'Fri · 19:30',t:'Poetry open mic: Small Hours',p:'Bring a poem, yours or someone else\'s. Five minutes each. Candlelit, unamplified, kind.',seats:30},
+];
+let rsvps=store.get('pcb-rsvp',{});
+function renderEvents(){
+  $('#evList').innerHTML=evs.map(e=>{const d=new Date(e.d+'T12:00');const going=rsvps[e.id];const left=e.seats-(going?1:0)-((e.id.charCodeAt(1)*7)%9);
+  return `<article class="ev" data-e="${e.id}"><div class="date"><b>${d.getDate()}</b><span>${d.toLocaleString('en',{month:'short'})}</span></div><div><h3>${e.t}</h3><div class="meta">${e.time} · In the back room</div><p>${e.p}</p><div class="seats">${left} seats left</div></div><div class="act">${going?`<div class="going">✓ You're going, ${esc(going.split(' ')[0])}<button data-cancel="${e.id}">Cancel RSVP</button></div>`:`<button class="btn sm" data-rsvp="${e.id}" aria-expanded="false">RSVP</button>`}</div><form class="rsvp" data-form="${e.id}" novalidate><input name="n" placeholder="Your name" aria-label="Your name" autocomplete="name"><input name="m" type="email" placeholder="Email" aria-label="Email" autocomplete="email"><button class="btn dark sm" type="submit">Save my seat</button><p class="msg"></p></form></article>`}).join('');
+}
+renderEvents();
+$('#evList').addEventListener('click',e=>{const r=e.target.closest('[data-rsvp]'),c=e.target.closest('[data-cancel]');
+  if(r){const f=$(`[data-form="${r.dataset.rsvp}"]`);const on=f.classList.toggle('on');r.setAttribute('aria-expanded',on);r.textContent=on?'Close':'RSVP';if(on)f.querySelector('input').focus()}
+  if(c){delete rsvps[c.dataset.cancel];store.set('pcb-rsvp',rsvps);renderEvents();toast('RSVP cancelled')}});
+$('#evList').addEventListener('submit',e=>{e.preventDefault();const f=e.target,n=f.n,m=f.m,msg=f.querySelector('.msg');[n,m].forEach(x=>x.classList.remove('bad'));
+  if(n.value.trim().length<2){n.classList.add('bad');msg.textContent='Please add your name.';n.focus();return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m.value.trim())){m.classList.add('bad');msg.textContent='That email doesn\'t look right.';m.focus();return}
+  rsvps[f.dataset.form]=n.value.trim();store.set('pcb-rsvp',rsvps);renderEvents();toast('Seat saved. See you there!')});
+
+/* hours + open now (IST) */
+const H=[['Monday','Closed'],['Tuesday','10:00 – 21:00'],['Wednesday','10:00 – 21:00'],['Thursday','10:00 – 21:00'],['Friday','10:00 – 22:00'],['Saturday','09:00 – 22:00'],['Sunday','09:00 – 20:00']];
+const ist=new Date(Date.now()+(330+new Date().getTimezoneOffset())*60000);const wd=(ist.getDay()+6)%7;
+$('#hours').innerHTML=H.map((h,i)=>`<tr class="${i===wd?'today':''}"><td>${h[0]}${i===wd?' (today)':''}</td><td>${h[1]}</td></tr>`).join('');
+(()=>{const h=H[wd][1];const o=$('#openNow');if(h==='Closed'){o.classList.add('closed');o.lastElementChild.textContent='Closed today · open Tuesday 10:00';return}const [a,b]=h.split(' – ').map(x=>{const[hh,mm]=x.split(':');return +hh*60+ +mm});const now=ist.getHours()*60+ist.getMinutes();if(now>=a&&now<b)o.lastElementChild.textContent=`Open now · until ${h.split(' – ')[1]}`;else{o.classList.add('closed');o.lastElementChild.textContent=now<a?`Closed · opens ${h.split(' – ')[0]}`:'Closed for the night'}})();
+
+/* newsletter */
+if(store.get('pcb-news',null)){$('#nmsg').textContent='You\'re subscribed. The next letter goes out on the 1st.';$('#nmsg').style.color='var(--forest)'}
+$('#news').addEventListener('submit',e=>{e.preventDefault();const v=$('#nemail').value.trim(),m=$('#nmsg');if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){m.textContent='Please enter a valid email address.';m.style.color='var(--ox)';$('#nemail').focus();return}store.set('pcb-news',v);m.textContent='Thank you. The next letter goes out on the 1st.';m.style.color='var(--forest)';$('#nemail').value=''});
+
+const ns=$('.navshelf');const cmp=()=>ns.classList.toggle('compact',scrollY>260);addEventListener('scroll',cmp,{passive:true});cmp();
+setBadge(false);renderShelf();
+})();
+</script>
+</body>
+</html>

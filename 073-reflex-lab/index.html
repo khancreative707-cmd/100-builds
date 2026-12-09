@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reflex Lab · reaction time &amp; aim trainer</title>
+<meta name="description" content="Reflex Lab: a sports-lab bench for reaction time, aim, tracking and choice reaction, with histograms, personal bests and history.">
+<meta name="theme-color" content="#e8eef0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d1b22'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%2314b8a6' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%2314b8a6'/%3E%3Cpath d='M16 3v5M16 24v5M3 16h5M24 16h5' stroke='%23e8eef0' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&family=Reddit+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8eef0;--bg2:#dfe7ea;--panel:#f7fafa;--ink:#0d1b22;--ink2:#4a5c65;--ink3:#7d8e96;--line:#c9d5da;--line2:#b4c3c9;--teal:#0e9488;--teal2:#14b8a6;--go:#16c172;--slate:#16252d;--slate2:#1e313b;--warn:#e8780c;--red:#d63a2f;--ease:cubic-bezier(.2,.8,.2,1);--mono:"Reddit Mono",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Golos Text",system-ui,sans-serif;font-size:15px;line-height:1.45;min-height:100vh;background-image:linear-gradient(var(--bg2) 1px,transparent 1px),linear-gradient(90deg,var(--bg2) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:16px 14px 28px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 16px;border-bottom:1.5px solid var(--ink);margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:11px}
+.mark{width:38px;height:38px;border-radius:9px;background:var(--ink);display:grid;place-items:center;flex:none}
+.brand h1{font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.brand p{font:500 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin-top:4px}
+.hdr-r{font:500 10.5px var(--mono);letter-spacing:.06em;color:var(--ink2);text-align:right;text-transform:uppercase}
+.hdr-r b{color:var(--ink);font-weight:600}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--go);margin-right:6px;box-shadow:0 0 0 3px #16c17233;vertical-align:1px}
+.grid{display:grid;gap:16px}
+@media(min-width:980px){.grid{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:start}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 0 #fff inset,0 10px 30px -18px #0d1b2240}
+.lbl{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.modes{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+@media(min-width:620px){.modes{grid-template-columns:repeat(4,1fr)}}
+.mode{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px 11px;transition:border-color .2s,background .2s,transform .2s var(--ease);position:relative}
+.mode:hover{border-color:var(--line2);transform:translateY(-1px)}
+.mode .code{font:600 10px var(--mono);letter-spacing:.1em;color:var(--ink3)}
+.mode .nm{display:block;font-weight:700;font-size:14.5px;margin-top:3px;letter-spacing:-.01em}
+.mode .ds{display:block;font-size:12px;color:var(--ink2);margin-top:2px;line-height:1.3}
+.mode[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#eef4f5}
+.mode[aria-pressed=true] .code{color:var(--teal2)}
+.mode[aria-pressed=true] .ds{color:#a9bcc4}
+.mode:disabled{opacity:.5;cursor:not-allowed;transform:none}.mode[aria-pressed=true]:disabled{opacity:1}
+.bench{padding:12px}
+.chamber{position:relative;border-radius:10px;background:var(--slate);overflow:hidden;height:min(58vh,440px);min-height:300px;user-select:none;-webkit-user-select:none;touch-action:none;transition:background-color .12s linear}
+.chamber.go{background:var(--go);transition:none}
+.chamber.early{background:var(--red)}
+.chamber::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff0b 1px,transparent 1px),linear-gradient(90deg,#ffffff0b 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
+.chamber.go::before{opacity:0}
+#arena{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ticks{position:absolute;inset:10px;pointer-events:none;border:1px solid #ffffff14;border-radius:6px}
+.ticks i{position:absolute;width:12px;height:12px;border-color:#ffffff55;border-style:solid}
+.ticks i:nth-child(1){left:-1px;top:-1px;border-width:2px 0 0 2px}.ticks i:nth-child(2){right:-1px;top:-1px;border-width:2px 2px 0 0}
+.ticks i:nth-child(3){left:-1px;bottom:-1px;border-width:0 0 2px 2px}.ticks i:nth-child(4){right:-1px;bottom:-1px;border-width:0 2px 2px 0}
+.msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;color:#eef4f5;pointer-events:none}
+.msg .big{font-size:clamp(30px,7vw,54px);font-weight:800;letter-spacing:-.03em;line-height:1.02}
+.msg .big.num{font-family:var(--mono);font-weight:600;letter-spacing:-.04em}
+.msg .sub{font-size:14px;color:#b6c8cf;margin-top:10px;max-width:34ch}
+.chamber.go .msg .sub{color:#0d3a26}.chamber.go .msg{color:#06291a}
+.chamber.early .msg .sub{color:#ffe1dd}
+.hud{position:absolute;left:16px;right:16px;top:14px;display:flex;justify-content:space-between;font:600 11px var(--mono);letter-spacing:.08em;color:#c5d6dc;pointer-events:none;text-transform:uppercase}
+.hud b{color:#fff;font-weight:700}
+.chamber.go .hud{color:#0b3f29}.chamber.go .hud b{color:#04261a}
+.prog{position:absolute;left:0;bottom:0;height:3px;background:var(--teal2);width:0;transition:width .1s linear}
+.ctl{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.btn{height:46px;padding:0 20px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:#f2f7f8;font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:9px;transition:background .2s,transform .15s var(--ease)}
+.btn:hover{background:#1d3340}
+.btn:active{transform:scale(.98)}
+.btn.stop{background:var(--red);border-color:var(--red)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line2);height:38px;font-size:13px;padding:0 14px;font-weight:600}
+.btn.ghost:hover{background:#fff}
+.hint{font-size:12.5px;color:var(--ink2);flex:1;min-width:180px}
+.hint kbd{font:600 11px var(--mono);border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:1px 5px;background:#fff}
+.side{display:grid;gap:16px}
+.report{padding:16px}
+.rhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.readout{display:flex;align-items:baseline;gap:8px;margin:8px 0 2px}
+.readout .v{font:600 clamp(44px,9vw,64px)/1 var(--mono);letter-spacing:-.05em}
+.readout .u{font:500 15px var(--mono);color:var(--ink2)}
+.readout .pb{margin-left:auto;font:700 10.5px var(--mono);letter-spacing:.1em;color:#fff;background:var(--teal);padding:4px 8px;border-radius:999px;opacity:0;transform:scale(.8);transition:all .35s var(--ease)}
+.readout .pb.on{opacity:1;transform:none}
+.rsub{font-size:13px;color:var(--ink2);min-height:19px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:14px 0}
+.stat{padding:10px 0 11px}
+.stat+.stat{border-left:1px solid var(--line);padding-left:12px}
+.stat .k{font:600 9.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.stat .n{font:600 19px var(--mono);letter-spacing:-.03em;margin-top:2px;white-space:nowrap}
+canvas.chart{width:100%;display:block}
+#hist{height:130px}
+.bands{margin-top:14px}
+.bandbar{position:relative;display:flex;height:30px;border-radius:7px;overflow:hidden;margin-top:8px;border:1px solid var(--line)}
+.bandbar span{flex:1;display:flex;align-items:center;justify-content:center;font:600 9px var(--mono);letter-spacing:.04em;color:var(--ink2);border-right:1px solid #ffffff;text-align:center;line-height:1.05;padding:0 2px}
+.bandbar span:last-child{border-right:0}
+.bandbar span.hit{background:var(--ink)!important;color:#fff!important}
+.marker{position:absolute;top:-1px;bottom:-1px;width:3px;background:var(--ink);border-radius:2px;transition:left .6s var(--ease);box-shadow:0 0 0 2px #fff}
+.bandnote{font-size:11.5px;color:var(--ink3);margin-top:8px;line-height:1.4}
+.bandres{font-size:13.5px;font-weight:600;margin-top:8px}
+.lower{display:grid;gap:16px;margin-top:16px}
+@media(min-width:980px){.lower{grid-template-columns:1fr 1.35fr 1fr}}
+.box{padding:16px}
+.box h2{font-size:15px;font-weight:700;letter-spacing:-.01em;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td{padding:8px 0;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;font:600 14px var(--mono)}
+td small{display:block;color:var(--ink3);font-size:11px}
+tr:last-child td{border-bottom:0}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tab{font:600 10px var(--mono);letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 7px;color:var(--ink2)}
+.tab[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+#histc{height:170px}
+.empty{font-size:13px;color:var(--ink3);padding:20px 0;text-align:center}
+.lat p{font-size:13px;color:var(--ink2);margin-bottom:8px}
+.lat .row{display:flex;justify-content:space-between;font:500 12.5px var(--mono);padding:6px 0;border-top:1px dashed var(--line)}
+.lat .row b{font-weight:700;color:var(--ink)}
+footer{margin-top:22px;padding-top:12px;border-top:1px solid var(--line2);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font:500 11px var(--mono);letter-spacing:.05em;color:var(--ink3);text-transform:uppercase}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:#fff;font-size:13px;font-weight:600;padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:all .3s var(--ease);z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:420px){.stat .n{font-size:16px}.hdr-r .full,.brand .pf{display:none}.hdr-r{white-space:nowrap}.bandbar span{font-size:7.5px;letter-spacing:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">
+    <div class="mark"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7.5" stroke="#14b8a6" stroke-width="2"/><circle cx="12" cy="12" r="2.4" fill="#14b8a6"/><path d="M12 1.5v5M12 17.5v5M1.5 12h5M17.5 12h5" stroke="#e8eef0" stroke-width="1.8"/></svg></div>
+    <div><h1>Reflex Lab</h1><p>Human performance bench<span class="pf"> · Protocol 4</span></p></div>
+  </div>
+  <div class="hdr-r"><span class="dot"></span><b id="hz">— Hz</b><span class="full"> display</span><br><span class="full">Build </span>073 / 100</div>
+</header>
+
+<div class="grid">
+  <section>
+    <div class="modes" role="group" aria-label="Test protocol">
+      <button class="mode" data-mode="classic" aria-pressed="true"><span class="code">RT-01</span><span class="nm">Simple reaction</span><span class="ds">Wait for green. 5 rounds.</span></button>
+      <button class="mode" data-mode="aim" aria-pressed="false"><span class="code">AIM-02</span><span class="nm">Aim grid</span><span class="ds">Shrinking targets. 30 s.</span></button>
+      <button class="mode" data-mode="track" aria-pressed="false"><span class="code">TRK-03</span><span class="nm">Tracking</span><span class="ds">Stay on the target. 20 s.</span></button>
+      <button class="mode" data-mode="choice" aria-pressed="false"><span class="code">CRT-04</span><span class="nm">Choice reaction</span><span class="ds">Tap the lit side. 12 trials.</span></button>
+    </div>
+    <div class="card bench">
+      <div class="chamber" id="chamber" tabindex="0" aria-label="Test chamber">
+        <canvas id="arena"></canvas>
+        <div class="ticks"><i></i><i></i><i></i><i></i></div>
+        <div class="hud"><span id="hudL"></span><span id="hudR"></span></div>
+        <div class="msg" id="msg"><div class="big" id="big">Simple reaction</div><div class="sub" id="sub">Press Start, then tap the chamber the instant it turns green.</div></div>
+        <div class="prog" id="prog"></div>
+      </div>
+      <div class="ctl">
+        <button class="btn" id="start"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 1.5l9 5.5-9 5.5z" fill="currentColor"/></svg><span>Start test</span></button>
+        <div class="hint" id="hint">Tap or click the chamber · <kbd>Space</kbd> also works · <kbd>Esc</kbd> stops</div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="card report" aria-live="polite">
+      <div class="rhead"><span class="lbl">Session report</span><span class="lbl" id="rmode">RT-01</span></div>
+      <div class="readout"><span class="v" id="rv">—</span><span class="u" id="ru">ms</span><span class="pb" id="pbflag">NEW BEST</span></div>
+      <div class="rsub" id="rsub">No session yet. Run a protocol to see results.</div>
+      <div class="stats">
+        <div class="stat"><div class="k" id="k1">Median</div><div class="n" id="s1">—</div></div>
+        <div class="stat"><div class="k" id="k2">Average</div><div class="n" id="s2">—</div></div>
+        <div class="stat"><div class="k" id="k3">Best</div><div class="n" id="s3">—</div></div>
+      </div>
+      <div class="lbl" id="histlbl">Distribution · this session</div>
+      <canvas class="chart" id="hist"></canvas>
+      <div class="bands">
+        <div class="lbl">Comparison bands · approximate</div>
+        <div class="bandbar" id="bandbar"></div>
+        <div class="bandres" id="bandres"></div>
+        <div class="bandnote" id="bandnote"></div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div class="lower">
+  <div class="card box">
+    <h2>Personal bests <button class="btn ghost" id="reset" style="height:30px;font-size:12px">Reset data</button></h2>
+    <table id="pbt"></table>
+  </div>
+  <div class="card box">
+    <h2>History <span class="tabs" id="htabs" role="group" aria-label="History protocol">
+      <button class="tab" data-h="classic" aria-pressed="true">RT</button><button class="tab" data-h="aim" aria-pressed="false">Aim</button><button class="tab" data-h="track" aria-pressed="false">Trk</button><button class="tab" data-h="choice" aria-pressed="false">CRT</button></span></h2>
+    <canvas class="chart" id="histc"></canvas>
+    <div class="bandnote" id="hnote"></div>
+  </div>
+  <div class="card box lat">
+    <h2>About the numbers</h2>
+    <p>Every time here is <b>end-to-end</b>: your nervous system plus the device. It includes display refresh delay, any screen processing, and touch or mouse latency, none of which a web page can measure directly.</p>
+    <div class="row"><span>Measured frame interval</span><b id="fi">—</b></div>
+    <div class="row"><span>Display delay, up to</span><b id="fd">—</b></div>
+    <div class="row"><span>Typical touchscreen lag</span><b>≈ 30–90 ms</b></div>
+    <div class="row"><span>Typical USB mouse lag</span><b>≈ 2–15 ms</b></div>
+    <p style="margin-top:10px">So compare yourself with yourself on the same device. A phone result 40 ms slower than a desktop one may be the hardware, not you.</p>
+  </div>
+</div>
+
+<footer><span>Build 073 / 100 · Reflex Lab</span><span>Concept build · 100 Builds Dare</span></footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MODES={
+  classic:{code:'RT-01',name:'Simple reaction',unit:'ms',lower:true,metric:'Median',sub:'Press Start, then tap the chamber the instant it turns green.',hint:'Tap or click the chamber · <kbd>Space</kbd> also works · <kbd>Esc</kbd> stops',
+    bands:[[170,'Elite'],[200,'Excellent'],[240,'Above avg'],[290,'Typical'],[350,'Below avg'],[Infinity,'Slow']],
+    note:'Approximate bands from large public online tests of simple visual reaction, where the middle of the crowd sits near 250 to 290 ms on ordinary hardware. Not a clinical norm.'},
+  aim:{code:'AIM-02',name:'Aim grid',unit:'hits/min',lower:false,metric:'Hits / min',sub:'Hit each target before it shrinks away. Targets get smaller as the 30 s run goes on.',hint:'Click or tap targets · misses lower your accuracy · <kbd>Esc</kbd> stops',
+    bands:[[30,'Warm-up'],[45,'Novice'],[60,'Typical'],[75,'Sharp'],[90,'Excellent'],[Infinity,'Elite']],
+    note:'Rough bands calibrated to this test\u2019s own target sizes and timings, not population data. Mouse users will usually score higher than touch.'},
+  track:{code:'TRK-03',name:'Tracking',unit:'%',lower:false,metric:'On target',sub:'Keep your pointer (or finger) on the moving target for 20 s. It speeds up.',hint:'Hover with the mouse, or drag a finger · <kbd>Esc</kbd> stops',
+    bands:[[35,'Warm-up'],[48,'Novice'],[62,'Typical'],[75,'Sharp'],[85,'Excellent'],[Infinity,'Elite']],
+    note:'Rough bands calibrated to this test\u2019s target size and speed, not population data. On touch, your finger hides the target, which costs a few points.'},
+  choice:{code:'CRT-04',name:'Choice reaction',unit:'ms',lower:true,metric:'Median (correct)',sub:'A panel lights on the left or right. Tap that side as fast as you can. 12 trials.',hint:'Tap the lit half · keys <kbd>F</kbd>/<kbd>J</kbd> or <kbd>←</kbd>/<kbd>→</kbd> · <kbd>Esc</kbd> stops',
+    bands:[[280,'Elite'],[330,'Excellent'],[390,'Above avg'],[460,'Typical'],[550,'Below avg'],[Infinity,'Slow']],
+    note:'Approximate: two-choice reaction usually runs roughly 70 to 150 ms slower than simple reaction for the same person. Bands are shifted from the simple-reaction bands by that amount.'}
+};
+const KEY='reflexlab.v1';
+let store;try{store=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){store={}}
+store.hist=store.hist||{classic:[],aim:[],track:[],choice:[]};store.best=store.best||{};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+
+let mode='classic', run=null, histMode='classic';
+const ch=$('#chamber'), cv=$('#arena'), cx=cv.getContext('2d');
+const big=$('#big'), sub=$('#sub'), hudL=$('#hudL'), hudR=$('#hudR'), prog=$('#prog'), startBtn=$('#start');
+let W=0,H=0,DPR=1;
+function fit(c,ctx){const r=c.getBoundingClientRect();const d=Math.min(devicePixelRatio||1,1.5);c.width=Math.max(1,Math.round(r.width*d));c.height=Math.max(1,Math.round(r.height*d));ctx.setTransform(d,0,0,d,0,0);return [r.width,r.height,d]}
+function resize(){[W,H,DPR]=fit(cv,cx);drawHist();drawHistory();if(!run)cx.clearRect(0,0,W,H)}
+const toast=(t)=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
+const med=a=>{if(!a.length)return NaN;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN;
+const fmt=(v,d=0)=>isFinite(v)?v.toFixed(d):'—';
+
+/* ---------- audio (after first gesture) ---------- */
+let ac=null;
+function beep(f=880,d=.06,v=.05){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d+.02)}catch(e){}}
+addEventListener('pointerdown',()=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}},{once:true,capture:true});
+
+/* ---------- frame-rate probe ---------- */
+(function probe(){let n=0,t0=0,ts=[];function f(t){if(n===0)t0=t;else ts.push(t);n++;if(n<70)requestAnimationFrame(f);else{const d=[];for(let i=1;i<ts.length;i++)d.push(ts[i]-ts[i-1]);const fi=med(d);if(isFinite(fi)&&fi>0){$('#fi').textContent=fi.toFixed(1)+' ms';$('#fd').textContent='≈ '+fi.toFixed(0)+' ms';$('#hz').textContent=Math.round(1000/fi)+' Hz'}}}requestAnimationFrame(f)})();
+
+/* ---------- mode selection ---------- */
+function setMode(m){if(run)return;mode=m;$$('.mode').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));
+  const M=MODES[m];big.textContent=M.name;big.classList.remove('num');sub.textContent=M.sub;$('#hint').innerHTML=M.hint;hudL.textContent='';hudR.textContent='';prog.style.width='0';ch.className='chamber';cx.clearRect(0,0,W,H);
+  if(m!==histMode)setHistTab(m);showReport(lastFor(m),false)}
+$$('.mode').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+function lastFor(m){const h=store.hist[m];return h&&h.length?h[h.length-1]:null}
+
+/* ---------- run control ---------- */
+function setRunning(on){startBtn.classList.toggle('stop',on);startBtn.querySelector('span').textContent=on?'Stop':'Start test';
+  startBtn.querySelector('svg').innerHTML=on?'<rect x="2.5" y="2.5" width="9" height="9" rx="1.5" fill="currentColor"/>':'<path d="M3 1.5l9 5.5-9 5.5z" fill="currentColor"/>';
+  $$('.mode').forEach(b=>b.disabled=on)}
+startBtn.addEventListener('click',()=>{if(run)abort('Stopped. Nothing was recorded.');else begin()});
+function begin(){ch.focus({preventScroll:true});resize();$('#pbflag').classList.remove('on');
+  run={mode,t0:performance.now(),raf:0,timer:0,data:{}};setRunning(true);
+  ({classic:startClassic,aim:startAim,track:startTrack,choice:startChoice})[mode]()}
+function stopLoops(){if(!run)return;cancelAnimationFrame(run.raf);clearTimeout(run.timer)}
+function abort(t){stopLoops();run=null;setRunning(false);ch.className='chamber';cx.clearRect(0,0,W,H);prog.style.width='0';hudL.textContent='';hudR.textContent='';big.classList.remove('num');big.textContent='Run cancelled';sub.textContent=t}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&run)abort('The tab was hidden mid-run, which breaks timing, so this run was discarded.')});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&run){abort('Stopped. Nothing was recorded.');return}
+  if(!run)return;
+  if(run.mode==='classic'&&(e.code==='Space'||e.key==='Enter')){e.preventDefault();if(!e.repeat)classicHit(e.timeStamp)}
+  if(run.mode==='choice'){const k=e.key.toLowerCase();if(k==='f'||k==='arrowleft'){e.preventDefault();if(!e.repeat)choiceHit(0,e.timeStamp)}else if(k==='j'||k==='arrowright'){e.preventDefault();if(!e.repeat)choiceHit(1,e.timeStamp)}}});
+function localXY(e){const r=ch.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+ch.addEventListener('pointerdown',e=>{if(!run)return;e.preventDefault();const [x,y]=localXY(e);
+  if(run.mode==='classic')classicHit(e.timeStamp);else if(run.mode==='aim')aimClick(x,y);else if(run.mode==='choice')choiceHit(x<W/2?0:1,e.timeStamp);else if(run.mode==='track'){run.px=x;run.py=y;run.pin=true}});
+ch.addEventListener('pointermove',e=>{if(run&&run.mode==='track'){const [x,y]=localXY(e);run.px=x;run.py=y;run.pin=true}});
+ch.addEventListener('pointerleave',e=>{if(run&&run.mode==='track'&&e.pointerType==='mouse')run.pin=false});
+ch.addEventListener('pointerup',e=>{if(run&&run.mode==='track'&&e.pointerType!=='mouse')run.pin=false});
+
+/* ---------- RT-01 classic ---------- */
+function startClassic(){Object.assign(run.data,{times:[],early:0,round:1,state:'idle'});classicArm()}
+function classicArm(){const d=run.data;d.state='wait';ch.className='chamber';big.classList.remove('num');big.textContent='Wait for green…';sub.textContent='Don\u2019t anticipate. Tapping early costs a false start.';
+  hudL.innerHTML='Round <b>'+d.round+'</b> / 5';hudR.innerHTML='False starts <b>'+d.early+'</b>';prog.style.width=((d.round-1)/5*100)+'%';
+  const delay=1400+Math.random()*3300;
+  run.timer=setTimeout(()=>{run.raf=requestAnimationFrame(t=>{if(!run||d.state!=='wait')return;ch.className='chamber go';big.textContent='TAP';sub.textContent='';d.goT=t;d.state='go'})},delay)}
+function classicHit(ts){const d=run.data;if(d.state==='wait'){clearTimeout(run.timer);cancelAnimationFrame(run.raf);d.early++;d.state='early';ch.className='chamber early';big.textContent='Too soon';sub.textContent='False start recorded. This round restarts.';hudR.innerHTML='False starts <b>'+d.early+'</b>';beep(220,.18,.05);run.timer=setTimeout(classicArm,1300);return}
+  if(d.state!=='go')return;
+  const rt=Math.max(1,ts-d.goT);d.times.push(rt);d.state='shown';beep(1040,.05);
+  ch.className='chamber';big.classList.add('num');big.textContent=Math.round(rt)+' ms';sub.textContent=d.round<5?'Next round starting…':'Calculating…';
+  prog.style.width=(d.round/5*100)+'%';
+  if(d.round>=5){run.timer=setTimeout(()=>finish({v:med(d.times),s1:med(d.times),s2:avg(d.times),s3:Math.min(...d.times),samples:d.times,extra:d.early+' false start'+(d.early===1?'':'s')}),800)}
+  else{d.round++;run.timer=setTimeout(classicArm,1000)}}
+
+/* ---------- AIM-02 ---------- */
+const AIM_T=30000;
+function startAim(){Object.assign(run.data,{targets:[],hits:0,misses:0,expired:0,hitTimes:[],fx:[],next:0,last:performance.now()});big.textContent='';sub.textContent='';run.data.start=performance.now();run.raf=requestAnimationFrame(aimLoop)}
+function aimR0(el){return Math.max(13,Math.min(W,H)*.075*(1-.45*el/AIM_T))}
+function spawn(now,el){const d=run.data,r=aimR0(el),pad=r+14;let x,y,k=0;do{x=pad+Math.random()*(W-2*pad);y=pad+28+Math.random()*(H-2*pad-28);k++}while(k<12&&d.targets.some(t=>Math.hypot(t.x-x,t.y-y)<t.r0+r+10));d.targets.push({x,y,r0:r,born:now,life:1900-500*el/AIM_T})}
+function aimLoop(now){if(!run)return;const d=run.data,el=now-d.start;if(el>=AIM_T){aimEnd();return}
+  d.targets=d.targets.filter(t=>{if(now-t.born>t.life){d.expired++;d.fx.push({x:t.x,y:t.y,t:now,miss:1});return false}return true});
+  const want=el<8000?1:2;if(d.targets.length<want&&now>d.next){spawn(now,el);d.next=now+(d.targets.length?220:120)}
+  cx.clearRect(0,0,W,H);
+  for(const t of d.targets){const k=1-(now-t.born)/t.life,r=t.r0*Math.pow(Math.max(k,0),.55);t.r=r;if(r<1)continue;
+    cx.beginPath();cx.arc(t.x,t.y,r,0,7);cx.fillStyle='#eef4f5';cx.fill();
+    cx.beginPath();cx.arc(t.x,t.y,r*.66,0,7);cx.fillStyle='#14b8a6';cx.fill();
+    cx.beginPath();cx.arc(t.x,t.y,r*.33,0,7);cx.fillStyle='#eef4f5';cx.fill();
+    cx.beginPath();cx.arc(t.x,t.y,t.r0+5,-Math.PI/2,-Math.PI/2+Math.PI*2*k);cx.strokeStyle='#ffffff40';cx.lineWidth=2;cx.stroke()}
+  d.fx=d.fx.filter(f=>now-f.t<420);for(const f of d.fx){const a=1-(now-f.t)/420;cx.globalAlpha=a;
+    if(f.miss){cx.strokeStyle='#ff7a6e';cx.lineWidth=2;cx.beginPath();cx.moveTo(f.x-6,f.y-6);cx.lineTo(f.x+6,f.y+6);cx.moveTo(f.x+6,f.y-6);cx.lineTo(f.x-6,f.y+6);cx.stroke()}
+    else{cx.strokeStyle='#5eead4';cx.lineWidth=2;cx.beginPath();cx.arc(f.x,f.y,10+(RM?0:(1-a)*22),0,7);cx.stroke();if(f.ms){cx.fillStyle='#fff';cx.font='600 12px "Reddit Mono",monospace';cx.textAlign='center';cx.fillText(Math.round(f.ms)+' ms',f.x,f.y-18-(RM?0:(1-a)*10))}}}
+  cx.globalAlpha=1;
+  const shots=d.hits+d.misses;hudL.innerHTML='Hits <b>'+d.hits+'</b> · Acc <b>'+(shots?Math.round(d.hits/shots*100):100)+'%</b>';hudR.innerHTML='<b>'+((AIM_T-el)/1000).toFixed(1)+'</b> s';prog.style.width=(el/AIM_T*100)+'%';
+  run.raf=requestAnimationFrame(aimLoop)}
+function aimClick(x,y){const d=run.data,now=performance.now();let hit=null,bd=1e9;for(const t of d.targets){const dd=Math.hypot(t.x-x,t.y-y);if(dd<=(t.r||t.r0)+3&&dd<bd){bd=dd;hit=t}}
+  if(hit){d.hits++;const ms=now-hit.born;d.hitTimes.push(ms);d.targets.splice(d.targets.indexOf(hit),1);d.fx.push({x:hit.x,y:hit.y,t:now,ms});d.next=Math.min(d.next,now+90);beep(1200,.04,.04)}
+  else{d.misses++;d.fx.push({x,y,t:now,miss:1});beep(300,.05,.03)}}
+function aimEnd(){const d=run.data;if(!d.hits){finish({v:NaN});return}const shots=d.hits+d.misses,acc=shots?d.hits/shots*100:0,hpm=d.hits*60000/AIM_T;
+  finish({v:hpm,s1:acc,s2:med(d.hitTimes),s3:d.expired,samples:d.hitTimes,extra:d.hits+' hits, '+d.misses+' missed clicks, '+d.expired+' expired'})}
+
+/* ---------- TRK-03 ---------- */
+const TRK_T=20000;
+function startTrack(){Object.assign(run.data,{on:0,tot:0,sec:[],cur:[0,0],phase:Math.random()*100,start:performance.now(),last:performance.now(),trail:[]});run.pin=false;big.textContent='';sub.textContent='';run.raf=requestAnimationFrame(trackLoop)}
+function trackLoop(now){if(!run)return;const d=run.data,el=now-d.start,dt=Math.min(50,now-d.last);d.last=now;if(el>=TRK_T){trackEnd();return}
+  const sp=1+el/TRK_T*.9,p=d.phase+(el/1000)*sp*.55;
+  const x=W/2+(W/2-40)*(.62*Math.sin(p*1.13)+.38*Math.sin(p*2.71+1.3)),y=H/2+12+(H/2-52)*(.6*Math.sin(p*1.57+.7)+.4*Math.cos(p*3.07));
+  const R=Math.max(20,Math.min(W,H)*.06);
+  const on=run.pin&&run.px!=null&&Math.hypot(run.px-x,run.py-y)<=R;
+  if(el>600){d.tot+=dt;if(on)d.on+=dt;const s=Math.floor(el/1000);if(!d.sec[s])d.sec[s]=[0,0];d.sec[s][1]+=dt;if(on)d.sec[s][0]+=dt}
+  d.trail.push([x,y]);if(d.trail.length>26)d.trail.shift();
+  cx.clearRect(0,0,W,H);cx.lineWidth=2;cx.strokeStyle='#14b8a644';cx.beginPath();d.trail.forEach((q,i)=>i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));cx.stroke();
+  cx.beginPath();cx.arc(x,y,R,0,7);cx.fillStyle=on?'#16c17240':'#ffffff10';cx.fill();cx.lineWidth=2.5;cx.strokeStyle=on?'#4ade80':'#eef4f5';cx.stroke();
+  cx.beginPath();cx.arc(x,y,4,0,7);cx.fillStyle=on?'#4ade80':'#14b8a6';cx.fill();
+  cx.strokeStyle='#ffffff55';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(x-R-8,y);cx.lineTo(x-R+4,y);cx.moveTo(x+R-4,y);cx.lineTo(x+R+8,y);cx.moveTo(x,y-R-8);cx.lineTo(x,y-R+4);cx.moveTo(x,y+R-4);cx.lineTo(x,y+R+8);cx.stroke();
+  if(run.pin&&run.px!=null){cx.beginPath();cx.arc(run.px,run.py,3,0,7);cx.fillStyle='#ffb057';cx.fill()}
+  hudL.innerHTML='On target <b>'+(d.tot?Math.round(d.on/d.tot*100):0)+'%</b>';hudR.innerHTML='<b>'+((TRK_T-el)/1000).toFixed(1)+'</b> s';prog.style.width=(el/TRK_T*100)+'%';
+  if(el<1400){cx.fillStyle='#ffffffcc';cx.font='600 14px "Golos Text",sans-serif';cx.textAlign='center';cx.fillText(matchMedia('(pointer:coarse)').matches?'Put your finger on the ring':'Move your cursor onto the ring',W/2,H-26)}
+  run.raf=requestAnimationFrame(trackLoop)}
+function trackEnd(){const d=run.data,pct=d.tot?d.on/d.tot*100:0,secs=d.sec.filter(Boolean).filter(s=>s[1]>200).map(s=>s[0]/s[1]*100);
+  finish({v:pct,s1:secs.length?Math.max(...secs):NaN,s2:secs.length?Math.min(...secs):NaN,s3:(d.on/1000),samples:secs,extra:'Per-second on-target share plotted below'})}
+
+/* ---------- CRT-04 ---------- */
+const CH_N=12;
+function startChoice(){Object.assign(run.data,{n:0,rts:[],errors:0,early:0,slow:0,state:'idle'});choiceArm()}
+function choiceArm(){const d=run.data;d.state='wait';d.side=-1;drawChoice(-1);big.classList.remove('num');big.textContent='+';sub.textContent='';
+  hudL.innerHTML='Trial <b>'+(d.n+1)+'</b> / '+CH_N;hudR.innerHTML='Errors <b>'+(d.errors+d.early)+'</b>';prog.style.width=(d.n/CH_N*100)+'%';
+  run.timer=setTimeout(()=>{run.raf=requestAnimationFrame(t=>{if(!run||d.state!=='wait')return;d.side=Math.random()<.5?0:1;d.goT=t;d.state='go';big.textContent='';drawChoice(d.side);
+    run.timer=setTimeout(()=>{if(d.state==='go'){d.slow++;d.state='shown';big.textContent='Too slow';beep(220,.15,.04);choiceNext()}},1500)})},800+Math.random()*1500)}
+function drawChoice(side){cx.clearRect(0,0,W,H);const g=14,w=(W-g*3)/2,h=H-g*2-30;for(let i=0;i<2;i++){const x=g+i*(w+g),y=g+30;cx.fillStyle=side===i?'#16c172':'#ffffff0d';cx.strokeStyle=side===i?'#16c172':'#ffffff26';cx.lineWidth=1.5;rr(x,y,w,h,10);cx.fill();cx.stroke();
+  cx.fillStyle=side===i?'#06291a':'#ffffff55';cx.font='600 12px "Reddit Mono",monospace';cx.textAlign='center';cx.fillText(i?'RIGHT · J':'LEFT · F',x+w/2,y+h-16)}}
+function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
+function choiceHit(side,ts){const d=run.data;
+  if(d.state==='wait'){clearTimeout(run.timer);cancelAnimationFrame(run.raf);d.early++;d.state='shown';big.textContent='Too soon';sub.textContent='Wait for a side to light up.';beep(220,.15,.04);run.timer=setTimeout(choiceArm,1100);return}
+  if(d.state!=='go')return;clearTimeout(run.timer);d.state='shown';const rt=Math.max(1,ts-d.goT);
+  if(side===d.side){d.rts.push(rt);big.classList.add('num');big.textContent=Math.round(rt)+' ms';beep(1040,.05)}else{d.errors++;big.classList.remove('num');big.textContent='Wrong side';beep(260,.15,.04)}
+  choiceNext()}
+function choiceNext(){const d=run.data;d.n++;prog.style.width=(d.n/CH_N*100)+'%';
+  if(d.n>=CH_N){run.timer=setTimeout(()=>{const acc=d.rts.length/CH_N*100;finish({v:med(d.rts),s1:acc,s2:avg(d.rts),s3:d.rts.length?Math.min(...d.rts):NaN,samples:d.rts,extra:d.errors+' wrong, '+d.early+' early, '+d.slow+' too slow'+(acc<75?' · under 75% accuracy, not eligible for a best':''),noPB:acc<75})},700)}
+  else run.timer=setTimeout(()=>{big.classList.remove('num');choiceArm()},650)}
+
+/* ---------- finish & report ---------- */
+function finish(r){const m=run.mode,M=MODES[m];stopLoops();run=null;setRunning(false);cx.clearRect(0,0,W,H);ch.className='chamber';prog.style.width='100%';
+  if(!isFinite(r.v)){big.classList.remove('num');big.textContent='No valid result';sub.textContent='Nothing to score this time. Give it another go.';return}
+  const rec={t:Date.now(),v:+r.v.toFixed(1),s1:r.s1,s2:r.s2,s3:r.s3,samples:r.samples.map(x=>+x.toFixed(1)),extra:r.extra};
+  const prev=store.best[m],isPB=!r.noPB&&(!prev||(M.lower?rec.v<prev.v:rec.v>prev.v));
+  if(isPB)store.best[m]={v:rec.v,t:rec.t};
+  store.hist[m].push(rec);if(store.hist[m].length>40)store.hist[m].shift();save();
+  big.classList.add('num');big.textContent=fmt(rec.v,M.unit==='ms'?0:(m==='aim'?0:1))+(M.unit==='ms'?' ms':M.unit==='%'?'%':'');
+  sub.textContent=isPB?'New personal best. Press Start to go again.':'Logged. Press Start to go again.';
+  if(isPB){beep(880,.08);setTimeout(()=>beep(1320,.12),90)}
+  setHistTab(m);showReport(rec,isPB);renderPB()}
+function showReport(rec,isPB){const M=MODES[mode];$('#rmode').textContent=M.code+' · '+M.name;
+  const K={classic:['Median','Average','Best'],aim:['Accuracy','Med. hit time','Expired'],track:['Best second','Worst second','Time on'],choice:['Accuracy','Average','Best']}[mode];
+  $('#k1').textContent=K[0];$('#k2').textContent=K[1];$('#k3').textContent=K[2];
+  $('#ru').textContent=M.unit;$('#pbflag').classList.toggle('on',!!isPB);
+  if(!rec){$('#rv').textContent='—';['#s1','#s2','#s3'].forEach(s=>$(s).textContent='—');$('#rsub').textContent='No session yet. Run this protocol to see results.';curSamples=[];drawHist();drawBands(null);return}
+  $('#rv').textContent=fmt(rec.v,mode==='track'?1:0);
+  const u={classic:['ms','ms','ms'],aim:['%','ms',''],track:['%','%','s'],choice:['%','ms','ms']}[mode];
+  const d={classic:[0,0,0],aim:[0,0,0],track:[0,0,1],choice:[0,0,0]}[mode];
+  [rec.s1,rec.s2,rec.s3].forEach((v,i)=>$('#s'+(i+1)).textContent=fmt(v,d[i])+(isFinite(v)&&u[i]?' '+u[i]:''));
+  $('#rsub').textContent=(rec.extra||'')+' · '+new Date(rec.t).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  curSamples=rec.samples||[];drawHist();drawBands(rec.v)}
+
+let curSamples=[];
+const hc=$('#hist'),hctx=hc.getContext('2d');
+function drawHist(){const [w,h]=fit(hc,hctx);hctx.clearRect(0,0,w,h);const s=curSamples;
+  $('#histlbl').textContent=mode==='track'?'Distribution · % on target per second':mode==='aim'?'Distribution · time to hit (ms)':'Distribution · reaction times (ms)';
+  hctx.strokeStyle='#c9d5da';hctx.lineWidth=1;hctx.beginPath();hctx.moveTo(0,h-18.5);hctx.lineTo(w,h-18.5);hctx.stroke();
+  if(!s.length){hctx.fillStyle='#7d8e96';hctx.font='500 12px "Golos Text",sans-serif';hctx.textAlign='center';hctx.fillText('Samples appear here after a run',w/2,h/2);return}
+  let lo,hi,nb;if(mode==='track'){lo=0;hi=100;nb=10}else{lo=Math.min(...s);hi=Math.max(...s);const span=Math.max(hi-lo,40),step=span>400?50:span>150?25:10;lo=Math.floor(lo/step)*step;hi=Math.ceil((hi+.01)/step)*step;nb=Math.max(4,Math.min(16,Math.round((hi-lo)/step)))}
+  const bins=new Array(nb).fill(0),bw=(hi-lo)/nb;s.forEach(v=>{let i=Math.floor((v-lo)/bw);i=Math.max(0,Math.min(nb-1,i));bins[i]++});
+  const mx=Math.max(...bins),gw=w/nb,ch2=h-30,m=med(s);
+  bins.forEach((c,i)=>{const bh=c/mx*ch2;const x=i*gw+2;hctx.fillStyle=(m>=lo+i*bw&&m<lo+(i+1)*bw)||(i===nb-1&&m>=hi)?'#0e9488':'#9ec9c4';hctx.fillRect(x,h-19-bh,gw-4,bh);if(c){hctx.fillStyle='#4a5c65';hctx.font='600 10px "Reddit Mono",monospace';hctx.textAlign='center';hctx.fillText(c,x+(gw-4)/2,h-23-bh)}});
+  hctx.fillStyle='#7d8e96';hctx.font='500 10px "Reddit Mono",monospace';hctx.textAlign='left';hctx.fillText(Math.round(lo),0,h-4);hctx.textAlign='right';hctx.fillText(Math.round(hi)+(mode==='track'?'%':' ms'),w,h-4);hctx.textAlign='center';hctx.fillText('median '+Math.round(m),w/2,h-4)}
+
+function drawBands(v){const M=MODES[mode],bb=$('#bandbar');const B=M.bands;const cols=['#d8e2e5','#c4d6da','#a9cbc6','#7cbab2','#3fa79b','#0e9488'];
+  const order=M.lower?[...B].reverse():B;let idx=-1;if(v!=null)idx=B.findIndex(b=>v<b[0]);
+  bb.innerHTML='';const n=B.length;
+  order.forEach((b,i)=>{const sp=document.createElement('span');sp.textContent=b[1];sp.style.background=cols[i];const oi=M.lower?n-1-i:i;if(oi===idx)sp.classList.add('hit');if(i>=4)sp.style.color='#fff';bb.appendChild(sp)});
+  if(idx>=0){const pos=M.lower?n-1-idx:idx;let lo=idx?B[idx-1][0]:(M.lower?B[0][0]-60:0),hi=isFinite(B[idx][0])?B[idx][0]:B[idx-1][0]+(M.lower?120:15);let f=Math.max(.08,Math.min(.92,(v-lo)/(hi-lo)));if(M.lower)f=1-f;
+    const mk=document.createElement('div');mk.className='marker';mk.style.left=`calc(${(pos+f)/n*100}% - 1.5px)`;bb.appendChild(mk);
+    const rng=idx===0?(M.lower?'under '+B[0][0]:'under '+B[0][0]):isFinite(B[idx][0])?B[idx-1][0]+'–'+B[idx][0]:(M.lower?'over ':'')+B[idx-1][0]+(M.lower?'':'+');
+    const sp=M.unit==='%'?'':' ';$('#bandres').textContent='Your '+fmt(v,0)+sp+M.unit+' falls in “'+B[idx][1]+'” ('+rng+sp+M.unit+')';}
+  else $('#bandres').textContent='';
+  $('#bandnote').textContent=M.note+' Includes your device\u2019s display and input lag.'}
+
+/* history chart */
+const gc=$('#histc'),gctx=gc.getContext('2d');
+function setHistTab(m){histMode=m;$$('.tab').forEach(b=>b.setAttribute('aria-pressed',b.dataset.h===m));drawHistory()}
+$$('.tab').forEach(b=>b.addEventListener('click',()=>setHistTab(b.dataset.h)));
+function drawHistory(){const [w,h]=fit(gc,gctx);gctx.clearRect(0,0,w,h);const M=MODES[histMode],arr=store.hist[histMode].slice(-20);
+  if(!arr.length){gctx.fillStyle='#7d8e96';gctx.font='500 12.5px "Golos Text",sans-serif';gctx.textAlign='center';gctx.fillText('No '+M.name.toLowerCase()+' sessions yet',w/2,h/2-6);gctx.font='500 11px "Golos Text",sans-serif';gctx.fillText('Your last 20 runs will chart here',w/2,h/2+12);$('#hnote').textContent='';return}
+  const vs=arr.map(r=>r.v);let lo=Math.min(...vs),hi=Math.max(...vs);const pad=Math.max((hi-lo)*.2,M.unit==='ms'?15:4);lo-=pad;hi+=pad;if(M.unit!=='ms')lo=Math.max(0,lo);
+  const L=40,R=8,T=10,Bm=22,pw=w-L-R,ph=h-T-Bm;const X=i=>L+(arr.length===1?pw/2:i/(arr.length-1)*pw),Y=v=>T+(M.lower?(v-lo)/(hi-lo):(hi-v)/(hi-lo))*ph;
+  gctx.font='500 10px "Reddit Mono",monospace';gctx.textAlign='right';for(let k=0;k<=3;k++){const v=lo+(hi-lo)*k/3,y=Y(v);gctx.strokeStyle='#e0e8eb';gctx.beginPath();gctx.moveTo(L,Math.round(y)+.5);gctx.lineTo(w-R,Math.round(y)+.5);gctx.stroke();gctx.fillStyle='#7d8e96';gctx.fillText(hi-lo<12?v.toFixed(1):Math.round(v),L-6,y+3)}
+  gctx.textAlign='left';gctx.fillText(M.lower?'↑ faster':'↑ better',L,h-6);gctx.textAlign='right';gctx.fillText(arr.length+(arr.length===1?' run · ':' runs · ')+M.unit,w-R,h-6);
+  const pb=store.best[histMode];if(pb&&pb.v>=lo&&pb.v<=hi){const y=Y(pb.v);gctx.setLineDash([4,4]);gctx.strokeStyle='#0e9488';gctx.beginPath();gctx.moveTo(L,y);gctx.lineTo(w-R,y);gctx.stroke();gctx.setLineDash([]);gctx.fillStyle='#0e9488';gctx.textAlign='left';gctx.fillText('PB',L+4,y-4)}
+  if(arr.length>1){const g=gctx.createLinearGradient(0,T,0,T+ph);g.addColorStop(0,'#14b8a633');g.addColorStop(1,'#14b8a600');gctx.beginPath();arr.forEach((r,i)=>i?gctx.lineTo(X(i),Y(r.v)):gctx.moveTo(X(i),Y(r.v)));gctx.lineTo(X(arr.length-1),T+ph);gctx.lineTo(X(0),T+ph);gctx.closePath();gctx.fillStyle=g;gctx.fill();
+    gctx.beginPath();arr.forEach((r,i)=>i?gctx.lineTo(X(i),Y(r.v)):gctx.moveTo(X(i),Y(r.v)));gctx.strokeStyle='#0d1b22';gctx.lineWidth=1.8;gctx.stroke();gctx.lineWidth=1}
+  arr.forEach((r,i)=>{gctx.beginPath();gctx.arc(X(i),Y(r.v),i===arr.length-1?4.5:3,0,7);gctx.fillStyle=i===arr.length-1?'#0e9488':'#fff';gctx.fill();gctx.strokeStyle='#0d1b22';gctx.lineWidth=1.5;gctx.stroke()});
+  const first=avg(vs.slice(0,Math.ceil(vs.length/2))),last=avg(vs.slice(Math.floor(vs.length/2)));const imp=M.lower?first-last:last-first;
+  $('#hnote').textContent=arr.length<4?'A few more runs and a trend will show.':(Math.abs(imp)<(M.unit==='ms'?4:1.5)?'Holding steady across recent runs.':(imp>0?'Trending better: recent runs beat your earlier ones by about '+fmt(Math.abs(imp),0)+' '+M.unit+'.':'Recent runs are a little behind your earlier ones. Fatigue and device changes both show up here.'))}
+
+function renderPB(){const t=$('#pbt');t.innerHTML='';Object.entries(MODES).forEach(([k,M])=>{const b=store.best[k],n=store.hist[k].length;const tr=document.createElement('tr');
+  tr.innerHTML='<td>'+M.name+'<small>'+M.code+' · '+n+' run'+(n===1?'':'s')+(b?' · '+new Date(b.t).toLocaleDateString([], {month:'short',day:'numeric'}):'')+'</small></td><td>'+(b?fmt(b.v,k==='track'?1:0)+' <span style="font-size:11px;color:#7d8e96">'+M.unit+'</span>':'<span style="color:#7d8e96">—</span>')+'</td>';t.appendChild(tr)})}
+$('#reset').addEventListener('click',()=>{if(run)return;if(!confirm('Clear all personal bests and history on this device?'))return;store={hist:{classic:[],aim:[],track:[],choice:[]},best:{}};save();renderPB();showReport(null,false);drawHistory();toast('All lab data cleared')});
+
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!run)resize();else{[W,H,DPR]=fit(cv,cx);drawHist();drawHistory()}},120)});
+resize();renderPB();setMode('classic');
+if(document.fonts)document.fonts.ready.then(()=>{drawHist();drawHistory()});
+})();
+</script>
+</body>
+</html>
